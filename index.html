@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>KHMER POS SYSTEM V3.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">K</div><div><b>KHMER POS</b><small>MANAGEMENT V3.0</small></div></div>
+    <div class="branch-box"><label>សាខាបច្ចុប្បន្ន</label><select id="branchSelect"></select></div>
+    <nav id="mainNav">
+      <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-link" data-page="pos"><span>▣</span> POS / Sales</button>
+      <button class="nav-link" data-page="products"><span>▤</span> Products</button>
+      <button class="nav-link" data-page="inventory"><span>▥</span> Inventory</button>
+      <button class="nav-link" data-page="branches"><span>⌂</span> Branches</button>
+      <button class="nav-link" data-page="sales"><span>▧</span> Sales History</button>
+      <button class="nav-link" data-page="expenses"><span>↗</span> Expenses</button>
+      <button class="nav-link" data-page="reports"><span>▨</span> Reports</button>
+      <button class="nav-link" data-page="settings"><span>⚙</span> Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="user-avatar">A</div><div class="user-info"><b id="userName">Administrator</b><small id="userRole">Owner / Admin</small></div><button id="logoutBtn" title="Log out">↪</button></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">BUSINESS OVERVIEW</div><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><span class="live-dot">● Demo mode</span><span class="today" id="todayLabel"></span></div></header>
+    <section id="pageContent" class="page-content"></section>
+    <footer>KHMER POS SYSTEM V3.0 <span>Multi-Branch Edition · Demo build</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="productDialog"><form method="dialog" id="productForm"><div class="modal-head"><div><div class="eyebrow">INVENTORY</div><h2 id="productModalTitle">Add product</h2></div><button class="icon-btn" value="cancel">×</button></div>
+  <input type="hidden" id="productId"><div class="form-grid">
+  <label>Product name<input id="pName" required placeholder="ឈ្មោះទំនិញ"></label><label>SKU / Barcode<input id="pSku" placeholder="SKU-001"></label>
+  <label>Category<input id="pCategory" placeholder="General"></label><label>Branch<select id="pBranch"></select></label>
+  <label>Cost price ($)<input id="pCost" type="number" min="0" step=".01" value="0"></label><label>Selling price ($)<input id="pPrice" type="number" min="0" step=".01" required value="1"></label>
+  <label>Stock quantity<input id="pStock" type="number" min="0" step="1" value="0"></label><label>Minimum stock<input id="pMin" type="number" min="0" step="1" value="5"></label>
+  </div><div class="modal-actions"><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" id="saveProductBtn" value="default">Save product</button></div></form></dialog>
+<div class="modal-backdrop" id="loginScreen"><div class="login-card"><div class="brand-mark large">K</div><div class="eyebrow">WELCOME BACK</div><h1>KHMER POS SYSTEM</h1><p>Multi-Branch Management · V3.0</p><label>Display name<input id="loginName" value="Administrator"></label><label>Role<select id="loginRole"><option>Admin</option><option>Cashier</option></select></label><button class="btn primary full" id="loginBtn">Enter demo system</button><small>Demo access only. Configure Supabase Auth before production use.</small></div></div>
+<script src="app.js"></script>
+</body></html>
