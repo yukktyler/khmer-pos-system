@@ -1,58 +1,178 @@
-// KHMER POS V3.0 - demo frontend. Configure Supabase in this file for cloud mode.
-const SUPABASE_URL = ""; // e.g. https://xxxx.supabase.co
-const SUPABASE_ANON_KEY = ""; // public anon key only; NEVER put service_role key here
-const cloudReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
-const db = cloudReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+(() => {
+"use strict";
+const cloud = window.KHMER_POS_CLOUD?.client;
 const $ = id => document.getElementById(id);
-const money = n => '$' + Number(n||0).toFixed(2);
-const dateNow = () => new Date().toLocaleDateString('en-CA');
-let state = JSON.parse(localStorage.getItem('khmerpos-v3') || 'null') || {
- branches:[{id:'b1',name:'Main Branch',location:'Phnom Penh',active:true},{id:'b2',name:'Branch 02',location:'Siem Reap',active:true}],
- products:[
- {id:'p1',name:'ទឹកសុទ្ធ',sku:'WATER-001',category:'Drinks',cost:0.15,price:0.35,stock:120,min:20,branchId:'b1'},
- {id:'p2',name:'កាហ្វេកំប៉ុង',sku:'COFFEE-001',category:'Drinks',cost:0.4,price:0.75,stock:45,min:10,branchId:'b1'},
- {id:'p3',name:'មីកញ្ចប់',sku:'NOODLE-001',category:'Food',cost:0.25,price:0.5,stock:8,min:15,branchId:'b1'},
- {id:'p4',name:'ទឹកសុទ្ធ',sku:'WATER-001',category:'Drinks',cost:0.15,price:0.35,stock:80,min:20,branchId:'b2'}
- ],sales:[],expenses:[],stockLog:[],currentBranch:'b1',user:{name:'Administrator',role:'Admin'}
-};
-let cart=[];
-function persist(){localStorage.setItem('khmerpos-v3',JSON.stringify(state))}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-function branch(){return state.branches.find(b=>b.id===state.currentBranch)||state.branches[0]}
-function branchProducts(){return state.products.filter(p=>p.branchId===state.currentBranch)}
-function setPage(page){document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({dashboard:'Dashboard',pos:'POS / Sales',products:'Products',inventory:'Inventory',branches:'Branches',sales:'Sales History',expenses:'Expenses',reports:'Reports',settings:'Settings'})[page];render(page);$('sidebar').classList.remove('open')}
-function render(page='dashboard'){const root=$('pageContent');({dashboard:dashboard,pos:posPage,products:productsPage,inventory:inventoryPage,branches:branchesPage,sales:salesPage,expenses:expensesPage,reports:reportsPage,settings:settingsPage}[page]||dashboard)(root)}
-function dashboard(root){
- const ps=branchProducts(),sales=state.sales.filter(s=>s.branchId===state.currentBranch),today=sales.filter(s=>s.date===dateNow()),revenue=today.reduce((a,s)=>a+s.total,0),profit=today.reduce((a,s)=>a+s.profit,0);
- const low=ps.filter(p=>p.stock>0&&p.stock<=p.min).length,out=ps.filter(p=>p.stock===0).length;
- root.innerHTML=`<div class="stats-grid">
- ${stat('Today’s Sales',money(revenue),'↗','From completed transactions')}${stat('Total Orders',today.length,'▣','Invoices today')}${stat('Total Profit',money(profit),'◆','Estimated gross profit')}${stat('Products',ps.length,'▤','In selected branch')}
- ${stat('Low Stock',low,'⚠','Items at minimum level')}${stat('Out of Stock',out,'⊘','Items unavailable')}${stat('All-time Revenue',money(sales.reduce((a,s)=>a+s.total,0)),'$','Selected branch')}${stat('Branches',state.branches.length,'⌂','Across your business')}
- </div><div class="two-col"><div class="panel"><div class="section-row" style="margin:0"><h2>Sales overview</h2><span class="muted">Last 7 days · ${branch().name}</span></div>${chart(sales)}</div><div class="panel"><div class="section-row" style="margin:0"><h2>Recent transactions</h2><span class="muted">Latest 5</span></div>${recent(sales)}</div></div>
- <div class="section-row"><h2>Inventory alerts</h2><span class="muted">Current branch stock status</span></div>${stockTable(ps.filter(p=>p.stock<=p.min))}`;
+const money = n => "$" + Number(n || 0).toFixed(2);
+const today = () => new Date().toLocaleDateString("en-CA");
+let profile = null, branches = [], products = [], inventory = [], sales = [], saleItems = [];
+let currentBranch = null, cart = [], page = "dashboard";
+
+function toast(message) {
+  const el = $("toast"); el.textContent = message; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2800);
 }
-function stat(label,value,icon,foot){return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`}
-function chart(sales){let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);let key=d.toLocaleDateString('en-CA');return {key,label:d.toLocaleDateString('en',{weekday:'short'}),sum:sales.filter(s=>s.date===key).reduce((a,s)=>a+s.total,0)}});let max=Math.max(1,...days.map(x=>x.sum));return `<div class="bar-chart">${days.map(d=>`<div class="bar-col"><span>${d.sum?money(d.sum):''}</span><div class="bar" style="height:${Math.max(3,d.sum/max*72)}%"></div><span>${d.label}</span></div>`).join('')}</div>`}
-function recent(sales){return sales.slice(-5).reverse().map(s=>`<div class="activity"><div><b>${s.invoice}</b><span class="muted">${s.time} · ${s.items.length} items</span></div><strong>${money(s.total)}</strong></div>`).join('')||'<div class="empty">No transactions yet</div>'}
-function stockTable(items){return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>STOCK</th><th>STATUS</th></tr></thead><tbody>${items.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sku)}</td><td>${p.stock}</td><td>${p.stock===0?'<span class="pill out">Out of stock</span>':'<span class="pill low">Low stock</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">All stock levels are healthy</td></tr>'}</tbody></table></div>`}
-function productsPage(root){root.innerHTML=`<div class="toolbar"><div class="search"><input id="productSearch" placeholder="Search product name, SKU or barcode..."></div><button class="btn primary" id="addProduct">＋ Add product</button><button class="btn ghost" id="exportProducts">Export CSV</button></div><div id="productTable"></div>`;const draw=()=>{let q=$('productSearch').value.toLowerCase();let list=branchProducts().filter(p=>(p.name+p.sku+p.category).toLowerCase().includes(q));$('productTable').innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>COST</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sku)}</td><td>${esc(p.category)}</td><td>${money(p.cost)}</td><td><b>${money(p.price)}</b></td><td>${p.stock}</td><td>${p.stock===0?'<span class="pill out">Out</span>':p.stock<=p.min?'<span class="pill low">Low</span>':'<span class="pill">In stock</span>'}</td><td><div class="actions"><button class="mini" data-edit="${p.id}">Edit</button><button class="mini" data-delete="${p.id}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No products found</td></tr>'}</tbody></table></div>`};draw();$('productSearch').oninput=draw;$('addProduct').onclick=()=>openProduct();$('exportProducts').onclick=()=>csv('products.csv',['name','sku','category','cost','price','stock','min'],branchProducts());$('productTable').onclick=e=>{let id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;let p=state.products.find(x=>x.id===id);if(e.target.dataset.edit)openProduct(p);else if(confirm('Delete '+p.name+'?')){state.products=state.products.filter(x=>x.id!==id);persist();draw();toast('Product deleted')}}}
-function openProduct(p){$('productForm').reset();$('productId').value=p?.id||'';$('productModalTitle').textContent=p?'Edit product':'Add product';$('pName').value=p?.name||'';$('pSku').value=p?.sku||'';$('pCategory').value=p?.category||'General';$('pCost').value=p?.cost??0;$('pPrice').value=p?.price??1;$('pStock').value=p?.stock??0;$('pMin').value=p?.min??5;$('pBranch').innerHTML=state.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('pBranch').value=p?.branchId||state.currentBranch;$('productDialog').showModal()}
-function inventoryPage(root){let ps=branchProducts();root.innerHTML=`<div class="notice">Stock changes are recorded in this demo. For production, use server-side transactions and audit logs so stock cannot be manipulated from the browser.</div><div class="stats-grid">${stat('Stock units',ps.reduce((a,p)=>a+p.stock,0),'▤','Current branch')}${stat('Stock value',money(ps.reduce((a,p)=>a+p.cost*p.stock,0)),'$','At cost price')}${stat('Low stock',ps.filter(p=>p.stock>0&&p.stock<=p.min).length,'⚠','Needs reorder')}${stat('Out of stock',ps.filter(p=>!p.stock).length,'⊘','Unavailable')}</div><div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>ON HAND</th><th>MINIMUM</th><th>STOCK VALUE</th><th>ADJUSTMENT</th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="muted">${esc(p.sku)}</div></td><td>${p.stock}</td><td>${p.min}</td><td>${money(p.cost*p.stock)}</td><td><div class="actions"><button class="mini" data-stock="${p.id}" data-delta="1">+1</button><button class="mini" data-stock="${p.id}" data-delta="-1">−1</button></div></td></tr>`).join('')}</tbody></table></div>`;root.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=state.products.find(x=>x.id===b.dataset.stock),n=Number(b.dataset.delta);if(p.stock+n<0)return toast('Stock cannot be negative');p.stock+=n;state.stockLog.push({productId:p.id,delta:n,date:dateNow(),branchId:p.branchId});persist();inventoryPage(root);toast('Stock updated')})}
-function posPage(root){root.innerHTML=`<div class="pos-layout"><div><div class="toolbar"><div class="search"><input id="posSearch" placeholder="Search name, SKU or scan barcode then Enter"></div></div><div class="product-grid" id="posProducts"></div></div><div class="panel"><div class="section-row" style="margin:0 0 8px"><h2>Current order</h2><button class="mini" id="clearCart">Clear</button></div><div id="cartLines"></div><div class="totals" id="cartTotals"></div><label class="muted" style="display:block;margin-top:12px">Payment method</label><select id="payMethod" style="width:100%;margin-top:6px"><option>Cash</option><option>KHQR / Bakong (manual confirmation)</option><option>ABA PayWay (manual confirmation)</option><option>Bank transfer</option><option>Card</option></select><label class="muted" style="display:block;margin-top:12px">Cash received ($)</label><input id="cashReceived" type="number" min="0" step=".01" placeholder="0.00" style="width:100%;margin-top:6px"><div class="total-line"><span>Change</span><b id="changeDue">$0.00</b></div><button class="btn primary full" id="checkoutBtn">Complete sale</button><div class="muted" style="margin-top:9px;line-height:1.6">Digital payment methods are recorded as manually confirmed only. No real payment gateway is connected.</div></div></div>`;let drawProducts=()=>{let q=$('posSearch').value.toLowerCase();$('posProducts').innerHTML=branchProducts().filter(p=>(p.name+p.sku).toLowerCase().includes(q)).map(p=>`<button class="product-tile" data-add="${p.id}" ${p.stock<=0?'disabled':''}><span class="tile-icon">▤</span><b>${esc(p.name)}</b><small>${esc(p.sku)} · Stock ${p.stock}</small><strong>${money(p.price)}</strong></button>`).join('')||'<div class="empty">No products available</div>'};drawProducts();$('posSearch').oninput=drawProducts;$('posProducts').onclick=e=>{let id=e.target.closest('[data-add]')?.dataset.add;if(id)addCart(id)};$('posSearch').onkeydown=e=>{if(e.key==='Enter'){let p=branchProducts().find(x=>x.sku.toLowerCase()===$('posSearch').value.toLowerCase());if(p)addCart(p.id)}};$('clearCart').onclick=()=>{cart=[];drawCart()};$('cashReceived').oninput=updateChange;$('checkoutBtn').onclick=checkout;drawCart()}
-function addCart(id){let p=state.products.find(x=>x.id===id),line=cart.find(x=>x.id===id);if((line?.qty||0)+1>p.stock)return toast('Not enough stock');if(line)line.qty++;else cart.push({id,qty:1});drawCart()}
-function drawCart(){let lines=$('cartLines');if(!lines)return;lines.innerHTML=cart.map(c=>{let p=state.products.find(x=>x.id===c.id);return `<div class="cart-line"><div><b>${esc(p.name)}</b><div class="muted">${money(p.price)} each</div></div><div class="qty-control"><button data-q="${p.id}" data-n="-1">−</button>${c.qty}<button data-q="${p.id}" data-n="1">+</button></div><b>${money(p.price*c.qty)}</b></div>`}).join('')||'<div class="empty">Cart is empty<br>Add products to begin</div>';let sub=cart.reduce((a,c)=>a+state.products.find(p=>p.id===c.id).price*c.qty,0);$('cartTotals').innerHTML=`<div class="total-line"><span>Subtotal</span><b>${money(sub)}</b></div><div class="total-line"><span>Discount</span><b>$0.00</b></div><div class="total-line grand"><span>Total</span><span>${money(sub)}</span></div>`;lines.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{let c=cart.find(x=>x.id===b.dataset.q),p=state.products.find(x=>x.id===c.id);c.qty+=Number(b.dataset.n);if(c.qty<=0)cart=cart.filter(x=>x!==c);if(c&&c.qty>p.stock)c.qty=p.stock;drawCart()});updateChange()}
-function cartTotal(){return cart.reduce((a,c)=>a+state.products.find(p=>p.id===c.id).price*c.qty,0)}
-function updateChange(){if($('changeDue'))$('changeDue').textContent=money(Math.max(0,Number($('cashReceived')?.value||0)-cartTotal()))}
-function checkout(){if(!cart.length)return toast('Cart is empty');let total=cartTotal(),method=$('payMethod').value,cash=Number($('cashReceived').value||0);if(method==='Cash'&&cash<total)return toast('Cash received is less than total');let items=cart.map(c=>{let p=state.products.find(x=>x.id===c.id);return {productId:p.id,name:p.name,qty:c.qty,price:p.price,cost:p.cost}});items.forEach(i=>state.products.find(p=>p.id===i.productId).stock-=i.qty);let sale={id:crypto.randomUUID?.()||String(Date.now()),invoice:'INV-'+Date.now().toString().slice(-8),branchId:state.currentBranch,date:dateNow(),time:new Date().toLocaleTimeString(),items,total,profit:items.reduce((a,i)=>a+(i.price-i.cost)*i.qty,0),payment:method,status:'Completed',cashReceived:cash};state.sales.push(sale);persist();cart=[];toast('Sale saved · '+sale.invoice);render('pos');}
-function salesPage(root){let list=state.sales.filter(s=>s.branchId===state.currentBranch).slice().reverse();root.innerHTML=`<div class="toolbar"><div class="search"><input id="saleSearch" placeholder="Search invoice number..."></div><button class="btn ghost" id="salesCsv">Export CSV</button></div><div id="salesTable"></div>`;let draw=()=>{let q=$('saleSearch').value.toLowerCase(),a=list.filter(s=>s.invoice.toLowerCase().includes(q));$('salesTable').innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>INVOICE</th><th>DATE / TIME</th><th>ITEMS</th><th>PAYMENT</th><th>TOTAL</th><th>STATUS</th><th></th></tr></thead><tbody>${a.map(s=>`<tr><td><b>${s.invoice}</b></td><td>${s.date} ${s.time}</td><td>${s.items.reduce((x,i)=>x+i.qty,0)}</td><td>${esc(s.payment)}</td><td><b>${money(s.total)}</b></td><td><span class="pill">${s.status}</span></td><td><button class="mini" data-print="${s.id}">Receipt</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No sales found</td></tr>'}</tbody></table></div>`};draw();$('saleSearch').oninput=draw;$('salesCsv').onclick=()=>csv('sales.csv',['invoice','date','time','total','profit','payment','status'],list);$('salesTable').onclick=e=>{let s=list.find(x=>x.id===e.target.dataset.print);if(s)printReceipt(s)}}
-function printReceipt(s){let w=window.open('','_blank','width=360,height=650');if(!w)return toast('Allow pop-ups to print receipt');w.document.write(`<html><head><title>${s.invoice}</title><style>body{font:12px monospace;width:280px;margin:20px auto}h2,p{text-align:center}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px dashed #aaa}.r{text-align:right}</style></head><body><h2>${esc(localStorage.getItem('shopName')||'KHMER POS STORE')}</h2><p>${esc(branch().name)}<br>${s.invoice}<br>${s.date} ${s.time}</p><table>${s.items.map(i=>`<tr><td>${esc(i.name)} x${i.qty}</td><td class="r">${money(i.qty*i.price)}</td></tr>`).join('')}</table><h3 class="r">TOTAL ${money(s.total)}</h3><p>Thank you! សូមអរគុណ</p><script>window.print()<\/script></body></html>`);w.document.close()}
-function branchesPage(root){root.innerHTML=`<div class="toolbar"><div><h2 style="margin:0">Branch network</h2><span class="muted">Shared business database · branch-level inventory</span></div><button class="btn primary" id="addBranch">＋ Add branch</button></div><div class="branch-cards">${state.branches.map(b=>`<div class="branch-card"><span class="pill">${b.active?'Active':'Inactive'}</span><h3>${esc(b.name)}</h3><p>⌖ ${esc(b.location||'Location not set')}</p><div class="metric">${state.products.filter(p=>p.branchId===b.id).length}</div><small class="muted">Products</small><div style="margin-top:14px"><button class="btn ghost" data-switch="${b.id}">Open branch</button> <button class="mini" data-branch-edit="${b.id}">Edit</button></div></div>`).join('')}</div>`;$('addBranch').onclick=()=>{let name=prompt('Branch name?');if(!name)return;let location=prompt('Branch location?')||'';state.branches.push({id:'b'+Date.now(),name,location,active:true});persist();fillBranches();branchesPage(root);toast('Branch created')};root.querySelectorAll('[data-switch]').forEach(b=>b.onclick=()=>{state.currentBranch=b.dataset.switch;persist();fillBranches();setPage('dashboard');toast('Switched to '+branch().name)});root.querySelectorAll('[data-branch-edit]').forEach(b=>b.onclick=()=>{let br=state.branches.find(x=>x.id===b.dataset.branchEdit),n=prompt('Branch name',br.name);if(n){br.name=n;persist();fillBranches();branchesPage(root)}})}
-function expensesPage(root){let list=state.expenses.filter(x=>x.branchId===state.currentBranch);root.innerHTML=`<div class="toolbar"><h2 style="flex:1">Expense records</h2><button class="btn primary" id="addExpense">＋ Add expense</button></div><div class="panel"><div class="stat-top">Total expenses</div><div class="stat-value">${money(list.reduce((a,x)=>a+x.amount,0))}</div></div><div class="table-wrap" style="margin-top:15px"><table class="data-table"><thead><tr><th>DATE</th><th>CATEGORY</th><th>DESCRIPTION</th><th>AMOUNT</th></tr></thead><tbody>${list.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(x.category)}</td><td>${esc(x.description)}</td><td><b>${money(x.amount)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No expenses recorded</td></tr>'}</tbody></table></div>`;$('addExpense').onclick=()=>{let amount=Number(prompt('Expense amount in USD'));if(!amount||amount<0)return;let category=prompt('Category (Rent, Salary, Utilities...)')||'Other',description=prompt('Description')||'';state.expenses.push({id:String(Date.now()),branchId:state.currentBranch,amount,category,description,date:dateNow()});persist();expensesPage(root);toast('Expense saved')}}
-function reportsPage(root){let sales=state.sales.filter(s=>s.branchId===state.currentBranch),expense=state.expenses.filter(e=>e.branchId===state.currentBranch).reduce((a,e)=>a+e.amount,0),revenue=sales.reduce((a,s)=>a+s.total,0),gross=sales.reduce((a,s)=>a+s.profit,0);root.innerHTML=`<div class="notice">Demo report uses recorded sales and expenses for the selected branch. Tax, refunds, supplier purchases and accounting adjustments are not yet included.</div><div class="stats-grid">${stat('Revenue',money(revenue),'$','All recorded sales')}${stat('Gross profit',money(gross),'◆','Before expenses')}${stat('Expenses',money(expense),'↗','Recorded expenses')}${stat('Net estimate',money(gross-expense),'＝','Gross profit minus expenses')}</div><div class="panel"><div class="section-row" style="margin:0"><h2>Best-selling products</h2><button class="btn ghost" id="reportCsv">Export CSV</button></div><div class="table-wrap" style="margin-top:14px"><table class="data-table"><thead><tr><th>PRODUCT</th><th>UNITS SOLD</th><th>REVENUE</th></tr></thead><tbody>${bestSellers(sales).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${x.qty}</td><td>${money(x.revenue)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No sales data yet</td></tr>'}</tbody></table></div></div>`;$('reportCsv').onclick=()=>csv('best-sellers.csv',['name','qty','revenue'],bestSellers(sales))}
-function bestSellers(sales){let m={};sales.forEach(s=>s.items.forEach(i=>{m[i.name]??={name:i.name,qty:0,revenue:0};m[i.name].qty+=i.qty;m[i.name].revenue+=i.qty*i.price}));return Object.values(m).sort((a,b)=>b.qty-a.qty)}
-function settingsPage(root){root.innerHTML=`<div class="panel"><h2>Store settings</h2><p class="muted">Basic local demo settings. Configure production secrets only in a secure backend.</p><label class="muted">Shop name</label><input id="shopNameInput" value="${esc(localStorage.getItem('shopName')||'KHMER POS STORE')}" style="width:100%;margin:8px 0 16px"><label class="muted">Default currency</label><select id="currency" style="width:100%;margin:8px 0 16px"><option>USD</option><option>KHR</option></select><button class="btn primary" id="saveSettings">Save settings</button></div><div class="panel" style="margin-top:15px"><h2>Cloud connection</h2><p class="muted">Status: ${cloudReady?'Supabase configured':'Local demo mode'}</p><div class="notice">Before real business use: configure Supabase URL and anon key in app.js, run supabase/schema.sql, enable email/password authentication, and verify Row Level Security policies. Do not publish secret keys.</div><button class="btn ghost" id="backupBtn">Download local backup JSON</button></div>`;$('saveSettings').onclick=()=>{localStorage.setItem('shopName',$('shopNameInput').value);localStorage.setItem('currency',$('currency').value);toast('Settings saved')};$('backupBtn').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='khmer-pos-backup.json';a.click();URL.revokeObjectURL(u)}}
-function fillBranches(){$('branchSelect').innerHTML=state.branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('branchSelect').value=state.currentBranch}
-function csv(name,headers,rows){let text=[headers.join(','),...rows.map(r=>headers.map(h=>'"'+String(r[h]??'').replaceAll('"','""')+'"').join(','))].join('\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function boot(){ $('todayLabel').textContent=new Date().toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric',year:'numeric'});$('mainNav').onclick=e=>{let b=e.target.closest('[data-page]');if(b)setPage(b.dataset.page)};$('branchSelect').onchange=e=>{state.currentBranch=e.target.value;persist();render(document.querySelector('.nav-link.active')?.dataset.page||'dashboard')};$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');$('loginBtn').onclick=()=>{state.user={name:$('loginName').value||'User',role:$('loginRole').value};$('userName').textContent=state.user.name;$('userRole').textContent=state.user.role;$('loginScreen').classList.add('hidden');persist()};$('logoutBtn').onclick=()=>{$('loginScreen').classList.remove('hidden')};$('productForm').onsubmit=e=>{e.preventDefault();let id=$('productId').value,p={id:id||'p'+Date.now(),name:$('pName').value,sku:$('pSku').value,category:$('pCategory').value,cost:Number($('pCost').value),price:Number($('pPrice').value),stock:Number($('pStock').value),min:Number($('pMin').value),branchId:$('pBranch').value};if(id)Object.assign(state.products.find(x=>x.id===id),p);else state.products.push(p);persist();$('productDialog').close();setPage('products');toast('Product saved')};fillBranches();$('loginScreen').classList.add('hidden');$('userName').textContent=state.user.name;$('userRole').textContent=state.user.role+(state.user.role==='Admin'?'':' · Limited demo');render('dashboard')}
-boot();
+function fail(error) {
+  console.error(error); toast(error?.message || "មានបញ្ហា សូមព្យាយាមម្ដងទៀត");
+}
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function branchName() { return branches.find(b => b.id === currentBranch)?.name || "Branch"; }
+function branchInventory() { return inventory.filter(x => x.branch_id === currentBranch); }
+function qty(productId) { return Number(branchInventory().find(x => x.product_id === productId)?.quantity || 0); }
+function activeProducts() { return products.filter(p => p.is_active); }
+
+async function loadCore() {
+  const [b, p, i, s] = await Promise.all([
+    cloud.from("branches").select("id,name,address,phone,is_active").eq("is_active", true).order("name"),
+    cloud.from("products").select("id,name,sku,category,cost_price,selling_price,min_stock,is_active").eq("is_active", true).order("name"),
+    cloud.from("branch_inventory").select("branch_id,product_id,quantity,products(name,sku,selling_price,cost_price,min_stock)").order("updated_at", {ascending:false}),
+    cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").order("created_at", {ascending:false}).limit(300)
+  ]);
+  for (const r of [b,p,i,s]) if (r.error) throw r.error;
+  branches=b.data||[]; products=p.data||[]; inventory=i.data||[]; sales=s.data||[];
+  const allowed = branches;
+  if (!currentBranch || !allowed.some(x=>x.id===currentBranch)) currentBranch=allowed[0]?.id || null;
+  $("branchSelect").innerHTML = branches.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("branchSelect").value=currentBranch || "";
+}
+async function loadSaleItems() {
+  if (!sales.length) { saleItems=[]; return; }
+  const ids=sales.map(s=>s.id);
+  const {data,error}=await cloud.from("sale_items").select("sale_id,product_name,quantity,unit_price,unit_cost").in("sale_id",ids);
+  if(error) throw error; saleItems=data||[];
+}
+function stat(label,value,icon,foot) {
+  return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`;
+}
+function setPage(next) {
+  page=next;
+  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  $("pageTitle").textContent=({dashboard:"Dashboard",pos:"POS / Sales",products:"Products",inventory:"Inventory",branches:"Branches",sales:"Sales History",reports:"Reports",settings:"Settings"})[page]||"Dashboard";
+  $("sidebar").classList.remove("open"); render();
+}
+function render() {
+  const root=$("pageContent");
+  const pages={dashboard:dashboardPage,pos:posPage,products:productsPage,inventory:inventoryPage,branches:branchesPage,sales:salesPage,reports:reportsPage,settings:settingsPage};
+  (pages[page]||dashboardPage)(root);
+}
+function dashboardPage(root) {
+  const inv=branchInventory(), day=sales.filter(s=>s.branch_id===currentBranch && s.created_at.slice(0,10)===today() && s.payment_status!=="void");
+  const revenue=day.reduce((a,s)=>a+Number(s.total),0);
+  const low=inv.filter(x=>Number(x.quantity)>0 && Number(x.quantity)<=Number(x.products?.min_stock||0)).length;
+  const out=inv.filter(x=>Number(x.quantity)===0).length;
+  root.innerHTML=`<div class="stats-grid">
+    ${stat("Today’s Sales",money(revenue),"↗","Paid and pending transactions")}
+    ${stat("Orders",day.length,"▣","Invoices today")}
+    ${stat("Products",activeProducts().length,"▤","Active products")}
+    ${stat("Branches",branches.length,"⌂","Accessible branches")}
+    ${stat("Low Stock",low,"⚠","Needs reorder")}
+    ${stat("Out of Stock",out,"⊘","Unavailable")}
+  </div><div class="panel"><div class="section-row"><h2>Inventory alerts</h2><span class="muted">${esc(branchName())}</span></div>${stockTable(inv.filter(x=>Number(x.quantity)<=Number(x.products?.min_stock||0)))}</div>
+  <div class="panel"><div class="section-row"><h2>Recent transactions</h2><button class="btn ghost" data-go="sales">View all</button></div>${recentSales(sales.filter(s=>s.branch_id===currentBranch).slice(0,6))}</div>`;
+  root.querySelector("[data-go]")?.addEventListener("click",()=>setPage("sales"));
+}
+function stockTable(rows) {
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>STOCK</th><th>MINIMUM</th><th>STATUS</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.products?.name||"")}</b></td><td>${esc(x.products?.sku||"")}</td><td>${x.quantity}</td><td>${x.products?.min_stock??0}</td><td>${Number(x.quantity)===0?'<span class="pill out">Out</span>':'<span class="pill low">Low</span>'}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No alerts</td></tr>'}</tbody></table></div>`;
+}
+function recentSales(rows) {
+  return rows.map(s=>`<div class="activity"><div><b>${esc(s.invoice_no)}</b><span class="muted">${new Date(s.created_at).toLocaleString()}</span></div><strong>${money(s.total)}</strong></div>`).join("")||'<div class="empty">No transactions yet</div>';
+}
+function productsPage(root) {
+  root.innerHTML=`<div class="toolbar"><input id="productSearch" placeholder="Search product / SKU"><button class="btn primary" id="addProduct">＋ Add product</button></div><div id="productRows"></div>`;
+  const draw=()=>{const q=$("productSearch").value.toLowerCase();const rows=activeProducts().filter(p=>(p.name+p.sku+p.category).toLowerCase().includes(q));
+    $("productRows").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>CATEGORY</th><th>COST</th><th>PRICE</th><th>STOCK</th><th></th></tr></thead><tbody>${rows.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sku)}</td><td>${esc(p.category)}</td><td>${money(p.cost_price)}</td><td>${money(p.selling_price)}</td><td>${qty(p.id)}</td><td><button class="mini" data-edit="${p.id}">Edit</button></td></tr>`).join("")||'<tr><td colspan="7" class="empty">No products found</td></tr>'}</tbody></table></div>`;
+  };
+  draw(); $("productSearch").oninput=draw; $("addProduct").onclick=()=>openProduct();
+  $("productRows").onclick=e=>{const id=e.target.dataset.edit;if(id)openProduct(products.find(p=>p.id===id));};
+}
+function openProduct(p=null) {
+  $("productForm").reset(); $("productId").value=p?.id||"";
+  $("productModalTitle").textContent=p?"Edit product":"Add product";
+  $("pName").value=p?.name||""; $("pSku").value=p?.sku||""; $("pCategory").value=p?.category||"General";
+  $("pCost").value=p?.cost_price??0; $("pPrice").value=p?.selling_price??1; $("pMin").value=p?.min_stock??5;
+  $("pStock").value=p?qty(p.id):0;
+  $("pBranch").innerHTML=branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  $("pBranch").value=currentBranch||""; $("productDialog").showModal();
+}
+async function saveProduct(e) {
+  e.preventDefault();
+  const payload={p_id:$("productId").value||null,p_name:$("pName").value.trim(),p_sku:$("pSku").value.trim(),p_category:$("pCategory").value.trim()||"General",p_cost:Number($("pCost").value),p_price:Number($("pPrice").value),p_min_stock:Number($("pMin").value),p_branch_id:$("pBranch").value,p_quantity:Number($("pStock").value)};
+  const {error}=await cloud.rpc("admin_upsert_product",payload); if(error) throw error;
+  $("productDialog").close(); await refresh(); toast("Product saved to Cloud");
+}
+function inventoryPage(root) {
+  const rows=branchInventory();
+  root.innerHTML=`<div class="notice">Stock adjustments are saved through a protected Supabase RPC and recorded in stock_movements.</div><div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>ON HAND</th><th>MIN</th><th>ADJUST</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.products?.name||"")}</b><div class="muted">${esc(x.products?.sku||"")}</div></td><td>${x.quantity}</td><td>${x.products?.min_stock??0}</td><td><button class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button> <button class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button></td></tr>`).join("")||'<tr><td colspan="4" class="empty">No inventory records for this branch</td></tr>'}</tbody></table></div>`;
+  root.querySelectorAll("[data-adjust]").forEach(b=>b.onclick=async()=>{try{const {error}=await cloud.rpc("admin_adjust_stock",{p_branch_id:currentBranch,p_product_id:b.dataset.adjust,p_delta:Number(b.dataset.delta),p_note:"Manual adjustment"});if(error)throw error;await refresh();toast("Stock updated");}catch(e){fail(e);}});
+}
+function posPage(root) {
+  root.innerHTML=`<div class="pos-layout"><div><div class="toolbar"><input id="posSearch" placeholder="Search product or SKU"></div><div id="posProducts" class="product-grid"></div></div><div class="panel"><div class="section-row"><h2>Current order</h2><button class="mini" id="clearCart">Clear</button></div><div id="cartLines"></div><div id="cartTotals"></div><label class="field-label">Payment method</label><select id="payMethod"><option value="cash">Cash</option><option value="bank transfer">Bank transfer</option><option value="card">Card</option><option value="khqr">KHQR / Bakong (pending)</option><option value="aba payway">ABA PayWay (pending)</option></select><button class="btn primary full" id="checkoutBtn">Complete sale</button><p class="muted small">KHQR / ABA PayWay are recorded as pending only. No payment gateway verification is connected.</p></div></div>`;
+  const draw=()=>{const q=$("posSearch").value.toLowerCase();$("posProducts").innerHTML=activeProducts().filter(p=>(p.name+p.sku).toLowerCase().includes(q)).map(p=>`<button class="product-tile" data-add="${p.id}" ${qty(p.id)<=0?"disabled":""}><span class="tile-icon">▤</span><b>${esc(p.name)}</b><small>${esc(p.sku)} · Stock ${qty(p.id)}</small><strong>${money(p.selling_price)}</strong></button>`).join("")||'<div class="empty">No products available</div>';};
+  draw(); $("posSearch").oninput=draw; $("posProducts").onclick=e=>{const id=e.target.closest("[data-add]")?.dataset.add;if(id){const p=products.find(x=>x.id===id),line=cart.find(x=>x.id===id);if((line?.quantity||0)+1>qty(id))return toast("Not enough stock");if(line)line.quantity++;else cart.push({id,quantity:1});drawCart();}};
+  $("clearCart").onclick=()=>{cart=[];drawCart();}; $("checkoutBtn").onclick=checkout; drawCart();
+}
+function drawCart() {
+  const lines=$("cartLines"); if(!lines)return;
+  lines.innerHTML=cart.map(c=>{const p=products.find(x=>x.id===c.id);return `<div class="cart-line"><div><b>${esc(p.name)}</b><div class="muted">${money(p.selling_price)} each</div></div><div class="qty-control"><button data-q="${p.id}" data-d="-1">−</button>${c.quantity}<button data-q="${p.id}" data-d="1">+</button></div><b>${money(Number(p.selling_price)*c.quantity)}</b></div>`;}).join("")||'<div class="empty">Cart is empty</div>';
+  const total=cart.reduce((a,c)=>a+Number(products.find(p=>p.id===c.id).selling_price)*c.quantity,0);
+  $("cartTotals").innerHTML=`<div class="total-line grand"><span>Total</span><b>${money(total)}</b></div>`;
+  lines.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const c=cart.find(x=>x.id===b.dataset.q);c.quantity+=Number(b.dataset.d);if(c.quantity<=0)cart=cart.filter(x=>x!==c);if(c&&c.quantity>qty(c.id))c.quantity=qty(c.id);drawCart();});
+}
+async function checkout() {
+  if(!cart.length)return toast("Cart is empty");
+  const method=$("payMethod").value;
+  const items=cart.map(c=>({product_id:c.id,quantity:c.quantity}));
+  const {data,error}=await cloud.rpc("pos_checkout",{p_branch_id:currentBranch,p_payment_method:method,p_items:items,p_discount:0});
+  if(error)throw error;
+  cart=[]; await refresh(); toast(`Sale saved: ${data.invoice_no}`); render();
+}
+function salesPage(root) {
+  const rows=sales.filter(s=>s.branch_id===currentBranch);
+  root.innerHTML=`<div class="toolbar"><input id="salesSearch" placeholder="Search invoice number"></div><div id="salesRows"></div>`;
+  const draw=()=>{const q=$("salesSearch").value.toLowerCase(),list=rows.filter(s=>s.invoice_no.toLowerCase().includes(q));
+    $("salesRows").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th></tr></thead><tbody>${list.map(s=>`<tr><td><b>${esc(s.invoice_no)}</b></td><td>${new Date(s.created_at).toLocaleString()}</td><td>${esc(s.payment_method)}</td><td><span class="pill ${s.payment_status==="pending"?"low":""}">${esc(s.payment_status)}</span></td><td><b>${money(s.total)}</b></td></tr>`).join("")||'<tr><td colspan="5" class="empty">No sales found</td></tr>'}</tbody></table></div>`;
+  }; draw(); $("salesSearch").oninput=draw;
+}
+function branchesPage(root) {
+  root.innerHTML=`<div class="branch-cards">${branches.map(b=>`<div class="branch-card"><span class="pill">Active</span><h3>${esc(b.name)}</h3><p>${esc(b.address||"")}</p><button class="btn ghost" data-open="${b.id}">Open branch</button></div>`).join("")||'<div class="empty">No accessible branches</div>'}</div>`;
+  root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{$("branchSelect").value=b.dataset.open;currentBranch=b.dataset.open;refresh().then(()=>setPage("dashboard")).catch(fail);});
+}
+function reportsPage(root) {
+  const rows=sales.filter(s=>s.branch_id===currentBranch),revenue=rows.reduce((a,s)=>a+Number(s.total),0);
+  const paid=rows.filter(s=>s.payment_status==="paid").reduce((a,s)=>a+Number(s.total),0);
+  root.innerHTML=`<div class="stats-grid">${stat("Total sales",money(revenue),"$","All statuses")}${stat("Paid",money(paid),"✓","Confirmed paid sales")}${stat("Transactions",rows.length,"▣","Selected branch")}</div><div class="panel"><h2>Sales summary</h2><p class="muted">Profit reporting can be expanded with cost and expense modules after the base cloud workflow is verified.</p></div>`;
+}
+function settingsPage(root) {
+  root.innerHTML=`<div class="panel"><h2>Cloud connection</h2><p><span class="live-dot">● Connected session</span></p><p class="muted">Signed in as ${esc(profile?.full_name||"User")} · ${esc(profile?.role||"")}</p><p class="muted">Supabase project: ${esc(window.KHMER_POS_CLOUD_CONFIG.supabaseUrl)}</p><div class="notice">Publishable key is used in the browser. Never use a service_role or secret key here. Payment gateways are not connected.</div></div>`;
+}
+async function refresh() { await loadCore(); await loadSaleItems(); render(); }
+async function showApp(user) {
+  const {data:prof,error}=await cloud.from("profiles").select("id,full_name,role,is_active").eq("id",user.id).single();
+  if(error)throw error; if(!prof.is_active)throw new Error("Account is inactive. Contact owner.");
+  profile=prof;
+  $("userName").textContent=prof.full_name; $("userRole").textContent=prof.role;
+  await refresh(); $("loginScreen").classList.add("hidden"); $("appShell").classList.remove("hidden");
+}
+async function signIn(e) {
+  e.preventDefault(); $("loginMessage").textContent="កំពុងចូលប្រើ...";
+  const {data,error}=await cloud.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){$("loginMessage").textContent=error.message;return;}
+  try{await showApp(data.user);}catch(err){$("loginMessage").textContent=err.message;await cloud.auth.signOut();}
+}
+async function logout() { await cloud.auth.signOut(); profile=null; $("appShell").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); }
+async function boot() {
+  if(!cloud){$("loginMessage").textContent="Supabase configuration is missing.";return;}
+  $("todayLabel").textContent=new Date().toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+  $("loginForm").addEventListener("submit",e=>signIn(e).catch(fail));
+  $("logoutBtn").onclick=()=>logout().catch(fail);
+  $("mainNav").onclick=e=>{const b=e.target.closest("[data-page]");if(b)setPage(b.dataset.page);};
+  $("branchSelect").onchange=()=>{currentBranch=$("branchSelect").value;render();};
+  $("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+  $("productForm").addEventListener("submit",e=>saveProduct(e).catch(fail));
+  $("closeProduct").onclick=$("cancelProduct").onclick=()=>$("productDialog").close();
+  const {data:{session}}=await cloud.auth.getSession();
+  if(session) { try{await showApp(session.user);}catch(e){fail(e);await cloud.auth.signOut();} }
+}
+boot().catch(fail);
+})();
