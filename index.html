@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHMER POS SYSTEM V3.0 — Enterprise Retail Management</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro (Khmer) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for Dashboard & Reports -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print styling for 58mm, 80mm, A4 receipts */
+    @media print {
+      body * { visibility: hidden !important; }
+      #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
+      #receipt-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        margin: 0 !important;
+        padding: 8px !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== GLOBAL TOAST / NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-blue-600 p-6 text-white text-center relative">
+        <button onclick="toggleLanguage()" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          <span id="login-lang-label">ភាសាខ្មែរ / EN</span>
+        </button>
+        <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3 backdrop-blur-sm border border-white/20">
+          <i data-lucide="store" class="w-8 h-8 text-white"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">KHMER POS SYSTEM</h1>
+        <p class="text-blue-100 text-xs font-medium mt-1">V3.0 • Cloud-Ready Retail & Inventory Suite</p>
+      </div>
+
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" data-i18n="username">ឈ្មោះគណនី / Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="text" id="login-username" value="admin" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" placeholder="admin or cashier1" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" data-i18n="password">ពាក្យសម្ងាត់ / Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="password" id="login-password" value="1234" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" placeholder="••••" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span data-i18n="sign_in">ចូលប្រើប្រាស់ប្រព័ន្ធ / Sign In</span>
+        </button>
+
+        <!-- Quick Demo Role Switcher -->
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-xs text-slate-500 text-center mb-2.5" data-i18n="quick_demo">ចូលសាកល្បងរហ័ស (Demo Accounts):</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="quickLogin('admin', '1234')" class="p-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-blue-700">Admin (ម្ចាស់ហាង)</span>
+                <span class="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-semibold">Full</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">User: admin / 1234</p>
+            </button>
+            <button type="button" onclick="quickLogin('cashier1', '1234')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">Cashier (អ្នកគិតលុយ)</span>
+                <span class="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-semibold">POS</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">User: cashier1 / 1234</p>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- SIDEBAR NAVIGATION (Exact Menu Structure) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold text-white tracking-tight leading-none">KHMER POS</div>
+            <div class="text-[11px] text-blue-400 font-semibold mt-0.5">SYSTEM V3.0</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Branch Selector (Supports Single & Multi-Branch Mode) -->
+      <div id="branch-selector-box" class="px-3 py-2.5 border-b border-slate-800/80 bg-slate-950/40">
+        <label class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1" data-i18n="active_branch">សាខាបច្ចុប្បន្ន / Branch</label>
+        <select id="active-branch-select" onchange="changeActiveBranch(this.value)" class="w-full bg-slate-800 text-white text-xs rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-blue-500">
+          <option value="BR-01">សាខាទី១ - ភ្នំពេញ (Main)</option>
+          <option value="BR-02">សាខាទី២ - សៀមរាប (Siem Reap)</option>
+        </select>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-3 px-2.5 space-y-1 text-sm">
+        <!-- Populated dynamically by JS -->
+      </nav>
+
+      <!-- Cloud Sync Status & Logout -->
+      <div class="p-3 border-t border-slate-800 bg-slate-950/30 space-y-2">
+        <div class="flex items-center justify-between text-xs px-2 py-1.5 rounded-lg bg-slate-800/60">
+          <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span data-i18n="cloud_ready">Cloud API Ready</span>
+          </span>
+          <span class="text-[10px] text-slate-400 font-mono">v3.0.4</span>
+        </div>
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span data-i18n="logout">ចាកចេញ / Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Header Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Dashboard</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">ទិដ្ឋភាពទូទៅនៃអាជីវកម្ម និងការលក់ប្រចាំថ្ងៃ</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Exchange Rate Badge -->
+          <div class="hidden md:flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-semibold">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>$1 = <span id="header-rate">4,100</span> ៛</span>
+          </div>
+
+          <!-- Shift Status Pill -->
+          <button onclick="navigateTo('cash-drawer')" id="header-shift-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+            <!-- Dynamic shift status -->
+          </button>
+
+          <!-- Language Switcher -->
+          <button onclick="toggleLanguage()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span id="header-lang-label">ខ្មែរ / EN</span>
+          </button>
+
+          <!-- Current User Profile -->
+          <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs" id="header-user-avatar">A</div>
+            <div class="hidden sm:block text-left">
+              <div class="text-xs font-bold text-slate-800 leading-none" id="header-user-name">Admin</div>
+              <div class="text-[10px] text-slate-500 mt-0.5 uppercase" id="header-user-role">Administrator</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Viewport -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-4 lg:p-6">
+        <!-- Rendered dynamically per active module -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto transform transition-all">
+      <!-- Modal content injected here -->
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between no-print">
+        <div class="flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4 text-blue-400"></i>
+          <span class="text-sm font-bold" data-i18n="receipt_preview">បង្ហាញវិក្កយបត្រ / Receipt Preview</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="receipt-size-selector" onchange="updateReceiptPrintWidth(this.value)" class="bg-slate-800 text-white text-xs rounded-lg px-2 py-1 border border-slate-700">
+            <option value="58mm">58mm Thermal</option>
+            <option value="80mm" selected>80mm Thermal</option>
+            <option value="A4">A4 Invoice</option>
+          </select>
+          <button onclick="closeReceiptModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 bg-slate-100 flex justify-center overflow-x-auto max-h-[72vh]">
+        <div id="receipt-print-area" class="bg-white text-slate-900 p-5 shadow-md border border-slate-200 w-[320px] text-xs font-mono leading-relaxed">
+          <!-- Receipt content injected dynamically -->
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-end gap-2.5 no-print">
+        <button onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+          <span data-i18n="close">បិទ / Close</span>
+        </button>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 shadow-md shadow-blue-600/20">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span data-i18n="print_now">បោះពុម្ពឥឡូវនេះ / Print</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. CLOUD-READY API ADAPTER & STORAGE LAYER
+     * Designed for seamless migration from localStorage to Supabase / Firebase
+     *************************************************************************/
+    const STORAGE_KEY = 'KHMER_POS_V3_DB';
+
+    const ApiAdapter = {
+      async loadDB() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            return JSON.parse(raw);
+          } catch (e) {
+            console.error('Corrupt DB, resetting defaults', e);
+          }
+        }
+        const initial = getDefaultDatabase();
+        await this.saveDB(initial);
+        return initial;
+      },
+      async saveDB(data) {
+        // Ready for async fetch('/api/sync', { method: 'POST', body: JSON.stringify(data) })
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        return true;
+      }
+    };
+
+    /*************************************************************************
+     * 2. BILINGUAL DICTIONARY (KHMER / ENGLISH)
+     *************************************************************************/
+    const I18N = {
+      km: {
+        username: 'ឈ្មោះគណនី / Username',
+        password: 'ពាក្យសម្ងាត់ / Password',
+        sign_in: 'ចូលប្រើប្រាស់ប្រព័ន្ធ',
+        quick_demo: 'ចូលសាកល្បងរហ័ស (Demo):',
+        active_branch: 'សាខាហាងបច្ចុប្បន្ន',
+        cloud_ready: 'Cloud API រួចរាល់',
+        logout: 'ចាកចេញ',
+        dashboard: 'ផ្ទាំងគ្រប់គ្រង (Dashboard)',
+        pos: 'ផ្ទាំងលក់ (POS / Sales)',
+        products: 'មុខទំនិញ (Products)',
+        inventory: 'គ្រប់គ្រងស្តុក (Inventory)',
+        categories: 'ប្រភេទទំនិញ (Categories)',
+        customers: 'អតិថិជន (Customers)',
+        suppliers: 'អ្នកផ្គត់ផ្គង់ (Suppliers)',
+        purchases: 'ការបញ្ជាទិញចូល (Purchases)',
+        sales_history: 'ប្រវត្តិលក់ (Sales History)',
+        expenses: 'ចំណាយប្រតិបត្តិការ (Expenses)',
+        reports: 'របាយការណ៍ (Reports)',
+        cash_drawer: 'ថតដាក់ប្រាក់ (Cash Drawer)',
+        users: 'អ្នកប្រើប្រាស់ (User Management)',
+        settings: 'ការកំណត់ (Settings)',
+        todays_sales: 'ការលក់ថ្ងៃនេះ',
+        total_orders: 'ចំនួនវិក្កយបត្រ',
+        total_revenue: 'ចំណូលសរុប',
+        total_profit: 'ប្រាក់ចំណេញសុទ្ធ',
+        total_products: 'មុខទំនិញសរុប',
+        low_stock: 'ទំនិញជិតអស់ស្តុក',
+        out_of_stock: 'ទំនិញអស់ស្តុក',
+        recent_transactions: 'ប្រតិបត្តិការលក់ថ្មីៗ',
+        sales_chart: 'ក្រាហ្វិកការលក់ប្រចាំថ្ងៃ / ខែ',
+        search_pos: 'ស្វែងរកឈ្មោះទំនិញ, SKU ឬស្កេន Barcode...',
+        cart: 'កន្ត្រកទំនិញ (Cart)',
+        subtotal: 'សរុបរង (Subtotal)',
+        discount: 'បញ្ចុះតម្លៃ (Discount)',
+        tax: 'ពន្ធ VAT',
+        grand_total: 'សរុបត្រូវបង់ (Total)',
+        checkout: 'គិតលុយ / Checkout',
+        hold_order: 'ផ្អាកការលក់',
+        resume_order: 'បន្តការលក់',
+        cancel_order: 'បោះបង់',
+        receipt_preview: 'បង្ហាញវិក្កយបត្រ',
+        print_now: 'បោះពុម្ពវិក្កយបត្រ',
+        close: 'បិទ'
+      },
+      en: {
+        username: 'Username',
+        password: 'Password',
+        sign_in: 'Sign In to System',
+        quick_demo: 'Quick Demo Login:',
+        active_branch: 'Active Store Branch',
+        cloud_ready: 'Cloud API Ready',
+        logout: 'Logout',
+        dashboard: 'Dashboard',
+        pos: 'POS / Sales',
+        products: 'Products',
+        inventory: 'Inventory',
+        categories: 'Categories',
+        customers: 'Customers',
+        suppliers: 'Suppliers',
+        purchases: 'Purchases',
+        sales_history: 'Sales History',
+        expenses: 'Expenses',
+        reports: 'Reports',
+        cash_drawer: 'Cash Drawer',
+        users: 'User Management',
+        settings: 'Settings',
+        todays_sales: "Today's Sales",
+        total_orders: 'Total Orders',
+        total_revenue: 'Total Revenue',
+        total_profit: 'Net Profit',
+        total_products: 'Total Products',
+        low_stock: 'Low Stock Items',
+        out_of_stock: 'Out of Stock',
+        recent_transactions: 'Recent Transactions',
+        sales_chart: 'Daily / Monthly Sales Analytics',
+        search_pos: 'Search product name, SKU or scan Barcode...',
+        cart: 'Current Cart',
+        subtotal: 'Subtotal',
+        discount: 'Discount',
+        tax: 'Tax (VAT)',
+        grand_total: 'Grand Total',
+        checkout: 'Proceed to Payment',
+        hold_order: 'Hold Order',
+        resume_order: 'Resume',
+        cancel_order: 'Clear',
+        receipt_preview: 'Receipt Preview',
+        print_now: 'Print Receipt',
+        close: 'Close'
+      }
+    };
+
+    function t(key) {
+      const lang = AppState.db?.settings?.language || 'km';
+      return I18N[lang]?.[key] || I18N['en']?.[key] || key;
+    }
+
+    /*************************************************************************
+     * 3. REALISTIC CAMBODIAN RETAIL DEFAULT DATABASE
+     *************************************************************************/
+    function getDefaultDatabase() {
+      const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+      return {
+        settings: {
+          language: 'km',
+          currency: 'USD',
+          exchangeRate: 4100,
+          taxRate: 0,
+          enableTax: false,
+          shopName: 'ផ្សារទំនើប ខ្មែរម៉ាត (KHMER MART)',
+          shopAddress: 'ផ្ទះលេខ 128, មហាវិថីព្រះមុនីវង្ស, រាជធានីភ្នំពេញ',
+          shopPhone: '012 888 999 / 096 777 8888',
+          receiptHeader: 'សូមស្វាគមន៍មកកាន់ ខ្មែរម៉ាត! ទំនិញល្អ តម្លៃសមរម្យ',
+          receiptFooter: 'សូមអរគុណ! ទំនិញទិញហើយមិនអាចប្តូរវិញបានទេ។',
+          receiptSize: '80mm',
+          autoPrint: false,
+          multiBranch: true,
+          activeBranch: 'BR-01',
+          branches: [
+            { id: 'BR-01', name: 'សាខាទី១ - ភ្នំពេញ (Main)' },
+            { id: 'BR-02', name: 'សាខាទី២ - សៀមរាប (Siem Reap)' }
+          ],
+          merchantBakongId: 'khmermart@acleda',
+          merchantPayWayId: 'KHMERMART_PW01'
+        },
+        users: [
+          {
+            id: 'USR-01',
+            name: 'សុខ វិសាល (Admin)',
+            username: 'admin',
+            password: '1234',
+            role: 'Admin',
+            active: true,
+            expiryDate: '2028-12-31',
+            permissions: ['all']
+          },
+          {
+            id: 'USR-02',
+            name: 'ចាន់ ស្រីនិច (Cashier)',
+            username: 'cashier1',
+            password: '1234',
+            role: 'Cashier',
+            active: true,
+            expiryDate: '2027-12-31',
+            permissions: ['pos', 'sales_history', 'customers', 'cash_drawer']
+          }
+        ],
+        activityLogs: [
+          { id: 'LOG-1', user: 'admin', action: 'System Initialized (KHMER POS V3.0)', time: new Date().toLocaleString() }
+        ],
+        categories: [
+          { id: 'CAT-01', name: 'ភេសជ្ជៈ (Beverages)', description: 'ទឹកបរិសុទ្ធ ភេសជ្ជៈប៉ូវកម្លាំង កាហ្វេ' },
+          { id: 'CAT-02', name: 'គ្រឿងទេស & អាហារ (Groceries)', description: 'អង្ករ មី ទឹកត្រី ទឹកស៊ីអ៊ីវ ប្រេងឆា' },
+          { id: 'CAT-03', name: 'នំចំណី (Snacks)', description: 'នំស្រួយ ស្ករគ្រាប់ សូកូឡា' },
+          { id: 'CAT-04', name: 'សម្ភារៈប្រើប្រាស់ (Household)', description: 'សាប៊ូ ថ្នាំដុសធ្មេញ ក្រដាសជូតមាត់' }
+        ],
+        products: [
+          { id: 'PRD-001', name: 'ភេសជ្ជៈ គោជល់ (Red Bull 250ml)', sku: '8850228000101', categoryId: 'CAT-01', cost: 0.55, price: 0.75, stock: 120, minStock: 24, emoji: '🥫' },
+          { id: 'PRD-002', name: 'ទឹកបរិសុទ្ធ វីតាល់ (Vital 500ml)', sku: '8841001000012', categoryId: 'CAT-01', cost: 0.15, price: 0.25, stock: 240, minStock: 48, emoji: '💧' },
+          { id: 'PRD-003', name: 'ស្រាបៀរ កម្ពុជា (Cambodia Beer Can)', sku: '8841002000554', categoryId: 'CAT-01', cost: 0.60, price: 0.85, stock: 96, minStock: 24, emoji: '🍺' },
+          { id: 'PRD-004', name: 'អង្ករផ្កាម្លិះខ្មែរ (Jasmine Rice 5kg)', sku: '8842003001122', categoryId: 'CAT-02', cost: 4.50, price: 6.00, stock: 18, minStock: 10, emoji: '🌾' },
+          { id: 'PRD-005', name: 'មីជាតិ រសជាតិសាច់មាន់ (Mee Chiet)', sku: '8843004008811', categoryId: 'CAT-02', cost: 0.20, price: 0.30, stock: 8, minStock: 15, emoji: '🍜' },
+          { id: 'PRD-006', name: 'ប្រេងឆា សុខភាព (Cooking Oil 1L)', sku: '8844005009911', categoryId: 'CAT-02', cost: 1.80, price: 2.40, stock: 35, minStock: 10, emoji: '🫗' },
+          { id: 'PRD-007', name: 'នំដំឡូងបារាំង Lay’s Classic', sku: '8850718801122', categoryId: 'CAT-03', cost: 0.75, price: 1.10, stock: 0, minStock: 12, emoji: '🥔' },
+          { id: 'PRD-008', name: 'សាប៊ូកក់សក់ Clear Men 340ml', sku: '8851932114455', categoryId: 'CAT-04', cost: 3.10, price: 4.25, stock: 22, minStock: 8, emoji: '🧴' }
+        ],
+        inventoryLogs: [
+          { id: 'INV-001', date: yesterday, productId: 'PRD-001', productName: 'ភេសជ្ជៈ គោជល់ (Red Bull 250ml)', type: 'Stock In', qty: 120, branch: 'BR-01', note: 'Initial opening stock', user: 'admin' },
+          { id: 'INV-002', date: today, productId: 'PRD-005', productName: 'មីជាតិ រសជាតិសាច់មាន់ (Mee Chiet)', type: 'Stock Adjustment', qty: -2, branch: 'BR-01', note: 'Damaged packaging', user: 'admin' }
+        ],
+        customers: [
+          { id: 'CUS-000', name: 'អតិថិជនទូទៅ (Walk-in Customer)', phone: '-', address: 'Phnom Penh', totalPurchase: 0, points: 0, debt: 0 },
+          { id: 'CUS-001', name: 'អ្នកស្រី លី សុភា', phone: '012 345 678', address: 'ទួលគោក, ភ្នំពេញ', totalPurchase: 145.50, points: 145, debt: 0 },
+          { id: 'CUS-002', name: 'លោក កែវ ដារ៉ា', phone: '096 555 4321', address: 'បឹងកេងកង, ភ្នំពេញ', totalPurchase: 320.00, points: 320, debt: 15.00 }
+        ],
+        suppliers: [
+          { id: 'SUP-001', name: 'ក្រុមហ៊ុន ខ្មែរ ប៊ែវើរីជីស (Khmer Beverages)', phone: '023 999 111', address: 'ផ្លូវជាតិលេខ២, ភ្នំពេញ', balance: 0 },
+          { id: 'SUP-002', name: 'ឃ្លាំងចែកចាយ គ្រឿងទេស ភ្នំពេញ', phone: '011 222 333', address: 'ផ្សារអូរឫស្សី, ភ្នំពេញ', balance: 120.00 }
+        ],
+        purchases: [
+          {
+            id: 'PO-2026-001',
+            date: yesterday,
+            supplierId: 'SUP-001',
+            supplierName: 'ក្រុមហ៊ុន ខ្មែរ ប៊ែវើរីជីស (Khmer Beverages)',
+            items: [{ productId: 'PRD-003', name: 'ស្រាបៀរ កម្ពុជា (Cambodia Beer Can)', qty: 48, cost: 0.60 }],
+            total: 28.80,
+            status: 'Received'
+          }
+        ],
+        sales: [
+          {
+            id: 'INV-20261208-001',
+            date: today,
+            time: '09:15 AM',
+            branch: 'BR-01',
+            cashier: 'admin',
+            customerId: 'CUS-001',
+            customerName: 'អ្នកស្រី លី សុភា',
+            items: [
+              { productId: 'PRD-001', name: 'ភេសជ្ជៈ គោជល់ (Red Bull 250ml)', qty: 4, price: 0.75, cost: 0.55, discount: 0 },
+              { productId: 'PRD-004', name: 'អង្ករផ្កាម្លិះខ្មែរ (Jasmine Rice 5kg)', qty: 1, price: 6.00, cost: 4.50, discount: 0 }
+            ],
+            subtotal: 9.00,
+            discount: 0,
+            tax: 0,
+            total: 9.00,
+            costTotal: 6.70,
+            paymentMethod: 'KHQR / Bakong',
+            paymentStatus: 'Verified',
+            amountReceived: 9.00,
+            change: 0,
+            status: 'Completed'
+          },
+          {
+            id: 'INV-20261208-002',
+            date: today,
+            time: '11:40 AM',
+            branch: 'BR-01',
+            cashier: 'cashier1',
+            customerId: 'CUS-000',
+            customerName: 'អតិថិជនទូទៅ (Walk-in Customer)',
+            items: [
+              { productId: 'PRD-003', name: 'ស្រាបៀរ កម្ពុជា (Cambodia Beer Can)', qty: 6, price: 0.85, cost: 0.60, discount: 0 },
+              { productId: 'PRD-006', name: 'ប្រេងឆា សុខភាព (Cooking Oil 1L)', qty: 2, price: 2.40, cost: 1.80, discount: 0 }
+            ],
+            subtotal: 9.90,
+            discount: 0.40,
+            tax: 0,
+            total: 9.50,
+            costTotal: 7.20,
+            paymentMethod: 'Cash',
+            paymentStatus: 'Verified',
+            amountReceived: 10.00,
+            change: 0.50,
+            status: 'Completed'
+          }
+        ],
+        expenses: [
+          { id: 'EXP-001', date: today, category: 'ថ្លៃភ្លើង & ទឹក (Utilities)', amount: 45.00, description: 'វិក្កយបត្រអគ្គិសនី EDC ប្រចាំខែ' },
+          { id: 'EXP-002', date: yesterday, category: 'ប្រាក់ខែបុគ្គលិក (Salary)', amount: 250.00, description: 'ប្រាក់បៀវត្សរ៍បុគ្គលិកផ្នែកលក់' }
+        ],
+        shifts: [
+          {
+            id: 'SHF-001',
+            openedAt: `${today} 08:00 AM`,
+            openedBy: 'admin',
+            openingCash: 100.00,
+            cashIn: 0,
+            cashOut: 0,
+            status: 'Open',
+            closedAt: null,
+            actualCash: null,
+            difference: null
+          }
+        ]
+      };
+    }
+
+    /*************************************************************************
+     * 4. GLOBAL APPLICATION STATE
+     *************************************************************************/
+    const AppState = {
+      db: null,
+      currentUser: null,
+      currentRoute: 'dashboard',
+      cart: [],
+      cartDiscount: 0,
+      selectedCustomerId: 'CUS-000',
+      heldOrders: [],
+      posSearch: '',
+      posCategoryFilter: 'ALL',
+      salesChartInstance: null,
+      reportChartInstance: null
+    };
+
+    /*************************************************************************
+     * 5. CURRENCY & FORMATTING HELPERS
+     *************************************************************************/
+    function formatUSD(amount) {
+      return '$' + Number(amount || 0).toFixed(2);
+    }
+
+    function formatKHR(usdAmount) {
+      const rate = Number(AppState.db?.settings?.exchangeRate || 4100);
+      const khr = Math.round((Number(usdAmount || 0) * rate) / 100) * 100;
+      return khr.toLocaleString('en-US') + ' ៛';
+    }
+
+    function formatDual(usdAmount) {
+      return `${formatUSD(usdAmount)} <span class="text-xs text-slate-500 font-normal">(${formatKHR(usdAmount)})</span>`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        info: 'bg-slate-900 text-white border-slate-800'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all transform translate-y-0 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function logActivity(action) {
+      if (!AppState.db) return;
+      AppState.db.activityLogs.unshift({
+        id: 'LOG-' + Date.now(),
+        user: AppState.currentUser ? AppState.currentUser.username : 'system',
+        action,
+        time: new Date().toLocaleString()
+      });
+      if (AppState.db.activityLogs.length > 100) AppState.db.activityLogs.pop();
+      ApiAdapter.saveDB(AppState.db);
+    }
+
+    /*************************************************************************
+     * 6. AUTHENTICATION & ROLE-BASED ACCESS CONTROL
+     *************************************************************************/
+    function quickLogin(username, password) {
+      document.getElementById('login-username').value = username;
+      document.getElementById('login-password').value = password;
+      handleLoginSubmit(new Event('submit'));
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+
+      const user = AppState.db.users.find(u => u.username === username && u.password === password);
+      if (!user) {
+        showToast('ឈ្មោះគណនី ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ! / Invalid credentials', 'error');
+        return;
+      }
+      if (!user.active) {
+        showToast('គណនីនេះត្រូវបានបិទផ្អាក! / Account is disabled', 'error');
+        return;
+      }
+      if (user.expiryDate && new Date(user.expiryDate) < new Date()) {
+        showToast('សមាជិកភាពគណនីបានផុតកំណត់! / Membership expired', 'error');
+        return;
+      }
+
+      AppState.currentUser = user;
+      logActivity(`User logged in (${user.role})`);
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateHeaderUserUI();
+      renderSidebar();
+      navigateTo(user.role === 'Cashier' ? 'pos' : 'dashboard');
+      showToast(`សូមស្វាគមន៍ ${user.name}!`, 'success');
+    }
+
+    function logout() {
+      logActivity('User logged out');
+      AppState.currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function hasPermission(moduleKey) {
+      if (!AppState.currentUser) return false;
+      if (AppState.currentUser.role === 'Admin' || AppState.currentUser.permissions.includes('all')) return true;
+      return AppState.currentUser.permissions.includes(moduleKey);
+    }
+
+    function toggleLanguage() {
+      const current = AppState.db.settings.language;
+      AppState.db.settings.language = current === 'km' ? 'en' : 'km';
+      ApiAdapter.saveDB(AppState.db);
+      applyTranslations();
+      if (AppState.currentUser) {
+        renderSidebar();
+        navigateTo(AppState.currentRoute);
+      }
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      const langLabel = AppState.db?.settings?.language === 'km' ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ';
+      const hLabel = document.getElementById('header-lang-label');
+      const lLabel = document.getElementById('login-lang-label');
+      if (hLabel) hLabel.textContent = langLabel;
+      if (lLabel) lLabel.textContent = langLabel;
+    }
+
+    function updateHeaderUserUI() {
+      const u = AppState.currentUser;
+      if (!u) return;
+      document.getElementById('header-user-name').textContent = u.name;
+      document.getElementById('header-user-role').textContent = u.role;
+      document.getElementById('header-user-avatar').textContent = u.name.charAt(0).toUpperCase();
+      document.getElementById('header-rate').textContent = Number(AppState.db.settings.exchangeRate).toLocaleString();
+
+      // Branch visibility
+      const branchBox = document.getElementById('branch-selector-box');
+      if (AppState.db.settings.multiBranch) {
+        branchBox.classList.remove('hidden');
+        const sel = document.getElementById('active-branch-select');
+        sel.innerHTML = AppState.db.settings.branches.map(b =>
+          `<option value="${b.id}" ${b.id === AppState.db.settings.activeBranch ? 'selected' : ''}>${b.name}</option>`
+        ).join('');
+      } else {
+        branchBox.classList.add('hidden');
+      }
+
+      // Shift status pill
+      const openShift = AppState.db.shifts.find(s => s.status === 'Open');
+      const shiftBadge = document.getElementById('header-shift-badge');
+      if (openShift) {
+        shiftBadge.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition';
+        shiftBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> វេនលក់បើក (${formatUSD(openShift.openingCash)})`;
+      } else {
+        shiftBadge.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100 transition';
+        shiftBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> មិនទាន់បើកវេន (Closed)`;
+      }
+    }
+
+    function changeActiveBranch(branchId) {
+      AppState.db.settings.activeBranch = branchId;
+      ApiAdapter.saveDB(AppState.db);
+      showToast('បានប្តូរសាខាហាងរួចរាល់ / Branch switched', 'info');
+      navigateTo(AppState.currentRoute);
+    }
+
+    /*************************************************************************
+     * 7. SIDEBAR MENU NAVIGATION (Exact Requested Menu Structure)
+     *************************************************************************/
+    const MENU_ITEMS = [
+      { id: 'dashboard', icon: 'layout-dashboard', labelKey: 'dashboard' },
+      { id: 'pos', icon: 'shopping-cart', labelKey: 'pos', badge: 'LIVE' },
+      { id: 'products', icon: 'package', labelKey: 'products' },
+      { id: 'inventory', icon: 'warehouse', labelKey: 'inventory' },
+      { id: 'categories', icon: 'tags', labelKey: 'categories' },
+      { id: 'customers', icon: 'users', labelKey: 'customers' },
+      { id: 'suppliers', icon: 'truck', labelKey: 'suppliers' },
+      { id: 'purchases', icon: 'shopping-bag', labelKey: 'purchases' },
+      { id: 'sales-history', icon: 'receipt', labelKey: 'sales_history' },
+      { id: 'expenses', icon: 'wallet', labelKey: 'expenses' },
+      { id: 'reports', icon: 'bar-chart-3', labelKey: 'reports' },
+      { id: 'cash-drawer', icon: 'coins', labelKey: 'cash_drawer' },
+      { id: 'users', icon: 'shield-check', labelKey: 'users' },
+      { id: 'settings', icon: 'settings', labelKey: 'settings' }
+    ];
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = MENU_ITEMS.map(item => {
+        const permKey = item.id.replace('-', '_');
+        const allowed = hasPermission(permKey) || hasPermission(item.id);
+        if (!allowed) return '';
+
+        const active = AppState.currentRoute === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition ${
+              active
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            }">
+            <span class="flex items-center gap-3 truncate">
+              <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}"></i>
+              <span class="truncate">${t(item.labelKey)}</span>
+            </span>
+            ${item.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${active ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-400'}">${item.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(route) {
+      AppState.currentRoute = route;
+      toggleMobileSidebar(false);
+      renderSidebar();
+      updateHeaderUserUI();
+
+      const item = MENU_ITEMS.find(m => m.id === route);
+      document.getElementById('page-title').textContent = item ? t(item.labelKey) : 'KHMER POS V3.0';
+
+      const main = document.getElementById('main-content');
+      switch (route) {
+        case 'dashboard': renderDashboard(main); break;
+        case 'pos': renderPOS(main); break;
+        case 'products': renderProducts(main); break;
+        case 'inventory': renderInventory(main); break;
+        case 'categories': renderCategories(main); break;
+        case 'customers': renderCustomers(main); break;
+        case 'suppliers': renderSuppliers(main); break;
+        case 'purchases': renderPurchases(main); break;
+        case 'sales-history': renderSalesHistory(main); break;
+        case 'expenses': renderExpenses(main); break;
+        case 'reports': renderReports(main); break;
+        case 'cash-drawer': renderCashDrawer(main); break;
+        case 'users': renderUsers(main); break;
+        case 'settings': renderSettings(main); break;
+        default: renderDashboard(main);
+      }
+      lucide.createIcons();
+    }
+
+    /*************************************************************************
+     * MODULE 2: DASHBOARD
+     *************************************************************************/
+    function renderDashboard(container) {
+      const today = new Date().toISOString().split('T')[0];
+      const completedSales = AppState.db.sales.filter(s => s.status === 'Completed');
+      const todaysSalesList = completedSales.filter(s => s.date === today);
+
+      const todayRevenue = todaysSalesList.reduce((sum, s) => sum + s.total, 0);
+      const totalRevenue = completedSales.reduce((sum, s) => sum + s.total, 0);
+      const totalCost = completedSales.reduce((sum, s) => sum + (s.costTotal || 0), 0);
+      const totalExpenses = AppState.db.expenses.reduce((sum, e) => sum + e.amount, 0);
+      const totalProfit = totalRevenue - totalCost - totalExpenses;
+
+      const lowStockCount = AppState.db.products.filter(p => p.stock > 0 && p.stock <= p.minStock).length;
+      const outOfStockCount = AppState.db.products.filter(p => p.stock <= 0).length;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Quick Action Banner -->
+          <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-blue-600/15">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-lg">${AppState.db.settings.shopName}</span>
+              <h3 class="text-xl font-bold mt-2">សួស្តី ${AppState.currentUser.name}! ត្រៀមខ្លួនសម្រាប់ការលក់ថ្ងៃនេះហើយឬនៅ?</h3>
+              <p class="text-blue-100 text-xs mt-1">អត្រាប្តូរប្រាក់ថ្ងៃនេះ: $1.00 = ${Number(AppState.db.settings.exchangeRate).toLocaleString()} ៛</p>
+            </div>
+            <button onclick="navigateTo('pos')" class="bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs px-5 py-3 rounded-xl shadow-md flex items-center gap-2 shrink-0 transition">
+              <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+              <span>បើកផ្ទាំងលក់ (Open POS)</span>
+            </button>
+          </div>
+
+          <!-- KPI Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">${t('todays_sales')}</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="dollar-sign" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-2">${formatUSD(todayRevenue)}</div>
+              <div class="text-xs text-slate-500 mt-1">${formatKHR(todayRevenue)}</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">${t('total_orders')}</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-2">${completedSales.length} <span class="text-xs font-medium text-slate-400">វិក្កយបត្រ</span></div>
+              <div class="text-xs text-emerald-600 font-medium mt-1">ថ្ងៃនេះ: ${todaysSalesList.length} វិក្កយបត្រ</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">${t('total_revenue')}</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-2">${formatUSD(totalRevenue)}</div>
+              <div class="text-xs text-slate-500 mt-1">${formatKHR(totalRevenue)}</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">${t('total_profit')}</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold ${totalProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-2">${formatUSD(totalProfit)}</div>
+              <div class="text-xs text-slate-500 mt-1">ក្រោយដកថ្លៃដើម & ចំណាយ</div>
+            </div>
+          </div>
+
+          <!-- Secondary Stock KPI Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div onclick="navigateTo('products')" class="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-blue-400 transition flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="package" class="w-5 h-5"></i></div>
+                <div>
+                  <div class="text-xs text-slate-500 font-medium">${t('total_products')}</div>
+                  <div class="text-lg font-extrabold text-slate-900">${AppState.db.products.length} មុខ</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+
+            <div onclick="navigateTo('inventory')" class="cursor-pointer bg-amber-50/60 p-4 rounded-2xl border border-amber-200 hover:border-amber-400 transition flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+                <div>
+                  <div class="text-xs text-amber-800 font-medium">${t('low_stock')}</div>
+                  <div class="text-lg font-extrabold text-amber-900">${lowStockCount} មុខ</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-lg">ពិនិត្យស្តុក</span>
+            </div>
+
+            <div onclick="navigateTo('inventory')" class="cursor-pointer bg-rose-50/60 p-4 rounded-2xl border border-rose-200 hover:border-rose-400 transition flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center"><i data-lucide="x-octagon" class="w-5 h-5"></i></div>
+                <div>
+                  <div class="text-xs text-rose-800 font-medium">${t('out_of_stock')}</div>
+                  <div class="text-lg font-extrabold text-rose-900">${outOfStockCount} មុខ</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold bg-rose-200/80 text-rose-900 px-2 py-0.5 rounded-lg">បញ្ជាទិញ</span>
+            </div>
+          </div>
+
+          <!-- Chart & Recent Transactions -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-800 text-sm">${t('sales_chart')}</h4>
+                <span class="text-xs text-slate-400">7 ថ្ងៃចុងក្រោយ (USD)</span>
+              </div>
+              <div class="h-64">
+                <canvas id="dashboard-sales-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-800 text-sm">${t('recent_transactions')}</h4>
+                <button onclick="navigateTo('sales-history')" class="text-xs text-blue-600 font-semibold hover:underline">មើលទាំងអស់</button>
+              </div>
+              <div class="flex-1 space-y-3 overflow-y-auto max-h-64">
+                ${AppState.db.sales.slice(0, 6).map(sale => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">${sale.id}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${sale.paymentMethod} • ${sale.time}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-xs font-extrabold text-slate-900">${formatUSD(sale.total)}</div>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                        sale.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                      }">${sale.status}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render Sales Chart
+      setTimeout(() => {
+        const ctx = document.getElementById('dashboard-sales-chart');
+        if (!ctx) return;
+        if (AppState.salesChartInstance) AppState.salesChartInstance.destroy();
+        AppState.salesChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+            datasets: [{
+              label: 'Sales ($ USD)',
+              data: [145, 210, 185, 290, 240, 315, Math.max(todayRevenue, 18.5)],
+              backgroundColor: '#2563eb',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }, 50);
+    }
+
+    /*************************************************************************
+     * MODULE 3: POS / SALES TERMINAL (With Barcode, Hold/Resume, Dual Currency,
+     * & KHQR/ABA PayWay API Verification Safeguard)
+     *************************************************************************/
+    function renderPOS(container) {
+      const categories = AppState.db.categories;
+      const filteredProducts = AppState.db.products.filter(p => {
+        const matchesCat = AppState.posCategoryFilter === 'ALL' || p.categoryId === AppState.posCategoryFilter;
+        const q = AppState.posSearch.toLowerCase();
+        const matchesQuery = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      const totals = calculateCartTotals();
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+          <!-- LEFT: PRODUCT CATALOG & BARCODE SCANNER -->
+          <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <!-- Search & Barcode Bar -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input type="text" id="pos-search-input" value="${AppState.posSearch}"
+                  oninput="handlePosSearch(this.value)"
+                  onkeydown="handleBarcodeEnter(event)"
+                  placeholder="${t('search_pos')}"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
+              </div>
+              <button onclick="simulateBarcodeScan()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shrink-0 transition">
+                <i data-lucide="scan-barcode" class="w-4 h-4 text-blue-400"></i>
+                <span>ស្កេន Barcode</span>
+              </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              <button onclick="setPosCategory('ALL')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                AppState.posCategoryFilter === 'ALL' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              }">ទាំងអស់ (${AppState.db.products.length})</button>
+              ${categories.map(c => `
+                <button onclick="setPosCategory('${c.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                  AppState.posCategoryFilter === c.id ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }">${c.name}</button>
+              `).join('')}
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto max-h-[65vh] pr-1">
+              ${filteredProducts.map(p => {
+                const out = p.stock <= 0;
+                const low = p.stock > 0 && p.stock <= p.minStock;
+                return `
+                  <div onclick="${out ? '' : `addToCart('${p.id}')`}"
+                    class="bg-white rounded-2xl border ${out ? 'border-slate-200 opacity-60 cursor-not-allowed' : 'border-slate-200/90 hover:border-blue-500 hover:shadow-md cursor-pointer active:scale-[0.98]'} p-3.5 flex flex-col justify-between transition select-none">
+                    <div>
+                      <div class="flex items-start justify-between gap-1 mb-2">
+                        <span class="text-3xl">${p.emoji || '📦'}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          out ? 'bg-rose-100 text-rose-700' : low ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+                        }">
+                          ${out ? 'អស់ស្តុក' : `ស្តុក: ${p.stock}`}
+                        </span>
+                      </div>
+                      <h5 class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug">${p.name}</h5>
+                      <p class="text-[10px] text-slate-400 font-mono mt-1">${p.sku}</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-baseline justify-between">
+                      <span class="text-sm font-extrabold text-blue-600">${formatUSD(p.price)}</span>
+                      <span class="text-[11px] font-semibold text-slate-500">${formatKHR(p.price)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- RIGHT: CART & CHECKOUT PANEL -->
+          <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden">
+            <div>
+              <!-- Cart Header & Hold/Resume Bar -->
+              <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-400"></i>
+                  <span class="text-sm font-bold">${t('cart')} (${AppState.cart.reduce((s, i) => s + i.qty, 0)})</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${AppState.heldOrders.length > 0 ? `
+                    <button onclick="openHeldOrdersModal()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold flex items-center gap-1">
+                      <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                      <span>${t('resume_order')} (${AppState.heldOrders.length})</span>
+                    </button>
+                  ` : ''}
+                  <button onclick="holdCurrentOrder()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold">
+                    ${t('hold_order')}
+                  </button>
+                  <button onclick="clearCart()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-semibold">
+                    ${t('cancel_order')}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Customer Selector -->
+              <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                <select onchange="AppState.selectedCustomerId = this.value" class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none">
+                  ${AppState.db.customers.map(c => `
+                    <option value="${c.id}" ${c.id === AppState.selectedCustomerId ? 'selected' : ''}>${c.name} (${c.phone})</option>
+                  `).join('')}
+                </select>
+                <button onclick="openAddCustomerModal(true)" class="p-1.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700" title="Add Customer">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Cart Items List -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-[220px] max-h-[38vh]">
+              ${AppState.cart.length === 0 ? `
+                <div class="h-full flex flex-col items-center justify-center text-center py-10 text-slate-400">
+                  <i data-lucide="shopping-cart" class="w-10 h-10 mb-2 opacity-40"></i>
+                  <p class="text-xs font-medium">មិនទាន់មានទំនិញក្នុងកន្ត្រកនៅឡើយទេ</p>
+                  <p class="text-[11px] mt-0.5">សូមចុចលើមុខទំនិញ ឬស្កេន Barcode</p>
+                </div>
+              ` : AppState.cart.map((item, idx) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-slate-800 truncate">${item.name}</div>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-[11px] font-semibold text-blue-600">${formatUSD(item.price)}</span>
+                      <span class="text-[10px] text-slate-400">• បញ្ចុះតម្លៃ ($):</span>
+                      <input type="number" step="0.05" min="0" value="${item.discount}"
+                        onchange="updateCartItemDiscount(${idx}, this.value)"
+                        class="w-14 px-1.5 py-0.5 text-[11px] bg-white border border-slate-200 rounded text-right font-mono" />
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center font-bold text-slate-700">-</button>
+                    <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+                    <button onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center font-bold text-slate-700">+</button>
+                    <button onclick="removeCartItem(${idx})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg ml-1">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Totals & Checkout Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
+              <div class="flex justify-between text-xs text-slate-600">
+                <span>${t('subtotal')}</span>
+                <span class="font-bold text-slate-800">${formatUSD(totals.subtotal)}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-600">
+                <span>${t('discount')} (Bill $)</span>
+                <input type="number" step="0.1" min="0" value="${AppState.cartDiscount}"
+                  onchange="AppState.cartDiscount = Math.max(0, parseFloat(this.value) || 0); navigateTo('pos')"
+                  class="w-20 px-2 py-1 bg-white border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
+              </div>
+              ${AppState.db.settings.enableTax ? `
+                <div class="flex justify-between text-xs text-slate-600">
+                  <span>${t('tax')} (${AppState.db.settings.taxRate}%)</span>
+                  <span class="font-bold text-slate-800">${formatUSD(totals.tax)}</span>
+                </div>
+              ` : ''}
+              <div class="pt-2 border-t border-slate-200 flex items-baseline justify-between">
+                <span class="text-sm font-extrabold text-slate-900">${t('grand_total')}</span>
+                <div class="text-right">
+                  <div class="text-xl font-extrabold text-blue-600">${formatUSD(totals.total)}</div>
+                  <div class="text-xs font-bold text-slate-600">${formatKHR(totals.total)}</div>
+                </div>
+              </div>
+
+              <button onclick="openCheckoutModal()" ${AppState.cart.length === 0 ? 'disabled' : ''}
+                class="w-full py-3.5 rounded-xl font-bold text-sm text-white shadow-lg transition flex items-center justify-center gap-2 ${
+                  AppState.cart.length === 0
+                    ? 'bg-slate-300 cursor-not-allowed shadow-none'
+                    : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25'
+                }">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>${t('checkout')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePosSearch(val) {
+      AppState.posSearch = val;
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+      const input = document.getElementById('pos-search-input');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function handleBarcodeEnter(e) {
+      if (e.key === 'Enter') {
+        const code = e.target.value.trim();
+        const found = AppState.db.products.find(p => p.sku === code || p.name.toLowerCase() === code.toLowerCase());
+        if (found) {
+          addToCart(found.id);
+          AppState.posSearch = '';
+          renderPOS(document.getElementById('main-content'));
+          lucide.createIcons();
+        } else {
+          showToast(`រកមិនឃើញទំនិញ Barcode: ${code}`, 'warning');
+        }
+      }
+    }
+
+    function simulateBarcodeScan() {
+      const available = AppState.db.products.filter(p => p.stock > 0);
+      if (available.length === 0) return;
+      const randomProd = available[Math.floor(Math.random() * available.length)];
+      addToCart(randomProd.id);
+      showToast(`បានស្កេន: ${randomProd.name} (${randomProd.sku})`, 'info');
+    }
+
+    function setPosCategory(catId) {
+      AppState.posCategoryFilter = catId;
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function addToCart(productId) {
+      const product = AppState.db.products.find(p => p.id === productId);
+      if (!product || product.stock <= 0) {
+        showToast('ទំនិញនេះអស់ស្តុកហើយ!', 'error');
+        return;
+      }
+      const existing = AppState.cart.find(c => c.productId === productId);
+      if (existing) {
+        if (existing.qty + 1 > product.stock) {
+          showToast(`ស្តុកមានត្រឹមតែ ${product.stock} ប៉ុណ្ណោះ!`, 'warning');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        AppState.cart.push({
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          cost: product.cost,
+          qty: 1,
+          discount: 0
+        });
+      }
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function updateCartQty(idx, delta) {
+      const item = AppState.cart[idx];
+      const product = AppState.db.products.find(p => p.id === item.productId);
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        AppState.cart.splice(idx, 1);
+      } else if (product && nextQty > product.stock) {
+        showToast(`ស្តុកមានត្រឹមតែ ${product.stock} ប៉ុណ្ណោះ!`, 'warning');
+        return;
+      } else {
+        item.qty = nextQty;
+      }
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function updateCartItemDiscount(idx, val) {
+      AppState.cart[idx].discount = Math.max(0, parseFloat(val) || 0);
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function removeCartItem(idx) {
+      AppState.cart.splice(idx, 1);
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function clearCart() {
+      AppState.cart = [];
+      AppState.cartDiscount = 0;
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function holdCurrentOrder() {
+      if (AppState.cart.length === 0) {
+        showToast('កន្ត្រកទំនិញទទេ!', 'warning');
+        return;
+      }
+      AppState.heldOrders.push({
+        id: 'HOLD-' + (AppState.heldOrders.length + 1),
+        time: new Date().toLocaleTimeString(),
+        customerId: AppState.selectedCustomerId,
+        cart: JSON.parse(JSON.stringify(AppState.cart)),
+        discount: AppState.cartDiscount
+      });
+      clearCart();
+      showToast('បានផ្អាកវិក្កយបត្រទុកបណ្តោះអាសន្ន!', 'info');
+    }
+
+    function openHeldOrdersModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">វិក្កយបត្រដែលបានផ្អាកទុក (Held Orders)</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="p-5 space-y-3">
+          ${AppState.heldOrders.map((h, i) => `
+            <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-slate-900">${h.id} • ${h.time}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${h.cart.length} មុខទំនិញ</div>
+              </div>
+              <button onclick="resumeHeldOrder(${i})" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700">
+                បន្តការលក់ (Resume)
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function resumeHeldOrder(index) {
+      const held = AppState.heldOrders.splice(index, 1)[0];
+      AppState.cart = held.cart;
+      AppState.cartDiscount = held.discount;
+      AppState.selectedCustomerId = held.customerId;
+      closeModal();
+      renderPOS(document.getElementById('main-content'));
+      lucide.createIcons();
+    }
+
+    function calculateCartTotals() {
+      const subtotal = AppState.cart.reduce((sum, item) => {
+        const lineTotal = Math.max(0, (item.price * item.qty) - (item.discount || 0));
+        return sum + lineTotal;
+      }, 0);
+      const afterDiscount = Math.max(0, subtotal - AppState.cartDiscount);
+      const tax = AppState.db.settings.enableTax ? (afterDiscount * (AppState.db.settings.taxRate / 100)) : 0;
+      const total = afterDiscount + tax;
+      const costTotal = AppState.cart.reduce((sum, item) => sum + (item.cost * item.qty), 0);
+      return { subtotal, tax, total, costTotal };
+    }
+
+    /*************************************************************************
+     * MODULE 10: PAYMENT MANAGEMENT & KHQR/ABA PAYWAY VERIFICATION SAFEGUARD
+     *************************************************************************/
+    let selectedPaymentMethod = 'Cash';
+    let digitalPaymentVerified = false;
+
+    function openCheckoutModal() {
+      const totals = calculateCartTotals();
+      selectedPaymentMethod = 'Cash';
+      digitalPaymentVerified = false;
+
+      openModal(`
+        <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base">ការទូទាត់ប្រាក់ / Payment Checkout</h3>
+            <p class="text-xs text-slate-400 mt-0.5">សូមជ្រើសរើសវិធីបង់ប្រាក់ និងផ្ទៀងផ្ទាត់ទឹកប្រាក់</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Total Banner -->
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-900 uppercase">ទឹកប្រាក់សរុបត្រូវបង់:</span>
+            <div class="text-right">
+              <div class="text-2xl font-extrabold text-blue-700">${formatUSD(totals.total)}</div>
+              <div class="text-xs font-bold text-blue-600">${formatKHR(totals.total)}</div>
+            </div>
+          </div>
+
+          <!-- Payment Methods Grid -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">វិធីបង់ប្រាក់ (Payment Method):</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="payment-methods-grid">
+              ${['Cash', 'KHQR / Bakong', 'ABA PayWay', 'Bank Transfer', 'Card Payment', 'Split Payment'].map(method => `
+                <button type="button" onclick="selectPaymentMethod('${method}')"
+                  data-method="${method}"
+                  class="pay-method-btn p-2.5 rounded-xl border text-xs font-bold text-left transition flex items-center gap-2 ${
+                    method === 'Cash' ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                  }">
+                  <i data-lucide="${
+                    method === 'Cash' ? 'banknote' :
+                    method.includes('KHQR') ? 'qr-code' :
+                    method.includes('ABA') ? 'smartphone' :
+                    method === 'Split Payment' ? 'split' : 'credit-card'
+                  }" class="w-4 h-4 shrink-0"></i>
+                  <span class="truncate">${method}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Dynamic Payment Body -->
+          <div id="payment-dynamic-body" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <!-- Populated by selectPaymentMethod -->
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">បោះបង់</button>
+            <button id="confirm-sale-btn" onclick="completeSale()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 flex items-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>បញ្ជាក់ការលក់ & បោះពុម្ពវិក្កយបត្រ</span>
+            </button>
+          </div>
+        </div>
+      `);
+
+      selectPaymentMethod('Cash');
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      digitalPaymentVerified = false;
+      const totals = calculateCartTotals();
+
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        if (btn.getAttribute('data-method') === method) {
+          btn.className = 'pay-method-btn p-2.5 rounded-xl border text-xs font-bold text-left transition flex items-center gap-2 border-blue-600 bg-blue-50 text-blue-700';
+        } else {
+          btn.className = 'pay-method-btn p-2.5 rounded-xl border text-xs font-bold text-left transition flex items-center gap-2 border-slate-200 hover:bg-slate-50 text-slate-700';
+        }
+      });
+
+      const body = document.getElementById('payment-dynamic-body');
+      const confirmBtn = document.getElementById('confirm-sale-btn');
+
+      if (method === 'Cash') {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ប្រាក់ទទួលពីអតិថិជន (USD $)</label>
+              <input type="number" step="0.01" id="cash-received-usd" value="${totals.total.toFixed(2)}" oninput="recalcCashChange()"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-extrabold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ឬ ប្រាក់ទទួលបន្ថែម (KHR ៛)</label>
+              <input type="number" step="100" id="cash-received-khr" value="0" oninput="recalcCashChange()"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-extrabold text-slate-900" />
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">ប្រាក់អាប់ជូនអតិថិជន (Change):</span>
+            <div class="text-right" id="cash-change-display">
+              <div class="text-base font-extrabold text-emerald-600">$0.00</div>
+              <div class="text-[11px] text-slate-500">0 ៛</div>
+            </div>
+          </div>
+        `;
+      } else if (method === 'KHQR / Bakong' || method === 'ABA PayWay') {
+        // STRICT API VERIFICATION SAFEGUARD (Never auto-marked as paid without verification)
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        const merchantId = method === 'KHQR / Bakong' ? AppState.db.settings.merchantBakongId : AppState.db.settings.merchantPayWayId;
+
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-32 h-32 rounded-2xl bg-white border-2 border-dashed border-rose-400 flex flex-col items-center justify-center p-2 text-center shrink-0">
+              <i data-lucide="qr-code" class="w-16 h-16 text-slate-800"></i>
+              <span class="text-[10px] font-bold text-rose-600 mt-1">${method}</span>
+            </div>
+            <div class="flex-1 space-y-2 text-xs">
+              <div class="font-bold text-slate-900">Merchant ID: <span class="font-mono text-blue-700">${merchantId}</span></div>
+              <div id="api-verification-banner" class="p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-semibold flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span>ស្ថានភាព៖ រង់ចាំការផ្ទៀងផ្ទាត់ API (Pending API Verification) — មិនទាន់ទទួលប្រាក់នៅឡើយទេ</span>
+              </div>
+              <p class="text-[11px] text-slate-500">ចំណាំសុវត្ថិភាព៖ ប្រព័ន្ធតម្រូវឱ្យមានការបញ្ជាក់ Callback ពីធនាគារ ឬការផ្ទៀងផ្ទាត់ដោយអ្នកគិតលុយមុននឹងចេញវិក្កយបត្រ។</p>
+              <button type="button" onclick="verifyDigitalPaymentCallback()" id="verify-api-btn"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>ផ្ទៀងផ្ទាត់ប្រតិបត្តិការរួចរាល់ (Verify Bank Callback)</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (method === 'Split Payment') {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">សាច់ប្រាក់ (Cash USD)</label>
+              <input type="number" step="0.01" id="split-cash" value="${(totals.total / 2).toFixed(2)}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ធនាគារ / QR (Bank USD)</label>
+              <input type="number" step="0.01" id="split-bank" value="${(totals.total / 2).toFixed(2)}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold" />
+            </div>
+          </div>
+        `;
+      } else {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        body.innerHTML = `
+          <div class="text-xs text-slate-700 font-medium">
+            សូមពិនិត្យមើលវិក្កយបត្រម៉ាស៊ីនឆូតកាត ឬការផ្ទេរប្រាក់តាមធនាគារចំនួន <strong>${formatUSD(totals.total)}</strong> មុននឹងចុចបញ្ជាក់។
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function verifyDigitalPaymentCallback() {
+      digitalPaymentVerified = true;
+      const banner = document.getElementById('api-verification-banner');
+      const btn = document.getElementById('verify-api-btn');
+      const confirmBtn = document.getElementById('confirm-sale-btn');
+
+      if (banner) {
+        banner.className = 'p-2.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold flex items-center gap-2';
+        banner.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>បានផ្ទៀងផ្ទាត់ការទូទាត់ជោគជ័យ (Verified via ${selectedPaymentMethod})</span>`;
+      }
+      if (btn) btn.classList.add('hidden');
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      lucide.createIcons();
+      showToast('ការផ្ទៀងផ្ទាត់ប្រតិបត្តិការធនាគារជោគជ័យ!', 'success');
+    }
+
+    function recalcCashChange() {
+      const totals = calculateCartTotals();
+      const rate = Number(AppState.db.settings.exchangeRate || 4100);
+      const usdIn = parseFloat(document.getElementById('cash-received-usd')?.value) || 0;
+      const khrIn = parseFloat(document.getElementById('cash-received-khr')?.value) || 0;
+      const totalReceivedUSD = usdIn + (khrIn / rate);
+      const changeUSD = Math.max(0, totalReceivedUSD - totals.total);
+
+      const display = document.getElementById('cash-change-display');
+      if (display) {
+        display.innerHTML = `
+          <div class="text-base font-extrabold ${totalReceivedUSD >= totals.total ? 'text-emerald-600' : 'text-rose-600'}">${formatUSD(changeUSD)}</div>
+          <div class="text-[11px] text-slate-500">${formatKHR(changeUSD)}</div>
+        `;
+      }
+    }
+
+    function completeSale() {
+      if ((selectedPaymentMethod === 'KHQR / Bakong' || selectedPaymentMethod === 'ABA PayWay') && !digitalPaymentVerified) {
+        showToast('សូមផ្ទៀងផ្ទាត់ការទូទាត់ API ជាមុនសិន!', 'error');
+        return;
+      }
+
+      const totals = calculateCartTotals();
+      const rate = Number(AppState.db.settings.exchangeRate || 4100);
+      let amountReceived = totals.total;
+      let change = 0;
+
+      if (selectedPaymentMethod === 'Cash') {
+        const usdIn = parseFloat(document.getElementById('cash-received-usd')?.value) || 0;
+        const khrIn = parseFloat(document.getElementById('cash-received-khr')?.value) || 0;
+        amountReceived = usdIn + (khrIn / rate);
+        if (amountReceived + 0.001 < totals.total) {
+          showToast('ប្រាក់ទទួលពីអតិថិជនមិនគ្រប់គ្រាន់ទេ!', 'error');
+          return;
+        }
+        change = Math.max(0, amountReceived - totals.total);
+      }
+
+      const customer = AppState.db.customers.find(c => c.id === AppState.selectedCustomerId) || AppState.db.customers[0];
+      const invoiceId = 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(AppState.db.sales.length + 1).padStart(3, '0');
+
+      const newSale = {
+        id: invoiceId,
+        date: new Date().toISOString().split('T')[0],
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        branch: AppState.db.settings.activeBranch,
+        cashier: AppState.currentUser.username,
+        customerId: customer.id,
+        customerName: customer.name,
+        items: JSON.parse(JSON.stringify(AppState.cart)),
+        subtotal: totals.subtotal,
+        discount: AppState.cartDiscount,
+        tax: totals.tax,
+        total: totals.total,
+        costTotal: totals.costTotal,
+        paymentMethod: selectedPaymentMethod,
+        paymentStatus: 'Verified',
+        amountReceived,
+        change,
+        status: 'Completed'
+      };
+
+      // Deduct stock & record inventory log
+      newSale.items.forEach(item => {
+        const prod = AppState.db.products.find(p => p.id === item.productId);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+          AppState.db.inventoryLogs.unshift({
+            id: 'INV-' + Date.now() + Math.random().toString(36).slice(2, 5),
+            date: newSale.date,
+            productId: prod.id,
+            productName: prod.name,
+            type: 'Stock Out (Sale)',
+            qty: -item.qty,
+            branch: newSale.branch,
+            note: `Sale ${invoiceId}`,
+            user: AppState.currentUser.username
+          });
+        }
+      });
+
+      // Update customer loyalty & total purchase
+      if (customer.id !== 'CUS-000') {
+        customer.totalPurchase += totals.total;
+        customer.points += Math.floor(totals.total);
+      }
+
+      AppState.db.sales.unshift(newSale);
+      ApiAdapter.saveDB(AppState.db);
+      logActivity(`Completed sale ${invoiceId} (${formatUSD(totals.total)})`);
+
+      closeModal();
+      clearCart();
+      showToast(`ការលក់ជោគជ័យ! វិក្កយបត្រ ${invoiceId}`, 'success');
+      openReceiptModal(newSale);
+    }
+
+    /*************************************************************************
+     * MODULE 15: PRINTABLE RECEIPT (58mm / 80mm / A4)
+     *************************************************************************/
+    function openReceiptModal(sale) {
+      const s = AppState.db.settings;
+      const area = document.getElementById('receipt-print-area');
+      const sizeSel = document.getElementById('receipt-size-selector');
+      sizeSel.value = s.receiptSize || '80mm';
+      updateReceiptPrintWidth(sizeSel.value);
+
+      area.innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-3 mb-3">
+          <div class="text-sm font-extrabold">${s.shopName}</div>
+          <div class="text-[11px] mt-0.5">${s.shopAddress}</div>
+          <div class="text-[11px]">Tel: ${s.shopPhone}</div>
+          <div class="text-[10px] mt-1 italic">${s.receiptHeader}</div>
+        </div>
+
+        <div class="text-[11px] space-y-0.5 border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="flex justify-between"><span>វិក្កយបត្រ / Inv:</span><strong>${sale.id}</strong></div>
+          <div class="flex justify-between"><span>កាលបរិច្ឆេទ / Date:</span><span>${sale.date} ${sale.time}</span></div>
+          <div class="flex justify-between"><span>អ្នកគិតលុយ / Cashier:</span><span>${sale.cashier}</span></div>
+          <div class="flex justify-between"><span>អតិថិជន / Cust:</span><span>${sale.customerName}</span></div>
+        </div>
+
+        <table class="w-full text-[11px] border-b border-dashed border-slate-400 pb-2 mb-2">
+          <thead>
+            <tr class="border-b border-slate-300 text-left">
+              <th class="py-1">ទំនិញ</th>
+              <th class="py-1 text-center">ចំនួន</th>
+              <th class="py-1 text-right">តម្លៃ</th>
+              <th class="py-1 text-right">សរុប</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sale.items.map(item => `
+              <tr>
+                <td class="py-1 pr-1">${item.name}</td>
+                <td class="py-1 text-center">${item.qty}</td>
+                <td class="py-1 text-right">${formatUSD(item.price)}</td>
+                <td class="py-1 text-right">${formatUSD((item.price * item.qty) - (item.discount || 0))}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="text-[11px] space-y-1 border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="flex justify-between"><span>សរុបរង (Subtotal):</span><span>${formatUSD(sale.subtotal)}</span></div>
+          ${sale.discount > 0 ? `<div class="flex justify-between"><span>បញ្ចុះតម្លៃ (Discount):</span><span>-${formatUSD(sale.discount)}</span></div>` : ''}
+          ${sale.tax > 0 ? `<div class="flex justify-between"><span>ពន្ធ (VAT):</span><span>${formatUSD(sale.tax)}</span></div>` : ''}
+          <div class="flex justify-between text-xs font-extrabold pt-1">
+            <span>សរុប (USD):</span><span>${formatUSD(sale.total)}</span>
+          </div>
+          <div class="flex justify-between text-xs font-extrabold">
+            <span>សរុប (KHR):</span><span>${formatKHR(sale.total)}</span>
+          </div>
+        </div>
+
+        <div class="text-[11px] space-y-0.5 border-b border-dashed border-slate-400 pb-2 mb-3">
+          <div class="flex justify-between"><span>បង់តាម (Method):</span><span>${sale.paymentMethod}</span></div>
+          <div class="flex justify-between"><span>ប្រាក់ទទួល (Paid):</span><span>${formatUSD(sale.amountReceived)}</span></div>
+          <div class="flex justify-between"><span>ប្រាក់អាប់ (Change):</span><span>${formatUSD(sale.change)} (${formatKHR(sale.change)})</span></div>
+        </div>
+
+        <div class="text-center text-[10px]">
+          <p>${s.receiptFooter}</p>
+          <p class="mt-1 text-slate-400">Powered by KHMER POS V3.0</p>
+        </div>
+      `;
+
+      document.getElementById('receipt-modal').classList.remove('hidden');
+      document.getElementById('receipt-modal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function updateReceiptPrintWidth(size) {
+      const area = document.getElementById('receipt-print-area');
+      if (size === '58mm') area.style.width = '230px';
+      else if (size === '80mm') area.style.width = '320px';
+      else area.style.width = '100%';
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+      document.getElementById('receipt-modal').classList.remove('flex');
+    }
+
+    /*************************************************************************
+     * MODULE 4: PRODUCT MANAGEMENT (CRUD + CSV Export/Import)
+     *************************************************************************/
+    function renderProducts(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">បញ្ជីមុខទំនិញទាំងអស់ (${AppState.db.products.length})</h3>
+              <p class="text-xs text-slate-500">គ្រប់គ្រងឈ្មោះទំនិញ SKU/Barcode តម្លៃដើម តម្លៃលក់ និងនាំចេញ/នាំចូល CSV</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportProductsCSV()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Import CSV</span>
+                <input type="file" accept=".csv" onchange="importProductsCSV(event)" class="hidden" />
+              </label>
+              <button onclick="openProductFormModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>បន្ថែមទំនិញថ្មី</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-3 px-4">ទំនិញ (Product)</th>
+                    <th class="py-3 px-4">SKU / Barcode</th>
+                    <th class="py-3 px-4">ប្រភេទ</th>
+                    <th class="py-3 px-4 text-right">តម្លៃដើម</th>
+                    <th class="py-3 px-4 text-right">តម្លៃលក់</th>
+                    <th class="py-3 px-4 text-center">ស្តុក</th>
+                    <th class="py-3 px-4 text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${AppState.db.products.map(p => {
+                    const cat = AppState.db.categories.find(c => c.id === p.categoryId);
+                    return `
+                      <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2.5">
+                          <span class="text-xl">${p.emoji || '📦'}</span>
+                          <span>${p.name}</span>
+                        </td>
+                        <td class="py-3 px-4 font-mono text-slate-500">${p.sku}</td>
+                        <td class="py-3 px-4 text-slate-600">${cat ? cat.name : '-'}</td>
+                        <td class="py-3 px-4 text-right text-slate-600">${formatUSD(p.cost)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-blue-600">${formatUSD(p.price)}</td>
+                        <td class="py-3 px-4 text-center">
+                          <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${
+                            p.stock <= 0 ? 'bg-rose-100 text-rose-700' : p.stock <= p.minStock ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+                          }">${p.stock}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1">
+                          <button onclick="openProductFormModal('${p.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openProductFormModal(productId = null) {
+      const p = productId ? AppState.db.products.find(x => x.id === productId) : null;
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">${p ? 'កែប្រែមុខទំនិញ' : 'បន្ថែមមុខទំនិញថ្មី'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveProductForm(event, '${productId || ''}')" class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">ឈ្មោះទំនិញ (Product Name) *</label>
+              <input type="text" id="prod-name" value="${p ? p.name : ''}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">រូបតំណាង (Emoji)</label>
+              <input type="text" id="prod-emoji" value="${p ? p.emoji : '📦'}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-center text-base" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">SKU / Barcode *</label>
+              <input type="text" id="prod-sku" value="${p ? p.sku : '884' + Math.floor(100000000 + Math.random() * 900000000)}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ប្រភេទទំនិញ (Category)</label>
+              <select id="prod-cat" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                ${AppState.db.categories.map(c => `<option value="${c.id}" ${p && p.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">តម្លៃដើម ($)</label>
+              <input type="number" step="0.01" id="prod-cost" value="${p ? p.cost : '0.50'}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">តម្លៃលក់ ($)</label>
+              <input type="number" step="0.01" id="prod-price" value="${p ? p.price : '1.00'}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ចំនួនស្តុក</label>
+              <input type="number" id="prod-stock" value="${p ? p.stock : '50'}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ស្តុកអប្បបរមា</label>
+              <input type="number" id="prod-min" value="${p ? p.minStock : '10'}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">រក្សាទុកទំនិញ</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveProductForm(e, productId) {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('prod-name').value.trim(),
+        emoji: document.getElementById('prod-emoji').value.trim() || '📦',
+        sku: document.getElementById('prod-sku').value.trim(),
+        categoryId: document.getElementById('prod-cat').value,
+        cost: parseFloat(document.getElementById('prod-cost').value) || 0,
+        price: parseFloat(document.getElementById('prod-price').value) || 0,
+        stock: parseInt(document.getElementById('prod-stock').value) || 0,
+        minStock: parseInt(document.getElementById('prod-min').value) || 5
+      };
+
+      if (productId) {
+        const idx = AppState.db.products.findIndex(x => x.id === productId);
+        if (idx !== -1) AppState.db.products[idx] = { ...AppState.db.products[idx], ...data };
+        logActivity(`Updated product ${data.name}`);
+      } else {
+        AppState.db.products.unshift({ id: 'PRD-' + Date.now(), ...data });
+        logActivity(`Added product ${data.name}`);
+      }
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('products');
+      showToast('បានរក្សាទុកទំនិញជោគជ័យ!', 'success');
+    }
+
+    function deleteProduct(id) {
+      AppState.db.products = AppState.db.products.filter(p => p.id !== id);
+      ApiAdapter.saveDB(AppState.db);
+      navigateTo('products');
+      showToast('បានលុបទំនិញចេញពីប្រព័ន្ធ!', 'info');
+    }
+
+    function exportProductsCSV() {
+      const headers = ['ID,Name,SKU,Cost,Price,Stock,MinStock'];
+      const rows = AppState.db.products.map(p => `"${p.id}","${p.name}","${p.sku}",${p.cost},${p.price},${p.stock},${p.minStock}`);
+      downloadFile('khmer-pos-products.csv', headers.concat(rows).join('\n'), 'text/csv');
+    }
+
+    function importProductsCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split('\n').slice(1);
+        let imported = 0;
+        lines.forEach(line => {
+          const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 6 && cols[1]) {
+            AppState.db.products.push({
+              id: 'PRD-' + Date.now() + imported,
+              name: cols[1],
+              sku: cols[2] || 'SKU-' + Date.now(),
+              categoryId: AppState.db.categories[0]?.id || 'CAT-01',
+              cost: parseFloat(cols[3]) || 0,
+              price: parseFloat(cols[4]) || 0,
+              stock: parseInt(cols[5]) || 0,
+              minStock: parseInt(cols[6]) || 10,
+              emoji: '📦'
+            });
+            imported++;
+          }
+        });
+        ApiAdapter.saveDB(AppState.db);
+        navigateTo('products');
+        showToast(`បាននាំចូលទំនិញចំនួន ${imported} មុខជោគជ័យ!`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    /*************************************************************************
+     * MODULE 5: INVENTORY MANAGEMENT (Stock In/Out/Adjust/Transfer/Stocktaking)
+     *************************************************************************/
+    function renderInventory(container) {
+      const totalStockValue = AppState.db.products.reduce((sum, p) => sum + (p.cost * p.stock), 0);
+      const retailStockValue = AppState.db.products.reduce((sum, p) => sum + (p.price * p.stock), 0);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">តម្លៃស្តុកសរុបតាមថ្លៃដើម (Cost Value)</div>
+              <div class="text-xl font-extrabold text-slate-900 mt-1">${formatUSD(totalStockValue)}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">តម្លៃស្តុកប៉ាន់ស្មានតាមថ្លៃលក់ (Retail Value)</div>
+              <div class="text-xl font-extrabold text-blue-600 mt-1">${formatUSD(retailStockValue)}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-center">
+              <button onclick="openStockActionModal()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
+                <span>បញ្ចូល / ដក / កែសម្រួល / ផ្ទេរស្តុក</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="px-5 py-3.5 border-b border-slate-200 font-bold text-sm text-slate-800">ប្រវត្តិចលនាស្តុក (Stock History & Stocktaking)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                    <th class="py-3 px-4">កាលបរិច្ឆេទ</th>
+                    <th class="py-3 px-4">មុខទំនិញ</th>
+                    <th class="py-3 px-4">ប្រភេទចលនា</th>
+                    <th class="py-3 px-4 text-center">ចំនួន</th>
+                    <th class="py-3 px-4">សាខា</th>
+                    <th class="py-3 px-4">កំណត់ចំណាំ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${AppState.db.inventoryLogs.map(log => `
+                    <tr>
+                      <td class="py-3 px-4 text-slate-500">${log.date}</td>
+                      <td class="py-3 px-4 font-bold text-slate-800">${log.productName}</td>
+                      <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${log.type}</span></td>
+                      <td class="py-3 px-4 text-center font-extrabold ${log.qty >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${log.qty > 0 ? '+' + log.qty : log.qty}</td>
+                      <td class="py-3 px-4 text-slate-600">${log.branch}</td>
+                      <td class="py-3 px-4 text-slate-500">${log.note || '-'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openStockActionModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">ប្រតិបត្តិការគ្រប់គ្រងស្តុក (Stock Operation)</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="submitStockAction(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ជ្រើសរើសមុខទំនិញ</label>
+            <select id="stk-prod" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${AppState.db.products.map(p => `<option value="${p.id}">${p.name} (ស្តុកបច្ចុប្បន្ន: ${p.stock})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ប្រភេទប្រតិបត្តិការ</label>
+              <select id="stk-type" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                <option value="Stock In">Stock In (បញ្ចូលស្តុក)</option>
+                <option value="Stock Out">Stock Out (ដកស្តុក)</option>
+                <option value="Stock Adjustment">Stock Adjustment (កែសម្រួលស្តុក)</option>
+                <option value="Stock Transfer">Stock Transfer (ផ្ទេរស្តុកទៅសាខា)</option>
+                <option value="Stocktaking">Stocktaking (រាប់ស្តុកជាក់ស្តែង)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ចំនួន (Quantity)</label>
+              <input type="number" id="stk-qty" value="10" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">កំណត់ចំណាំ / មូលហេតុ</label>
+            <input type="text" id="stk-note" placeholder="ឧ. ទំនិញខូច ឬ ផ្ទេរទៅសាខាសៀមរាប" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">រក្សាទុក</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitStockAction(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('stk-prod').value;
+      const type = document.getElementById('stk-type').value;
+      const qty = parseInt(document.getElementById('stk-qty').value) || 0;
+      const note = document.getElementById('stk-note').value;
+
+      const prod = AppState.db.products.find(p => p.id === prodId);
+      if (!prod) return;
+
+      let delta = qty;
+      if (type === 'Stock Out' || type === 'Stock Transfer') delta = -Math.abs(qty);
+      else if (type === 'Stocktaking') delta = qty - prod.stock;
+
+      prod.stock = Math.max(0, prod.stock + delta);
+      AppState.db.inventoryLogs.unshift({
+        id: 'INV-' + Date.now(),
+        date: new Date().toISOString().split('T')[0],
+        productId: prod.id,
+        productName: prod.name,
+        type,
+        qty: delta,
+        branch: AppState.db.settings.activeBranch,
+        note,
+        user: AppState.currentUser.username
+      });
+
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('inventory');
+      showToast('បានធ្វើបច្ចុប្បន្នភាពស្តុករួចរាល់!', 'success');
+    }
+
+    /*************************************************************************
+     * MODULE 6: CATEGORY MANAGEMENT
+     *************************************************************************/
+    function renderCategories(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">ប្រភេទទំនិញ (Categories)</h3>
+            <button onclick="openCategoryModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>បន្ថែមប្រភេទថ្មី</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${AppState.db.categories.map(c => {
+              const count = AppState.db.products.filter(p => p.categoryId === c.id).length;
+              return `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-bold text-slate-900">${c.name}</span>
+                      <span class="text-xs font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${count} មុខ</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">${c.description || '-'}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button onclick="deleteCategory('${c.id}')" class="text-xs text-rose-600 hover:underline font-semibold">លុបចេញ</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openCategoryModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បន្ថែមប្រភេទទំនិញថ្មី</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveCategory(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ឈ្មោះប្រភេទទំនិញ *</label>
+            <input type="text" id="cat-name" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ការពិពណ៌នា</label>
+            <input type="text" id="cat-desc" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">រក្សាទុក</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCategory(e) {
+      e.preventDefault();
+      AppState.db.categories.push({
+        id: 'CAT-' + Date.now(),
+        name: document.getElementById('cat-name').value.trim(),
+        description: document.getElementById('cat-desc').value.trim()
+      });
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('categories');
+      showToast('បានបន្ថែមប្រភេទទំនិញថ្មី!', 'success');
+    }
+
+    function deleteCategory(id) {
+      AppState.db.categories = AppState.db.categories.filter(c => c.id !== id);
+      ApiAdapter.saveDB(AppState.db);
+      navigateTo('categories');
+    }
+
+    /*************************************************************************
+     * MODULE 7 & 8: CUSTOMERS & SUPPLIERS MANAGEMENT
+     *************************************************************************/
+    function renderCustomers(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">បញ្ជីអតិថិជន & ពិន្ទុសន្សំ (Customers & Loyalty)</h3>
+            <button onclick="openAddCustomerModal(false)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-4 h-4"></i><span>បន្ថែមអតិថិជន</span>
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                    <th class="py-3 px-4">ឈ្មោះអតិថិជន</th>
+                    <th class="py-3 px-4">លេខទូរស័ព្ទ</th>
+                    <th class="py-3 px-4">អាសយដ្ឋាន</th>
+                    <th class="py-3 px-4 text-right">ការទិញសរុប</th>
+                    <th class="py-3 px-4 text-center">ពិន្ទុ (Points)</th>
+                    <th class="py-3 px-4 text-right">បំណុល (Debt)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${AppState.db.customers.map(c => `
+                    <tr>
+                      <td class="py-3 px-4 font-bold text-slate-900">${c.name}</td>
+                      <td class="py-3 px-4 text-slate-600">${c.phone}</td>
+                      <td class="py-3 px-4 text-slate-500">${c.address}</td>
+                      <td class="py-3 px-4 text-right font-bold text-blue-600">${formatUSD(c.totalPurchase)}</td>
+                      <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${c.points} pts</span></td>
+                      <td class="py-3 px-4 text-right font-bold ${c.debt > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatUSD(c.debt)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddCustomerModal(fromPos = false) {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បន្ថែមអតិថិជនថ្មី</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveCustomer(event, ${fromPos})" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ឈ្មោះអតិថិជន *</label>
+            <input type="text" id="cus-name" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">លេខទូរស័ព្ទ</label>
+              <input type="text" id="cus-phone" placeholder="012 xxx xxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">បំណុលដើម ($)</label>
+              <input type="number" step="0.01" id="cus-debt" value="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">អាសយដ្ឋាន</label>
+            <input type="text" id="cus-addr" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">រក្សាទុក</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCustomer(e, fromPos) {
+      e.preventDefault();
+      const id = 'CUS-' + Date.now();
+      AppState.db.customers.push({
+        id,
+        name: document.getElementById('cus-name').value.trim(),
+        phone: document.getElementById('cus-phone').value.trim() || '-',
+        address: document.getElementById('cus-addr').value.trim() || '-',
+        totalPurchase: 0,
+        points: 0,
+        debt: parseFloat(document.getElementById('cus-debt').value) || 0
+      });
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      if (fromPos) {
+        AppState.selectedCustomerId = id;
+        navigateTo('pos');
+      } else {
+        navigateTo('customers');
+      }
+      showToast('បានបន្ថែមអតិថិជនថ្មី!', 'success');
+    }
+
+    function renderSuppliers(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">អ្នកផ្គត់ផ្គង់ទំនិញ (Suppliers)</h3>
+            <button onclick="openSupplierModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>បន្ថែមអ្នកផ្គត់ផ្គង់</span>
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                  <th class="py-3 px-4">ឈ្មោះក្រុមហ៊ុន / អ្នកផ្គត់ផ្គង់</th>
+                  <th class="py-3 px-4">លេខទូរស័ព្ទ</th>
+                  <th class="py-3 px-4">អាសយដ្ឋាន</th>
+                  <th class="py-3 px-4 text-right">បំណុលជំពាក់ (Balance)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${AppState.db.suppliers.map(s => `
+                  <tr>
+                    <td class="py-3 px-4 font-bold text-slate-900">${s.name}</td>
+                    <td class="py-3 px-4 text-slate-600">${s.phone}</td>
+                    <td class="py-3 px-4 text-slate-500">${s.address}</td>
+                    <td class="py-3 px-4 text-right font-bold ${s.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatUSD(s.balance)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openSupplierModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បន្ថែមអ្នកផ្គត់ផ្គង់ថ្មី</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveSupplier(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ឈ្មោះអ្នកផ្គត់ផ្គង់ *</label>
+            <input type="text" id="sup-name" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">លេខទូរស័ព្ទ</label>
+              <input type="text" id="sup-phone" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">បំណុលដើម ($)</label>
+              <input type="number" step="0.01" id="sup-bal" value="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">អាសយដ្ឋាន</label>
+            <input type="text" id="sup-addr" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">រក្សាទុក</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveSupplier(e) {
+      e.preventDefault();
+      AppState.db.suppliers.push({
+        id: 'SUP-' + Date.now(),
+        name: document.getElementById('sup-name').value.trim(),
+        phone: document.getElementById('sup-phone').value.trim() || '-',
+        address: document.getElementById('sup-addr').value.trim() || '-',
+        balance: parseFloat(document.getElementById('sup-bal').value) || 0
+      });
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('suppliers');
+      showToast('បានបន្ថែមអ្នកផ្គត់ផ្គង់ថ្មី!', 'success');
+    }
+
+    /*************************************************************************
+     * MODULE 9: PURCHASE MANAGEMENT (Auto Stock Increase)
+     *************************************************************************/
+    function renderPurchases(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">ការបញ្ជាទិញទំនិញចូល (Purchase Orders)</h3>
+              <p class="text-xs text-slate-500">បញ្ជាទិញទំនិញពីអ្នកផ្គត់ផ្គង់ និងបង្កើនស្តុកដោយស្វ័យប្រវត្តិ</p>
+            </div>
+            <button onclick="openCreatePurchaseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>បង្កើតការទិញចូលថ្មី</span>
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                  <th class="py-3 px-4">លេខ PO</th>
+                  <th class="py-3 px-4">កាលបរិច្ឆេទ</th>
+                  <th class="py-3 px-4">អ្នកផ្គត់ផ្គង់</th>
+                  <th class="py-3 px-4 text-right">តម្លៃទិញសរុប</th>
+                  <th class="py-3 px-4 text-center">ស្ថានភាព</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${AppState.db.purchases.map(po => `
+                  <tr>
+                    <td class="py-3 px-4 font-bold text-slate-900">${po.id}</td>
+                    <td class="py-3 px-4 text-slate-500">${po.date}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${po.supplierName}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-blue-600">${formatUSD(po.total)}</td>
+                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">${po.status}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCreatePurchaseModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បញ្ជាទិញទំនិញចូលស្តុក (Create Purchase Order)</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="submitPurchaseOrder(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">អ្នកផ្គត់ផ្គង់ (Supplier)</label>
+            <select id="po-sup" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${AppState.db.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">មុខទំនិញត្រូវទិញចូល</label>
+            <select id="po-prod" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              ${AppState.db.products.map(p => `<option value="${p.id}">${p.name} (ថ្លៃដើម: ${formatUSD(p.cost)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ចំនួនទិញចូល (Qty)</label>
+              <input type="number" id="po-qty" value="24" min="1" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">តម្លៃដើមក្នុង១ឯកតា ($)</label>
+              <input type="number" step="0.01" id="po-cost" value="0.50" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold">បញ្ជាក់ការទិញ & បន្ថែមស្តុក</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitPurchaseOrder(e) {
+      e.preventDefault();
+      const sup = AppState.db.suppliers.find(s => s.id === document.getElementById('po-sup').value);
+      const prod = AppState.db.products.find(p => p.id === document.getElementById('po-prod').value);
+      const qty = parseInt(document.getElementById('po-qty').value) || 0;
+      const cost = parseFloat(document.getElementById('po-cost').value) || 0;
+      const total = qty * cost;
+      const today = new Date().toISOString().split('T')[0];
+
+      prod.stock += qty;
+      prod.cost = cost;
+
+      AppState.db.purchases.unshift({
+        id: 'PO-' + Date.now(),
+        date: today,
+        supplierId: sup.id,
+        supplierName: sup.name,
+        items: [{ productId: prod.id, name: prod.name, qty, cost }],
+        total,
+        status: 'Received'
+      });
+
+      AppState.db.inventoryLogs.unshift({
+        id: 'INV-' + Date.now(),
+        date: today,
+        productId: prod.id,
+        productName: prod.name,
+        type: 'Purchase Stock In',
+        qty: qty,
+        branch: AppState.db.settings.activeBranch,
+        note: `Purchased from ${sup.name}`,
+        user: AppState.currentUser.username
+      });
+
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('purchases');
+      showToast(`បានទិញចូល ${prod.name} (+${qty}) ជោគជ័យ!`, 'success');
+    }
+
+    /*************************************************************************
+     * MODULE 11: SALES HISTORY (Reprint, Void Sale with Admin check, Refund)
+     *************************************************************************/
+    function renderSalesHistory(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">ប្រវត្តិវិក្កយបត្រលក់ទាំងអស់ (${AppState.db.sales.length})</h3>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                    <th class="py-3 px-4">លេខវិក្កយបត្រ</th>
+                    <th class="py-3 px-4">កាលបរិច្ឆេទ</th>
+                    <th class="py-3 px-4">Cashier</th>
+                    <th class="py-3 px-4">វិធីបង់ប្រាក់</th>
+                    <th class="py-3 px-4 text-right">ទឹកប្រាក់សរុប</th>
+                    <th class="py-3 px-4 text-center">ស្ថានភាព</th>
+                    <th class="py-3 px-4 text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${AppState.db.sales.map((s, idx) => `
+                    <tr>
+                      <td class="py-3 px-4 font-bold text-slate-900">${s.id}</td>
+                      <td class="py-3 px-4 text-slate-500">${s.date} ${s.time}</td>
+                      <td class="py-3 px-4 text-slate-600">${s.cashier}</td>
+                      <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${s.paymentMethod}</span></td>
+                      <td class="py-3 px-4 text-right font-extrabold text-blue-600">${formatUSD(s.total)}</td>
+                      <td class="py-3 px-4 text-center">
+                        <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${
+                          s.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                        }">${s.status}</span>
+                      </td>
+                      <td class="py-3 px-4 text-right space-x-1">
+                        <button onclick="reprintSaleByIndex(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">បោះពុម្ពឡើងវិញ</button>
+                        ${s.status === 'Completed' && AppState.currentUser.role === 'Admin' ? `
+                          <button onclick="voidOrRefundSale(${idx}, 'Voided')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold">Void</button>
+                        ` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function reprintSaleByIndex(idx) {
+      openReceiptModal(AppState.db.sales[idx]);
+    }
+
+    function voidOrRefundSale(idx, newStatus) {
+      const sale = AppState.db.sales[idx];
+      if (!sale || sale.status !== 'Completed') return;
+      sale.status = newStatus;
+      // Restore stock
+      sale.items.forEach(item => {
+        const prod = AppState.db.products.find(p => p.id === item.productId);
+        if (prod) prod.stock += item.qty;
+      });
+      ApiAdapter.saveDB(AppState.db);
+      logActivity(`${newStatus} sale ${sale.id}`);
+      navigateTo('sales-history');
+      showToast(`វិក្កយបត្រ ${sale.id} ត្រូវបាន ${newStatus} និងបង្វិលស្តុកវិញ!`, 'warning');
+    }
+
+    /*************************************************************************
+     * MODULE 12: EXPENSE MANAGEMENT
+     *************************************************************************/
+    function renderExpenses(container) {
+      const totalExp = AppState.db.expenses.reduce((s, e) => s + e.amount, 0);
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">គ្រប់គ្រងចំណាយប្រតិបត្តិការ (Expenses)</h3>
+              <p class="text-xs text-slate-500">ចំណាយសរុប: <strong class="text-rose-600">${formatUSD(totalExp)}</strong></p>
+            </div>
+            <button onclick="openExpenseModal()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>បញ្ចូលចំណាយថ្មី</span>
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                  <th class="py-3 px-4">កាលបរិច្ឆេទ</th>
+                  <th class="py-3 px-4">ប្រភេទចំណាយ</th>
+                  <th class="py-3 px-4">ការពិពណ៌នា</th>
+                  <th class="py-3 px-4 text-right">ទឹកប្រាក់ចំណាយ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${AppState.db.expenses.map(ex => `
+                  <tr>
+                    <td class="py-3 px-4 text-slate-500">${ex.date}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800">${ex.category}</td>
+                    <td class="py-3 px-4 text-slate-600">${ex.description}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-rose-600">${formatUSD(ex.amount)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openExpenseModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">កត់ត្រាចំណាយប្រតិបត្តិការថ្មី</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveExpense(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ប្រភេទចំណាយ</label>
+            <select id="exp-cat" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+              <option value="ថ្លៃជួលហាង (Shop Rent)">ថ្លៃជួលហាង (Shop Rent)</option>
+              <option value="ប្រាក់ខែបុគ្គលិក (Salary)">ប្រាក់ខែបុគ្គលិក (Salary)</option>
+              <option value="ថ្លៃភ្លើង & ទឹក (Utilities)">ថ្លៃភ្លើង & ទឹក (Utilities)</option>
+              <option value="ចំណាយផ្សេងៗ (Misc)">ចំណាយផ្សេងៗ (Misc)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ទឹកប្រាក់ចំណាយ ($)</label>
+              <input type="number" step="0.01" id="exp-amount" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">កាលបរិច្ឆេទ</label>
+              <input type="date" id="exp-date" value="${new Date().toISOString().split('T')[0]}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ការពិពណ៌នាលម្អិត</label>
+            <input type="text" id="exp-desc" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold">រក្សាទុកចំណាយ</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      AppState.db.expenses.unshift({
+        id: 'EXP-' + Date.now(),
+        category: document.getElementById('exp-cat').value,
+        amount: parseFloat(document.getElementById('exp-amount').value) || 0,
+        date: document.getElementById('exp-date').value,
+        description: document.getElementById('exp-desc').value.trim()
+      });
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('expenses');
+      showToast('បានកត់ត្រាចំណាយជោគជ័យ!', 'success');
+    }
+
+    /*************************************************************************
+     * MODULE 13: REPORTS & ANALYTICS (P&L, Payment Methods, Best Sellers, CSV)
+     *************************************************************************/
+    function renderReports(container) {
+      const completed = AppState.db.sales.filter(s => s.status === 'Completed');
+      const grossSales = completed.reduce((s, x) => s + x.total, 0);
+      const cogs = completed.reduce((s, x) => s + (x.costTotal || 0), 0);
+      const expenses = AppState.db.expenses.reduce((s, x) => s + x.amount, 0);
+      const netProfit = grossSales - cogs - expenses;
+
+      // Aggregate by Payment Method
+      const payMap = {};
+      completed.forEach(s => {
+        payMap[s.paymentMethod] = (payMap[s.paymentMethod] || 0) + s.total;
+      });
+
+      // Best Selling Products
+      const prodSales = {};
+      completed.forEach(s => {
+        s.items.forEach(i => {
+          if (!prodSales[i.name]) prodSales[i.name] = { qty: 0, revenue: 0 };
+          prodSales[i.name].qty += i.qty;
+          prodSales[i.name].revenue += (i.price * i.qty);
+        });
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">របាយការណ៍អាជីវកម្ម និងប្រាក់ចំណេញ (Business Analytics)</h3>
+              <p class="text-xs text-slate-500">របាយការណ៍ចំណេញ-ខាត (P&L) ការលក់តាមវិធីបង់ប្រាក់ និងទំនិញលក់ដាច់បំផុត</p>
+            </div>
+            <button onclick="exportSalesReportCSV()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+              <span>ទាញយករបាយការណ៍ (Export CSV)</span>
+            </button>
+          </div>
+
+          <!-- Profit & Loss Summary -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <div class="text-xs text-slate-500">ចំណូលលក់សរុប (Gross Sales)</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-1">${formatUSD(grossSales)}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <div class="text-xs text-slate-500">ថ្លៃដើមទំនិញ (COGS)</div>
+              <div class="text-lg font-extrabold text-amber-600 mt-1">-${formatUSD(cogs)}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <div class="text-xs text-slate-500">ចំណាយប្រតិបត្តិការ (Expenses)</div>
+              <div class="text-lg font-extrabold text-rose-600 mt-1">-${formatUSD(expenses)}</div>
+            </div>
+            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+              <div class="text-xs text-emerald-800 font-bold">ប្រាក់ចំណេញសុទ្ធ (Net Profit)</div>
+              <div class="text-lg font-extrabold text-emerald-700 mt-1">${formatUSD(netProfit)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Payment Method Breakdown -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <h4 class="font-bold text-sm text-slate-800 mb-3">របាយការណ៍តាមវិធីទូទាត់ប្រាក់ (Payment Methods)</h4>
+              <div class="space-y-2.5 text-xs">
+                ${Object.entries(payMap).map(([method, amt]) => `
+                  <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
+                    <span class="font-bold text-slate-700">${method}</span>
+                    <span class="font-extrabold text-blue-600">${formatUSD(amt)} (${formatKHR(amt)})</span>
+                  </div>
+                `).join('') || '<p class="text-slate-400">មិនទាន់មានទិន្នន័យ</p>'}
+              </div>
+            </div>
+
+            <!-- Best Selling Products -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <h4 class="font-bold text-sm text-slate-800 mb-3">មុខទំនិញលក់ដាច់បំផុត (Best Selling Products)</h4>
+              <div class="space-y-2.5 text-xs">
+                ${Object.entries(prodSales).sort((a, b) => b[1].qty - a[1].qty).map(([name, stat]) => `
+                  <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-slate-800">${name}</div>
+                      <div class="text-[11px] text-slate-500">លក់បាន: ${stat.qty} ឯកតា</div>
+                    </div>
+                    <span class="font-extrabold text-emerald-600">${formatUSD(stat.revenue)}</span>
+                  </div>
+                `).join('') || '<p class="text-slate-400">មិនទាន់មានទិន្នន័យ</p>'}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportSalesReportCSV() {
+      const headers = ['InvoiceID,Date,Cashier,Customer,PaymentMethod,TotalUSD,Status'];
+      const rows = AppState.db.sales.map(s => `"${s.id}","${s.date}","${s.cashier}","${s.customerName}","${s.paymentMethod}",${s.total},"${s.status}"`);
+      downloadFile('khmer-pos-sales-report.csv', headers.concat(rows).join('\n'), 'text/csv');
+    }
+
+    /*************************************************************************
+     * MODULE 14: CASH DRAWER MANAGEMENT (Open/Close Shift, Cash In/Out)
+     *************************************************************************/
+    function renderCashDrawer(container) {
+      const openShift = AppState.db.shifts.find(s => s.status === 'Open');
+      const todayCashSales = AppState.db.sales
+        .filter(s => s.status === 'Completed' && s.paymentMethod === 'Cash' && s.date === new Date().toISOString().split('T')[0])
+        .reduce((sum, s) => sum + s.total, 0);
+
+      const expectedCash = openShift ? (openShift.openingCash + todayCashSales + openShift.cashIn - openShift.cashOut) : 0;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          ${openShift ? `
+            <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">វេនលក់កំពុងបើក (OPEN SHIFT)</span>
+                  <h3 class="text-base font-bold text-slate-900 mt-1">បើកវេនដោយ: ${openShift.openedBy} • ម៉ោង ${openShift.openedAt}</h3>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="recordDrawerCashMove('in')" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">+ បញ្ចូលប្រាក់ (Cash In)</button>
+                  <button onclick="recordDrawerCashMove('out')" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-bold">- ដកប្រាក់ (Cash Out)</button>
+                  <button onclick="openCloseShiftModal(${expectedCash})" class="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700 text-xs font-bold">បិទវេនលក់ (Close Shift)</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">ប្រាក់ដើមវេន (Opening)</div><div class="text-base font-extrabold mt-0.5">${formatUSD(openShift.openingCash)}</div></div>
+                <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">លក់ជាសាច់ប្រាក់ (Cash Sales)</div><div class="text-base font-extrabold text-emerald-600 mt-0.5">+${formatUSD(todayCashSales)}</div></div>
+                <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">បញ្ចូល / ដកប្រាក់</div><div class="text-base font-extrabold mt-0.5">+${formatUSD(openShift.cashIn)} / -${formatUSD(openShift.cashOut)}</div></div>
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><div class="text-blue-800 font-semibold">ប្រាក់ដែលគួរមាន (Expected)</div><div class="text-base font-extrabold text-blue-700 mt-0.5">${formatUSD(expectedCash)}</div></div>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3">
+              <h3 class="text-base font-bold text-slate-900">មិនទាន់មានវេនលក់កំពុងបើកទេ</h3>
+              <p class="text-xs text-slate-500">សូមបញ្ចូលប្រាក់ដើមវេន (Opening Cash) ដើម្បីចាប់ផ្តើមគ្រប់គ្រងថតដាក់ប្រាក់</p>
+              <button onclick="openNewShiftModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">បើកវេនលក់ថ្មី (Open Shift)</button>
+            </div>
+          `}
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="px-5 py-3.5 border-b border-slate-200 font-bold text-sm">ប្រវត្តិបើក-បិទវេនលក់ (Shift History)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                    <th class="py-3 px-4">លេខវេន</th>
+                    <th class="py-3 px-4">បើកវេន</th>
+                    <th class="py-3 px-4">បិទវេន</th>
+                    <th class="py-3 px-4 text-right">ប្រាក់ដើម</th>
+                    <th class="py-3 px-4 text-right">ប្រាក់រាប់បាន</th>
+                    <th class="py-3 px-4 text-right">លើស / ខ្វះ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${AppState.db.shifts.map(sh => `
+                    <tr>
+                      <td class="py-3 px-4 font-bold">${sh.id}</td>
+                      <td class="py-3 px-4 text-slate-500">${sh.openedAt}</td>
+                      <td class="py-3 px-4 text-slate-500">${sh.closedAt || 'កំពុងបើក'}</td>
+                      <td class="py-3 px-4 text-right font-bold">${formatUSD(sh.openingCash)}</td>
+                      <td class="py-3 px-4 text-right font-bold">${sh.actualCash !== null ? formatUSD(sh.actualCash) : '-'}</td>
+                      <td class="py-3 px-4 text-right font-extrabold ${sh.difference < 0 ? 'text-rose-600' : 'text-emerald-600'}">${sh.difference !== null ? formatUSD(sh.difference) : '-'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openNewShiftModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បើកវេនលក់ថ្មី (Open Cash Drawer Shift)</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="submitNewShift(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ប្រាក់ដើមវេន (Opening Cash USD $)</label>
+            <input type="number" step="0.01" id="shf-open-amt" value="100.00" required class="w-full px-3 py-2 border border-slate-200 rounded-xl font-bold" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold">បើកវេនឥឡូវនេះ</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewShift(e) {
+      e.preventDefault();
+      AppState.db.shifts.unshift({
+        id: 'SHF-' + Date.now(),
+        openedAt: new Date().toLocaleString(),
+        openedBy: AppState.currentUser.username,
+        openingCash: parseFloat(document.getElementById('shf-open-amt').value) || 0,
+        cashIn: 0,
+        cashOut: 0,
+        status: 'Open',
+        closedAt: null,
+        actualCash: null,
+        difference: null
+      });
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('cash-drawer');
+      showToast('បានបើកវេនលក់ថ្មីជោគជ័យ!', 'success');
+    }
+
+    function recordDrawerCashMove(dir) {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">${dir === 'in' ? 'បញ្ចូលប្រាក់ក្នុងថត (Cash In)' : 'ដកប្រាក់ចេញពីថត (Cash Out)'}</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="submitDrawerCashMove(event, '${dir}')" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ចំនួនទឹកប្រាក់ (USD $)</label>
+            <input type="number" step="0.01" id="move-amt" required class="w-full px-3 py-2 border border-slate-200 rounded-xl font-bold" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">រក្សាទុក</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitDrawerCashMove(e, dir) {
+      e.preventDefault();
+      const openShift = AppState.db.shifts.find(s => s.status === 'Open');
+      const amt = parseFloat(document.getElementById('move-amt').value) || 0;
+      if (openShift) {
+        if (dir === 'in') openShift.cashIn += amt;
+        else openShift.cashOut += amt;
+        ApiAdapter.saveDB(AppState.db);
+      }
+      closeModal();
+      navigateTo('cash-drawer');
+    }
+
+    function openCloseShiftModal(expected) {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បិទវេនលក់ (Close Shift)</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="submitCloseShift(event, ${expected})" class="p-5 space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-blue-50 text-blue-900 font-bold">ប្រាក់ដែលគួរមានក្នុងថត (Expected Cash): ${formatUSD(expected)}</div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ប្រាក់រាប់បានជាក់ស្តែង (Actual Cash Counted $)</label>
+            <input type="number" step="0.01" id="shf-actual" value="${expected.toFixed(2)}" required class="w-full px-3 py-2 border border-slate-200 rounded-xl font-extrabold" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold">បញ្ជាក់ការបិទវេន</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitCloseShift(e, expected) {
+      e.preventDefault();
+      const openShift = AppState.db.shifts.find(s => s.status === 'Open');
+      const actual = parseFloat(document.getElementById('shf-actual').value) || 0;
+      if (openShift) {
+        openShift.status = 'Closed';
+        openShift.closedAt = new Date().toLocaleString();
+        openShift.actualCash = actual;
+        openShift.difference = actual - expected;
+        ApiAdapter.saveDB(AppState.db);
+      }
+      closeModal();
+      navigateTo('cash-drawer');
+      showToast('បានបិទវេនលក់រួចរាល់!', 'info');
+    }
+
+    /*************************************************************************
+     * MODULE 1: USER MANAGEMENT & ACTIVITY LOGS
+     *************************************************************************/
+    function renderUsers(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">គ្រប់គ្រងគណនីអ្នកប្រើប្រាស់ & សិទ្ធិ (Users & Roles)</h3>
+              <p class="text-xs text-slate-500">បង្កើតគណនី Admin/Cashier កំណត់ថ្ងៃផុតកំណត់ និងពិនិត្យ Activity Logs</p>
+            </div>
+            <button onclick="openCreateUserModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-4 h-4"></i><span>បង្កើតអ្នកប្រើថ្មី</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                  <th class="py-3 px-4">ឈ្មោះ</th>
+                  <th class="py-3 px-4">Username</th>
+                  <th class="py-3 px-4">តួនាទី (Role)</th>
+                  <th class="py-3 px-4">ថ្ងៃផុតកំណត់</th>
+                  <th class="py-3 px-4 text-center">ស្ថានភាព</th>
+                  <th class="py-3 px-4 text-right">សកម្មភាព</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${AppState.db.users.map((u, i) => `
+                  <tr>
+                    <td class="py-3 px-4 font-bold text-slate-900">${u.name}</td>
+                    <td class="py-3 px-4 font-mono text-slate-600">${u.username}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">${u.role}</span></td>
+                    <td class="py-3 px-4 text-slate-500">${u.expiryDate || 'Unlimited'}</td>
+                    <td class="py-3 px-4 text-center">
+                      <button onclick="toggleUserActive(${i})" class="px-2.5 py-0.5 rounded-full font-bold text-[11px] ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                        ${u.active ? 'Active' : 'Disabled'}
+                      </button>
+                    </td>
+                    <td class="py-3 px-4 text-right space-x-1">
+                      <button onclick="resetUserPassword(${i})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Reset Pass</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h4 class="font-bold text-sm text-slate-800 mb-3">កំណត់ត្រាសកម្មភាពអ្នកប្រើប្រាស់ (User Activity Logs)</h4>
+            <div class="space-y-2 max-h-56 overflow-y-auto text-xs">
+              ${AppState.db.activityLogs.map(l => `
+                <div class="p-2.5 rounded-xl bg-slate-50 flex items-center justify-between">
+                  <span><strong class="text-blue-700">${l.user}</strong>: ${l.action}</span>
+                  <span class="text-[11px] text-slate-400">${l.time}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCreateUserModal() {
+      openModal(`
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">បង្កើតគណនីអ្នកប្រើប្រាស់ថ្មី</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveNewUser(event)" class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ឈ្មោះពេញ *</label>
+            <input type="text" id="usr-name" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Username *</label>
+              <input type="text" id="usr-uname" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Password *</label>
+              <input type="text" id="usr-pass" value="1234" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">តួនាទី (Role)</label>
+              <select id="usr-role" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                <option value="Cashier">Cashier (អ្នកគិតលុយ)</option>
+                <option value="Admin">Admin (អ្នកគ្រប់គ្រង)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ថ្ងៃផុតកំណត់សមាជិកភាព</label>
+              <input type="date" id="usr-exp" value="2028-12-31" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200">បោះបង់</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold">បង្កើតគណនី</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNewUser(e) {
+      e.preventDefault();
+      const role = document.getElementById('usr-role').value;
+      AppState.db.users.push({
+        id: 'USR-' + Date.now(),
+        name: document.getElementById('usr-name').value.trim(),
+        username: document.getElementById('usr-uname').value.trim(),
+        password: document.getElementById('usr-pass').value.trim(),
+        role,
+        active: true,
+        expiryDate: document.getElementById('usr-exp').value,
+        permissions: role === 'Admin' ? ['all'] : ['pos', 'sales_history', 'customers', 'cash_drawer']
+      });
+      ApiAdapter.saveDB(AppState.db);
+      closeModal();
+      navigateTo('users');
+      showToast('បានបង្កើតគណនីអ្នកប្រើថ្មី!', 'success');
+    }
+
+    function toggleUserActive(idx) {
+      if (AppState.db.users[idx].username === 'admin') return;
+      AppState.db.users[idx].active = !AppState.db.users[idx].active;
+      ApiAdapter.saveDB(AppState.db);
+      navigateTo('users');
+    }
+
+    function resetUserPassword(idx) {
+      AppState.db.users[idx].password = '1234';
+      ApiAdapter.saveDB(AppState.db);
+      showToast(`បានកំណត់ពាក្យសម្ងាត់ ${AppState.db.users[idx].username} ទៅជា 1234`, 'info');
+    }
+
+    /*************************************************************************
+     * MODULE 16 & 17: SETTINGS, RECEIPT CONFIG, BACKUP & RESTORE
+     *************************************************************************/
+    function renderSettings(container) {
+      const s = AppState.db.settings;
+      container.innerHTML = `
+        <div class="max-w-4xl space-y-6">
+          <form onsubmit="saveSystemSettings(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-5 text-xs">
+            <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">ការកំណត់ហាង រូបិយប័ណ្ណ និងវិក្កយបត្រ (Shop & System Settings)</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">ឈ្មោះហាង (Shop Name)</label>
+                <input type="text" id="set-shop-name" value="${s.shopName}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">លេខទូរស័ព្ទហាង</label>
+                <input type="text" id="set-shop-phone" value="${s.shopPhone}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">អាសយដ្ឋានហាង</label>
+                <input type="text" id="set-shop-addr" value="${s.shopAddress}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">អត្រាប្តូរប្រាក់ ($1 = KHR ៛)</label>
+                <input type="number" id="set-rate" value="${s.exchangeRate}" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">ទំហំបោះពុម្ពវិក្កយបត្រ</label>
+                <select id="set-rec-size" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                  <option value="58mm" ${s.receiptSize === '58mm' ? 'selected' : ''}>58mm Thermal</option>
+                  <option value="80mm" ${s.receiptSize === '80mm' ? 'selected' : ''}>80mm Thermal</option>
+                  <option value="A4" ${s.receiptSize === 'A4' ? 'selected' : ''}>A4 Invoice</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">ទម្រង់សាខា (Branch Mode)</label>
+                <select id="set-multi-branch" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                  <option value="true" ${s.multiBranch ? 'selected' : ''}>Multi-Branch (ច្រើនសាខា)</option>
+                  <option value="false" ${!s.multiBranch ? 'selected' : ''}>Single Branch (ហាងតែមួយសាខា)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Bakong / KHQR Merchant ID</label>
+                <input type="text" id="set-bakong" value="${s.merchantBakongId}" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">ABA PayWay Merchant ID</label>
+                <input type="text" id="set-payway" value="${s.merchantPayWayId}" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">ពាក្យស្វាគមន៍លើវិក្កយបត្រ (Header)</label>
+                <input type="text" id="set-rec-head" value="${s.receiptHeader}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">ពាក្យអរគុណក្រោមវិក្កយបត្រ (Footer)</label>
+                <input type="text" id="set-rec-foot" value="${s.receiptFooter}" class="w-full px-3 py-2 border border-slate-200 rounded-xl" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">រក្សាទុកការកំណត់</button>
+            </div>
+          </form>
+
+          <!-- Database Backup & Restore -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="font-bold text-sm text-slate-900">បម្រុងទុក និងស្តារទិន្នន័យ (Backup & Restore JSON)</h4>
+              <p class="text-xs text-slate-500 mt-0.5">ទាញយកទិន្នន័យទាំងអស់ទុកជាឯកសារ JSON ឬផ្ទុកឡើងវិញនៅពេលប្តូរឧបករណ៍</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="backupDatabaseJSON()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="download-cloud" class="w-4 h-4 text-blue-400"></i><span>Backup JSON</span>
+              </button>
+              <label class="cursor-pointer px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i><span>Restore JSON</span>
+                <input type="file" accept=".json" onchange="restoreDatabaseJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSystemSettings(e) {
+      e.preventDefault();
+      const s = AppState.db.settings;
+      s.shopName = document.getElementById('set-shop-name').value.trim();
+      s.shopPhone = document.getElementById('set-shop-phone').value.trim();
+      s.shopAddress = document.getElementById('set-shop-addr').value.trim();
+      s.exchangeRate = parseInt(document.getElementById('set-rate').value) || 4100;
+      s.receiptSize = document.getElementById('set-rec-size').value;
+      s.multiBranch = document.getElementById('set-multi-branch').value === 'true';
+      s.merchantBakongId = document.getElementById('set-bakong').value.trim();
+      s.merchantPayWayId = document.getElementById('set-payway').value.trim();
+      s.receiptHeader = document.getElementById('set-rec-head').value.trim();
+      s.receiptFooter = document.getElementById('set-rec-foot').value.trim();
+
+      ApiAdapter.saveDB(AppState.db);
+      updateHeaderUserUI();
+      showToast('បានរក្សាទុកការកំណត់ប្រព័ន្ធជោគជ័យ!', 'success');
+    }
+
+    function backupDatabaseJSON() {
+      downloadFile(`khmer-pos-backup-${new Date().toISOString().split('T')[0]}.json`, JSON.stringify(AppState.db, null, 2), 'application/json');
+      showToast('បានទាញយកឯកសារ Backup រួចរាល់!', 'success');
+    }
+
+    function restoreDatabaseJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.products && parsed.settings) {
+            AppState.db = parsed;
+            ApiAdapter.saveDB(AppState.db);
+            navigateTo('settings');
+            showToast('បានស្តារទិន្នន័យឡើងវិញជោគជ័យ!', 'success');
+          } else {
+            showToast('ឯកសារ JSON មិនត្រឹមត្រូវ!', 'error');
+          }
+        } catch (err) {
+          showToast('មិនអាចអានឯកសារ Backup បានទេ!', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /*************************************************************************
+     * MODAL & FILE DOWNLOAD UTILITIES
+     *************************************************************************/
+    function openModal(htmlContent) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = htmlContent;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob(['\uFEFF' + content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /*************************************************************************
+     * INITIALIZATION BOOTSTRAP
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', async () => {
+      AppState.db = await ApiAdapter.loadDB();
+      applyTranslations();
+      document.getElementById('login-form').addEventListener('submit', handleLoginSubmit);
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
