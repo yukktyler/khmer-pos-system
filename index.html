@@ -2,72 +2,232 @@
 <html lang="km">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>KHMER POS SYSTEM V3.1</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#0b1220">
+  <title>YUKK POS SYSTEM V3.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
+
+<!-- LOGIN SCREEN -->
 <div id="loginScreen" class="login-screen">
   <form id="loginForm" class="login-card">
-    <div class="brand-mark large">K</div>
-    <div class="eyebrow">KHMER POS · CLOUD EDITION</div>
-    <h1>ចូលប្រើប្រព័ន្ធ</h1>
-    <p>Sign in with your Supabase account</p>
-    <label>Email<input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
-    <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Password"></label>
-    <button class="btn primary full" type="submit">ចូលប្រើ / Sign in</button>
+    <div class="yukk-logo-wrap large">
+      <svg class="yukk-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="yukkGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="50%" stop-color="#059669"/>
+            <stop offset="100%" stop-color="#0ea5e9"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="18" fill="url(#yukkGrad)"/>
+        <path d="M18 18L32 34L46 18" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M32 34V48" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="48" cy="46" r="5" fill="#fbbf24"/>
+      </svg>
+    </div>
+    <div class="eyebrow">YUKK POS · CLOUD EDITION V3.2</div>
+    <h1 data-i18n="login_title">ចូលប្រើប្រព័ន្ធ</h1>
+    <p data-i18n="login_sub">Sign in with your YUKK POS Cloud account</p>
+    <div class="login-lang-switch">
+      <button type="button" class="lang-chip active" data-lang="km">🇰🇭 ខ្មែរ</button>
+      <button type="button" class="lang-chip" data-lang="en">🇺🇸 English</button>
+    </div>
+    <label><span data-i18n="email_label">អ៊ីមែល / Email</span><input id="email" type="email" autocomplete="username" required placeholder="owner@yukkpos.com"></label>
+    <label><span data-i18n="password_label">ពាក្យសម្ងាត់ / Password</span><input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+    <button class="btn primary full" type="submit" data-i18n="sign_in_btn">ចូលប្រើប្រព័ន្ធ / Sign In</button>
     <div id="loginMessage" class="message"></div>
-    <small>ប្រើ Admin User ដែលបានបង្កើតក្នុង Supabase Authentication។</small>
+    <small data-i18n="login_note">ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។</small>
   </form>
 </div>
+
+<!-- MAIN APP SHELL -->
 <div class="app-shell hidden" id="appShell">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="brand-mark">K</div><div><b>KHMER POS</b><small>MANAGEMENT V3.1</small></div></div>
-    <div class="branch-box"><label>សាខាបច្ចុប្បន្ន</label><select id="branchSelect"></select></div>
+    <div class="brand">
+      <div class="yukk-logo-wrap">
+        <svg class="yukk-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="yukkGradSide" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#0ea5e9"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#yukkGradSide)"/>
+          <path d="M18 18L32 34L46 18" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 34V48" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="48" cy="46" r="5" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div>
+        <b>YUKK POS</b>
+        <small>CLOUD SYSTEM V3.2</small>
+      </div>
+    </div>
+
+    <div class="branch-box">
+      <label data-i18n="current_branch">សាខាបច្ចុប្បន្ន / Branch</label>
+      <select id="branchSelect"></select>
+    </div>
+
     <nav id="mainNav">
-      <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
-      <button class="nav-link" data-page="pos">▣ POS / Sales</button>
-      <button class="nav-link" data-page="products">▤ Products</button>
-      <button class="nav-link" data-page="inventory">▥ Inventory</button>
-      <button class="nav-link" data-page="branches">⌂ Branches</button>
-      <button class="nav-link" data-page="sales">▧ Sales History</button>
-      <button class="nav-link" data-page="reports">▨ Reports</button>
-      <button class="nav-link" data-page="settings">⚙ Settings</button>
+      <button class="nav-link active" data-page="dashboard"><span class="nav-ico">▦</span> <span data-i18n="nav_dashboard">ផ្ទាំងគ្រប់គ្រង</span></button>
+      <button class="nav-link" data-page="pos"><span class="nav-ico">▣</span> <span data-i18n="nav_pos">លក់ទំនិញ (POS)</span></button>
+      <button class="nav-link" data-page="products"><span class="nav-ico">▤</span> <span data-i18n="nav_products">មុខទំនិញ</span></button>
+      <button class="nav-link" data-page="inventory"><span class="nav-ico">▥</span> <span data-i18n="nav_inventory">គ្រប់គ្រងស្តុក</span></button>
+      <button class="nav-link" data-page="sales"><span class="nav-ico">▧</span> <span data-i18n="nav_sales">ប្រវត្តិលក់</span></button>
+      <button class="nav-link" data-page="reports"><span class="nav-ico">▨</span> <span data-i18n="nav_reports">របាយការណ៍</span></button>
+      <button class="nav-link" data-page="branches"><span class="nav-ico">⌂</span> <span data-i18n="nav_branches">សាខាហាង</span></button>
+      <button class="nav-link admin-only" data-page="staff"><span class="nav-ico">👥</span> <span data-i18n="nav_staff">បុគ្គលិក & សិទ្ធិ</span></button>
+      <button class="nav-link" data-page="settings"><span class="nav-ico">⚙</span> <span data-i18n="nav_settings">ការកំណត់</span></button>
     </nav>
-    <div class="sidebar-bottom"><div class="user-avatar">K</div><div class="user-info"><b id="userName">User</b><small id="userRole">Role</small></div><button id="logoutBtn" title="Log out">↪</button></div>
+
+    <div class="sidebar-bottom">
+      <div class="user-avatar" id="userAvatar">Y</div>
+      <div class="user-info">
+        <b id="userName">User</b>
+        <small id="userRoleBadge" class="role-tag">Role</small>
+      </div>
+      <button id="logoutBtn" title="Log out">↪</button>
+    </div>
   </aside>
+
   <main class="main-area">
     <header class="topbar">
       <button class="mobile-menu" id="menuBtn">☰</button>
-      <div><div class="eyebrow">BUSINESS OVERVIEW</div><h1 id="pageTitle">Dashboard</h1></div>
-      <div class="top-actions"><span class="live-dot">● CLOUD</span><span class="today" id="todayLabel"></span></div>
+      <div>
+        <div class="eyebrow" id="pageEyebrow">YUKK POS · MULTI-BRANCH</div>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="top-actions">
+        <div class="lang-toggle" id="langToggle">
+          <button type="button" class="lang-btn active" data-lang="km">KM</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <span class="live-dot">● <span data-i18n="cloud_online">CLOUD</span></span>
+        <span class="today" id="todayLabel"></span>
+      </div>
     </header>
-    <section id="pageContent" class="page-content"><div class="loading">កំពុងទាញយកទិន្នន័យ...</div></section>
-    <footer>KHMER POS SYSTEM V3.1 <span>Supabase Cloud · Multi-Branch</span></footer>
+
+    <section id="pageContent" class="page-content">
+      <div class="loading" data-i18n="loading_data">កំពុងទាញយកទិន្នន័យ...</div>
+    </section>
+
+    <footer>
+      <strong>YUKK POS SYSTEM V3.2</strong>
+      <span>Supabase Cloud · Multi-Branch · Role Security</span>
+    </footer>
   </main>
 </div>
+
 <div class="toast" id="toast"></div>
+
+<!-- PRODUCT MODAL -->
 <dialog id="productDialog">
   <form id="productForm">
-    <div class="modal-head"><div><div class="eyebrow">PRODUCT MANAGEMENT</div><h2 id="productModalTitle">Add product</h2></div><button type="button" class="icon-btn" id="closeProduct">×</button></div>
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">PRODUCT & BARCODE</div>
+        <h2 id="productModalTitle">Add Product</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeProduct">×</button>
+    </div>
     <input type="hidden" id="productId">
     <div class="form-grid">
-      <label>Product name<input id="pName" required></label>
-      <label>SKU / Barcode<input id="pSku" required></label>
-      <label>Category<input id="pCategory" value="General"></label>
-      <label>Branch<select id="pBranch"></select></label>
-      <label>Cost price ($)<input id="pCost" type="number" min="0" step=".01" value="0" required></label>
-      <label>Selling price ($)<input id="pPrice" type="number" min="0" step=".01" value="1" required></label>
-      <label>Opening stock<input id="pStock" type="number" min="0" step="1" value="0" required></label>
-      <label>Minimum stock<input id="pMin" type="number" min="0" step="1" value="5" required></label>
+      <label class="span-2"><span data-i18n="prod_name">ឈ្មោះទំនិញ / Product Name</span><input id="pName" required placeholder="e.g. Iced Latte 16oz"></label>
+      <label>
+        <span data-i18n="prod_sku">បាកូដ / SKU Barcode</span>
+        <div class="input-with-btn">
+          <input id="pSku" required placeholder="Scan or type barcode">
+          <button type="button" class="mini scan-trigger" id="scanForProductBtn" title="Scan Barcode">📷</button>
+        </div>
+      </label>
+      <label><span data-i18n="prod_cat">ប្រភេទ / Category</span><input id="pCategory" value="General" placeholder="Beverage, Food..."></label>
+      <label><span data-i18n="prod_cost">តម្លៃដើម / Cost ($)</span><input id="pCost" type="number" min="0" step="0.01" value="0" required></label>
+      <label><span data-i18n="prod_price">តម្លៃលក់ / Price ($)</span><input id="pPrice" type="number" min="0" step="0.01" value="1.00" required></label>
+      <label><span data-i18n="prod_stock">ស្តុកក្នុងសាខា / Stock</span><input id="pStock" type="number" min="0" step="1" value="0" required></label>
+      <label><span data-i18n="prod_min">ស្តុកអប្បបរមា / Min Stock</span><input id="pMin" type="number" min="0" step="1" value="5" required></label>
+      <label class="span-2"><span data-i18n="prod_branch">សាខា / Target Branch</span><select id="pBranch"></select></label>
     </div>
-    <div class="modal-actions"><button type="button" class="btn ghost" id="cancelProduct">Cancel</button><button class="btn primary" type="submit">Save product</button></div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="cancelProduct" data-i18n="cancel">បោះបង់</button>
+      <button class="btn primary" type="submit" data-i18n="save">រក្សាទុក</button>
+    </div>
   </form>
 </dialog>
+
+<!-- BARCODE CAMERA SCANNER MODAL -->
+<dialog id="scannerDialog">
+  <div class="scanner-modal-body">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">CAMERA BARCODE SCANNER</div>
+        <h2 data-i18n="scan_barcode_title">ស្កេនបាកូដ / Scan Barcode</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeScanner">×</button>
+    </div>
+    <div id="qrReader" class="qr-reader-box"></div>
+    <p class="muted small center-text" data-i18n="scan_hint">ដាក់បាកូដឱ្យចំកាមេរ៉ា ឬប្រើម៉ាស៊ីនស្កេន USB/Bluetooth ដោយផ្ទាល់។</p>
+  </div>
+</dialog>
+
+<!-- STAFF / USER CREATION MODAL -->
+<dialog id="staffDialog">
+  <form id="staffForm">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">USER & BRANCH SECURITY</div>
+        <h2 data-i18n="add_staff_title">បង្កើតគណនីបុគ្គលិក / Create User</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeStaff">×</button>
+    </div>
+    <div class="form-grid">
+      <label class="span-2"><span data-i18n="staff_fullname">ឈ្មោះពេញ / Full Name</span><input id="sFullName" required placeholder="Sok Dara"></label>
+      <label class="span-2"><span data-i18n="email_label">អ៊ីមែល / Email</span><input id="sEmail" type="email" required placeholder="staff@yukkpos.com"></label>
+      <label><span data-i18n="password_label">ពាក្យសម្ងាត់ / Password</span><input id="sPassword" type="password" minlength="6" required placeholder="Min 6 characters"></label>
+      <label>
+        <span data-i18n="staff_role">តួនាទី / Role</span>
+        <select id="sRole">
+          <option value="staff">Staff (គិតលុយ / POS Only)</option>
+          <option value="admin">Admin (គ្រប់គ្រងស្តុក & ទំនិញ)</option>
+        </select>
+      </label>
+      <div class="span-2">
+        <span class="field-label" data-i18n="assign_branches">កំណត់សាខាអនុញ្ញាត / Assigned Branches</span>
+        <div id="sBranchCheckboxes" class="branch-check-grid"></div>
+      </div>
+    </div>
+    <div id="staffFormMsg" class="message"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="cancelStaff" data-i18n="cancel">បោះបង់</button>
+      <button type="submit" class="btn primary" id="saveStaffBtn" data-i18n="create_account_btn">បង្កើតគណនី</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- RECEIPT / INVOICE PRINT MODAL -->
+<dialog id="receiptDialog">
+  <div class="receipt-modal-body">
+    <div class="modal-head no-print">
+      <div>
+        <div class="eyebrow">RECEIPT PREVIEW</div>
+        <h2 data-i18n="receipt_title">វិក្កយបត្រ / Invoice</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeReceipt">×</button>
+    </div>
+    <div id="receiptPrintArea" class="receipt-paper"></div>
+    <div class="modal-actions no-print">
+      <button type="button" class="btn ghost" id="closeReceiptBtn" data-i18n="close">បិទ</button>
+      <button type="button" class="btn primary" id="printReceiptBtn">🖨 <span data-i18n="print_receipt">បោះពុម្ព / Print</span></button>
+    </div>
+  </div>
+</dialog>
+
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
 <script src="app.js"></script>
