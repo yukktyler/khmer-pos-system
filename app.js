@@ -214,7 +214,7 @@
       cloud.from("user_branches").select("branch_id").eq("user_id", profile.id),
       cloud.from("products").select("id,name,sku,category,cost_price,selling_price,min_stock,is_active").eq("is_active", true).order("name"),
       cloud.from("branch_inventory").select("branch_id,product_id,quantity,products(name,sku,selling_price,cost_price,min_stock)").order("updated_at", { ascending: false }),
-      cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at,created_by").order("created_at", { ascending: false }).limit(400)
+      cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").order("created_at", { ascending: false }).limit(400)
     ]);
 
     for (const r of [bRes, pRes, iRes, sRes]) {
