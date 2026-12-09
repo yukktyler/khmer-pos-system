@@ -42,3 +42,9 @@
 ## ចំណាំអំពីការផ្ទៀងផ្ទាត់
 
 កូដ JavaScript ត្រូវបានពិនិត្យ Syntax ដោយ `node --check`។ ការតេស្ត End-to-End ជាមួយ Supabase ពិត មិនអាចធ្វើបានពី ZIP តែប៉ុណ្ណោះទេ ព្រោះត្រូវការសិទ្ធិ និងបរិស្ថាន Database របស់ម្ចាស់ Project។
+
+
+## កំណែជួសជុល Schema (profiles.email)
+- កែ Query ទៅកាន់ `profiles` ដោយដក `email` ចេញ ព្រោះ Schema មួយចំនួនមិនមាន column `profiles.email`។
+- ទំព័របុគ្គលិកមិនទាញ Email ពី `profiles` ទៀតទេ។ Email សម្រាប់ Login នៅតែប្រើ Supabase Auth។
+- មិនមានការបន្ថែម/លុប Column ឬកែ Database ដោយស្វ័យប្រវត្តិទេ។ ប្រសិនបើអ្នកចង់បង្ហាញ Email ក្នុង Staff list ត្រូវរៀបចំ RPC/Edge Function ដែលមានសិទ្ធិ Admin ដើម្បីអាន `auth.users` ដោយសុវត្ថិភាព; កុំបើក `auth.users` ទៅ Browser។

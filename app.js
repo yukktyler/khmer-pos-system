@@ -261,7 +261,7 @@
   async function loadStaffData() {
     if (!isAdminOrOwner()) return;
     const [profRes, ubAllRes] = await Promise.all([
-      cloud.from("profiles").select("id,full_name,email,role,is_active,created_at").order("created_at", { ascending: false }),
+      cloud.from("profiles").select("id,full_name,role,is_active,created_at").order("created_at", { ascending: false }),
       cloud.from("user_branches").select("user_id,branch_id")
     ]);
     if (profRes.error) throw profRes.error;
@@ -348,7 +348,7 @@
   function stockTable(rows) {
     return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
       rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) === 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
-      `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`
+      `<tr><td colspan="4" class="empty">${t("no_data")}</td></tr>`
     }</tbody></table></div>`;
   }
 
@@ -738,7 +738,7 @@
                   <button class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
                 </td>` : ""}
               </tr>
-            `).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+            `).join("") || `<tr><td colspan="4" class="empty">${t("no_data")}</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -929,7 +929,7 @@
       <div class="panel">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>FULL NAME</th><th>EMAIL</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
+            <thead><tr><th>FULL NAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
             <tbody>
               ${staffList.map(u => {
                 const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
@@ -939,13 +939,12 @@
                 return `
                   <tr>
                     <td><b>${esc(u.full_name || "User")}</b></td>
-                    <td>${esc(u.email || "—")}</td>
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role.toUpperCase())}</span></td>
                     <td>${esc(assignedNames)}</td>
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
                   </tr>
                 `;
-              }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+              }).join("") || `<tr><td colspan="4" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1038,7 +1037,7 @@
   }
 
   async function showApp(user) {
-    const { data: prof, error } = await cloud.from("profiles").select("id,full_name,email,role,is_active").eq("id", user.id).single();
+    const { data: prof, error } = await cloud.from("profiles").select("id,full_name,role,is_active").eq("id", user.id).single();
     if (error) throw error;
     if (!prof.is_active) throw new Error("Account is inactive. Contact Owner.");
     if (!["owner", "admin", "staff"].includes(prof.role)) {
