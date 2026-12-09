@@ -1,10 +1,20 @@
-// YUKK POS V3.2 — Supabase public client configuration
-// Publishable/anon key is intended for browser use with correct RLS.
-// NEVER put service_role or secret keys in this file.
+// YUKK POS V3.2 Cloud Configuration
+// Replace supabaseUrl and supabaseAnonKey with your actual Supabase project credentials.
+// NEVER place the Supabase service_role key in frontend code.
+
 window.YUKK_POS_CLOUD_CONFIG = {
-  supabaseUrl: "https://amqsfdykxdycmmxbhwlk.supabase.co",
-  supabaseAnonKey: "sb_publishable_5vQO2bht_YtZxOsMoTE4Lw_Pcykecx_",
-  createUserEdgeFunction: "create-user"
+  appName: "YUKK POS V3.2",
+  supabaseUrl: "https://YOUR-PROJECT-REF.supabase.co",
+  supabaseAnonKey: "YOUR-SUPABASE-ANON-KEY",
+  storageBucket: "product-images",
+  createUserEdgeFunction: "create-user",
+  defaultLanguage: "km",
+  currencySymbol: "$",
+  payments: {
+    cash: { enabled: true, status: "active" },
+    bankTransfer: { enabled: true, status: "active" },
+    card: { enabled: true, status: "active" },
+    khqrBakong: { enabled: false, status: "requires_merchant_api" },
+    abaPayWay: { enabled: false, status: "requires_merchant_credentials" }
+  }
 };
-// Backward compatibility alias
-window.KHMER_POS_CLOUD_CONFIG = window.YUKK_POS_CLOUD_CONFIG;
