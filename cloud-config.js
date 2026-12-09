@@ -8,7 +8,7 @@ window.YUKK_POS_CLOUD_CONFIG = {
   supabaseAnonKey: "YOUR-SUPABASE-ANON-KEY",
   storageBucket: "product-images",
   createUserEdgeFunction: "create-user",
-  defaultLanguage: "km",
+  defaultLanguage: "kh",
   currencySymbol: "$",
   payments: {
     cash: { enabled: true, status: "active" },

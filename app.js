@@ -8,7 +8,7 @@
   const todayStr = () => new Date().toLocaleDateString("en-CA");
 
   // State
-  let lang = localStorage.getItem("yukk_pos_lang") || cfg.defaultLanguage || "km";
+  let lang = localStorage.getItem("yukk_pos_lang") || cfg.defaultLanguage || "kh";
   let profile = null;
   let allBranches = [];
   let branches = [];
@@ -29,7 +29,7 @@
   let scanTargetMode = "pos"; // "pos" or "product"
 
   const I18N = {
-    km: {
+    kh: {
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
       email_label: "អ៊ីមែល / Email",
@@ -217,7 +217,7 @@
 
   function fail(err) {
     console.error(err);
-    toast(err?.message || (lang === "km" ? "មានបញ្ហា សូមព្យាយាមម្ដងទៀត" : "An error occurred"));
+    toast(err?.message || (lang === "kh" ? "មានបញ្ហា សូមព្យាយាមម្ដងទៀត" : "An error occurred"));
   }
 
   function esc(v) {
@@ -347,7 +347,7 @@
   function setPage(next) {
     const ownerOnlyPages = ["products", "inventory", "staff"];
     if (ownerOnlyPages.includes(next) && !isOwner()) {
-      return toast(lang === "km" ? "មុខងារនេះសម្រាប់តែ Owner ប៉ុណ្ណោះ" : "Owner access required");
+      return toast(lang === "kh" ? "មុខងារនេះសម្រាប់តែ Owner ប៉ុណ្ណោះ" : "Owner access required");
     }
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
@@ -395,19 +395,19 @@
     root.innerHTML = `
       <div class="stats-grid">
         ${stat(t("today_sales"), money(dayStats.revenue), "↗", `${daySales.length} · ${esc(branchName())}`)}
-        ${stat(t("gross_profit"), money(totalStats.profit), "$", `${lang === "km" ? "ចំណូលសរុប" : "Rev"}: ${money(totalStats.revenue)}`)}
+        ${stat(t("gross_profit"), money(totalStats.profit), "$", `${lang === "kh" ? "ចំណូលសរុប" : "Rev"}: ${money(totalStats.revenue)}`)}
         ${stat(t("orders_today"), daySales.length, "🧾", todayStr())}
         ${stat(t("active_products"), activeProducts().length, "📦", "Catalog")}
-        ${stat(t("low_stock"), lowCount, "⚠️", `${lang === "km" ? "អស់ស្តុក" : "Out"}: ${outCount}`)}
+        ${stat(t("low_stock"), lowCount, "⚠️", `${lang === "kh" ? "អស់ស្តុក" : "Out"}: ${outCount}`)}
       </div>
 
       <div class="panel">
         <div class="section-row">
-          <h2>${lang === "km" ? "ក្រាហ្វលក់" : "Sales Chart"} (${esc(branchName())})</h2>
+          <h2>${lang === "kh" ? "ក្រាហ្វលក់" : "Sales Chart"} (${esc(branchName())})</h2>
           <div class="lang-inline">
-            <button type="button" class="mini ${chartPeriod === "daily" ? "active" : ""}" data-period="daily">${lang === "km" ? "ប្រចាំថ្ងៃ" : "Daily"}</button>
-            <button type="button" class="mini ${chartPeriod === "monthly" ? "active" : ""}" data-period="monthly">${lang === "km" ? "ប្រចាំខែ" : "Monthly"}</button>
-            <button type="button" class="mini ${chartPeriod === "yearly" ? "active" : ""}" data-period="yearly">${lang === "km" ? "ប្រចាំឆ្នាំ" : "Yearly"}</button>
+            <button type="button" class="mini ${chartPeriod === "daily" ? "active" : ""}" data-period="daily">${lang === "kh" ? "ប្រចាំថ្ងៃ" : "Daily"}</button>
+            <button type="button" class="mini ${chartPeriod === "monthly" ? "active" : ""}" data-period="monthly">${lang === "kh" ? "ប្រចាំខែ" : "Monthly"}</button>
+            <button type="button" class="mini ${chartPeriod === "yearly" ? "active" : ""}" data-period="yearly">${lang === "kh" ? "ប្រចាំឆ្នាំ" : "Yearly"}</button>
           </div>
         </div>
         <div id="salesChartArea">${renderSalesChart(branchSales, chartPeriod)}</div>
@@ -464,7 +464,7 @@
   // 2. POS SYSTEM
   function posPage(root) {
     if (!currentBranch) {
-      root.innerHTML = `<div class="notice">${lang === "km" ? "មិនទាន់មាន Branch ត្រូវបានចាត់តាំងទេ។ សូមទាក់ទង Owner។" : "No branch assigned yet. Please contact the Owner."}</div>`;
+      root.innerHTML = `<div class="notice">${lang === "kh" ? "មិនទាន់មាន Branch ត្រូវបានចាត់តាំងទេ។ សូមទាក់ទង Owner។" : "No branch assigned yet. Please contact the Owner."}</div>`;
       return;
     }
 
@@ -472,11 +472,11 @@
       <div class="pos-layout">
         <div>
           <div class="barcode-bar">
-            <input id="barcodeInput" placeholder="${lang === "km" ? "ស្កេនបាកូដ ឬវាយ SKU រួចចុច Enter..." : "Scan barcode or enter SKU & press Enter..."}" autofocus>
+            <input id="barcodeInput" placeholder="${lang === "kh" ? "ស្កេនបាកូដ ឬវាយ SKU រួចចុច Enter..." : "Scan barcode or enter SKU & press Enter..."}" autofocus>
             <button type="button" class="btn outline" id="openPosScanner">${t("scan_btn")}</button>
           </div>
           <div class="toolbar">
-            <input id="posSearch" placeholder="${lang === "km" ? "ស្វែងរកផលិតផលតាមឈ្មោះ ឬប្រភេទ..." : "Search product by name or category..."}">
+            <input id="posSearch" placeholder="${lang === "kh" ? "ស្វែងរកផលិតផលតាមឈ្មោះ ឬប្រភេទ..." : "Search product by name or category..."}">
           </div>
           <div id="posProducts" class="product-grid"></div>
         </div>
@@ -601,7 +601,7 @@
     const clean = code.trim().toLowerCase();
     const match = activeProducts().find(p => String(p.sku || "").toLowerCase() === clean);
     if (!match) {
-      toast(lang === "km" ? `រកមិនឃើញបាកូដ: ${code}` : `Barcode not found: ${code}`);
+      toast(lang === "kh" ? `រកមិនឃើញបាកូដ: ${code}` : `Barcode not found: ${code}`);
       return false;
     }
     addToCart(match.id);
@@ -615,7 +615,7 @@
     const available = qty(productId);
     const line = cart.find(x => x.id === productId);
     if ((line?.quantity || 0) + 1 > available) {
-      return toast(lang === "km" ? "ស្តុកមិនគ្រប់គ្រាន់ទេ!" : "Insufficient stock!");
+      return toast(lang === "kh" ? "ស្តុកមិនគ្រប់គ្រាន់ទេ!" : "Insufficient stock!");
     }
     if (line) line.quantity++;
     else cart.push({ id: productId, quantity: 1 });
@@ -653,7 +653,7 @@
       if (c.quantity <= 0) cart = cart.filter(x => x !== c);
       if (c && c.quantity > qty(c.id)) {
         c.quantity = qty(c.id);
-        toast(lang === "km" ? "ដល់កម្រិតស្តុកអតិបរមា" : "Max stock reached");
+        toast(lang === "kh" ? "ដល់កម្រិតស្តុកអតិបរមា" : "Max stock reached");
       }
       drawCart();
     });
@@ -686,7 +686,7 @@
     discountAmount = 0;
 
     await refresh();
-    toast(`${lang === "km" ? "បង្កើត Invoice ជោគជ័យ" : "Invoice created"}: ${invoiceNo}`);
+    toast(`${lang === "kh" ? "បង្កើត Invoice ជោគជ័យ" : "Invoice created"}: ${invoiceNo}`);
     openReceiptModal({
       invoice_no: invoiceNo,
       date: new Date().toLocaleString(),
@@ -746,11 +746,11 @@
     }
     root.innerHTML = `
       <div class="toolbar">
-        <input id="productSearch" placeholder="${lang === "km" ? "ស្វែងរកផលិតផលតាមឈ្មោះ SKU ឬប្រភេទ..." : "Search product by name, SKU, or category..."}">
+        <input id="productSearch" placeholder="${lang === "kh" ? "ស្វែងរកផលិតផលតាមឈ្មោះ SKU ឬប្រភេទ..." : "Search product by name, SKU, or category..."}">
         <select id="productSort">
-          <option value="name">${lang === "km" ? "តម្រៀប៖ ឈ្មោះ" : "Sort: Name"}</option>
-          <option value="price_desc">${lang === "km" ? "តម្រៀប៖ តម្លៃខ្ពស់ទៅទាប" : "Sort: Price High-Low"}</option>
-          <option value="profit_desc">${lang === "km" ? "តម្រៀប៖ ប្រាក់ចំណេញខ្ពស់" : "Sort: Unit Profit"}</option>
+          <option value="name">${lang === "kh" ? "តម្រៀប៖ ឈ្មោះ" : "Sort: Name"}</option>
+          <option value="price_desc">${lang === "kh" ? "តម្រៀប៖ តម្លៃខ្ពស់ទៅទាប" : "Sort: Price High-Low"}</option>
+          <option value="profit_desc">${lang === "kh" ? "តម្រៀប៖ ប្រាក់ចំណេញខ្ពស់" : "Sort: Unit Profit"}</option>
         </select>
         <button type="button" class="btn primary" id="addProduct">${t("add_product_btn")}</button>
       </div>
@@ -834,7 +834,7 @@
       if (delId) {
         const prod = products.find(p => p.id === delId);
         if (!prod) return;
-        const confirmMsg = lang === "km"
+        const confirmMsg = lang === "kh"
           ? `តើអ្នកប្រាកដថាចង់លុបផលិតផល "${prod.name}" មែនឬ?`
           : `Delete product "${prod.name}"?`;
         if (!window.confirm(confirmMsg)) return;
@@ -847,11 +847,11 @@
           if (error) throw error;
           cart = cart.filter(c => c.id !== delId);
           await refresh();
-          toast(lang === "km" ? "បានលុបផលិតផល" : "Product deleted");
+          toast(lang === "kh" ? "បានលុបផលិតផល" : "Product deleted");
         } catch (err) {
           const msg = String(err?.message || "");
           if (msg.toLowerCase().includes("foreign key") || msg.includes("sale_items")) {
-            toast(lang === "km"
+            toast(lang === "kh"
               ? "ផលិតផលនេះមានប្រវត្តិលក់រួចហើយ មិនអាចលុបបានទេ — សូមប្រើ Disable ជំនួស"
               : "Product has sales history and cannot be deleted — use Disable instead");
           } else {
@@ -866,7 +866,7 @@
     $("productForm").reset();
     $("productId").value = p?.id || "";
     $("pExistingImageUrl").value = p?.image_url || "";
-    $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែផលិតផល" : "Edit Product") : t("add_product_btn");
+    $("productModalTitle").textContent = p ? (lang === "kh" ? "កែប្រែផលិតផល" : "Edit Product") : t("add_product_btn");
     $("pName").value = p?.name || "";
     $("pSku").value = p?.sku || "";
     $("pCategory").value = p?.category || "General";
@@ -887,7 +887,7 @@
     const { error } = await cloud.storage.from(bucket).upload(path, file, { upsert: false });
     if (error) {
       console.warn("Image upload skipped:", error.message);
-      toast(lang === "km" ? "រក្សាទុកទំនិញ (Storage រង់ចាំកំណត់)" : "Saved product (Storage bucket pending)");
+      toast(lang === "kh" ? "រក្សាទុកទំនិញ (Storage រង់ចាំកំណត់)" : "Saved product (Storage bucket pending)");
       return fallbackUrl || null;
     }
     const { data } = cloud.storage.from(bucket).getPublicUrl(path);
@@ -920,7 +920,7 @@
 
     $("productDialog").close();
     await refresh();
-    toast(lang === "km" ? "រក្សាទុកទំនិញជោគជ័យ!" : "Product saved");
+    toast(lang === "kh" ? "រក្សាទុកទំនិញជោគជ័យ!" : "Product saved");
   }
 
   // 5. INVENTORY MANAGEMENT (Owner Only)
@@ -936,17 +936,17 @@
     root.innerHTML = `
       ${isOwner() && otherBranches.length ? `
       <div class="panel">
-        <div class="section-row"><h2>${lang === "km" ? "ផ្ទេរស្តុករវាងសាខា (Stock Transfer)" : "Transfer Stock Between Branches"}</h2></div>
+        <div class="section-row"><h2>${lang === "kh" ? "ផ្ទេរស្តុករវាងសាខា (Stock Transfer)" : "Transfer Stock Between Branches"}</h2></div>
         <form id="transferForm" class="toolbar" style="flex-wrap:wrap;gap:8px">
           <select id="trProduct" required>
-            <option value="">${lang === "km" ? "ជ្រើសរើសផលិតផល" : "Select Product"}</option>
-            ${activeProducts().map(p => `<option value="${p.id}">${esc(p.name)} (${lang === "km" ? "មាន" : "Avail"}: ${qty(p.id)})</option>`).join("")}
+            <option value="">${lang === "kh" ? "ជ្រើសរើសផលិតផល" : "Select Product"}</option>
+            ${activeProducts().map(p => `<option value="${p.id}">${esc(p.name)} (${lang === "kh" ? "មាន" : "Avail"}: ${qty(p.id)})</option>`).join("")}
           </select>
           <select id="trToBranch" required>
-            ${otherBranches.map(b => `<option value="${b.id}">${lang === "km" ? "ទៅសាខា" : "To"}: ${esc(b.name)}</option>`).join("")}
+            ${otherBranches.map(b => `<option value="${b.id}">${lang === "kh" ? "ទៅសាខា" : "To"}: ${esc(b.name)}</option>`).join("")}
           </select>
           <input id="trQty" type="number" min="1" step="1" value="1" style="width:90px" required />
-          <button type="submit" class="btn primary">${lang === "km" ? "ផ្ទេរស្តុក" : "Transfer"}</button>
+          <button type="submit" class="btn primary">${lang === "kh" ? "ផ្ទេរស្តុក" : "Transfer"}</button>
         </form>
       </div>` : ""}
       <div class="panel">
@@ -1004,7 +1004,7 @@
       if (!prodId || !toBranchId || moveQty <= 0) return;
       const avail = qty(prodId);
       if (moveQty > avail) {
-        return toast(lang === "km" ? "ស្តុកសាខាបច្ចុប្បន្នមិនគ្រប់គ្រាន់ទេ" : "Not enough stock in current branch");
+        return toast(lang === "kh" ? "ស្តុកសាខាបច្ចុប្បន្នមិនគ្រប់គ្រាន់ទេ" : "Not enough stock in current branch");
       }
       try {
         const decRes = await cloud.rpc("admin_adjust_stock", {
@@ -1024,7 +1024,7 @@
         if (incRes.error) throw incRes.error;
 
         await refresh();
-        toast(lang === "km" ? "ផ្ទេរស្តុកជោគជ័យ!" : "Stock transferred!");
+        toast(lang === "kh" ? "ផ្ទេរស្តុកជោគជ័យ!" : "Stock transferred!");
       } catch (err) {
         fail(err);
       }
@@ -1040,7 +1040,7 @@
         });
         if (error) throw error;
         await refresh();
-        toast(lang === "km" ? "បានកែប្រែស្តុក" : "Stock updated");
+        toast(lang === "kh" ? "បានកែប្រែស្តុក" : "Stock updated");
       } catch (err) { fail(err); }
     });
   }
@@ -1050,7 +1050,7 @@
     const rows = sales.filter(s => s.branch_id === currentBranch);
     root.innerHTML = `
       <div class="toolbar">
-        <input id="salesSearch" placeholder="${lang === "km" ? "ស្វែងរកតាម Invoice Number..." : "Search by invoice number..."}">
+        <input id="salesSearch" placeholder="${lang === "kh" ? "ស្វែងរកតាម Invoice Number..." : "Search by invoice number..."}">
         <input id="salesDate" type="date">
         <button type="button" class="btn outline" id="exportSalesCsv">⬇ ${t("export_csv")}</button>
       </div>
@@ -1120,7 +1120,7 @@
         btn.onclick = async () => {
           const sale = sales.find(x => x.id === btn.dataset.voidSale);
           if (!sale) return;
-          const msg = lang === "km"
+          const msg = lang === "kh"
             ? `បោះបង់វិក្កយបត្រ "${sale.invoice_no}" មែនឬ?`
             : `Void invoice "${sale.invoice_no}"?`;
           if (!window.confirm(msg)) return;
@@ -1128,7 +1128,7 @@
             const { error } = await cloud.from("sales").update({ payment_status: "void" }).eq("id", sale.id);
             if (error) throw error;
             await refresh();
-            toast(lang === "km" ? "បានបោះបង់វិក្កយបត្រ" : "Invoice voided");
+            toast(lang === "kh" ? "បានបោះបង់វិក្កយបត្រ" : "Invoice voided");
           } catch (err) {
             fail(err);
           }
@@ -1209,16 +1209,16 @@
         <h2>${t("nav_reports")} — ${esc(branchName())}</h2>
         <div class="lang-inline">
           <button type="button" class="mini" id="exportReportCsv">⬇ ${t("export_csv")}</button>
-          <button type="button" class="mini" onclick="window.print()">🖨 ${lang === "km" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
+          <button type="button" class="mini" onclick="window.print()">🖨 ${lang === "kh" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
         </div>
       </div>
       <div class="stats-grid">
-        ${stat(lang === "km" ? "របាយការណ៍ចំណូល" : "Revenue Report", money(revenue), "$", `${rows.length} invoices`)}
-        ${stat(lang === "km" ? "របាយការណ៍ចំណេញ" : "Profit Report", money(profit), "↗", `COGS: ${money(cogs)}`)}
+        ${stat(lang === "kh" ? "របាយការណ៍ចំណូល" : "Revenue Report", money(revenue), "$", `${rows.length} invoices`)}
+        ${stat(lang === "kh" ? "របាយការណ៍ចំណេញ" : "Profit Report", money(profit), "↗", `COGS: ${money(cogs)}`)}
       </div>
 
       <div class="panel">
-        <h2>${lang === "km" ? "ផលិតផលលក់ដាច់" : "Top Selling Products"}</h2>
+        <h2>${lang === "kh" ? "ផលិតផលលក់ដាច់" : "Top Selling Products"}</h2>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>PRODUCT</th><th>QTY SOLD</th><th>SALES AMOUNT</th></tr></thead>
@@ -1230,7 +1230,7 @@
       </div>
 
       <div class="panel">
-        <h2>${lang === "km" ? "របាយការណ៍ស្តុក" : "Branch Stock Report"}</h2>
+        <h2>${lang === "kh" ? "របាយការណ៍ស្តុក" : "Branch Stock Report"}</h2>
         ${stockTable(branchInventory())}
       </div>
     `;
@@ -1256,7 +1256,7 @@
       <div class="section-row">
         <div>
           <h2>${t("nav_branches")}</h2>
-          <p class="muted">${lang === "km" ? "បង្កើត និងប្តូរសាខាហាង" : "Create and switch store branches"}</p>
+          <p class="muted">${lang === "kh" ? "បង្កើត និងប្តូរសាខាហាង" : "Create and switch store branches"}</p>
         </div>
         <button type="button" class="btn primary" id="openAddBranch">＋ ${t("add_branch_title")}</button>
       </div>` : ""}
@@ -1267,11 +1267,11 @@
             <h3>${esc(b.name)}</h3>
             <p>${esc(b.address || "Cambodia")} ${b.phone ? "· " + esc(b.phone) : ""}</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn ghost" data-open="${b.id}">${lang === "km" ? "ប្តូរទៅសាខានេះ" : "Switch Branch"}</button>
-              ${isOwner() ? `<button type="button" class="mini" data-edit-branch="${b.id}">✏️ ${lang === "km" ? "កែ" : "Edit"}</button>` : ""}
+              <button type="button" class="btn ghost" data-open="${b.id}">${lang === "kh" ? "ប្តូរទៅសាខានេះ" : "Switch Branch"}</button>
+              ${isOwner() ? `<button type="button" class="mini" data-edit-branch="${b.id}">✏️ ${lang === "kh" ? "កែ" : "Edit"}</button>` : ""}
             </div>
           </div>
-        `).join("") || `<div class="empty">${lang === "km" ? "មិនមាន Branch ត្រូវបានចាត់តាំងទេ" : "No assigned branches"}</div>`}
+        `).join("") || `<div class="empty">${lang === "kh" ? "មិនមាន Branch ត្រូវបានចាត់តាំងទេ" : "No assigned branches"}</div>`}
       </div>
     `;
     $("openAddBranch")?.addEventListener("click", () => {
@@ -1284,10 +1284,10 @@
       btn.onclick = async () => {
         const br = branches.find(x => x.id === btn.dataset.editBranch);
         if (!br) return;
-        const newName = window.prompt(lang === "km" ? "ឈ្មោះសាខា:" : "Branch name:", br.name);
+        const newName = window.prompt(lang === "kh" ? "ឈ្មោះសាខា:" : "Branch name:", br.name);
         if (!newName || !newName.trim()) return;
-        const newAddr = window.prompt(lang === "km" ? "អាសយដ្ឋាន:" : "Address:", br.address || "Cambodia");
-        const newPhone = window.prompt(lang === "km" ? "លេខទូរស័ព្ទ:" : "Phone:", br.phone || "");
+        const newAddr = window.prompt(lang === "kh" ? "អាសយដ្ឋាន:" : "Address:", br.address || "Cambodia");
+        const newPhone = window.prompt(lang === "kh" ? "លេខទូរស័ព្ទ:" : "Phone:", br.phone || "");
         try {
           const { error } = await cloud.from("branches").update({
             name: newName.trim(),
@@ -1296,7 +1296,7 @@
           }).eq("id", br.id);
           if (error) throw error;
           await refresh();
-          toast(lang === "km" ? "បានកែប្រែសាខា" : "Branch updated");
+          toast(lang === "kh" ? "បានកែប្រែសាខា" : "Branch updated");
         } catch (err) {
           fail(err);
         }
@@ -1320,7 +1320,7 @@
     const addrVal = $("bAddress").value.trim() || "Cambodia";
     const phoneVal = $("bPhone").value.trim() || null;
     if (!nameVal) {
-      msg.textContent = lang === "km" ? "សូមបញ្ចូលឈ្មោះសាខា" : "Please enter a branch name.";
+      msg.textContent = lang === "kh" ? "សូមបញ្ចូលឈ្មោះសាខា" : "Please enter a branch name.";
       return;
     }
 
@@ -1345,12 +1345,12 @@
 
       $("branchDialog").close();
       await refresh();
-      toast(lang === "km" ? "បង្កើតសាខាជោគជ័យ!" : "Branch created!");
+      toast(lang === "kh" ? "បង្កើតសាខាជោគជ័យ!" : "Branch created!");
     } catch (err) {
       const raw = err?.message || "Failed to create branch";
       const isRls = /row-level security|permission denied|policy/i.test(raw);
       msg.textContent = isRls
-        ? (lang === "km"
+        ? (lang === "kh"
             ? "Supabase RLS រារាំងការបង្កើតសាខា៖ សូមបន្ថែម Policy INSERT សម្រាប់ owner លើតារាង branches (" + raw + ")"
             : "Blocked by Supabase RLS policy on branches: " + raw)
         : raw;
@@ -1369,7 +1369,7 @@
       <div class="section-row">
         <div>
           <h2>${t("nav_staff")}</h2>
-          <p class="muted">${lang === "km" ? "Owner បង្កើត Admin / Staff និងកំណត់សាខា" : "Owner creates Admin/Staff accounts and assigns branches"}</p>
+          <p class="muted">${lang === "kh" ? "Owner បង្កើត Admin / Staff និងកំណត់សាខា" : "Owner creates Admin/Staff accounts and assigns branches"}</p>
         </div>
         <button type="button" class="btn primary" id="openAddStaff">＋ ${t("add_staff_title")}</button>
       </div>
@@ -1381,7 +1381,7 @@
               ${staffList.map(u => {
                 const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
                 const assignedText = u.role === "owner"
-                  ? (lang === "km" ? "គ្រប់ Branch" : "All Branches")
+                  ? (lang === "kh" ? "គ្រប់ Branch" : "All Branches")
                   : (assignedIds.map(id => branchName(id)).join(", ") || "—");
                 return `
                   <tr>
@@ -1424,7 +1424,7 @@
     msg.textContent = "";
     const selectedBranches = Array.from(document.querySelectorAll('input[name="staffBranches"]:checked')).map(cb => cb.value);
     if (!selectedBranches.length) {
-      msg.textContent = lang === "km" ? "សូមជ្រើសរើស Branch យ៉ាងហោចណាស់ ១" : "Select at least one branch.";
+      msg.textContent = lang === "kh" ? "សូមជ្រើសរើស Branch យ៉ាងហោចណាស់ ១" : "Select at least one branch.";
       return;
     }
 
@@ -1446,7 +1446,7 @@
       $("staffDialog").close();
       await loadStaffData();
       render();
-      toast(lang === "km" ? "បង្កើតគណនីជោគជ័យ!" : "Account created!");
+      toast(lang === "kh" ? "បង្កើតគណនីជោគជ័យ!" : "Account created!");
     } catch (err) {
       msg.textContent = err.message || "Failed to create account";
     } finally {
@@ -1511,11 +1511,21 @@
     $("loginScreen").classList.add("hidden");
     $("appShell").classList.remove("hidden");
     applyLanguage(lang);
+
+    const diagEl = $("diagStatus");
+    if (diagEl) {
+      diagEl.textContent = !window.supabase
+        ? "Status: Supabase SDK not loaded (check network/CDN)"
+        : !cloud
+        ? "Status: Set supabaseAnonKey in cloud-config.js"
+        : "Status: Ready (" + (cfg.supabaseUrl || "") + ")";
+    }
+
   }
 
   async function signIn(e) {
     e.preventDefault();
-    $("loginMessage").textContent = lang === "km" ? "កំពុងចូលប្រើ..." : "Signing in...";
+    $("loginMessage").textContent = lang === "kh" ? "កំពុងចូលប្រើ..." : "Signing in...";
     const { data, error } = await cloud.auth.signInWithPassword({
       email: $("email").value.trim(),
       password: $("password").value
@@ -1546,12 +1556,20 @@
     });
     applyLanguage(lang);
 
+
     document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
-      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.dataset.lang);
+        if (diagEl) {
+          diagEl.textContent = (btn.dataset.lang === "kh" ? "ភាសា៖ ខ្មែរ (KH)" : "Language: English (EN)") +
+            (!cloud ? " · Set Anon Key in cloud-config.js" : " · Ready");
+        }
+      });
     });
 
+
     if (!cloud) {
-      $("loginMessage").textContent = lang === "km"
+      $("loginMessage").textContent = lang === "kh"
         ? "សូមកំណត់ Supabase URL និង Anon Key ក្នុង cloud-config.js ជាមុន។"
         : "Configure Supabase URL and Anon Key in cloud-config.js first.";
       return;

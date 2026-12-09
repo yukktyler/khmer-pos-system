@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="km">
+<html lang="kh">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="cloud-config.js"></script>
@@ -32,7 +32,7 @@
       </div>
 
       <div class="lang-switch-group">
-        <button type="button" class="lang-chip active" data-lang="km">ខ្មែរ (KM)</button>
+        <button type="button" class="lang-chip active" data-lang="kh">ខ្មែរ (KH)</button>
         <button type="button" class="lang-chip" data-lang="en">English (EN)</button>
       </div>
 
@@ -47,6 +47,7 @@
       </form>
 
       <p id="loginMessage" class="form-msg"></p>
+      <p id="diagStatus" class="muted-note" style="font-size:12px;opacity:0.85"></p>
       <p class="muted-note" data-i18n="login_note">ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។</p>
     </div>
   </section>
@@ -103,7 +104,7 @@
           </div>
 
           <div class="lang-inline">
-            <button type="button" class="lang-btn active" data-lang="km">KM</button>
+            <button type="button" class="lang-btn active" data-lang="kh">KH</button>
             <button type="button" class="lang-btn" data-lang="en">EN</button>
           </div>
 
@@ -263,6 +264,6 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
