@@ -1,322 +1,1618 @@
 <!DOCTYPE html>
-<html lang="kh">
+<html lang="km">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#0F4C81" />
-  <title>YUKK POS V3.3 — Cloud Point of Sale</title>
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
+  <title>YUKK POS — Modern Enterprise Point of Sale</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=39" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');}</script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="cloud-config.js?v=39"></script>
-  <script src="cloud-client.js?v=39"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --ctrl-h: 40px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --font-sans: 'Inter', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--primary);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 14px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 500;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active { background: #2563eb; color: #fff; font-weight: 600; }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 10px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #3b82f6;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 60px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .page-title { font-size: 16px; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    /* Uniform Controls */
+    .ctrl {
+      height: var(--ctrl-h);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .ctrl:focus { border-color: var(--accent); }
+
+    .btn {
+      height: var(--ctrl-h);
+      padding: 0 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-dark { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-dark:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+
+    /* Views */
+    .view-section { display: none; padding: 18px 20px; }
+    .view-section.active { display: block; }
+
+    /* POS Split Grid */
+    .pos-grid {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pos-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .search-box { flex: 1; min-width: 220px; }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .cat-pill {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 12px;
+    }
+
+    .prod-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .prod-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    .prod-card.out-stock { opacity: 0.55; cursor: not-allowed; }
+    .prod-sku { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+    .prod-name { font-weight: 600; font-size: 13.5px; margin: 4px 0 8px; color: var(--text-main); }
+    .prod-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+    .prod-price { font-weight: 700; color: var(--accent); font-size: 14px; }
+    .stock-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .stock-tag.low { background: var(--warning-soft); color: #b45309; }
+    .stock-tag.zero { background: var(--danger-soft); color: var(--danger); }
+
+    /* Cart Panel */
+    .cart-panel {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 94px);
+    }
+    .cart-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cart-items {
+      padding: 10px 14px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 190px;
+      max-height: 330px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cart-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .qty-box button {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .qty-box button:hover { background: var(--bg-hover); }
+    .qty-box span { padding: 0 8px; font-weight: 600; font-size: 12.5px; }
+
+    .cart-summary {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sum-line { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+    .sum-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 800; color: var(--text-main); padding-top: 6px; border-top: 1px dashed var(--border-strong); }
+
+    /* Compact Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    table.data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.data-table tr:hover td { background: var(--bg-subtle); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .badge-active { background: var(--success-soft); color: var(--success); }
+    .badge-inactive { background: #f1f5f9; color: var(--text-muted); }
+    .badge-warn { background: var(--warning-soft); color: #b45309; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 4px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================
+       FIXED THERMAL & A4 PRINT STYLESHEET (NO BLANK / CUTOFF)
+       ========================================================= */
+    #printReceiptArea {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: 80mm auto;
+        margin: 2mm;
+      }
+      html, body {
+        background: #fff !important;
+        color: #000 !important;
+        width: 76mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 12px !important;
+      }
+      .app-shell, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      #printReceiptArea {
+        display: block !important;
+        width: 76mm !important;
+        max-width: 76mm !important;
+        margin: 0 auto !important;
+        padding: 2mm 1mm !important;
+        font-family: 'Noto Sans Khmer', 'Inter', monospace !important;
+        color: #000 !important;
+      }
+      .rcp-center { text-align: center; }
+      .rcp-title { font-size: 16px; font-weight: 800; }
+      .rcp-sub { font-size: 11px; color: #222; }
+      .rcp-divider { border-top: 1px dashed #000; margin: 6px 0; }
+      .rcp-meta { font-size: 11px; display: flex; justify-content: space-between; }
+      .rcp-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 4px; }
+      .rcp-table th { border-bottom: 1px solid #000; text-align: left; padding: 3px 0; font-size: 11px; }
+      .rcp-table td { padding: 3px 0; vertical-align: top; }
+      .rcp-right { text-align: right; }
+      .rcp-totals { width: 100%; font-size: 12px; margin-top: 4px; }
+      .rcp-totals td { padding: 2px 0; }
+      .rcp-grand { font-size: 14px; font-weight: 800; border-top: 1px solid #000; padding-top: 4px !important; }
+    }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        padding: 10px 12px;
+      }
+      .brand { border-bottom: none; padding: 0; margin: 0 12px 0 0; }
+      .nav-list { flex-direction: row; }
+      .sidebar-footer { display: none; }
+      .pos-grid { grid-template-columns: 1fr; }
+      .cart-panel { position: static; max-height: none; }
+    }
+  </style>
 </head>
 <body>
-  <!-- LOGIN SCREEN -->
-  <section id="loginScreen" class="login-screen">
-    <div class="login-card">
-      <div class="login-top">
-        <img src="logo.png" onerror="this.style.display='none'" alt="YUKK POS Logo" class="brand-logo-lg" />
-        <div>
-          <span class="badge-pill">V3.3 CLOUD</span>
-          <h1 data-i18n="login_title">ចូលប្រើប្រព័ន្ធ</h1>
-          <p data-i18n="login_sub">ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក</p>
-        </div>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">Y</div>
+      <div>
+        <div class="brand-title">YUKK POS</div>
+        <div class="brand-sub">Enterprise Edition</div>
       </div>
-
-      <div class="lang-switch-group">
-        <button type="button" class="lang-chip active" data-lang="kh">ខ្មែរ (KH)</button>
-        <button type="button" class="lang-chip" data-lang="en">English (EN)</button>
-      </div>
-
-      <form id="loginForm" class="stack-form">
-        <div>
-          <label class="field-label" data-i18n="email_label">អ៊ីមែល / Email</label>
-          <input id="email" type="email" required autocomplete="email" placeholder="owner@yukkpos.com" />
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="password_label">ពាក្យសម្ងាត់ / Password</label>
-          <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
-        </div>
-
-        <button type="submit" class="btn primary full" id="loginBtn" data-i18n="sign_in_btn">ចូលប្រើប្រព័ន្ធ / Sign In</button>
-      </form>
-
-      <p id="loginMessage" class="form-msg"></p>
-      <p id="diagStatus" class="muted-note"></p>
-      <p class="muted-note" data-i18n="login_note">ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។</p>
     </div>
-  </section>
 
-  <!-- MAIN APP SHELL -->
-  <div id="appShell" class="app-shell hidden">
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-brand">
-        <img src="logo.png" onerror="this.style.display='none'" alt="YUKK POS" class="brand-logo" />
+    <nav class="nav-list">
+      <button class="nav-btn active" data-view="pos">🛒 POS — លក់ទំនិញ</button>
+      <button class="nav-btn" data-view="inventory">📦 Inventory — ស្តុក <span class="nav-badge" id="lowStockBadge">0</span></button>
+      <button class="nav-btn" data-view="products">🏷️ Products — មុខទំនិញ</button>
+      <button class="nav-btn" data-view="sales">🧾 Sales — វិក្កយបត្រ</button>
+      <button class="nav-btn" data-view="staff">👥 Staff & Settings</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="activeUserAvatar">O</div>
+        <div style="min-width:0;">
+          <div style="font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="activeUserName">Owner</div>
+          <div style="font-size:11px; color:#94a3b8;" id="activeUserRole">Owner • Main Branch</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="page-title" id="pageTitle">POS — លក់ទំនិញ</div>
+      </div>
+      <div class="topbar-right">
+        <select class="ctrl" id="branchSelect" title="Branch">
+          <option value="Main Branch">Main Branch (សាខាទី១)</option>
+          <option value="Branch 2">Branch 2 (សាខាទី២)</option>
+        </select>
+        <input class="ctrl" style="width:110px;" type="number" id="khrRateInput" value="4100" title="Exchange Rate (KHR per $1)" />
+        <button class="btn btn-sm" onclick="testPrintSample()">🖨️ Test Print</button>
+      </div>
+    </header>
+
+    <!-- 1. POS VIEW -->
+    <section class="view-section active" id="view-pos">
+      <div class="pos-grid">
         <div>
-          <div class="brand-title">YUKK POS</div>
-          <div class="brand-sub">V3.3 CLOUD</div>
-        </div>
-      </div>
-
-      <nav id="mainNav" class="nav-list">
-        <button class="nav-link active" data-page="dashboard"><span>📊</span><span data-i18n="nav_dashboard">ផ្ទាំងគ្រប់គ្រង</span></button>
-        <button class="nav-link" data-page="pos"><span>🛒</span><span data-i18n="nav_pos">លក់ទំនិញ (POS)</span></button>
-        <button class="nav-link owner-only" data-page="products"><span>📦</span><span data-i18n="nav_products">មុខទំនិញ</span></button>
-        <button class="nav-link owner-only" data-page="inventory"><span>🏬</span><span data-i18n="nav_inventory">គ្រប់គ្រងស្តុក</span></button>
-        <button class="nav-link" data-page="sales"><span>🧾</span><span data-i18n="nav_sales">ប្រវត្តិលក់</span></button>
-        <button class="nav-link" data-page="reports"><span>📈</span><span data-i18n="nav_reports">របាយការណ៍</span></button>
-        <button class="nav-link" data-page="branches"><span>🏢</span><span data-i18n="nav_branches">សាខាហាង</span></button>
-        <button class="nav-link owner-only" data-page="staff"><span>👥</span><span data-i18n="nav_staff">បុគ្គលិក & សិទ្ធិ</span></button>
-        <button class="nav-link" data-page="settings"><span>⚙️</span><span data-i18n="nav_settings">ការកំណត់</span></button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="user-chip">
-          <div id="userAvatar" class="avatar">Y</div>
-          <div class="user-meta">
-            <div id="userName" class="user-name">Owner</div>
-            <div id="userRoleBadge" class="user-role">owner</div>
+          <div class="pos-toolbar">
+            <input type="text" class="ctrl search-box" id="posSearchInput" placeholder="ស្កេន Barcode / វាយ SKU ឬឈ្មោះទំនិញ... (ចុច Enter ដើម្បីបញ្ចូល)" autofocus />
+            <button class="btn btn-dark" onclick="openHoldModal()">⏸️ Hold (<span id="holdCount">0</span>)</button>
           </div>
-        </div>
-        <button id="logoutBtn" class="btn ghost full">🚪 <span data-i18n="logout_btn">ចាកចេញ</span></button>
-      </div>
-    </aside>
-
-    <div class="main-column">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="menuBtn" class="icon-btn mobile-only" aria-label="Menu">☰</button>
-          <div class="title-group">
-            <h1 id="pageTitle" class="page-title">ផ្ទាំងគ្រប់គ្រង</h1>
-            <div id="todayLabel" class="sub-date"></div>
-          </div>
+          <div class="cat-pills" id="posCategoryPills"></div>
+          <div class="product-grid" id="posProductGrid"></div>
         </div>
 
-        <div class="topbar-right">
-          <div class="branch-picker">
-            <label for="branchSelect" data-i18n="current_branch">សាខាបច្ចុប្បន្ន</label>
-            <select id="branchSelect" class="ctrl-uniform"></select>
-          </div>
-
-          <div class="topbar-actions">
-            <div class="lang-inline">
-              <button type="button" class="lang-btn active" data-lang="kh">KH</button>
-              <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <!-- CART PANEL -->
+        <div class="card cart-panel">
+          <div class="cart-head">
+            <div>
+              <div style="font-weight:700; font-size:14.5px;">វិក្កយបត្របច្ចុប្បន្ន</div>
+              <div style="font-size:11.5px; color:var(--text-muted);" id="cartInvoiceNo">INV-NEW</div>
             </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="holdCurrentOrder()">Hold</button>
+              <button class="btn btn-sm btn-danger" onclick="clearCart()">Clear</button>
+            </div>
+          </div>
 
-            <span class="status-pill"><span class="dot"></span><span data-i18n="cloud_online">ភ្ជាប់ Cloud</span></span>
+          <div style="padding:10px 14px 0; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="text" class="ctrl" style="height:34px;" id="customerNameInput" placeholder="ឈ្មោះអតិថិជន (Walk-in)" />
+            <select class="ctrl" style="height:34px;" id="paymentMethodSelect">
+              <option value="Cash">💵 Cash (សាច់ប្រាក់)</option>
+              <option value="ABA / KHQR">📱 ABA / KHQR</option>
+              <option value="Card">💳 Card</option>
+            </select>
+          </div>
+
+          <div class="cart-items" id="cartItemsContainer"></div>
+
+          <div class="cart-summary">
+            <div class="sum-line">
+              <span>សរុបរង (Subtotal)</span>
+              <strong id="cartSubtotal">$0.00</strong>
+            </div>
+            <div class="sum-line" style="align-items:center;">
+              <span>បញ្ចុះតម្លៃ (Discount $)</span>
+              <input type="number" id="cartDiscountInput" class="ctrl" style="width:90px; height:30px; text-align:right;" value="0" min="0" step="0.01" oninput="renderCart()" />
+            </div>
+            <div class="sum-line" style="align-items:center;">
+              <span>ប្រាក់ទទួល (Received $)</span>
+              <input type="number" id="cartReceivedInput" class="ctrl" style="width:90px; height:30px; text-align:right;" placeholder="Auto" min="0" step="0.01" oninput="renderCart()" />
+            </div>
+            <div class="sum-line">
+              <span>ប្រាក់អាប់ (Change)</span>
+              <strong style="color:var(--success);" id="cartChange">$0.00 (0 ៛)</strong>
+            </div>
+            <div class="sum-total">
+              <span>សរុបត្រូវបង់</span>
+              <div style="text-align:right;">
+                <div id="cartGrandTotal">$0.00</div>
+                <div style="font-size:12px; font-weight:600; color:var(--text-muted);" id="cartGrandTotalKhr">0 ៛</div>
+              </div>
+            </div>
+            <button class="btn btn-success" style="width:100%; height:44px; font-size:14.5px; margin-top:4px;" onclick="completeSale()">
+              ✅ Complete Sale & Print Receipt
+            </button>
           </div>
         </div>
-      </header>
-
-      <main id="pageContent" class="page-content"></main>
-    </div>
-  </div>
-
-  <!-- PRODUCT MODAL -->
-  <dialog id="productDialog" class="modal-dialog">
-    <form id="productForm" class="modal-card">
-      <div class="modal-head">
-        <h3 id="productModalTitle">បន្ថែមទំនិញថ្មី</h3>
-        <button type="button" class="icon-btn" id="closeProduct">✕</button>
       </div>
-      <input type="hidden" id="productId" />
-      <input type="hidden" id="pExistingImageUrl" />
+    </section>
 
-      <div class="form-grid">
-        <div>
-          <label class="field-label" data-i18n="prod_name">ឈ្មោះទំនិញ</label>
-          <input id="pName" type="text" required />
+    <!-- 2. INVENTORY VIEW (COMPACT 85% FULL-WIDTH) -->
+    <section class="view-section" id="view-inventory">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">មុខទំនិញសកម្មសរុប</div>
+          <div class="kpi-val" id="kpiTotalItems">0</div>
         </div>
-        <div>
-          <label class="field-label" data-i18n="prod_sku">បាកូដ / SKU</label>
-          <div class="input-with-btn">
-            <input id="pSku" type="text" required />
-            <button type="button" class="btn outline scan-mini-btn" id="scanForProductBtn">📷</button>
-          </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ចំនួនស្តុកសរុប (Units)</div>
+          <div class="kpi-val" id="kpiTotalUnits">0</div>
         </div>
-        <div>
-          <label class="field-label" data-i18n="prod_cat">ប្រភេទទំនិញ</label>
-          <input id="pCategory" type="text" value="General" />
+        <div class="kpi-card">
+          <div class="kpi-label">តម្លៃស្តុកសរុប (Cost Value)</div>
+          <div class="kpi-val" id="kpiStockCost">$0.00</div>
         </div>
-        <div>
-          <label class="field-label" data-i18n="prod_branch">សាខា</label>
-          <select id="pBranch"></select>
-        </div>
-        <div>
-          <label class="field-label" data-i18n="prod_cost">តម្លៃដើម ($)</label>
-          <input id="pCost" type="number" step="0.01" min="0" value="0" />
-        </div>
-        <div>
-          <label class="field-label" data-i18n="prod_price">តម្លៃលក់ ($)</label>
-          <input id="pPrice" type="number" step="0.01" min="0" value="1.00" required />
-        </div>
-        <div>
-          <label class="field-label" data-i18n="prod_stock">ចំនួនស្តុក</label>
-          <input id="pStock" type="number" step="1" min="0" value="0" />
-        </div>
-        <div>
-          <label class="field-label" data-i18n="prod_min">ស្តុកអប្បបរមា</label>
-          <input id="pMin" type="number" step="1" min="0" value="5" />
+        <div class="kpi-card">
+          <div class="kpi-label">ទំនិញជិតអស់ស្តុក (Low Stock)</div>
+          <div class="kpi-val" style="color:var(--danger);" id="kpiLowStock">0</div>
         </div>
       </div>
 
-      <div class="image-upload-box">
-        <label class="field-label" data-i18n="prod_image">រូបភាពផលិតផល (1:1 · Optional)</label>
-        <input id="pImageFile" type="file" accept="image/*" />
-        <small class="muted" data-i18n="image_upload_hint">ប្រសិនបើ Storage Bucket មិនទាន់បានកំណត់ ប្រព័ន្ធនឹងរក្សាទុកទំនិញដោយគ្មានរូបភាព។</small>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="cancelProduct" data-i18n="cancel">បោះបង់</button>
-        <button type="submit" class="btn primary" data-i18n="save">រក្សាទុក</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- BARCODE SCANNER MODAL -->
-  <dialog id="scannerDialog" class="modal-dialog dark-modal">
-    <div class="modal-card dark-card">
-      <div class="modal-head">
-        <h3 data-i18n="scan_barcode_title">ស្កេនបាកូដទំនិញ</h3>
-        <button type="button" class="icon-btn light" id="closeScanner">✕</button>
-      </div>
-      <div id="qrReader" class="qr-reader-box"></div>
-      <p class="scanner-hint" data-i18n="scan_hint">ដាក់បាកូដឱ្យចំកាមេរ៉ា ឬប្រើម៉ាស៊ីនស្កេន USB/Bluetooth ដោយផ្ទាល់។</p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost light" id="closeScannerBtn" data-i18n="close">បិទ</button>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- BRANCH MODAL -->
-  <dialog id="branchDialog" class="modal-dialog">
-    <form id="branchForm" class="modal-card">
-      <div class="modal-head">
-        <h3 data-i18n="add_branch_title">បង្កើតសាខាថ្មី</h3>
-        <button type="button" class="icon-btn" id="closeBranch">✕</button>
-      </div>
-      <div class="stack-form">
-        <div>
-          <label class="field-label" data-i18n="branch_name_label">ឈ្មោះសាខា</label>
-          <input id="bName" type="text" required placeholder="Branch 2" />
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="branch_address_label">អាសយដ្ឋាន</label>
-          <input id="bAddress" type="text" placeholder="Phnom Penh" />
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="branch_phone_label">លេខទូរស័ព្ទ</label>
-          <input id="bPhone" type="text" placeholder="012 345 678" />
-        </div>
-      </div>
-      <p id="branchFormMsg" class="form-msg"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="cancelBranch" data-i18n="cancel">បោះបង់</button>
-        <button type="submit" class="btn primary" id="saveBranchBtn" data-i18n="save">រក្សាទុក</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- STAFF MODAL -->
-  <dialog id="staffDialog" class="modal-dialog">
-    <form id="staffForm" class="modal-card">
-      <div class="modal-head">
-        <h3 data-i18n="add_staff_title">បង្កើតគណនីបុគ្គលិកថ្មី</h3>
-        <button type="button" class="icon-btn" id="closeStaff">✕</button>
-      </div>
-      <div class="stack-form">
-        <div>
-          <label class="field-label" data-i18n="staff_fullname">ឈ្មោះពេញ</label>
-          <input id="sFullName" type="text" required placeholder="Sok Dara" />
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="email_label">អ៊ីមែល / Email</label>
-          <input id="sEmail" type="email" required placeholder="staff@yukkpos.com" />
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="password_label">ពាក្យសម្ងាត់ / Password</label>
-          <input id="sPassword" type="password" required minlength="6" placeholder="Min 6 characters" />
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="staff_role">តួនាទី (Role)</label>
-          <select id="sRole"></select>
-        </div>
-
-        <div>
-          <label class="field-label" data-i18n="assign_branches">ជ្រើសរើសសាខាដែលអាចប្រើបាន</label>
-          <div id="sBranchCheckboxes" class="checkbox-grid"></div>
-        </div>
-      </div>
-      <p id="staffFormMsg" class="form-msg"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="cancelStaff" data-i18n="cancel">បោះបង់</button>
-        <button type="submit" class="btn primary" id="saveStaffBtn" data-i18n="create_account_btn">បង្កើតគណនី</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- RECEIPT MODAL -->
-  <dialog id="receiptDialog" class="modal-dialog">
-    <div class="modal-card receipt-card">
-      <div class="modal-head no-print">
-        <h3 data-i18n="receipt_title">វិក្កយបត្រលក់ទំនិញ</h3>
-        <button type="button" class="icon-btn" id="closeReceipt">✕</button>
-      </div>
-      <div id="receiptPrintArea" class="receipt-paper"></div>
-      <div class="modal-actions no-print">
-        <button type="button" class="btn ghost" id="closeReceiptBtn" data-i18n="close">បិទ</button>
-        <button type="button" class="btn primary" id="printReceiptBtn">🖨 <span data-i18n="print_receipt">បោះពុម្ពវិក្កយបត្រ</span></button>
-      </div>
-    </div>
-  </dialog>
-
-
-  <!-- EDIT PROFILE NAME MODAL -->
-  <dialog id="editNameDialog" class="modal-dialog">
-    <form id="editNameForm" class="modal-card">
-      <div class="modal-head">
-        <h3 id="editNameModalTitle">កែឈ្មោះគណនី</h3>
-        <button type="button" class="icon-btn" id="closeEditName">✕</button>
-      </div>
-      <input type="hidden" id="editTargetUserId" />
-      <div class="stack-form">
-        <div>
-          <label class="field-label" id="editTargetMetaLabel">គណនី</label>
-          <input id="editTargetFullName" type="text" required placeholder="Enter full name" />
-        </div>
-        <div id="editTargetRoleWrap">
-          <label class="field-label">Role</label>
-          <select id="editTargetRole">
-            <option value="staff">Staff</option>
-            <option value="admin">Admin</option>
+      <div class="card">
+        <div style="padding:12px 14px; border-bottom:1px solid var(--border); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" class="ctrl" style="flex:1; min-width:220px;" id="invSearchInput" placeholder="ស្វែងរកតាម SKU / Barcode ឬឈ្មោះ..." oninput="renderInventoryTable()" />
+          <select class="ctrl" id="invFilterSelect" onchange="renderInventoryTable()">
+            <option value="all">បង្ហាញទាំងអស់ (All Active)</option>
+            <option value="low">ជិតអស់ស្តុក (Low Stock)</option>
+            <option value="out">អស់ស្តុក (Out of Stock)</option>
           </select>
         </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Barcode / SKU</th>
+                <th>ឈ្មោះទំនិញ</th>
+                <th>ប្រភេទ</th>
+                <th>តម្លៃដើម</th>
+                <th>តម្លៃលក់</th>
+                <th>ស្តុកបច្ចុប្បន្ន</th>
+                <th>ស្ថានភាព</th>
+                <th style="text-align:right;">កែស្តុករហ័ស</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
       </div>
-      <p id="editNameMsg" class="form-msg"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="cancelEditName">បោះបង់</button>
-        <button type="submit" class="btn primary" id="saveEditNameBtn">រក្សាទុក</button>
-      </div>
-    </form>
-  </dialog>
+    </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=39"></script>
+    <!-- 3. PRODUCTS VIEW -->
+    <section class="view-section" id="view-products">
+      <div class="card">
+        <div style="padding:12px 14px; border-bottom:1px solid var(--border); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" class="ctrl" style="flex:1; min-width:220px;" id="prodSearchInput" placeholder="ស្វែងរកទំនិញ..." oninput="renderProductsTable()" />
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="showDisabledCheck" onchange="renderProductsTable()" /> បង្ហាញទំនិញដែល Disable
+          </label>
+          <button class="btn btn-primary" onclick="openProductModal()">+ បន្ថែម / បញ្ចូលស្តុកទំនិញ</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Barcode / SKU</th>
+                <th>ឈ្មោះទំនិញ</th>
+                <th>ប្រភេទ</th>
+                <th>តម្លៃដើម</th>
+                <th>តម្លៃលក់</th>
+                <th>ស្តុក</th>
+                <th>ស្ថានភាព</th>
+                <th style="text-align:right;">សកម្មភាព</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SALES HISTORY VIEW -->
+    <section class="view-section" id="view-sales">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">ចំណូលលក់សរុប (Total Sales)</div>
+          <div class="kpi-val" style="color:var(--success);" id="kpiSalesRevenue">$0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ចំនួនវិក្កយបត្រសរុប</div>
+          <div class="kpi-val" id="kpiSalesCount">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="padding:12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+          <strong>ប្រវត្តិវិក្កយបត្រលក់ (Sales History)</strong>
+          <input type="text" class="ctrl" style="width:240px;" id="salesSearchInput" placeholder="ស្វែងរកលេខវិក្កយបត្រ ឬអតិថិជន..." oninput="renderSalesTable()" />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>លេខវិក្កយបត្រ</th>
+                <th>កាលបរិច្ឆេទ</th>
+                <th>អតិថិជន</th>
+                <th>អ្នកលក់</th>
+                <th>បង់តាម</th>
+                <th>សរុប</th>
+                <th style="text-align:right;">បោះពុម្ព / សកម្មភាព</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. STAFF & SETTINGS VIEW -->
+    <section class="view-section" id="view-staff">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+        <div class="card" style="padding:16px;">
+          <h3 style="margin-bottom:12px; font-size:15px;">⚙️ ព័ត៌មានហាង និងវិក្កយបត្រ (Store & Receipt)</h3>
+          <div class="field" style="margin-bottom:10px;">
+            <label>ឈ្មោះហាង (Store Name)</label>
+            <input type="text" class="ctrl" id="settingStoreName" value="YUKK STORE & POS" />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>អាសយដ្ឋាន & លេខទូរស័ព្ទ</label>
+            <input type="text" class="ctrl" id="settingStoreAddress" value="Phnom Penh, Cambodia • Tel: 012 345 678" />
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label>សារខាងក្រោមវិក្កយបត្រ (Receipt Footer)</label>
+            <input type="text" class="ctrl" id="settingReceiptFooter" value="សូមអរគុណ! ទំនិញទិញហើយមិនអាចប្តូរវិញបានទេ។" />
+          </div>
+          <button class="btn btn-primary" onclick="saveStoreSettings()">💾 រក្សាទុកការកំណត់</button>
+        </div>
+
+        <div class="card" style="padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:15px;">👥 គ្រប់គ្រងឈ្មោះ Owner / Admin / Staff</h3>
+            <button class="btn btn-sm btn-primary" onclick="addStaffMember()">+ បន្ថែមបុគ្គលិក</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ឈ្មោះ</th>
+                  <th>តួនាទី (Role)</th>
+                  <th style="text-align:right;">កែឈ្មោះ / ជ្រើសប្រើ</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: ADD / MERGE / EDIT PRODUCT -->
+<div class="modal-backdrop" id="productModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="productModalTitle">បន្ថែមទំនិញថ្មី ឬបូកស្តុកតាម Barcode</span>
+      <button class="btn btn-sm" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editProductId" />
+      <div style="background:var(--accent-soft); color:#1e40af; padding:8px 10px; border-radius:8px; font-size:12px;">
+        💡 <strong>Auto-Merge Barcode:</strong> ប្រសិនបើអ្នកស្កេន ឬវាយ Barcode/SKU ដែលមានស្រាប់ ប្រព័ន្ធនឹងបូកបន្ថែមចំនួនស្តុកចូលទំនិញចាស់ដោយស្វ័យប្រវត្តិ (មិនឱ្យស្ទួនទំនិញទេ)។
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Barcode / SKU *</label>
+          <input type="text" class="ctrl" id="prodSkuInput" placeholder="ស្កេន ឬវាយកូដ..." oninput="checkExistingSkuHint()" />
+        </div>
+        <div class="field">
+          <label>ប្រភេទ (Category)</label>
+          <input type="text" class="ctrl" id="prodCatInput" list="catSuggestions" placeholder="ភេសជ្ជៈ / អាហារ..." />
+          <datalist id="catSuggestions">
+            <option value="Beverages"></option>
+            <option value="Snacks"></option>
+            <option value="Electronics"></option>
+            <option value="Cosmetics"></option>
+          </datalist>
+        </div>
+      </div>
+      <div id="skuMatchNotice" style="display:none; background:var(--warning-soft); color:#92400e; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:600;"></div>
+      <div class="field">
+        <label>ឈ្មោះទំនិញ (Product Name) *</label>
+        <input type="text" class="ctrl" id="prodNameInput" placeholder="បញ្ចូលឈ្មោះទំនិញ..." />
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>តម្លៃដើម (Cost $)</label>
+          <input type="number" class="ctrl" id="prodCostInput" step="0.01" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label>តម្លៃលក់ (Sell Price $) *</label>
+          <input type="number" class="ctrl" id="prodPriceInput" step="0.01" min="0" value="0" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label id="prodQtyLabel">ចំនួនស្តុកបញ្ចូល (+Qty)</label>
+          <input type="number" class="ctrl" id="prodStockInput" min="0" value="1" />
+        </div>
+        <div class="field">
+          <label>កម្រិតព្រមានជិតអស់ស្តុក</label>
+          <input type="number" class="ctrl" id="prodMinStockInput" min="0" value="5" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('productModal')">បោះបង់</button>
+      <button class="btn btn-primary" onclick="saveProductForm()">💾 រក្សាទុកទំនិញ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: HELD ORDERS -->
+<div class="modal-backdrop" id="holdModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>វិក្កយបត្រផ្អាកទុក (Held Orders)</span>
+      <button class="btn btn-sm" onclick="closeModal('holdModal')">✕</button>
+    </div>
+    <div class="modal-body" id="holdOrdersList"></div>
+  </div>
+</div>
+
+<!-- PRINTABLE RECEIPT CONTAINER (DEDICATED & FIXED) -->
+<div id="printReceiptArea"></div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+  // =========================================================
+  // STATE & INITIAL DATA (PERSISTED IN LOCALSTORAGE)
+  // =========================================================
+  const STORAGE_KEY = 'yukk_pos_v40_state';
+
+  const defaultState = {
+    settings: {
+      storeName: 'YUKK POS SYSTEM',
+      address: 'Phnom Penh, Cambodia • Tel: 012 345 678',
+      footer: 'សូមអរគុណ! ទំនិញទិញហើយមិនអាចប្តូរវិញបានទេ។',
+      khrRate: 4100
+    },
+    activeStaffId: 'u1',
+    staff: [
+      { id: 'u1', name: 'Sophea (Owner)', role: 'Owner' },
+      { id: 'u2', name: 'Dara (Admin)', role: 'Admin' },
+      { id: 'u3', name: 'Mony (Cashier)', role: 'Staff' }
+    ],
+    products: [
+      { id: 'p1', sku: '8850001', name: 'Iced Latte (កាហ្វេទឹកដោះគោទឹកកក)', category: 'Beverages', cost: 1.10, price: 2.50, stock: 45, minStock: 10, active: true },
+      { id: 'p2', sku: '8850002', name: 'Matcha Green Tea', category: 'Beverages', cost: 1.30, price: 2.75, stock: 30, minStock: 8, active: true },
+      { id: 'p3', sku: '8850003', name: 'Croissant Butter', category: 'Snacks', cost: 0.90, price: 2.00, stock: 18, minStock: 5, active: true },
+      { id: 'p4', sku: '8850004', name: 'Mineral Water 500ml', category: 'Beverages', cost: 0.20, price: 0.50, stock: 4, minStock: 10, active: true },
+      { id: 'p5', sku: '8850005', name: 'USB-C Fast Cable 1m', category: 'Electronics', cost: 2.50, price: 6.00, stock: 12, minStock: 4, active: true }
+    ],
+    sales: [],
+    heldOrders: []
+  };
+
+  let state = loadState();
+  let cart = [];
+  let selectedCategory = 'All';
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && Array.isArray(saved.products)) return saved;
+    } catch (e) {}
+    return structuredClone(defaultState);
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateBadges();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function formatMoney(n) {
+    return '$' + Number(n || 0).toFixed(2);
+  }
+
+  function formatKhr(usd) {
+    const rate = Number(document.getElementById('khrRateInput').value) || state.settings.khrRate || 4100;
+    const riel = Math.round((Number(usd || 0) * rate) / 100) * 100;
+    return riel.toLocaleString('en-US') + ' ៛';
+  }
+
+  // =========================================================
+  // NAVIGATION & TABS
+  // =========================================================
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.getElementById('pageTitle').textContent = btn.textContent.replace(/[0-9]+$/, '').trim();
+      renderAll();
+    });
+  });
+
+  // =========================================================
+  // POS & BARCODE SCANNING
+  // =========================================================
+  const posSearchInput = document.getElementById('posSearchInput');
+  posSearchInput.addEventListener('input', renderPosCatalog);
+  posSearchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const q = posSearchInput.value.trim().toLowerCase();
+      if (!q) return;
+      const exact = state.products.find(p => p.active && p.sku.toLowerCase() === q);
+      if (exact) {
+        addToCart(exact.id);
+        posSearchInput.value = '';
+        renderPosCatalog();
+      }
+    }
+  });
+
+  function renderPosCatalog() {
+    const q = posSearchInput.value.trim().toLowerCase();
+    const activeProducts = state.products.filter(p => p.active);
+    const cats = ['All', ...new Set(activeProducts.map(p => p.category).filter(Boolean))];
+
+    document.getElementById('posCategoryPills').innerHTML = cats.map(c => `
+      <button class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+    `).join('');
+
+    const filtered = activeProducts.filter(p => {
+      const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchText = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+      return matchCat && matchText;
+    });
+
+    document.getElementById('posProductGrid').innerHTML = filtered.map(p => {
+      const stockClass = p.stock <= 0 ? 'zero' : (p.stock <= p.minStock ? 'low' : '');
+      return `
+        <div class="prod-card ${p.stock <= 0 ? 'out-stock' : ''}" onclick="addToCart('${p.id}')">
+          <div>
+            <div class="prod-sku">#${p.sku}</div>
+            <div class="prod-name">${p.name}</div>
+          </div>
+          <div class="prod-foot">
+            <span class="prod-price">${formatMoney(p.price)}</span>
+            <span class="stock-tag ${stockClass}">${p.stock > 0 ? 'ស្តុក ' + p.stock : 'អស់ស្តុក'}</span>
+          </div>
+        </div>
+      `;
+    }).join('') || `<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">មិនមានទំនិញត្រូវនឹងការស្វែងរកទេ</div>`;
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    renderPosCatalog();
+  }
+
+  function addToCart(productId) {
+    const prod = state.products.find(p => p.id === productId && p.active);
+    if (!prod) return;
+    if (prod.stock <= 0) {
+      showToast('⚠️ ទំនិញនេះអស់ស្តុកហើយ!');
+      return;
+    }
+    const existing = cart.find(c => c.productId === productId);
+    if (existing) {
+      if (existing.qty + 1 > prod.stock) {
+        showToast('⚠️ ស្តុកមានត្រឹម ' + prod.stock + ' ប៉ុណ្ណោះ');
+        return;
+      }
+      existing.qty += 1;
+    } else {
+      cart.push({ productId: prod.id, sku: prod.sku, name: prod.name, price: prod.price, qty: 1 });
+    }
+    renderCart();
+  }
+
+  function updateCartQty(productId, delta) {
+    const idx = cart.findIndex(c => c.productId === productId);
+    if (idx === -1) return;
+    const prod = state.products.find(p => p.id === productId);
+    const nextQty = cart[idx].qty + delta;
+    if (nextQty <= 0) {
+      cart.splice(idx, 1);
+    } else if (prod && nextQty > prod.stock) {
+      showToast('⚠️ ស្តុកមិនគ្រប់គ្រាន់ (មាន ' + prod.stock + ')');
+      return;
+    } else {
+      cart[idx].qty = nextQty;
+    }
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    document.getElementById('cartDiscountInput').value = 0;
+    document.getElementById('cartReceivedInput').value = '';
+    document.getElementById('customerNameInput').value = '';
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartItemsContainer');
+    if (cart.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:var(--text-light); padding:36px 10px;">មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ<br><small>ចុចលើទំនិញ ឬស្កេន Barcode</small></div>`;
+    } else {
+      container.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <div style="min-width:0;">
+            <div style="font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">${formatMoney(item.price)} × ${item.qty}</div>
+          </div>
+          <div class="qty-box">
+            <button onclick="updateCartQty('${item.productId}', -1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="updateCartQty('${item.productId}', 1)">+</button>
+          </div>
+          <div style="font-weight:700; min-width:56px; text-align:right;">${formatMoney(item.price * item.qty)}</div>
+        </div>
+      `).join('');
+    }
+
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const discount = Math.max(0, Number(document.getElementById('cartDiscountInput').value) || 0);
+    const total = Math.max(0, subtotal - discount);
+    const recRaw = document.getElementById('cartReceivedInput').value;
+    const received = recRaw === '' ? total : Math.max(0, Number(recRaw) || 0);
+    const change = Math.max(0, received - total);
+
+    document.getElementById('cartSubtotal').textContent = formatMoney(subtotal);
+    document.getElementById('cartGrandTotal').textContent = formatMoney(total);
+    document.getElementById('cartGrandTotalKhr').textContent = formatKhr(total);
+    document.getElementById('cartChange').textContent = `${formatMoney(change)} (${formatKhr(change)})`;
+  }
+
+  function holdCurrentOrder() {
+    if (cart.length === 0) return showToast('មិនមានទំនិញសម្រាប់ Hold ទេ');
+    state.heldOrders.push({
+      id: 'HOLD-' + Date.now().toString().slice(-4),
+      time: new Date().toLocaleTimeString(),
+      customer: document.getElementById('customerNameInput').value || 'Walk-in',
+      items: structuredClone(cart)
+    });
+    clearCart();
+    saveState();
+    showToast('⏸️ បានផ្អាកវិក្កយបត្រទុករួចរាល់');
+  }
+
+  function openHoldModal() {
+    const list = document.getElementById('holdOrdersList');
+    if (state.heldOrders.length === 0) {
+      list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px;">មិនមានវិក្កយបត្រដែលបាន Hold ទេ</div>`;
+    } else {
+      list.innerHTML = state.heldOrders.map((h, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--border); border-radius:10px;">
+          <div>
+            <strong>${h.id}</strong> — ${h.customer}<br>
+            <small style="color:var(--text-muted);">${h.items.length} មុខ • ${h.time}</small>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="restoreHeldOrder(${i})">បន្តលក់</button>
+        </div>
+      `).join('');
+    }
+    document.getElementById('holdModal').classList.add('open');
+  }
+
+  function restoreHeldOrder(index) {
+    const order = state.heldOrders.splice(index, 1)[0];
+    if (!order) return;
+    cart = order.items;
+    document.getElementById('customerNameInput').value = order.customer;
+    saveState();
+    renderCart();
+    closeModal('holdModal');
+  }
+
+  // =========================================================
+  // CHECKOUT & FIXED THERMAL PRINT ENGINE
+  // =========================================================
+  function completeSale() {
+    if (cart.length === 0) return showToast('សូមជ្រើសរើសទំនិញជាមុនសិន!');
+
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const discount = Math.max(0, Number(document.getElementById('cartDiscountInput').value) || 0);
+    const total = Math.max(0, subtotal - discount);
+    const recRaw = document.getElementById('cartReceivedInput').value;
+    const received = recRaw === '' ? total : Math.max(0, Number(recRaw) || 0);
+
+    if (received < total) {
+      return showToast('⚠️ ប្រាក់ទទួលតិចជាងតម្លៃសរុប!');
+    }
+
+    // Deduct stock
+    cart.forEach(item => {
+      const prod = state.products.find(p => p.id === item.productId);
+      if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+    });
+
+    const activeUser = state.staff.find(u => u.id === state.activeStaffId) || state.staff[0];
+    const sale = {
+      id: 'INV-' + new Date().toISOString().slice(2,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random() * 900),
+      date: new Date().toLocaleString(),
+      branch: document.getElementById('branchSelect').value,
+      customer: document.getElementById('customerNameInput').value.trim() || 'Walk-in Customer',
+      cashier: activeUser ? activeUser.name : 'Owner',
+      payment: document.getElementById('paymentMethodSelect').value,
+      items: structuredClone(cart),
+      subtotal,
+      discount,
+      total,
+      received,
+      change: Math.max(0, received - total)
+    };
+
+    state.sales.unshift(sale);
+    saveState();
+    clearCart();
+    renderAll();
+    showToast('✅ លក់ជោគជ័យ! កំពុងបោះពុម្ពវិក្កយបត្រ...');
+    printReceipt(sale);
+  }
+
+  function printReceipt(sale) {
+    const printArea = document.getElementById('printReceiptArea');
+    printArea.innerHTML = `
+      <div class="rcp-center">
+        <div class="rcp-title">${state.settings.storeName}</div>
+        <div class="rcp-sub">${state.settings.address}</div>
+        <div class="rcp-sub">Branch: ${sale.branch}</div>
+      </div>
+      <div class="rcp-divider"></div>
+      <div class="rcp-meta"><span>No: <strong>${sale.id}</strong></span><span>${sale.payment}</span></div>
+      <div class="rcp-meta"><span>Date: ${sale.date}</span></div>
+      <div class="rcp-meta"><span>Cashier: ${sale.cashier}</span><span>Cust: ${sale.customer}</span></div>
+      <div class="rcp-divider"></div>
+      <table class="rcp-table">
+        <thead>
+          <tr>
+            <th>ទំនិញ</th>
+            <th class="rcp-right">ចំនួន</th>
+            <th class="rcp-right">សរុប</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sale.items.map(i => `
+            <tr>
+              <td>${i.name}<br><small>${formatMoney(i.price)}</small></td>
+              <td class="rcp-right">${i.qty}</td>
+              <td class="rcp-right">${formatMoney(i.price * i.qty)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div class="rcp-divider"></div>
+      <table class="rcp-totals">
+        <tr><td>សរុបរង (Subtotal):</td><td class="rcp-right">${formatMoney(sale.subtotal)}</td></tr>
+        ${sale.discount > 0 ? `<tr><td>បញ្ចុះតម្លៃ (Discount):</td><td class="rcp-right">-${formatMoney(sale.discount)}</td></tr>` : ''}
+        <tr><td class="rcp-grand">សរុប (TOTAL):</td><td class="rcp-right rcp-grand">${formatMoney(sale.total)}</td></tr>
+        <tr><td>គិតជាប្រាក់រៀល:</td><td class="rcp-right"><strong>${formatKhr(sale.total)}</strong></td></tr>
+        <tr><td>ប្រាក់ទទួល (Received):</td><td class="rcp-right">${formatMoney(sale.received)}</td></tr>
+        <tr><td>ប្រាក់អាប់ (Change):</td><td class="rcp-right">${formatMoney(sale.change)}</td></tr>
+      </table>
+      <div class="rcp-divider"></div>
+      <div class="rcp-center rcp-sub" style="margin-top:6px;">${state.settings.footer}</div>
+    `;
+
+    // Delay slightly so DOM paints cleanly before print dialog opens
+    setTimeout(() => {
+      window.print();
+    }, 120);
+  }
+
+  function reprintSale(saleId) {
+    const sale = state.sales.find(s => s.id === saleId);
+    if (sale) printReceipt(sale);
+  }
+
+  function testPrintSample() {
+    printReceipt({
+      id: 'INV-TEST-001',
+      date: new Date().toLocaleString(),
+      branch: document.getElementById('branchSelect').value,
+      customer: 'Test Customer',
+      cashier: 'Owner',
+      payment: 'Cash',
+      items: [{ name: 'Sample Item (តេស្តបោះពុម្ព)', price: 2.50, qty: 2 }],
+      subtotal: 5.00,
+      discount: 0,
+      total: 5.00,
+      received: 10.00,
+      change: 5.00
+    });
+  }
+
+  // =========================================================
+  // PRODUCTS & AUTO-MERGE BARCODE / SKU (NO DUPLICATES!)
+  // =========================================================
+  function openProductModal(productId = null) {
+    const notice = document.getElementById('skuMatchNotice');
+    notice.style.display = 'none';
+
+    if (productId) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      document.getElementById('productModalTitle').textContent = 'កែប្រែព័ត៌មានទំនិញ';
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('prodSkuInput').value = p.sku;
+      document.getElementById('prodNameInput').value = p.name;
+      document.getElementById('prodCatInput').value = p.category;
+      document.getElementById('prodCostInput').value = p.cost;
+      document.getElementById('prodPriceInput').value = p.price;
+      document.getElementById('prodQtyLabel').textContent = 'ចំនួនស្តុកបច្ចុប្បន្ន';
+      document.getElementById('prodStockInput').value = p.stock;
+      document.getElementById('prodMinStockInput').value = p.minStock;
+    } else {
+      document.getElementById('productModalTitle').textContent = 'បន្ថែមទំនិញថ្មី / បញ្ចូលស្តុកតាម Barcode';
+      document.getElementById('editProductId').value = '';
+      document.getElementById('prodSkuInput').value = '';
+      document.getElementById('prodNameInput').value = '';
+      document.getElementById('prodCatInput').value = 'Beverages';
+      document.getElementById('prodCostInput').value = '';
+      document.getElementById('prodPriceInput').value = '';
+      document.getElementById('prodQtyLabel').textContent = 'ចំនួនស្តុកបញ្ចូល (+Qty)';
+      document.getElementById('prodStockInput').value = 1;
+      document.getElementById('prodMinStockInput').value = 5;
+    }
+    document.getElementById('productModal').classList.add('open');
+    setTimeout(() => document.getElementById('prodSkuInput').focus(), 80);
+  }
+
+  function checkExistingSkuHint() {
+    const editId = document.getElementById('editProductId').value;
+    if (editId) return;
+    const sku = document.getElementById('prodSkuInput').value.trim().toLowerCase();
+    const notice = document.getElementById('skuMatchNotice');
+    if (!sku) {
+      notice.style.display = 'none';
+      return;
+    }
+    const existing = state.products.find(p => p.sku.trim().toLowerCase() === sku);
+    if (existing) {
+      notice.style.display = 'block';
+      notice.textContent = `🔄 រកឃើញទំនិញមានស្រាប់៖ "${existing.name}" (ស្តុកបច្ចុប្បន្ន: ${existing.stock}) — ពេលចុចរក្សាទុក វានឹងបូកបន្ថែមចំនួនចូលទំនិញនេះ!`;
+      document.getElementById('prodNameInput').value = existing.name;
+      document.getElementById('prodCatInput').value = existing.category;
+      document.getElementById('prodCostInput').value = existing.cost;
+      document.getElementById('prodPriceInput').value = existing.price;
+    } else {
+      notice.style.display = 'none';
+    }
+  }
+
+  function saveProductForm() {
+    const editId = document.getElementById('editProductId').value;
+    const sku = document.getElementById('prodSkuInput').value.trim();
+    const name = document.getElementById('prodNameInput').value.trim();
+    const category = document.getElementById('prodCatInput').value.trim() || 'General';
+    const cost = Math.max(0, Number(document.getElementById('prodCostInput').value) || 0);
+    const price = Math.max(0, Number(document.getElementById('prodPriceInput').value) || 0);
+    const qtyVal = Math.max(0, Math.floor(Number(document.getElementById('prodStockInput').value) || 0));
+    const minStock = Math.max(0, Math.floor(Number(document.getElementById('prodMinStockInput').value) || 5));
+
+    if (!sku || !name) {
+      return showToast('⚠️ សូមបញ្ចូល Barcode/SKU និងឈ្មោះទំនិញ!');
+    }
+
+    // Check duplicate SKU (case-insensitive)
+    const duplicate = state.products.find(p => p.sku.trim().toLowerCase() === sku.toLowerCase() && p.id !== editId);
+
+    if (editId) {
+      if (duplicate) {
+        return showToast('⚠️ Barcode/SKU នេះមានប្រើលើទំនិញផ្សេងរួចហើយ!');
+      }
+      const target = state.products.find(p => p.id === editId);
+      if (target) {
+        Object.assign(target, { sku, name, category, cost, price, stock: qtyVal, minStock });
+        showToast('✅ បានកែប្រែព័ត៌មានទំនិញ!');
+      }
+    } else if (duplicate) {
+      // MERGE INTO EXISTING PRODUCT & ADD STOCK
+      duplicate.stock += qtyVal;
+      duplicate.active = true;
+      if (price > 0) duplicate.price = price;
+      if (cost > 0) duplicate.cost = cost;
+      showToast(`🔄 បានបូកបន្ថែម +${qtyVal} ចូលទៅ "${duplicate.name}" (ស្តុកថ្មី: ${duplicate.stock})`);
+    } else {
+      state.products.unshift({
+        id: 'p-' + Date.now(),
+        sku,
+        name,
+        category,
+        cost,
+        price,
+        stock: qtyVal,
+        minStock,
+        active: true
+      });
+      showToast('✅ បានបន្ថែមទំនិញថ្មីរួចរាល់!');
+    }
+
+    saveState();
+    closeModal('productModal');
+    renderAll();
+  }
+
+  function toggleProductActive(id) {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    p.active = !p.active;
+    saveState();
+    renderAll();
+    showToast(p.active ? '✅ បានបើកដំណើរការទំនិញឡើងវិញ' : '🚫 បានបិទ (Disable) ទំនិញរួចរាល់');
+  }
+
+  function deleteOrDisableProduct(id) {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    const hasSales = state.sales.some(s => s.items.some(i => i.productId === id));
+    if (hasSales) {
+      p.active = false;
+      saveState();
+      renderAll();
+      showToast('ℹ️ ទំនិញមានប្រវត្តិលក់ — ប្រព័ន្ធបាន Disable ជំនួសការលុប');
+    } else {
+      state.products = state.products.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('🗑️ បានលុបទំនិញចេញរួចរាល់');
+    }
+  }
+
+  function adjustInventoryStock(id, delta) {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    p.stock = Math.max(0, p.stock + delta);
+    saveState();
+    renderAll();
+  }
+
+  // =========================================================
+  // RENDER TABLES & KPI
+  // =========================================================
+  function renderInventoryTable() {
+    const q = document.getElementById('invSearchInput').value.trim().toLowerCase();
+    const filter = document.getElementById('invFilterSelect').value;
+    const active = state.products.filter(p => p.active);
+
+    document.getElementById('kpiTotalItems').textContent = active.length;
+    document.getElementById('kpiTotalUnits').textContent = active.reduce((s, p) => s + p.stock, 0);
+    document.getElementById('kpiStockCost').textContent = formatMoney(active.reduce((s, p) => s + p.stock * p.cost, 0));
+    const lowCount = active.filter(p => p.stock <= p.minStock).length;
+    document.getElementById('kpiLowStock').textContent = lowCount;
+
+    const list = active.filter(p => {
+      const matchText = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+      if (!matchText) return false;
+      if (filter === 'low') return p.stock > 0 && p.stock <= p.minStock;
+      if (filter === 'out') return p.stock <= 0;
+      return true;
+    });
+
+    document.getElementById('inventoryTableBody').innerHTML = list.map(p => {
+      const statusBadge = p.stock <= 0
+        ? `<span class="badge" style="background:var(--danger-soft);color:var(--danger);">អស់ស្តុក</span>`
+        : (p.stock <= p.minStock
+            ? `<span class="badge badge-warn">ជិតអស់ស្តុក</span>`
+            : `<span class="badge badge-active">គ្រប់គ្រាន់</span>`);
+      return `
+        <tr>
+          <td style="font-family:monospace;">${p.sku}</td>
+          <td style="font-weight:600;">${p.name}</td>
+          <td>${p.category}</td>
+          <td>${formatMoney(p.cost)}</td>
+          <td>${formatMoney(p.price)}</td>
+          <td><strong>${p.stock}</strong></td>
+          <td>${statusBadge}</td>
+          <td style="text-align:right;">
+            <button class="btn btn-sm" onclick="adjustInventoryStock('${p.id}', -1)">−1</button>
+            <button class="btn btn-sm btn-primary" onclick="adjustInventoryStock('${p.id}', 1)">+1</button>
+            <button class="btn btn-sm" onclick="adjustInventoryStock('${p.id}', 10)">+10</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">មិនមានទិន្នន័យស្តុកទេ</td></tr>`;
+  }
+
+  function renderProductsTable() {
+    const q = document.getElementById('prodSearchInput').value.trim().toLowerCase();
+    const showDisabled = document.getElementById('showDisabledCheck').checked;
+
+    const list = state.products.filter(p => {
+      if (!showDisabled && !p.active) return false;
+      return !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+    });
+
+    document.getElementById('productsTableBody').innerHTML = list.map(p => `
+      <tr style="${!p.active ? 'opacity:0.6;' : ''}">
+        <td style="font-family:monospace;">${p.sku}</td>
+        <td style="font-weight:600;">${p.name}</td>
+        <td>${p.category}</td>
+        <td>${formatMoney(p.cost)}</td>
+        <td>${formatMoney(p.price)}</td>
+        <td><strong>${p.stock}</strong></td>
+        <td>${p.active ? '<span class="badge badge-active">Active</span>' : '<span class="badge badge-inactive">Disabled</span>'}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+          <button class="btn btn-sm" onclick="toggleProductActive('${p.id}')">${p.active ? 'Disable' : 'Enable'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteOrDisableProduct('${p.id}')">Delete</button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">មិនមានទំនិញទេ</td></tr>`;
+  }
+
+  function renderSalesTable() {
+    const q = document.getElementById('salesSearchInput').value.trim().toLowerCase();
+    document.getElementById('kpiSalesRevenue').textContent = formatMoney(state.sales.reduce((s, x) => s + x.total, 0));
+    document.getElementById('kpiSalesCount').textContent = state.sales.length;
+
+    const list = state.sales.filter(s => !q || s.id.toLowerCase().includes(q) || s.customer.toLowerCase().includes(q));
+    document.getElementById('salesTableBody').innerHTML = list.map(s => `
+      <tr>
+        <td style="font-family:monospace; font-weight:600;">${s.id}</td>
+        <td>${s.date}</td>
+        <td>${s.customer}</td>
+        <td>${s.cashier}</td>
+        <td>${s.payment}</td>
+        <td><strong>${formatMoney(s.total)}</strong></td>
+        <td style="text-align:right;">
+          <button class="btn btn-sm btn-dark" onclick="reprintSale('${s.id}')">🖨️ Print</button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">មិនទាន់មានប្រវត្តិលក់ទេ</td></tr>`;
+  }
+
+  // =========================================================
+  // STAFF & SETTINGS (OWNER EDITABLE NAMES)
+  // =========================================================
+  function renderStaff() {
+    document.getElementById('settingStoreName').value = state.settings.storeName;
+    document.getElementById('settingStoreAddress').value = state.settings.address;
+    document.getElementById('settingReceiptFooter').value = state.settings.footer;
+
+    const activeUser = state.staff.find(u => u.id === state.activeStaffId) || state.staff[0];
+    if (activeUser) {
+      document.getElementById('activeUserName').textContent = activeUser.name;
+      document.getElementById('activeUserRole').textContent = `${activeUser.role} • ${document.getElementById('branchSelect').value}`;
+      document.getElementById('activeUserAvatar').textContent = activeUser.name.charAt(0).toUpperCase();
+    }
+
+    document.getElementById('staffTableBody').innerHTML = state.staff.map(u => `
+      <tr>
+        <td>
+          <input type="text" class="ctrl" style="height:32px; width:170px;" value="${u.name}" onchange="renameStaff('${u.id}', this.value)" />
+        </td>
+        <td>
+          <select class="ctrl" style="height:32px;" onchange="changeStaffRole('${u.id}', this.value)">
+            <option value="Owner" ${u.role === 'Owner' ? 'selected' : ''}>Owner</option>
+            <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+            <option value="Staff" ${u.role === 'Staff' ? 'selected' : ''}>Staff</option>
+          </select>
+        </td>
+        <td style="text-align:right;">
+          <button class="btn btn-sm ${u.id === state.activeStaffId ? 'btn-success' : ''}" onclick="switchActiveStaff('${u.id}')">
+            ${u.id === state.activeStaffId ? '✓ កំពុងប្រើ' : 'ប្រើគណនីនេះ'}
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renameStaff(id, newName) {
+    const u = state.staff.find(x => x.id === id);
+    if (u && newName.trim()) {
+      u.name = newName.trim();
+      saveState();
+      renderStaff();
+      showToast('✅ បានប្តូរឈ្មោះរួចរាល់!');
+    }
+  }
+
+  function changeStaffRole(id, newRole) {
+    const u = state.staff.find(x => x.id === id);
+    if (u) {
+      u.role = newRole;
+      saveState();
+      renderStaff();
+    }
+  }
+
+  function switchActiveStaff(id) {
+    state.activeStaffId = id;
+    saveState();
+    renderStaff();
+    showToast('✅ បានប្តូរអ្នកប្រើប្រាស់!');
+  }
+
+  function addStaffMember() {
+    state.staff.push({ id: 'u-' + Date.now(), name: 'New Staff', role: 'Staff' });
+    saveState();
+    renderStaff();
+  }
+
+  function saveStoreSettings() {
+    state.settings.storeName = document.getElementById('settingStoreName').value.trim() || 'YUKK POS';
+    state.settings.address = document.getElementById('settingStoreAddress').value.trim();
+    state.settings.footer = document.getElementById('settingReceiptFooter').value.trim();
+    state.settings.khrRate = Number(document.getElementById('khrRateInput').value) || 4100;
+    saveState();
+    showToast('💾 បានរក្សាទុកការកំណត់ហាង!');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function updateBadges() {
+    const low = state.products.filter(p => p.active && p.stock <= p.minStock).length;
+    document.getElementById('lowStockBadge').textContent = low;
+    document.getElementById('holdCount').textContent = state.heldOrders.length;
+  }
+
+  function renderAll() {
+    updateBadges();
+    renderPosCatalog();
+    renderCart();
+    renderInventoryTable();
+    renderProductsTable();
+    renderSalesTable();
+    renderStaff();
+  }
+
+  renderAll();
+</script>
 </body>
 </html>
