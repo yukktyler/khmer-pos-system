@@ -2516,3 +2516,106 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 @media(max-width:380px){
   .cart-panel > .section-row .row-actions .current-order-action{font-size:9px!important;gap:3px;padding-inline:2px!important}
 }
+
+
+/* YUKK POS V5.1.3 — responsive product card grid */
+#posProducts.product-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;
+  align-items:stretch;
+}
+#posProducts .pos-product-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:10px!important;
+  gap:7px!important;
+  border-radius:14px!important;
+  text-align:left!important;
+  white-space:normal!important;
+}
+#posProducts .pos-product-card .tile-image{
+  display:grid;
+  place-items:center;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  border-radius:10px!important;
+}
+#posProducts .pos-product-card .tile-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#posProducts .pos-product-card .tile-info{
+  display:flex;
+  flex:0 0 auto!important;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  width:100%;
+  min-width:0;
+  gap:3px!important;
+  text-align:left!important;
+}
+#posProducts .pos-product-card .tile-info b{
+  display:block;
+  width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px!important;
+  line-height:1.35;
+}
+#posProducts .pos-product-card .tile-info small{
+  display:block;
+  width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:9px!important;
+  color:var(--muted)!important;
+}
+#posProducts .pos-product-card .pos-product-price{
+  display:block;
+  width:100%;
+  margin-top:1px;
+  font-size:13px!important;
+  font-weight:750!important;
+  text-align:left;
+  color:var(--primary)!important;
+}
+#posProducts .pos-stock-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  width:100%;
+  margin-top:1px;
+}
+#posProducts .pos-stock-line>small{font-size:9px;color:var(--muted)}
+#posProducts .pos-stock-line .pill{font-size:9px!important;padding:3px 7px!important}
+#posProducts .pos-product-card:disabled{opacity:.58;cursor:not-allowed}
+@media(max-width:680px){
+  #posProducts.product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  #posProducts .pos-product-card{
+    padding:8px!important;
+    gap:6px!important;
+    border-radius:12px!important;
+  }
+  #posProducts .pos-product-card .tile-image{border-radius:9px!important}
+  #posProducts .pos-product-card .tile-info b{font-size:11px!important}
+  #posProducts .pos-product-card .tile-info small{font-size:8px!important}
+  #posProducts .pos-product-card .pos-product-price{font-size:12px!important}
+  #posProducts .pos-stock-line>small{font-size:8px}
+}
