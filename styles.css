@@ -2433,3 +2433,86 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
     object-fit:contain;
   }
 }
+
+
+/* YUKK POS V5.1.2 — clean iOS 28 Current Order actions */
+.cart-panel > .section-row .row-actions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px!important;
+  width:min(100%,330px);
+}
+.cart-panel > .section-row .row-actions .current-order-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  min-height:34px;
+  padding:7px 9px!important;
+  border:1px solid transparent!important;
+  border-radius:10px!important;
+  font-size:11px!important;
+  line-height:1;
+  font-weight:700!important;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  box-shadow:0 1px 2px rgba(15,23,42,.045);
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.current-order-action svg{
+  width:14px;
+  height:14px;
+  flex:0 0 14px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.current-order-action:active{transform:scale(.97)}
+.current-order-action.hold{
+  color:#087f5b!important;
+  background:#e8f7f0!important;
+  border-color:#c8ead9!important;
+}
+.current-order-action.resume{
+  color:#315f9d!important;
+  background:#edf4ff!important;
+  border-color:#d5e4fa!important;
+}
+.current-order-action.clear{
+  color:#c24141!important;
+  background:#fff0f0!important;
+  border-color:#f5d4d4!important;
+}
+:root[data-theme="dark"] .current-order-action.hold{
+  color:#6ee7b7!important;background:#12372e!important;border-color:#245b49!important;
+}
+:root[data-theme="dark"] .current-order-action.resume{
+  color:#93c5fd!important;background:#172b45!important;border-color:#29486d!important;
+}
+:root[data-theme="dark"] .current-order-action.clear{
+  color:#fca5a5!important;background:#3b2027!important;border-color:#63313b!important;
+}
+@media(max-width:680px){
+  .cart-panel > .section-row{align-items:center!important}
+  .cart-panel > .section-row .row-actions{
+    flex:1;
+    width:auto;
+    max-width:250px;
+    gap:5px!important;
+  }
+  .cart-panel > .section-row .row-actions .current-order-action{
+    min-height:32px;
+    padding:6px 4px!important;
+    gap:4px;
+    font-size:10px!important;
+    border-radius:9px!important;
+  }
+  .current-order-action svg{width:13px;height:13px;flex-basis:13px}
+}
+@media(max-width:380px){
+  .cart-panel > .section-row .row-actions .current-order-action{font-size:9px!important;gap:3px;padding-inline:2px!important}
+}
