@@ -20,3 +20,21 @@ Pending / Future Integrations:
 - KHQR / Bakong and ABA PayWay require live merchant credentials and API integration before enabling.
 - Camera barcode scanning on iPhone Safari works best over HTTPS with camera permission allowed.
 - Product image uploads use the configured Supabase Storage bucket if available.
+
+
+--- SUPABASE RLS NOTE FOR CREATING BRANCHES ---
+If creating a branch shows a row-level security error, run this in Supabase SQL Editor:
+drop policy if exists "owner_insert_branches" on public.branches;
+create policy "owner_insert_branches"
+on public.branches for insert to authenticated
+with check (exists (select 1 from public.profiles where id = auth.uid() and role = 'owner'));
+
+drop policy if exists "owner_update_branches" on public.branches;
+create policy "owner_update_branches"
+on public.branches for update to authenticated
+using (exists (select 1 from public.profiles where id = auth.uid() and role = 'owner'));
+
+drop policy if exists "owner_insert_user_branches" on public.user_branches;
+create policy "owner_insert_user_branches"
+on public.user_branches for insert to authenticated
+with check (exists (select 1 from public.profiles where id = auth.uid() and role = 'owner'));

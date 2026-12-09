@@ -932,7 +932,23 @@
     const rows = branchInventory();
     const branchMoves = stockMovements.filter(m => m.branch_id === currentBranch).slice(0, 20);
 
+    const otherBranches = branches.filter(b => b.id !== currentBranch);
     root.innerHTML = `
+      ${isOwner() && otherBranches.length ? `
+      <div class="panel">
+        <div class="section-row"><h2>${lang === "km" ? "ផ្ទេរស្តុករវាងសាខា (Stock Transfer)" : "Transfer Stock Between Branches"}</h2></div>
+        <form id="transferForm" class="toolbar" style="flex-wrap:wrap;gap:8px">
+          <select id="trProduct" required>
+            <option value="">${lang === "km" ? "ជ្រើសរើសផលិតផល" : "Select Product"}</option>
+            ${activeProducts().map(p => `<option value="${p.id}">${esc(p.name)} (${lang === "km" ? "មាន" : "Avail"}: ${qty(p.id)})</option>`).join("")}
+          </select>
+          <select id="trToBranch" required>
+            ${otherBranches.map(b => `<option value="${b.id}">${lang === "km" ? "ទៅសាខា" : "To"}: ${esc(b.name)}</option>`).join("")}
+          </select>
+          <input id="trQty" type="number" min="1" step="1" value="1" style="width:90px" required />
+          <button type="submit" class="btn primary">${lang === "km" ? "ផ្ទេរស្តុក" : "Transfer"}</button>
+        </form>
+      </div>` : ""}
       <div class="panel">
         <div class="section-row"><h2>${t("nav_inventory")} — ${esc(branchName())}</h2></div>
         <div class="table-wrap">
@@ -978,6 +994,41 @@
         </div>
       </div>
     `;
+
+
+    $("transferForm")?.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const prodId = $("trProduct").value;
+      const toBranchId = $("trToBranch").value;
+      const moveQty = Math.floor(Number($("trQty").value || 0));
+      if (!prodId || !toBranchId || moveQty <= 0) return;
+      const avail = qty(prodId);
+      if (moveQty > avail) {
+        return toast(lang === "km" ? "ស្តុកសាខាបច្ចុប្បន្នមិនគ្រប់គ្រាន់ទេ" : "Not enough stock in current branch");
+      }
+      try {
+        const decRes = await cloud.rpc("admin_adjust_stock", {
+          p_branch_id: currentBranch,
+          p_product_id: prodId,
+          p_delta: -moveQty,
+          p_note: `Transfer out to ${branchName(toBranchId)}`
+        });
+        if (decRes.error) throw decRes.error;
+
+        const incRes = await cloud.rpc("admin_adjust_stock", {
+          p_branch_id: toBranchId,
+          p_product_id: prodId,
+          p_delta: moveQty,
+          p_note: `Transfer in from ${branchName(currentBranch)}`
+        });
+        if (incRes.error) throw incRes.error;
+
+        await refresh();
+        toast(lang === "km" ? "ផ្ទេរស្តុកជោគជ័យ!" : "Stock transferred!");
+      } catch (err) {
+        fail(err);
+      }
+    });
 
     root.querySelectorAll("[data-adjust]").forEach(b => b.onclick = async () => {
       try {
@@ -1268,7 +1319,10 @@
     const nameVal = $("bName").value.trim();
     const addrVal = $("bAddress").value.trim() || "Cambodia";
     const phoneVal = $("bPhone").value.trim() || null;
-    if (!nameVal) return;
+    if (!nameVal) {
+      msg.textContent = lang === "km" ? "សូមបញ្ចូលឈ្មោះសាខា" : "Please enter a branch name.";
+      return;
+    }
 
     btn.disabled = true;
     try {
@@ -1280,7 +1334,12 @@
       if (error) throw error;
 
       if (data?.id && profile?.id) {
-        await cloud.from("user_branches").insert({ user_id: profile.id, branch_id: data.id });
+        const { error: ubErr } = await cloud
+          .from("user_branches")
+          .insert({ user_id: profile.id, branch_id: data.id });
+        if (ubErr) {
+          console.warn("user_branches link note:", ubErr.message);
+        }
         currentBranch = data.id;
       }
 
@@ -1288,7 +1347,13 @@
       await refresh();
       toast(lang === "km" ? "បង្កើតសាខាជោគជ័យ!" : "Branch created!");
     } catch (err) {
-      msg.textContent = err.message || "Failed to create branch";
+      const raw = err?.message || "Failed to create branch";
+      const isRls = /row-level security|permission denied|policy/i.test(raw);
+      msg.textContent = isRls
+        ? (lang === "km"
+            ? "Supabase RLS រារាំងការបង្កើតសាខា៖ សូមបន្ថែម Policy INSERT សម្រាប់ owner លើតារាង branches (" + raw + ")"
+            : "Blocked by Supabase RLS policy on branches: " + raw)
+        : raw;
     } finally {
       btn.disabled = false;
     }
