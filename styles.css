@@ -1311,3 +1311,19 @@ button:disabled { opacity:.55; cursor:not-allowed; }
     font-size: 9px !important;
   }
 }
+
+/* Branch card actions: equal-width buttons in one row; card content stays stacked */
+.branch-card .branch-actions {
+  display: flex !important; flex-wrap: nowrap !important; align-items: stretch !important;
+  gap: 6px !important; width: 100% !important; margin-top: 10px !important;
+}
+.branch-card .branch-actions > button {
+  flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; max-width: none !important;
+  height: 30px !important; min-height: 30px !important; margin: 0 !important;
+  padding: 0 4px !important; box-sizing: border-box !important; white-space: nowrap !important; font-size: 10px !important;
+}
+@media only screen and (max-width: 680px) {
+  .branch-cards { grid-template-columns: 1fr !important; }
+  .branch-card .branch-actions { gap: 5px !important; margin-top: 8px !important; }
+  .branch-card .branch-actions > button { height: 27px !important; min-height: 27px !important; font-size: 9px !important; padding: 0 3px !important; }
+}
