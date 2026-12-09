@@ -391,7 +391,7 @@ dialog::backdrop { background: rgba(11, 18, 32, 0.7); backdrop-filter: blur(2px)
 
 
 /* =========================================================
-   YUKK POS V3.3 — CLEAN UX/UI LAYER
+   YUKK POS V3.4 — AUTH & BRANCH SECURITY
    Presentation-only upgrade; existing application logic kept.
    ========================================================= */
 :root {

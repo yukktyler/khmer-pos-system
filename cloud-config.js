@@ -4,7 +4,8 @@
 window.YUKK_POS_CLOUD_CONFIG = {
   supabaseUrl: "https://amqsfdykxdycmmxbhwlk.supabase.co",
   supabaseAnonKey: "sb_publishable_5vQO2bht_YtZxOsMoTE4Lw_Pcykecx_",
-  createUserEdgeFunction: "create-user"
+  createUserEdgeFunction: "create-user",
+  usernameLoginEdgeFunction: "username-login"
 };
 // Backward compatibility alias
 window.KHMER_POS_CLOUD_CONFIG = window.YUKK_POS_CLOUD_CONFIG;

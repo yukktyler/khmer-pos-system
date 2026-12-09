@@ -30,10 +30,11 @@
     km: {
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
-      email_label: "អ៊ីមែល / Email",
+      email_label: "អ៊ីមែល Owner / Username បុគ្គលិក",
+      username_label: "ឈ្មោះអ្នកប្រើប្រាស់ (Username)",
       password_label: "ពាក្យសម្ងាត់ / Password",
       sign_in_btn: "ចូលប្រើប្រព័ន្ធ / Sign In",
-      login_note: "ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។",
+      login_note: "Owner ចូលដោយ Email។ Admin និង Staff ចូលដោយ Username។",
       current_branch: "សាខាបច្ចុប្បន្ន",
       nav_dashboard: "ផ្ទាំងគ្រប់គ្រង",
       nav_pos: "លក់ទំនិញ (POS)",
@@ -91,10 +92,11 @@
     en: {
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
-      email_label: "Email Address",
+      email_label: "Owner Email / Staff Username",
+      username_label: "Username",
       password_label: "Password",
       sign_in_btn: "Sign In",
-      login_note: "Use your Owner, Admin, or Staff account credentials.",
+      login_note: "Owner signs in with email. Admin and Staff sign in with username.",
       current_branch: "Current Branch",
       nav_dashboard: "Dashboard",
       nav_pos: "POS / Checkout",
@@ -209,26 +211,41 @@
 
   // Data Loading with Branch Security Enforcement
   async function loadCore() {
-    const [bRes, ubRes, pRes, iRes, sRes] = await Promise.all([
+    const [bRes, ubRes] = await Promise.all([
       cloud.from("branches").select("id,name,address,phone,is_active").eq("is_active", true).order("name"),
-      cloud.from("user_branches").select("branch_id").eq("user_id", profile.id),
-      cloud.from("products").select("id,name,sku,category,cost_price,selling_price,min_stock,is_active").eq("is_active", true).order("name"),
-      cloud.from("branch_inventory").select("branch_id,product_id,quantity,products(name,sku,selling_price,cost_price,min_stock)").order("updated_at", { ascending: false }),
-      cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").order("created_at", { ascending: false }).limit(400)
+      cloud.from("user_branches").select("branch_id").eq("user_id", profile.id)
     ]);
-
-    for (const r of [bRes, pRes, iRes, sRes]) {
+    for (const r of [bRes, ubRes]) {
       if (r.error) throw r.error;
     }
 
     const allBranches = bRes.data || [];
     userBranchIds = (ubRes.data || []).map(x => x.branch_id);
 
-    // Owner sees all active branches; Admin/Staff restricted to assigned user_branches (if assigned)
-    if (isOwner() || userBranchIds.length === 0) {
-      branches = allBranches;
-    } else {
-      branches = allBranches.filter(b => userBranchIds.includes(b.id));
+    // Owner sees all active branches. Every other role sees ONLY assigned branches.
+    // An empty membership list must never grant access to every branch.
+    branches = isOwner()
+      ? allBranches
+      : allBranches.filter(b => userBranchIds.includes(b.id));
+
+    const allowedBranchIds = branches.map(b => b.id);
+    const productColumns = isAdminOrOwner()
+      ? "id,name,sku,category,cost_price,selling_price,min_stock,is_active"
+      : "id,name,sku,category,selling_price,min_stock,is_active";
+    const inventoryProductColumns = isAdminOrOwner()
+      ? "name,sku,selling_price,cost_price,min_stock"
+      : "name,sku,selling_price,min_stock";
+    const [pRes, iRes, sRes] = await Promise.all([
+      cloud.from("products").select(productColumns).eq("is_active", true).order("name"),
+      allowedBranchIds.length
+        ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
+      allowedBranchIds.length && isAdminOrOwner()
+        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
+        : Promise.resolve({ data: [], error: null })
+    ]);
+    for (const r of [pRes, iRes, sRes]) {
+      if (r.error) throw r.error;
     }
 
     products = pRes.data || [];
@@ -254,11 +271,13 @@
   async function loadStaffData() {
     if (!isAdminOrOwner()) return;
     const [profRes, ubAllRes] = await Promise.all([
-      cloud.from("profiles").select("id,full_name,email,role,is_active,created_at").order("created_at", { ascending: false }),
+      cloud.from("profiles").select("id,full_name,username,role,is_active,created_at").order("created_at", { ascending: false }),
       cloud.from("user_branches").select("user_id,branch_id")
     ]);
-    if (!profRes.error) staffList = profRes.data || [];
-    if (!ubAllRes.error) staffBranchMap = ubAllRes.data || [];
+    if (profRes.error) throw profRes.error;
+    if (ubAllRes.error) throw ubAllRes.error;
+    staffList = profRes.data || [];
+    staffBranchMap = ubAllRes.data || [];
   }
 
   function stat(label, value, icon, foot) {
@@ -281,6 +300,9 @@
   }
 
   function setPage(next) {
+    if (!isAdminOrOwner() && !["pos", "inventory"].includes(next)) {
+      return toast(lang === "km" ? "គណនី Staff អាចប្រើ POS និងស្តុកប៉ុណ្ណោះ" : "Staff accounts can access POS and Inventory only");
+    }
     if (next === "staff" && !isAdminOrOwner()) {
       return toast(lang === "km" ? "សិទ្ធិ Admin/Owner ត្រូវបានទាមទារ" : "Admin/Owner access required");
     }
@@ -873,7 +895,7 @@
       <div class="panel">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>FULL NAME</th><th>EMAIL</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
+            <thead><tr><th>FULL NAME</th><th>USERNAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
             <tbody>
               ${staffList.map(u => {
                 const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
@@ -883,8 +905,8 @@
                 return `
                   <tr>
                     <td><b>${esc(u.full_name || "User")}</b></td>
-                    <td>${esc(u.email || "—")}</td>
-                    <td><span class="pill role-${esc(u.role)}">${esc(u.role.toUpperCase())}</span></td>
+                    <td><code>${esc(u.username || "—")}</code></td>
+                    <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
                     <td>${esc(assignedNames)}</td>
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
                   </tr>
@@ -931,7 +953,7 @@
 
     try {
       const payload = {
-        email: $("sEmail").value.trim(),
+        username: $("sUsername").value.trim().toLowerCase(),
         password: $("sPassword").value,
         full_name: $("sFullName").value.trim(),
         role: $("sRole").value,
@@ -962,7 +984,7 @@
   function settingsPage(root) {
     root.innerHTML = `
       <div class="panel">
-        <h2>YUKK POS V3.2 — Cloud Status</h2>
+        <h2>YUKK POS V3.4 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
@@ -976,8 +998,14 @@
   // App Lifecycle & Auth
   async function refresh() {
     await loadCore();
-    await loadSaleItems();
-    if (isAdminOrOwner()) await loadStaffData();
+    if (isAdminOrOwner()) {
+      await loadSaleItems();
+      await loadStaffData();
+    } else {
+      saleItems = [];
+      staffList = [];
+      staffBranchMap = [];
+    }
     render();
   }
 
@@ -991,10 +1019,12 @@
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
-    // Hide Admin/Owner tabs from Staff
-    document.querySelectorAll(".admin-only").forEach(el => {
-      el.classList.toggle("hidden", !isAdminOrOwner());
+    // Cashier is the database role used for Staff. Limit Staff navigation to POS and Inventory.
+    document.querySelectorAll(".nav-link").forEach(el => {
+      const allowedForStaff = ["pos", "inventory"].includes(el.dataset.page);
+      el.classList.toggle("hidden", !isAdminOrOwner() && !allowedForStaff);
     });
+    page = isAdminOrOwner() ? "dashboard" : "pos";
 
     await refresh();
     $("loginScreen").classList.add("hidden");
@@ -1004,19 +1034,42 @@
 
   async function signIn(e) {
     e.preventDefault();
-    $("loginMessage").textContent = lang === "km" ? "កំពុងចូលប្រើ..." : "Signing in...";
-    const { data, error } = await cloud.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-    if (error) {
-      $("loginMessage").textContent = error.message;
-      return;
-    }
+    const identity = $("email").value.trim();
+    const password = $("password").value;
+    const message = $("loginMessage");
+    message.textContent = lang === "km" ? "កំពុងចូលប្រើ..." : "Signing in...";
     try {
-      await showApp(data.user);
+      let user = null;
+      if (identity.includes("@")) {
+        // Owner account: normal Supabase email/password authentication.
+        const { data, error } = await cloud.auth.signInWithPassword({
+          email: identity,
+          password
+        });
+        if (error) throw error;
+        user = data.user;
+      } else {
+        // Admin/Staff account: resolve username on the server, never in the browser.
+        const fnName = cfg.usernameLoginEdgeFunction || "username-login";
+        const { data, error } = await cloud.functions.invoke(fnName, {
+          body: { username: identity.toLowerCase(), password }
+        });
+        if (error) throw new Error(data?.error || error.message || "Username login failed");
+        if (data?.error) throw new Error(data.error);
+        if (!data?.session?.access_token || !data?.session?.refresh_token) {
+          throw new Error("Login service did not return a valid session");
+        }
+        const { data: sessionData, error: sessionError } = await cloud.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token
+        });
+        if (sessionError) throw sessionError;
+        user = sessionData.user;
+      }
+      if (!user) throw new Error("Could not load authenticated user");
+      await showApp(user);
     } catch (err) {
-      $("loginMessage").textContent = err.message;
+      message.textContent = err.message || (lang === "km" ? "ចូលប្រើមិនបានជោគជ័យ" : "Sign in failed");
       await cloud.auth.signOut();
     }
   }
