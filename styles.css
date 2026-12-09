@@ -2619,3 +2619,28 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
   #posProducts .pos-product-card .pos-product-price{font-size:12px!important}
   #posProducts .pos-stock-line>small{font-size:8px}
 }
+
+
+/* YUKK POS V5.1.4 — balanced Current Order spacing */
+.cart-panel > .section-row .row-actions .current-order-action{
+  padding-left:13px!important;
+  padding-right:13px!important;
+}
+#cartLines .cart-line{
+  padding:15px!important;
+}
+#cartLines .cart-line > div:first-child{
+  padding-inline:2px;
+}
+@media(max-width:680px){
+  .cart-panel > .section-row .row-actions .current-order-action{
+    padding-left:9px!important;
+    padding-right:9px!important;
+  }
+  #cartLines .cart-line{
+    padding:12px!important;
+  }
+  #cartLines .cart-line > div:first-child{
+    padding-inline:2px;
+  }
+}
