@@ -549,7 +549,7 @@
         <div class="panel cart-panel">
           <div class="section-row">
             <h2>${t("current_order")}</h2>
-            <div class="row-actions"><button class="mini" id="holdCart">Hold</button><button class="mini" id="resumeCart">Resume</button><button class="mini" id="clearCart">${t("clear_cart")}</button></div>
+            <div class="row-actions"><button type="button" class="mini current-order-action hold" id="holdCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg><span>Hold</span></button><button type="button" class="mini current-order-action resume" id="resumeCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg><span>Resume</span></button><button type="button" class="mini current-order-action clear" id="clearCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>${t("clear_cart")}</span></button></div>
           </div>
           <div id="cartLines"></div>
           <div class="discount-row">
@@ -1381,7 +1381,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.0.7 — Cloud Status</h2>
+        <h2>YUKK POS V5.1.2 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
