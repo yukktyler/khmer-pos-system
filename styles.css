@@ -2190,10 +2190,13 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
   .report-date-field input{height:40px;min-height:40px;padding:7px 7px!important;font-size:10px!important;width:100%}
   .report-export-btn{
     grid-column:auto;
+    align-self:end;
     height:40px;
     min-height:40px;
+    margin:0;
     padding:6px 5px!important;
     font-size:9px!important;
     white-space:nowrap;
+    transform:translateY(4px);
   }
 }
