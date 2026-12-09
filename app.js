@@ -23,7 +23,7 @@
   let userPermissionRows = [];
   let myPermissionRows = [];
   const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","Finance"]];
-  function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); if(row) return !!row.enabled; if(profile?.role==="admin") return true; return key==="pos.use" || key==="inventory.view"; }
+  function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); return row?.enabled === true; }
   let currentBranch = null;
   let cart = [];
   let discountAmount = 0;
@@ -486,7 +486,8 @@
       settings: settingsPage
     };
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
-    if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">You do not have permission to access this page.</div>`; return; }
+    if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
+    if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
   }
 
@@ -1257,7 +1258,7 @@
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
                     <td>${u.role === "owner" ? "—" : `<button class="mini" data-user-edit="${u.id}">Edit</button> <button class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? "Deactivate" : "Activate"}</button> <button class="mini" data-user-reset="${u.id}">Reset PW</button> <button class="mini danger" data-user-delete="${u.id}">Delete</button>`}</td>
                   </tr>
-                  ${u.role === "owner" || !isOwner() ? "" : `<tr><td colspan="6"><details class="permission-panel"><summary>Permissions — ${esc(u.full_name || u.username || "Staff")}</summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : (u.role==="admin" || key==="pos.use" || key==="inventory.view"); return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details></td></tr>`}
+                  ${u.role === "owner" || !isOwner() ? "" : `<tr><td colspan="6"><details class="permission-panel"><summary>Permissions — ${esc(u.full_name || u.username || "Staff")}</summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details></td></tr>`}
                 `;
               }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
@@ -1444,7 +1445,8 @@
       const key = pagePermission[el.dataset.page];
       el.classList.toggle("hidden", !!key && !hasPermission(key));
     });
-    page = hasPermission("dashboard.view") ? "dashboard" : (hasPermission("pos.use") ? "pos" : "inventory");
+    const availablePages = ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings"];
+    page = availablePages.find(name => hasPermission(pagePermission[name])) || "no-access";
     document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
     updatePageHeader();
     render();
