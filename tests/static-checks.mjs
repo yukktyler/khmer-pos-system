@@ -8,6 +8,7 @@ const app = read('app.js');
 const html = read('index.html');
 const cfg = read('cloud-config.js');
 const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
+const permissions = read('permissions-v2-security.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
