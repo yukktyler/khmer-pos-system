@@ -190,6 +190,10 @@ create policy "stock movements read assigned branch" on public.stock_movements f
 using (public.can_access_branch(branch_id) and (public.has_permission('inventory.view') or public.has_permission('inventory.adjust') or public.has_permission('inventory.transfer')));
 
 -- Product image writes require the product-management permission, not just the admin role.
+-- Drop both legacy and current names so this migration is safe to rerun.
+drop policy if exists "YUKK product images permission insert" on storage.objects;
+drop policy if exists "YUKK product images permission update" on storage.objects;
+drop policy if exists "YUKK product images permission delete" on storage.objects;
 drop policy if exists "YUKK product images admin insert" on storage.objects;
 create policy "YUKK product images permission insert" on storage.objects for insert to authenticated
 with check (bucket_id='product-images' and public.has_permission('products.manage'));
