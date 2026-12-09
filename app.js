@@ -340,10 +340,10 @@
       products = []; inventory = []; sales = [];
       return;
     }
-    const productColumns = isAdminOrOwner()
+    const productColumns = hasPermission("products.manage")
       ? "id,name,sku,category,cost_price,selling_price,min_stock,is_active,image_path,image_url"
       : "id,name,sku,category,selling_price,min_stock,is_active,image_path,image_url";
-    const inventoryProductColumns = isAdminOrOwner()
+    const inventoryProductColumns = hasPermission("finance.view")
       ? "name,sku,selling_price,cost_price,min_stock"
       : "name,sku,selling_price,min_stock";
     const [pRes, iRes, sRes, mRes] = await Promise.all([
@@ -351,7 +351,7 @@
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
-      allowedBranchIds.length && isAdminOrOwner()
+      allowedBranchIds.length && hasPermission("sales.view")
         ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
@@ -868,16 +868,18 @@
 
   // 5. INVENTORY PAGE
   function inventoryPage(root) {
-    const canEdit = hasPermission("inventory.adjust");
+    const canAdjust = hasPermission("inventory.adjust");
+    const canTransfer = hasPermission("inventory.transfer");
+    const canEdit = canAdjust || canTransfer;
     const rows = branchInventory();
     root.innerHTML = `
-      <div class="toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canEdit ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button><button class="btn outline" id="stockTake">Stock Take</button>` : ""}</div>
+      <div class="toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canTransfer ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button>` : ""}${canAdjust ? `<button class="btn outline" id="stockTake">Stock Take</button>` : ""}</div>
       <div class="notice">${canEdit
         ? (lang === "km" ? "ការកែតម្រូវស្តុកត្រូវបានកត់ត្រាដោយស្វ័យប្រវត្តិទៅក្នុង stock_movements។" : "Stock adjustments are protected by RLS and logged in stock_movements.")
         : t("staff_only_notice")}</div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>PRODUCT</th><th>BARCODE</th><th>ON HAND</th><th>MIN STOCK</th>${canEdit ? "<th>QUICK ADJUST</th>" : ""}</tr></thead>
+          <thead><tr><th>PRODUCT</th><th>BARCODE</th><th>ON HAND</th><th>MIN STOCK</th>${canAdjust ? "<th>QUICK ADJUST</th>" : ""}</tr></thead>
           <tbody>
             ${rows.map(x => `
               <tr>
@@ -885,7 +887,7 @@
                 <td><code>${esc(x.products?.sku || "")}</code></td>
                 <td><b>${x.quantity}</b></td>
                 <td>${x.products?.min_stock ?? 0}</td>
-                ${canEdit ? `<td>
+                ${canAdjust ? `<td>
                   <button class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button>
                   <button class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button>
                   <button class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
@@ -900,7 +902,7 @@
     `;
 
     $("exportInventory").onclick = () => exportCsv("yukk-inventory.csv", [["Product","SKU","Branch","Quantity","Minimum","Unit Cost","Stock Value"], ...rows.map(x => [x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,x.products?.cost_price,Number(x.quantity) * Number(x.products?.cost_price || 0)])]);
-    if (canEdit) {
+    if (canTransfer) {
       $("stockTransfer").onclick = async () => {
         const targets = branches.filter(b => b.id !== currentBranch);
         if (!targets.length) return toast("No other accessible branch available");
@@ -913,6 +915,8 @@
         const note = prompt("Reference / note (optional):", "Branch transfer") || "Branch transfer";
         try { const { error } = await cloud.rpc("yukk_stock_transfer", { p_from_branch_id: currentBranch, p_to_branch_id: dest.id, p_product_id: product.id, p_quantity: n, p_reference: note }); if (error) throw error; await logActivity("stock_transfer", "inventory", { product_id: product.id, quantity: n, from_branch_id: currentBranch, to_branch_id: dest.id }); await refresh(); render(); toast("Stock transferred"); } catch (err) { fail(err); }
       };
+    }
+    if (canAdjust) {
       $("stockTake").onclick = async () => {
         const sku = prompt("Enter product SKU / barcode to count:"); if (!sku) return;
         const product = products.find(p => p.sku.toLowerCase() === sku.trim().toLowerCase()); if (!product) return toast("Product not found");
@@ -926,7 +930,7 @@
       const term = $("inventorySearch").value.toLowerCase();
       root.querySelectorAll("tbody tr").forEach(tr => tr.hidden = !tr.textContent.toLowerCase().includes(term));
     };
-    if (canEdit) {
+    if (canAdjust) {
       const adjustStock = async (productId, delta, note) => {
         const { error } = await cloud.rpc("admin_adjust_stock", { p_branch_id: currentBranch, p_product_id: productId, p_delta: delta, p_note: note });
         if (error) throw error;
@@ -1342,8 +1346,8 @@
   async function refresh() {
     await loadCore();
     if (profile) { const {data,error}=await cloud.from("user_permissions").select("permission_key,enabled").eq("user_id",profile.id); if(error) throw error; myPermissionRows=data||[]; }
+    if (hasPermission("sales.view")) await loadSaleItems();
     if (isAdminOrOwner()) {
-      await loadSaleItems();
       await loadStaffData();
     } else {
       saleItems = [];
