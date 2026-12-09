@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="cloud-config.js"></script>
@@ -23,7 +23,7 @@
   <section id="loginScreen" class="login-screen">
     <div class="login-card">
       <div class="login-top">
-        <img src="logo.png" alt="YUKK POS Logo" class="brand-logo-lg" />
+        <img src="logo.png" onerror="this.style.display='none'" alt="YUKK POS Logo" class="brand-logo-lg" />
         <div>
           <span class="badge-pill">V3.3 CLOUD</span>
           <h1 data-i18n="login_title">ចូលប្រើប្រព័ន្ធ</h1>
@@ -56,7 +56,7 @@
   <div id="appShell" class="app-shell hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <img src="logo.png" alt="YUKK POS" class="brand-logo" />
+        <img src="logo.png" onerror="this.style.display='none'" alt="YUKK POS" class="brand-logo" />
         <div>
           <div class="brand-title">YUKK POS</div>
           <div class="brand-sub">V3.3 CLOUD</div>
@@ -264,6 +264,6 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>

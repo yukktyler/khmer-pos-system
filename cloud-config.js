@@ -5,7 +5,7 @@
 window.YUKK_POS_CLOUD_CONFIG = {
   appName: "YUKK POS V3.3",
   supabaseUrl: "https://amqsfdykxdycmmxbhwlk.supabase.co",
-  supabaseAnonKey: "YOUR-SUPABASE-ANON-KEY",
+  supabaseAnonKey: "sb_publishable_5vQO2bht_YtZxOsMoTE4Lw_Pcykecx_",
   storageBucket: "product-images",
   createUserEdgeFunction: "create-user",
   defaultLanguage: "kh",

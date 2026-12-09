@@ -149,7 +149,7 @@
       export_csv: "Export CSV",
       void_sale: "Void Invoice",
       voided_badge: "Void",
-      search_placeholder_general: "Search..."
+      search_placeholder_general: "Search...",
       create_account_btn: "Create Account",
       receipt_title: "Sales Receipt",
       print_receipt: "Print Receipt",
@@ -1540,9 +1540,8 @@
     $("appShell").classList.remove("hidden");
     applyLanguage(lang);
 
-    const diagEl = $("diagStatus");
-    const _dLang = $("diagStatus"); if (_dLang) {
-      diagEl.textContent = !window.supabase
+    const _dShow = $("diagStatus"); if (_dShow) {
+      _dShow.textContent = !window.supabase
         ? "Status: Supabase SDK not loaded (check network/CDN)"
         : !cloud
         ? "Status: Set supabaseAnonKey in cloud-config.js"
