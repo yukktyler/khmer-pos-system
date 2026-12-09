@@ -1919,3 +1919,87 @@ button:disabled { cursor: not-allowed; }
     border-radius: 999px !important;
   }
 }
+
+
+/* POS product picker — image, name, price and stock in one horizontal row */
+.product-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+.product-tile {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100%;
+  min-height: 68px;
+  padding: 9px 12px !important;
+  border-radius: 15px !important;
+  text-align: left;
+}
+.tile-image {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.tile-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile-image svg { width: 23px; height: 23px; }
+.tile-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+.product-tile .tile-info b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px !important;
+  line-height: 1.35;
+}
+.product-tile .tile-info small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px !important;
+}
+.product-tile strong {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 13px !important;
+}
+.product-tile > .pill {
+  flex: 0 0 auto;
+  min-width: 28px;
+  text-align: center;
+}
+@media (max-width:680px) {
+  .product-grid { grid-template-columns: minmax(0,1fr) !important; gap: 6px !important; }
+  .product-tile {
+    min-height: 60px !important;
+    padding: 7px 9px !important;
+    gap: 9px !important;
+    border-radius: 13px !important;
+  }
+  .tile-image { flex-basis: 42px; width: 42px; height: 42px; border-radius: 10px; }
+  .tile-info { gap: 2px; }
+  .product-tile .tile-info b { font-size: 11px !important; }
+  .product-tile .tile-info small { font-size: 9px !important; }
+  .product-tile strong { font-size: 11px !important; }
+  .product-tile > .pill { min-width: 24px; padding: 3px 6px; font-size: 9px; }
+}
