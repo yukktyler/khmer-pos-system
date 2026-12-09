@@ -3,8 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#111827">
-  <title>YUKK POS SYSTEM V3.4</title>
+  <meta name="theme-color" content="#059669">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="YUKK POS">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/yukk-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/yukk-icon-180.png">
+  <title>YUKK POS SYSTEM V4.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
@@ -31,7 +37,7 @@
         <circle cx="48" cy="46" r="5" fill="#fbbf24"/>
       </svg>
     </div>
-    <div class="eyebrow">YUKK POS · CLOUD EDITION V3.4</div>
+    <div class="eyebrow">YUKK POS · CLOUD EDITION V4.0</div>
     <h1 data-i18n="login_title">ចូលប្រើប្រព័ន្ធ</h1>
     <p data-i18n="login_sub">Sign in with your YUKK POS Cloud account</p>
     <div class="login-lang-switch">
@@ -66,7 +72,7 @@
       </div>
       <div>
         <b>YUKK POS</b>
-        <small>CLOUD SYSTEM V3.4</small>
+        <small>CLOUD SYSTEM V4.0</small>
       </div>
     </div>
 
@@ -109,7 +115,7 @@
           <button type="button" class="lang-btn active" data-lang="km">KM</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <span class="live-dot">● <span data-i18n="cloud_online">CLOUD</span></span>
+        <span class="live-dot" id="connectionStatus">● <span data-i18n="cloud_online">CLOUD</span></span>
         <span class="today" id="todayLabel"></span>
       </div>
     </header>
@@ -119,7 +125,7 @@
     </section>
 
     <footer>
-      <strong>YUKK POS SYSTEM V3.4</strong>
+      <strong>YUKK POS SYSTEM V4.0</strong>
       <span>Supabase Cloud · Multi-Branch · Role Security</span>
     </footer>
   </main>
@@ -147,11 +153,12 @@
           <button type="button" class="mini scan-trigger" id="scanForProductBtn" title="Scan Barcode">📷</button>
         </div>
       </label>
-      <label><span data-i18n="prod_cat">ប្រភេទ / Category</span><input id="pCategory" value="General" placeholder="Beverage, Food..."></label>
+      <label><span data-i18n="prod_cat">ប្រភេទ / Category</span><input id="pCategory" list="productCategories" value="General" placeholder="Beverage, Food..."><datalist id="productCategories"></datalist></label>
       <label><span data-i18n="prod_cost">តម្លៃដើម / Cost ($)</span><input id="pCost" type="number" min="0" step="0.01" value="0" required></label>
       <label><span data-i18n="prod_price">តម្លៃលក់ / Price ($)</span><input id="pPrice" type="number" min="0" step="0.01" value="1.00" required></label>
       <label><span data-i18n="prod_stock">ស្តុកក្នុងសាខា / Stock</span><input id="pStock" type="number" min="0" step="1" value="0" required></label>
       <label><span data-i18n="prod_min">ស្តុកអប្បបរមា / Min Stock</span><input id="pMin" type="number" min="0" step="1" value="5" required></label>
+      <label class="span-2"><span>Product Image (square auto-crop)</span><input id="pImage" type="file" accept="image/*"><small class="muted">JPG/PNG/WebP · max 8 MB · crop 1:1</small><img id="pImagePreview" alt="Product preview" style="display:none;width:112px;height:112px;object-fit:cover;border-radius:12px"></label>
       <label class="span-2"><span data-i18n="prod_branch">សាខា / Target Branch</span><select id="pBranch"></select></label>
     </div>
     <div class="modal-actions">

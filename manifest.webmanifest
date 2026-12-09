@@ -1,0 +1,24 @@
+{
+  "name": "YUKK POS",
+  "short_name": "YUKK POS",
+  "description": "YUKK POS multi-branch sales and inventory system",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "assets/yukk-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/yukk-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

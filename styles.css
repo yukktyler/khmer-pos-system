@@ -663,3 +663,14 @@ footer { color: #8a96a8; }
     animation-duration: .01ms !important;
   }
 }
+
+/* YUKK POS V4 additions */
+.row-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.cart-qty-input { width:54px; min-width:48px; padding:5px 4px; text-align:center; border:1px solid var(--line, #dce5e2); border-radius:8px; }
+.btn.danger, .mini.danger { color:#b91c1c; border-color:#fecaca; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+@media (max-width:640px) {
+  .row-actions { gap:4px; }
+  .cart-line { gap:8px; }
+  .cart-qty-input { width:44px; }
+}
