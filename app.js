@@ -576,13 +576,13 @@
         const stock = qty(p.id);
         return `
           <button class="product-tile" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
-            <div class="tile-top">
-              <span class="tile-icon">${svgIcon("box")}</span>
-              <span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span>
-            </div>
-            <b>${esc(p.name)}</b>
-            <small>${esc(p.sku)}</small>
+            <span class="tile-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</span>
+            <span class="tile-info">
+              <b>${esc(p.name)}</b>
+              <small>${esc(p.sku)}</small>
+            </span>
             <strong>${money(p.selling_price)}</strong>
+            <span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span>
           </button>
         `;
       }).join("") || `<div class="empty">${t("no_data")}</div>`;
