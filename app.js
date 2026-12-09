@@ -792,23 +792,22 @@
       const q = $("productSearch").value.toLowerCase();
       const rows = activeProducts().filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
       $("productRows").innerHTML = `
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>CATEGORY</th>${canViewCost ? "<th>COST</th>" : ""}<th>PRICE</th><th>STOCK</th>${canEdit ? "<th>ACTION</th>" : ""}</tr></thead>
-            <tbody>
-              ${rows.map(p => `
-                <tr>
-                  <td><b>${p.image_url ? `<img src="${esc(p.image_url)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px">` : ""}${esc(p.name)}</b></td>
-                  <td><code>${esc(p.sku)}</code></td>
-                  <td>${esc(p.category)}</td>
-                  ${canViewCost ? `<td>${money(p.cost_price)}</td>` : ""}
-                  <td><b>${money(p.selling_price)}</b></td>
-                  <td><span class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</span></td>
-                  ${canEdit ? `<td><button class="mini" data-edit="${p.id}">Edit</button> <button class="mini" data-label="${p.id}">Label</button> <button class="mini danger" data-product-disable="${p.id}">Deactivate</button></td>` : ""}
-                </tr>
-              `).join("") || `<tr><td colspan="7" class="empty">${t("no_data")}</td></tr>`}
-            </tbody>
-          </table>
+        <div class="product-management-list">
+          ${rows.map(p => `
+            <article class="product-management-row">
+              <div class="tile-image product-management-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</div>
+              <div class="tile-info product-management-info">
+                <b>${esc(p.name)}</b>
+                <small>${esc(p.sku)} <span class="product-meta-dot">•</span> ${esc(p.category || "General")}</small>
+              </div>
+              <div class="product-management-numbers">
+                ${canViewCost ? `<span class="product-cost"><small>COST</small><b>${money(p.cost_price)}</b></span>` : ""}
+                <span class="product-price"><small>PRICE</small><b>${money(p.selling_price)}</b></span>
+                <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
+              </div>
+              ${canEdit ? `<div class="product-management-actions"><button class="mini" data-edit="${p.id}">Edit</button><button class="mini" data-label="${p.id}">Label</button><button class="mini danger" data-product-disable="${p.id}">Deactivate</button></div>` : ""}
+            </article>
+          `).join("") || `<div class="empty">${t("no_data")}</div>`}
         </div>
       `;
     };
