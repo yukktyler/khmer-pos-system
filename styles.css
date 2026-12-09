@@ -946,3 +946,86 @@ button:disabled { opacity:.55; cursor:not-allowed; }
     font-size: 10px;
   }
 }
+
+
+/* YUKK POS — compact module layouts + equal horizontal action buttons */
+@media only screen and (max-width: 680px) {
+  /* Product, Inventory, Sales, History, Reports and Branch pages */
+  .page-content { padding: 10px !important; }
+  .panel, .stat-card, .branch-card, .content-card {
+    padding: 10px !important;
+    border-radius: 11px !important;
+    margin-bottom: 10px !important;
+  }
+  .section-row { gap: 7px !important; margin-bottom: 9px !important; }
+  .section-row h2, .panel h2 { font-size: 13px !important; }
+  .eyebrow { font-size: 9px !important; }
+  .toolbar { gap: 6px !important; margin-bottom: 9px !important; }
+  .toolbar input, .toolbar select { flex: 1 1 125px !important; }
+  .data-table { min-width: 520px; }
+  .data-table th {
+    padding: 6px 7px !important;
+    font-size: 9px !important;
+    letter-spacing: .02em !important;
+  }
+  .data-table td {
+    padding: 6px 7px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+  .pill { padding: 2px 6px !important; font-size: 9px !important; }
+  .stats-grid { gap: 7px !important; margin-bottom: 10px !important; }
+  .stat-card { padding: 9px !important; }
+  .stat-top, .stat-foot, .muted { font-size: 10px !important; }
+  .stat-value { font-size: 17px !important; margin: 5px 0 2px !important; }
+  .branch-cards { gap: 8px !important; }
+  .branch-card h3 { margin: 7px 0 4px !important; font-size: 13px !important; }
+  .branch-card p { font-size: 10px !important; }
+  .product-grid { gap: 7px !important; }
+  .product-tile { padding: 9px !important; border-radius: 9px !important; gap: 4px !important; }
+  .product-tile b { font-size: 11px !important; }
+  .product-tile small { font-size: 9px !important; }
+  .product-tile strong { font-size: 12px !important; }
+
+  /* Equal-sized action buttons, always arranged in one horizontal row */
+  .row-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    overflow: visible !important;
+  }
+  .row-actions .mini,
+  .data-table td .mini {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    flex: 0 0 58px !important;
+    width: 58px !important;
+    min-width: 58px !important;
+    max-width: 58px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 3px !important;
+    margin: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    border-radius: 5px !important;
+  }
+  .data-table td:has(.mini) {
+    white-space: nowrap !important;
+    min-width: max-content !important;
+  }
+  .btn {
+    min-height: 32px !important;
+    padding: 6px 9px !important;
+    font-size: 11px !important;
+    border-radius: 7px !important;
+  }
+}
