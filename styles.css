@@ -1327,3 +1327,37 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   .branch-card .branch-actions { gap: 5px !important; margin-top: 8px !important; }
   .branch-card .branch-actions > button { height: 27px !important; min-height: 27px !important; font-size: 9px !important; padding: 0 3px !important; }
 }
+/* YUKK POS — modern iOS-inspired glass interface (mobile only) */
+@media only screen and (max-width: 680px) {
+  :root { --bg:#f2f4f8; --card:rgba(255,255,255,.78); --line:rgba(148,163,184,.22); --primary:#078f72; --primary-soft:rgba(16,185,129,.10); }
+  body { background:linear-gradient(180deg,#f7f9fc 0%,#eef2f7 100%) !important; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Battambang',sans-serif !important; }
+  button, input, select, textarea { -webkit-tap-highlight-color:transparent; }
+  .topbar { position:sticky !important; top:0 !important; z-index:30 !important; background:rgba(249,251,255,.76) !important; border-bottom:1px solid rgba(255,255,255,.8) !important; box-shadow:0 5px 22px rgba(15,23,42,.045) !important; -webkit-backdrop-filter: saturate(180%) blur(22px) !important; backdrop-filter:saturate(180%) blur(22px) !important; }
+  .topbar h1 { font-weight:750 !important; letter-spacing:-.35px !important; }
+  .mobile-menu { border:1px solid rgba(255,255,255,.9) !important; background:rgba(255,255,255,.78) !important; box-shadow:0 3px 12px rgba(15,23,42,.08) !important; border-radius:11px !important; }
+  .sidebar { background:rgba(247,249,253,.94) !important; color:#172033 !important; border-right:1px solid rgba(255,255,255,.9) !important; -webkit-backdrop-filter:blur(26px) saturate(180%) !important; backdrop-filter:blur(26px) saturate(180%) !important; box-shadow:12px 0 40px rgba(15,23,42,.14) !important; }
+  .brand b { color:#172033 !important; } .brand small { color:#078f72 !important; }
+  .branch-box { background:rgba(255,255,255,.68) !important; border:1px solid rgba(255,255,255,.95) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 16px rgba(15,23,42,.04) !important; }
+  .branch-box label { color:#64748b !important; } .branch-box select { color:#172033 !important; background:rgba(241,245,249,.9) !important; border:1px solid rgba(148,163,184,.2) !important; }
+  #mainNav .nav-link { color:#536174 !important; border:1px solid transparent !important; }
+  #mainNav .nav-link.active { color:#047857 !important; background:rgba(16,185,129,.12) !important; border-color:rgba(16,185,129,.12) !important; box-shadow:none !important; }
+  .page-content { padding:10px !important; }
+  .panel, .stat-card, .branch-card, .content-card, .cart-panel, .pos-cart, .checkout-panel { background:rgba(255,255,255,.82) !important; border:1px solid rgba(255,255,255,.94) !important; border-radius:17px !important; box-shadow:0 7px 24px rgba(31,48,74,.055),inset 0 1px 0 rgba(255,255,255,.9) !important; -webkit-backdrop-filter:blur(14px) saturate(150%) !important; backdrop-filter:blur(14px) saturate(150%) !important; }
+  .section-row h2, .panel h2, .page-content h2 { letter-spacing:-.2px !important; font-weight:750 !important; }
+  .btn, .mini, .icon-btn { border-radius:10px !important; font-weight:650 !important; transition:transform .16s ease, opacity .16s ease, background .16s ease !important; }
+  .btn.primary { background:linear-gradient(180deg,#10a780,#078b70) !important; box-shadow:0 4px 11px rgba(5,150,105,.19) !important; }
+  .btn:active, .mini:active, .nav-link:active, .mobile-menu:active { transform:scale(.97) !important; opacity:.84 !important; }
+  input, select, textarea { color:#172033 !important; background:rgba(248,250,252,.92) !important; border:1px solid rgba(148,163,184,.25) !important; border-radius:10px !important; box-shadow:inset 0 1px 2px rgba(15,23,42,.025) !important; }
+  input:focus, select:focus, textarea:focus { outline:3px solid rgba(16,185,129,.13) !important; border-color:rgba(5,150,105,.48) !important; }
+  .data-table { border-collapse:separate !important; border-spacing:0 !important; }
+  .data-table th { background:rgba(241,245,249,.86) !important; color:#64748b !important; letter-spacing:.035em !important; }
+  .data-table tr:last-child td { border-bottom:0 !important; }
+  .pill, .role-tag { border-radius:999px !important; }
+  dialog { background:rgba(250,252,255,.96) !important; border:1px solid rgba(255,255,255,.95) !important; border-radius:22px !important; box-shadow:0 24px 70px rgba(15,23,42,.22) !important; -webkit-backdrop-filter:blur(24px) !important; backdrop-filter:blur(24px) !important; }
+  dialog::backdrop { background:rgba(15,23,42,.30) !important; -webkit-backdrop-filter:blur(5px) !important; backdrop-filter:blur(5px) !important; }
+  .login-screen { background:radial-gradient(ellipse at 20% 0%,rgba(16,185,129,.13),transparent 45%),linear-gradient(180deg,#f7fafc,#edf2f7) !important; }
+  .login-card { background:rgba(255,255,255,.82) !important; border:1px solid rgba(255,255,255,.95) !important; border-radius:24px !important; box-shadow:0 18px 50px rgba(31,48,74,.10),inset 0 1px 0 #fff !important; -webkit-backdrop-filter:blur(22px) saturate(160%) !important; backdrop-filter:blur(22px) saturate(160%) !important; }
+  .toast { border:1px solid rgba(255,255,255,.35) !important; border-radius:14px !important; box-shadow:0 10px 28px rgba(15,23,42,.18) !important; -webkit-backdrop-filter:blur(18px) !important; backdrop-filter:blur(18px) !important; }
+  @supports (padding: max(0px)) { .page-content { padding-bottom:max(10px,env(safe-area-inset-bottom)) !important; } .sidebar-bottom { padding-bottom:max(4px,env(safe-area-inset-bottom)) !important; } }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .mini, .icon-btn, .nav-link { transition:none !important; } }
