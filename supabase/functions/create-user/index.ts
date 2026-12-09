@@ -1,3 +1,4 @@
+
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -27,34 +28,44 @@ Deno.serve(async (req: Request) => {
   let newUserId: string | null = null;
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!supabaseUrl || !anonKey || !serviceKey) {
+      console.error("CONFIG_ERROR: Missing Supabase environment variables");
       return response({ error: "Server configuration missing" }, 500);
     }
 
     const authHeader = req.headers.get("Authorization");
+
     if (!authHeader?.startsWith("Bearer ")) {
+      console.error("AUTH_ERROR: Missing Bearer token");
       return response({ error: "Unauthorized" }, 401);
     }
 
     const token = authHeader.replace("Bearer ", "");
 
     const authClient = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
     });
 
     const { data: authData, error: authError } =
       await authClient.auth.getUser(token);
 
     if (authError || !authData.user) {
+      console.error("AUTH_ERROR: Invalid login session", authError?.message);
       return response({ error: "Invalid login session" }, 401);
     }
 
     const db = createClient(supabaseUrl, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
     });
 
     const callerId = authData.user.id;
@@ -65,12 +76,29 @@ Deno.serve(async (req: Request) => {
       .eq("id", callerId)
       .single();
 
+    console.log("CREATE_USER_PROFILE_CHECK", {
+      profileFound: !!caller,
+      profileError: callerError?.message ?? null,
+      isActive: caller?.is_active ?? null,
+      role: caller?.role ?? null,
+    });
+
     if (callerError || !caller || !caller.is_active) {
-      return response({ error: "Account is inactive or unavailable" }, 403);
+      console.error("PROFILE_DENIED");
+      return response({
+        error: "Account is inactive or unavailable",
+        detail: callerError?.message ?? "Profile missing or inactive",
+      }, 403);
     }
 
-    if (!["owner", "admin"].includes(caller.role)) {
-      return response({ error: "Permission denied" }, 403);
+    const callerRole = String(caller.role ?? "").trim().toLowerCase();
+
+    if (!["owner", "admin"].includes(callerRole)) {
+      console.error("ROLE_DENIED", { role: callerRole });
+      return response({
+        error: "Permission denied",
+        detail: "Only owner or admin can create users",
+      }, 403);
     }
 
     const body = await req.json();
@@ -95,15 +123,15 @@ Deno.serve(async (req: Request) => {
     }
 
     if (password.length < 8) {
-      return response({ error: "Password must be at least 8 characters" }, 400);
+      return response({
+        error: "Password must be at least 8 characters",
+      }, 400);
     }
 
     if (!["admin", "staff"].includes(role)) {
       return response({ error: "Invalid role" }, 400);
     }
 
-    // profiles.role CHECK constraint allows owner/admin/cashier (not "staff").
-    // Keep the Staff label in the UI, but persist the existing database role "cashier".
     const databaseRole = role === "staff" ? "cashier" : role;
 
     const { data: existingUsername, error: usernameLookupError } = await db
@@ -113,18 +141,27 @@ Deno.serve(async (req: Request) => {
       .limit(1);
 
     if (usernameLookupError) {
-      return response({ error: "Could not verify username availability" }, 500);
+      console.error("USERNAME_LOOKUP_ERROR", usernameLookupError.message);
+      return response({
+        error: "Could not verify username availability",
+      }, 500);
     }
+
     if (existingUsername && existingUsername.length > 0) {
       return response({ error: "Username is already in use" }, 409);
     }
 
-    if (caller.role === "admin" && role !== "staff") {
-      return response({ error: "Admins can create Staff only" }, 403);
+    if (callerRole === "admin" && role !== "staff") {
+      console.error("ADMIN_ROLE_DENIED");
+      return response({
+        error: "Admins can create Staff only",
+      }, 403);
     }
 
     if (branchIds.length === 0) {
-      return response({ error: "Please assign at least one branch" }, 400);
+      return response({
+        error: "Please assign at least one branch",
+      }, 400);
     }
 
     const uuidPattern =
@@ -134,38 +171,55 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Invalid branch ID" }, 400);
     }
 
-    // Confirm that all requested branches exist.
     const { data: branches, error: branchError } = await db
       .from("branches")
       .select("id")
       .in("id", branchIds)
       .eq("is_active", true);
 
-    if (branchError || !branches || branches.length !== branchIds.length) {
-      return response({ error: "One or more selected branches are invalid or inactive" }, 400);
+    if (
+      branchError ||
+      !branches ||
+      branches.length !== branchIds.length
+    ) {
+      console.error("BRANCH_VALIDATION_ERROR", {
+        error: branchError?.message ?? null,
+        requested: branchIds.length,
+        found: branches?.length ?? 0,
+      });
+
+      return response({
+        error: "One or more selected branches are invalid or inactive",
+      }, 400);
     }
 
-    // Admins may assign users only to their own branches.
-    if (caller.role === "admin") {
+    if (callerRole === "admin") {
       const { data: memberships, error: membershipError } = await db
         .from("user_branches")
         .select("branch_id")
         .eq("user_id", callerId);
 
       if (membershipError) {
-        return response({ error: "Could not verify branch permissions" }, 500);
+        console.error("MEMBERSHIP_ERROR", membershipError.message);
+        return response({
+          error: "Could not verify branch permissions",
+        }, 500);
       }
 
       const allowedBranches = new Set(
-        (memberships ?? []).map((item: { branch_id: string }) => item.branch_id),
+        (memberships ?? []).map(
+          (item: { branch_id: string }) => item.branch_id,
+        ),
       );
 
       if (!branchIds.every((id: string) => allowedBranches.has(id))) {
-        return response({ error: "You cannot assign users to that branch" }, 403);
+        console.error("BRANCH_PERMISSION_DENIED");
+        return response({
+          error: "You cannot assign users to that branch",
+        }, 403);
       }
     }
 
-    // Internal login email. Users will sign in with username, not this address.
     const internalEmail = `${username}@login.yukkpos.invalid`;
 
     const { data: created, error: createError } =
@@ -180,6 +234,7 @@ Deno.serve(async (req: Request) => {
       });
 
     if (createError || !created.user) {
+      console.error("AUTH_CREATE_ERROR", createError?.message);
       return response({
         error: createError?.message ?? "Could not create authentication account",
       }, 400);
@@ -214,6 +269,11 @@ Deno.serve(async (req: Request) => {
       throw new Error(insertMembershipError.message);
     }
 
+    console.log("CREATE_USER_SUCCESS", {
+      userId: newUserId,
+      role: databaseRole,
+    });
+
     return response({
       success: true,
       message: "User created successfully",
@@ -227,24 +287,35 @@ Deno.serve(async (req: Request) => {
       },
     });
   } catch (error) {
-    // Roll back the partially created account if any later step fails.
+    console.error(
+      "CREATE_USER_ERROR",
+      error instanceof Error ? error.message : "Unexpected error",
+    );
+
     if (newUserId) {
       try {
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
         const db = createClient(supabaseUrl, serviceKey, {
-          auth: { persistSession: false, autoRefreshToken: false },
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+          },
         });
 
         await db.from("user_branches").delete().eq("user_id", newUserId);
         await db.from("profiles").delete().eq("id", newUserId);
         await db.auth.admin.deleteUser(newUserId);
-      } catch {
-        // Do not expose server cleanup details to the client.
+      } catch (cleanupError) {
+        console.error("CLEANUP_ERROR", cleanupError);
       }
     }
 
-    const message = error instanceof Error ? error.message : "Unexpected error";
+    const message = error instanceof Error
+      ? error.message
+      : "Unexpected error";
+
     return response({ error: message }, 400);
   }
 });
