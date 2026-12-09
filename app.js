@@ -783,8 +783,8 @@
         const action = prompt(`Manage "${oldName}". Type R to rename or D to move products to General:`);
         if (!action) return;
         try {
-          if (action.toLowerCase() === "r") { const newName = prompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.from("products").update({ category: newName.trim() }).eq("category", oldName); if (error) throw error; }
-          else if (action.toLowerCase() === "d") { if (!confirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.from("products").update({ category: "General" }).eq("category", oldName); if (error) throw error; }
+          if (action.toLowerCase() === "r") { const newName = prompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: newName.trim() }); if (error) throw error; }
+          else if (action.toLowerCase() === "d") { if (!confirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" }); if (error) throw error; }
           else return;
           await refresh(); render(); toast("Category updated");
         } catch (err) { fail(err); }
