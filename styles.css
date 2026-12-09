@@ -1389,3 +1389,62 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .tile-icon { display: inline-flex; align-items: center; justify-content: center; }
 .tile-icon .ui-icon { width: 22px; height: 22px; }
 .icon-btn .ui-icon, .mini .ui-icon { width: 15px; height: 15px; }
+
+
+/* Product editor — compact horizontal field grid */
+#productForm .product-fields-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: start !important;
+}
+#productForm .product-fields-grid > label,
+#productForm .product-fields-grid > label.span-2 {
+  grid-column: auto !important;
+  min-width: 0 !important;
+}
+#productForm .product-fields-grid > label:has(#pImage) {
+  grid-column: 1 / -1 !important;
+}
+#productForm .product-fields-grid input,
+#productForm .product-fields-grid select {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+#productForm .modal-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 9px !important;
+}
+#productForm .modal-actions .btn.primary {
+  min-width: 116px !important;
+  min-height: 40px !important;
+  padding: 9px 17px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+}
+#productForm .modal-actions .btn.ghost {
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+}
+@media only screen and (max-width: 680px) {
+  #productForm .product-fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #productForm .product-fields-grid > label:has(#pImage) {
+    grid-column: 1 / -1 !important;
+  }
+  #productForm .modal-actions .btn.primary {
+    min-width: 108px !important;
+    min-height: 36px !important;
+    padding: 7px 13px !important;
+    font-size: 11px !important;
+  }
+  #productForm .modal-actions .btn.ghost {
+    min-height: 36px !important;
+    padding: 7px 11px !important;
+  }
+}
