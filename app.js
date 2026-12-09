@@ -20,6 +20,10 @@
   let stockMovements = [];
   let staffList = [];
   let staffBranchMap = [];
+  let userPermissionRows = [];
+  let myPermissionRows = [];
+  const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","Finance"]];
+  function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); if(row) return !!row.enabled; if(profile?.role==="admin") return true; return key==="pos.use" || key==="inventory.view"; }
   let currentBranch = null;
   let cart = [];
   let discountAmount = 0;
@@ -381,14 +385,17 @@
 
   async function loadStaffData() {
     if (!isAdminOrOwner()) return;
-    const [profRes, ubAllRes] = await Promise.all([
+    const [profRes, ubAllRes, permRes] = await Promise.all([
       cloud.from("profiles").select("id,full_name,username,role,is_active,created_at").order("created_at", { ascending: false }),
-      cloud.from("user_branches").select("user_id,branch_id")
+      cloud.from("user_branches").select("user_id,branch_id"),
+      cloud.from("user_permissions").select("user_id,permission_key,enabled")
     ]);
     if (profRes.error) throw profRes.error;
     if (ubAllRes.error) throw ubAllRes.error;
+    if (permRes.error) throw permRes.error;
     staffList = profRes.data || [];
     staffBranchMap = ubAllRes.data || [];
+    userPermissionRows = permRes.data || [];
   }
 
   function stat(label, value, icon, foot) {
@@ -726,7 +733,7 @@
 
   // 4. PRODUCTS PAGE
   function productsPage(root) {
-    const canEdit = isAdminOrOwner();
+    const canEdit = hasPermission("products.manage");
     root.innerHTML = `
       ${!canEdit ? `<div class="notice">${t("staff_only_notice")}</div>` : ""}
       <div class="toolbar">
@@ -865,7 +872,7 @@
 
   // 5. INVENTORY PAGE
   function inventoryPage(root) {
-    const canEdit = isAdminOrOwner();
+    const canEdit = hasPermission("inventory.adjust");
     const rows = branchInventory();
     root.innerHTML = `
       <div class="toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canEdit ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button><button class="btn outline" id="stockTake">Stock Take</button>` : ""}</div>
@@ -1197,6 +1204,7 @@
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
                     <td>${u.role === "owner" ? "—" : `<button class="mini" data-user-edit="${u.id}">Edit</button> <button class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? "Deactivate" : "Activate"}</button> <button class="mini" data-user-reset="${u.id}">Reset PW</button> <button class="mini danger" data-user-delete="${u.id}">Delete</button>`}</td>
                   </tr>
+                  ${u.role === "owner" ? "" : `<tr><td colspan="6"><details class="permission-panel"><summary>Permissions — ${esc(u.full_name || u.username || "Staff")}</summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : (u.role==="admin" || key==="pos.use" || key==="inventory.view"); return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details></td></tr>`}
                 `;
               }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
@@ -1205,6 +1213,7 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
+    root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc("owner_set_user_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
     root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
       const user = staffList.find(x => x.id === btn.dataset.userEdit);
       if (!user) return;
@@ -1336,6 +1345,7 @@
   // App Lifecycle & Auth
   async function refresh() {
     await loadCore();
+    if (profile) { const {data,error}=await cloud.from("user_permissions").select("permission_key,enabled").eq("user_id",profile.id); if(error) throw error; myPermissionRows=data||[]; }
     if (isAdminOrOwner()) {
       await loadSaleItems();
       await loadStaffData();
