@@ -1665,3 +1665,106 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   select, textarea { min-height: 46px; font-size: 14px !important; padding: 11px 13px; border-radius: 12px; }
   .theme-option { min-height: 48px; }
 }
+
+
+/* YUKK POS — compact 3-column permission switches + pill buttons */
+.permission-panel {
+  padding: 4px 7px !important;
+  border-radius: 13px !important;
+}
+.permission-panel summary {
+  padding: 5px 3px !important;
+  font-size: 11px !important;
+  line-height: 1.3;
+}
+.permission-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 6px 0 !important;
+}
+.permission-toggle {
+  min-width: 0;
+  min-height: 29px !important;
+  padding: 4px 6px !important;
+  gap: 4px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 9px !important;
+  background: var(--card);
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+}
+.permission-toggle span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.permission-toggle input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  position: relative;
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  min-width: 25px !important;
+  height: 15px !important;
+  min-height: 15px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 99px !important;
+  background: #aab4c1 !important;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+.permission-toggle input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  transition: transform .18s ease;
+}
+.permission-toggle input[type="checkbox"]:checked {
+  background: #10b981 !important;
+}
+.permission-toggle input[type="checkbox"]:checked::before {
+  transform: translateX(10px);
+}
+.permission-toggle input[type="checkbox"]:focus-visible {
+  outline: 3px solid rgba(16,185,129,.22);
+  outline-offset: 2px;
+}
+/* Make all clickable buttons consistently pill-shaped. */
+button, .btn, .mini, .icon-btn, .nav-link, .theme-option,
+.lang-btn, .lang-chip, .theme-quick-toggle {
+  border-radius: 999px !important;
+}
+button:disabled { cursor: not-allowed; }
+@media (max-width:680px) {
+  .permission-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .permission-toggle {
+    min-height: 28px !important;
+    padding: 4px 5px !important;
+    font-size: 8.5px !important;
+    border-radius: 8px !important;
+  }
+  .permission-toggle input[type="checkbox"] {
+    flex-basis: 23px !important;
+    width: 23px !important;
+    min-width: 23px !important;
+    height: 14px !important;
+    min-height: 14px !important;
+  }
+  .permission-toggle input[type="checkbox"]::before {
+    width: 10px;
+    height: 10px;
+  }
+  .permission-toggle input[type="checkbox"]:checked::before {
+    transform: translateX(9px);
+  }
+}
