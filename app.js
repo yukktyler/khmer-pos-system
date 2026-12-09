@@ -323,7 +323,14 @@
       cloud.from("profiles").select("id,full_name,email,role,is_active,created_at").order("created_at", { ascending: false }),
       cloud.from("user_branches").select("user_id,branch_id")
     ]);
-    if (!profRes.error) staffList = profRes.data || [];
+    if (!profRes.error && Array.isArray(profRes.data) && profRes.data.length) {
+      staffList = profRes.data;
+    } else if (profile) {
+      staffList = [profile];
+    }
+    if (profile && !staffList.some(u => u.id === profile.id)) {
+      staffList = [profile, ...staffList];
+    }
     if (!ubAllRes.error) staffBranchMap = ubAllRes.data || [];
   }
 
@@ -825,9 +832,11 @@
                     <td>${p.min_stock ?? 0}</td>
                     <td><span class="pill ${activeFlag ? "" : "out"}">${activeFlag ? "Active" : "Inactive"}</span></td>
                     <td>
-                      <button type="button" class="mini" data-edit="${p.id}">Edit</button>
-                      <button type="button" class="mini" data-toggle-active="${p.id}">${activeFlag ? "Disable" : "Enable"}</button>
-                      <button type="button" class="mini" data-delete-prod="${p.id}" style="color:var(--danger)">Delete</button>
+                      <div class="action-group">
+                        <button type="button" class="mini" data-edit="${p.id}">Edit</button>
+                        <button type="button" class="mini" data-toggle-active="${p.id}">${activeFlag ? "Disable" : "Enable"}</button>
+                        <button type="button" class="mini" data-delete-prod="${p.id}" style="color:var(--danger)">Delete</button>
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -997,9 +1006,11 @@
                     <td>${minS}</td>
                     <td>${q === 0 ? '<span class="pill out">Out</span>' : q <= minS ? '<span class="pill low">Low</span>' : '<span class="pill">OK</span>'}</td>
                     <td>
-                      <button type="button" class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button>
-                      <button type="button" class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button>
-                      <button type="button" class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
+                      <div class="action-group">
+                        <button type="button" class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button>
+                        <button type="button" class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button>
+                        <button type="button" class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -1114,8 +1125,10 @@
                   <td><span class="pill ${isVoid ? "out" : s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status || "paid")}</span></td>
                   <td><b>${money(s.total)}</b></td>
                   <td>
-                    <button type="button" class="mini" data-print-sale="${s.id}">🖨 Print</button>
-                    ${isOwner() && !isVoid ? `<button type="button" class="mini" data-void-sale="${s.id}" style="color:var(--danger)">${t("void_sale")}</button>` : ""}
+                    <div class="action-group">
+                      <button type="button" class="mini" data-print-sale="${s.id}">🖨 Print</button>
+                      ${isOwner() && !isVoid ? `<button type="button" class="mini" data-void-sale="${s.id}" style="color:var(--danger)">${t("void_sale")}</button>` : ""}
+                    </div>
                   </td>
                 </tr>
               `;
@@ -1392,25 +1405,82 @@
   }
 
   // 9. STAFF & PERMISSIONS (Owner Only)
+  function openEditUserNameModal(userObj) {
+    const isSelf = userObj.id === profile?.id;
+    $("editTargetUserId").value = userObj.id;
+    $("editNameModalTitle").textContent = isSelf
+      ? (lang === "kh" ? "កែឈ្មោះរបស់ Owner" : "Edit My Name (Owner)")
+      : (lang === "kh" ? "ដាក់ឈ្មោះ / កែឈ្មោះ Admin & Staff" : "Set / Edit User Name");
+    $("editTargetMetaLabel").textContent = `${lang === "kh" ? "ឈ្មោះពេញ" : "Full Name"} (${esc((userObj.role || "").toUpperCase())})`;
+    $("editTargetFullName").value = userObj.full_name || "";
+    $("editNameMsg").textContent = "";
+    if ($("editTargetRoleWrap")) {
+      $("editTargetRoleWrap").classList.toggle("hidden", isSelf || userObj.role === "owner");
+      if ($("editTargetRole")) $("editTargetRole").value = userObj.role === "admin" ? "admin" : "staff";
+    }
+    $("editNameDialog")?.showModal();
+  }
+
+  async function saveEditedUserName(e) {
+    e.preventDefault();
+    const targetId = $("editTargetUserId")?.value;
+    const newName = $("editTargetFullName")?.value.trim();
+    const msg = $("editNameMsg");
+    const btn = $("saveEditNameBtn");
+    if (!targetId || !newName) return;
+    if (msg) msg.textContent = "";
+    if (btn) btn.disabled = true;
+
+    try {
+      const targetUser = staffList.find(u => u.id === targetId) || (targetId === profile?.id ? profile : null);
+      const patch = { full_name: newName };
+      if (targetId !== profile?.id && targetUser?.role !== "owner" && $("editTargetRole")) {
+        patch.role = $("editTargetRole").value;
+      }
+
+      const { error } = await cloud.from("profiles").update(patch).eq("id", targetId);
+      if (error) throw error;
+
+      if (targetId === profile?.id) {
+        profile.full_name = newName;
+        $("userName").textContent = newName;
+        $("userAvatar").textContent = newName.charAt(0).toUpperCase() || "Y";
+      }
+
+      $("editNameDialog")?.close();
+      await loadStaffData();
+      render();
+      toast(lang === "kh" ? "រក្សាទុកឈ្មោះជោគជ័យ!" : "Name updated!");
+    } catch (err) {
+      if (msg) msg.textContent = err?.message || "Failed to update name";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function staffPage(root) {
     if (!isOwner()) {
       root.innerHTML = `<div class="notice">${t("owner_only_notice")}</div>`;
       return;
     }
+    const list = staffList.length ? staffList : (profile ? [profile] : []);
     root.innerHTML = `
       <div class="section-row">
         <div>
           <h2>${t("nav_staff")}</h2>
-          <p class="muted">${lang === "kh" ? "Owner បង្កើត Admin / Staff និងកំណត់សាខា" : "Owner creates Admin/Staff accounts and assigns branches"}</p>
+          <p class="muted">${lang === "kh" ? "Owner កែឈ្មោះខ្លួនឯង បង្កើត Admin / Staff និងដាក់ឈ្មោះឱ្យ Admin / Staff" : "Owner edits own name, creates Admin/Staff accounts, and sets names for Admin/Staff"}</p>
         </div>
-        <button type="button" class="btn primary" id="openAddStaff">＋ ${t("add_staff_title")}</button>
+        <div class="action-group">
+          <button type="button" class="btn outline" id="editOwnerNameBtn">✏️ ${lang === "kh" ? "កែឈ្មោះខ្ញុំ" : "Edit My Name"}</button>
+          <button type="button" class="btn primary" id="openAddStaff">＋ ${t("add_staff_title")}</button>
+        </div>
       </div>
       <div class="panel">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>FULL NAME</th><th>EMAIL</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
+            <thead><tr><th>FULL NAME</th><th>EMAIL</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th><th>ACTION</th></tr></thead>
             <tbody>
-              ${staffList.map(u => {
+              ${list.map(u => {
                 const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
                 const assignedText = u.role === "owner"
                   ? (lang === "kh" ? "គ្រប់ Branch" : "All Branches")
@@ -1419,18 +1489,30 @@
                   <tr>
                     <td><b>${esc(u.full_name || "User")}</b></td>
                     <td>${esc(u.email || "—")}</td>
-                    <td><span class="pill">${esc(u.role.toUpperCase())}</span></td>
+                    <td><span class="pill">${esc((u.role || "").toUpperCase())}</span></td>
                     <td>${esc(assignedText)}</td>
-                    <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
+                    <td><span class="pill ${u.is_active !== false ? "" : "out"}">${u.is_active !== false ? "Active" : "Inactive"}</span></td>
+                    <td>
+                      <div class="action-group">
+                        <button type="button" class="mini" data-edit-user="${u.id}">✏️ ${lang === "kh" ? "ដាក់ឈ្មោះ" : "Set Name"}</button>
+                      </div>
+                    </td>
                   </tr>
                 `;
-              }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+              }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
           </table>
         </div>
       </div>
     `;
+    $("editOwnerNameBtn").onclick = () => openEditUserNameModal(profile);
     $("openAddStaff").onclick = openStaffModal;
+    root.querySelectorAll("[data-edit-user]").forEach(btn => {
+      btn.onclick = () => {
+        const u = list.find(x => x.id === btn.dataset.editUser);
+        if (u) openEditUserNameModal(u);
+      };
+    });
   }
 
   function openStaffModal() {
@@ -1636,6 +1718,9 @@
 
     $("staffForm").addEventListener("submit", e => createStaffAccount(e).catch(fail));
     $("closeStaff").onclick = $("cancelStaff").onclick = () => $("staffDialog").close();
+
+    $("editNameForm")?.addEventListener("submit", e => saveEditedUserName(e).catch(fail));
+    if ($("closeEditName")) $("closeEditName").onclick = $("cancelEditName").onclick = () => $("editNameDialog").close();
 
     $("closeReceipt").onclick = $("closeReceiptBtn").onclick = () => $("receiptDialog").close();
     $("printReceiptBtn").onclick = () => window.print();
