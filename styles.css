@@ -38,6 +38,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Force Google Khmer Font on Khmer characters and Khmer lang mode */
 html[lang="kh"],
 body[data-lang="kh"] {
   font-family: 'Noto Sans Khmer', 'Kantumruy Pro', 'Inter', sans-serif;
@@ -1255,5 +1256,51 @@ select:focus {
   .topbar,
   .toast {
     display: none !important;
+  }
+}
+
+
+/* COMPACT INVENTORY LAYOUT (~80-85% scale across desktop & mobile) */
+.inv-compact {
+  zoom: 0.85;
+}
+
+@supports not (zoom: 0.85) {
+  .inv-compact .panel {
+    padding: 11px;
+    margin-bottom: 10px;
+  }
+  .inv-compact .section-row h2 {
+    font-size: 12px;
+  }
+  .inv-compact .data-table {
+    font-size: 11px;
+  }
+  .inv-compact .data-table th,
+  .inv-compact .data-table td {
+    padding: 7px 8px;
+  }
+  .inv-compact .btn {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .inv-compact input,
+  .inv-compact select {
+    height: 34px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .inv-compact .mini {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .inv-compact {
+    zoom: 0.82;
   }
 }

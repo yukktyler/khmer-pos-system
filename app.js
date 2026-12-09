@@ -245,6 +245,8 @@
   function applyLanguage(newLang) {
     lang = newLang;
     localStorage.setItem("yukk_pos_lang", lang);
+    document.documentElement.setAttribute("lang", lang);
+    document.body.setAttribute("data-lang", lang);
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
       if (I18N[lang]?.[k]) el.textContent = I18N[lang][k];
@@ -962,6 +964,7 @@
 
     const otherBranches = branches.filter(b => b.id !== currentBranch);
     root.innerHTML = `
+      <div class="inv-compact">
       ${isOwner() && otherBranches.length ? `
       <div class="panel">
         <div class="section-row"><h2>${lang === "kh" ? "ផ្ទេរស្តុករវាងសាខា (Stock Transfer)" : "Transfer Stock Between Branches"}</h2></div>
@@ -1020,6 +1023,7 @@
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     `;
 
@@ -1596,9 +1600,14 @@
 
 
     if (!cloud) {
-      $("loginMessage").textContent = lang === "kh"
-        ? "សូមកំណត់ Supabase URL និង Anon Key ក្នុង cloud-config.js ជាមុន។"
-        : "Configure Supabase URL and Anon Key in cloud-config.js first.";
+      const sdkOk = Boolean(window.supabase && typeof window.supabase.createClient === "function");
+      $("loginMessage").textContent = !sdkOk
+        ? (lang === "kh"
+            ? "មិនអាចទាញយក Supabase SDK ពី CDN បានទេ (សូមពិនិត្យអ៊ីនធឺណិត ឬ AdBlocker/Firewall)។"
+            : "Failed to load Supabase SDK from CDN. Check internet connection or browser blockers.")
+        : (lang === "kh"
+            ? "សូមកំណត់ Supabase URL និង Anon Key ក្នុង cloud-config.js ជាមុន។"
+            : "Configure Supabase URL and Anon Key in cloud-config.js first.");
       return;
     }
 

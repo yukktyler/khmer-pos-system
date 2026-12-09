@@ -6,24 +6,33 @@
   const hasSupabaseSdk = Boolean(window.supabase && typeof window.supabase.createClient === "function");
   const hasValidConfig =
     typeof cfg.supabaseUrl === "string" &&
-    cfg.supabaseUrl.startsWith("https://") &&
+    cfg.supabaseUrl.trim().startsWith("https://") &&
     !cfg.supabaseUrl.includes("YOUR-PROJECT-REF") &&
     typeof cfg.supabaseAnonKey === "string" &&
-    cfg.supabaseAnonKey.length > 20 &&
+    cfg.supabaseAnonKey.trim().length > 15 &&
     !cfg.supabaseAnonKey.includes("YOUR-SUPABASE-ANON-KEY");
 
-  const client = hasSupabaseSdk && hasValidConfig
-    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+  let client = null;
+  let initError = null;
+  if (hasSupabaseSdk && hasValidConfig) {
+    try {
+      client = window.supabase.createClient(cfg.supabaseUrl.trim(), cfg.supabaseAnonKey.trim(), {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true
         }
-      })
-    : null;
+      });
+    } catch (err) {
+      initError = err?.message || String(err);
+    }
+  }
 
   window.YUKK_POS_CLOUD = {
     client,
+    sdkLoaded: hasSupabaseSdk,
+    hasValidConfig,
+    initError,
     configured: Boolean(client),
     config: cfg
   };
