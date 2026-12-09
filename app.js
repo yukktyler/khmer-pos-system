@@ -1344,15 +1344,22 @@
 
   // App Lifecycle & Auth
   async function refresh() {
+    // Load the signed-in user's overrides BEFORE loading data or deciding access.
+    if (profile) {
+      const { data, error } = await cloud.from("user_permissions")
+        .select("permission_key,enabled").eq("user_id", profile.id);
+      if (error) throw error;
+      myPermissionRows = data || [];
+    }
     await loadCore();
-    if (profile) { const {data,error}=await cloud.from("user_permissions").select("permission_key,enabled").eq("user_id",profile.id); if(error) throw error; myPermissionRows=data||[]; }
     if (hasPermission("sales.view") || hasPermission("reports.view")) await loadSaleItems();
+    else saleItems = [];
     if (isAdminOrOwner()) {
       await loadStaffData();
     } else {
-      saleItems = [];
       staffList = [];
       staffBranchMap = [];
+      userPermissionRows = [];
     }
     render();
   }
@@ -1367,11 +1374,17 @@
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
-    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
-    document.querySelectorAll(".nav-link").forEach(el => { const key=pagePermission[el.dataset.page]; el.classList.toggle("hidden", !!key && !hasPermission(key)); });
-    page = hasPermission("dashboard.view") ? "dashboard" : (hasPermission("pos.use") ? "pos" : "inventory");
-
     await refresh();
+
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    document.querySelectorAll(".nav-link").forEach(el => {
+      const key = pagePermission[el.dataset.page];
+      el.classList.toggle("hidden", !!key && !hasPermission(key));
+    });
+    page = hasPermission("dashboard.view") ? "dashboard" : (hasPermission("pos.use") ? "pos" : "inventory");
+    document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+    updatePageHeader();
+    render();
     $("loginScreen").classList.add("hidden");
     $("appShell").classList.remove("hidden");
     applyLanguage(lang);
