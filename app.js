@@ -272,7 +272,7 @@
     const { error: uploadError } = await cloud.storage.from("product-images").upload(path, blob, { contentType: "image/jpeg", upsert: true });
     if (uploadError) throw uploadError;
     const { data } = cloud.storage.from("product-images").getPublicUrl(path);
-    const { error: updateError } = await cloud.from("products").update({ image_path: path, image_url: data.publicUrl }).eq("id", productId);
+    const { error: updateError } = await cloud.rpc("admin_set_product_image", { p_product_id: productId, p_image_path: path, p_image_url: data.publicUrl });
     if (updateError) throw updateError;
     return data.publicUrl;
   }
@@ -340,7 +340,7 @@
       products = []; inventory = []; sales = [];
       return;
     }
-    const productColumns = hasPermission("products.manage")
+    const productColumns = hasPermission("finance.view")
       ? "id,name,sku,category,cost_price,selling_price,min_stock,is_active,image_path,image_url"
       : "id,name,sku,category,selling_price,min_stock,is_active,image_path,image_url";
     const inventoryProductColumns = hasPermission("finance.view")
@@ -378,7 +378,8 @@
   async function loadSaleItems() {
     if (!sales.length) { saleItems = []; return; }
     const ids = sales.map(s => s.id);
-    const { data, error } = await cloud.from("sale_items").select("sale_id,product_name,quantity,unit_price,unit_cost").in("sale_id", ids);
+    const columns = hasPermission("finance.view") ? "sale_id,product_name,quantity,unit_price,unit_cost" : "sale_id,product_name,quantity,unit_price";
+    const { data, error } = await cloud.from("sale_items").select(columns).in("sale_id", ids);
     if (error) throw error;
     saleItems = data || [];
   }
@@ -440,6 +441,8 @@
       staff: staffPage,
       settings: settingsPage
     };
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">You do not have permission to access this page.</div>`; return; }
     (pages[page] || dashboardPage)(root);
   }
 
@@ -650,6 +653,7 @@
   }
 
   async function checkout() {
+    if (!hasPermission("pos.use")) return toast("POS permission required");
     if (!cart.length) return toast(t("cart_empty"));
     const method = $("payMethod").value;
     const itemsSnapshot = cart.map(c => {
@@ -730,6 +734,7 @@
   // 4. PRODUCTS PAGE
   function productsPage(root) {
     const canEdit = hasPermission("products.manage");
+    const canViewCost = hasPermission("finance.view");
     root.innerHTML = `
       ${!canEdit ? `<div class="notice">${t("staff_only_notice")}</div>` : ""}
       <div class="toolbar">
@@ -745,14 +750,14 @@
       $("productRows").innerHTML = `
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>CATEGORY</th>${canEdit ? "<th>COST</th>" : ""}<th>PRICE</th><th>STOCK</th>${canEdit ? "<th>ACTION</th>" : ""}</tr></thead>
+            <thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>CATEGORY</th>${canViewCost ? "<th>COST</th>" : ""}<th>PRICE</th><th>STOCK</th>${canEdit ? "<th>ACTION</th>" : ""}</tr></thead>
             <tbody>
               ${rows.map(p => `
                 <tr>
                   <td><b>${p.image_url ? `<img src="${esc(p.image_url)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px">` : ""}${esc(p.name)}</b></td>
                   <td><code>${esc(p.sku)}</code></td>
                   <td>${esc(p.category)}</td>
-                  ${canEdit ? `<td>${money(p.cost_price)}</td>` : ""}
+                  ${canViewCost ? `<td>${money(p.cost_price)}</td>` : ""}
                   <td><b>${money(p.selling_price)}</b></td>
                   <td><span class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</span></td>
                   ${canEdit ? `<td><button class="mini" data-edit="${p.id}">Edit</button> <button class="mini" data-label="${p.id}">Label</button> <button class="mini danger" data-product-disable="${p.id}">Deactivate</button></td>` : ""}
@@ -812,7 +817,7 @@
         if (editId) openProduct(products.find(p => p.id === editId));
         const disableId = e.target.closest("[data-product-disable]")?.dataset.productDisable;
         if (disableId && confirm("Deactivate this product? Existing sales history will be preserved.")) {
-          const { error } = await cloud.from("products").update({ is_active: false }).eq("id", disableId);
+          const { error } = await cloud.rpc("admin_set_product_active", { p_product_id: disableId, p_is_active: false });
           if (error) return fail(error);
           await refresh(); render(); toast("Product deactivated");
         }
@@ -821,6 +826,7 @@
   }
 
   function openProduct(p = null) {
+    if (!hasPermission("products.manage")) return toast("Product management permission required");
     $("productForm").reset();
     $("productId").value = p?.id || "";
     $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product") : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
@@ -828,7 +834,9 @@
     $("pSku").value = p?.sku || "";
     $("pCategory").value = p?.category || "General";
     $("productCategories").innerHTML = [...new Set(products.map(x => x.category).filter(Boolean))].sort().map(x => `<option value="${esc(x)}"></option>`).join("");
-    $("pCost").value = p?.cost_price ?? 0;
+    $("pCost").value = hasPermission("finance.view") ? (p?.cost_price ?? 0) : 0;
+    $("pCost").disabled = !hasPermission("finance.view");
+    $("pCost").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
     $("pPrice").value = p?.selling_price ?? 1.00;
     $("pMin").value = p?.min_stock ?? 5;
     $("pStock").value = p ? qty(p.id) : 0;
@@ -841,12 +849,15 @@
 
   async function saveProduct(e) {
     e.preventDefault();
+    if (!hasPermission("products.manage")) return toast("Product management permission required");
+    const existingProduct = products.find(p => p.id === $("productId").value);
+    if (!hasPermission("inventory.adjust") && Number($("pStock").value || 0) !== (existingProduct ? qty(existingProduct.id) : 0)) return toast("Stock adjustment permission required");
     const payload = {
       p_id: $("productId").value || null,
       p_name: $("pName").value.trim(),
       p_sku: $("pSku").value.trim(),
       p_category: $("pCategory").value.trim() || "General",
-      p_cost: Number($("pCost").value),
+      p_cost: hasPermission("finance.view") ? Number($("pCost").value) : 0,
       p_price: Number($("pPrice").value),
       p_min_stock: Number($("pMin").value),
       p_branch_id: $("pBranch").value,
