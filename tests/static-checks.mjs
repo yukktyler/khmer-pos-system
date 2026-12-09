@@ -28,6 +28,11 @@ assert.match(sql, /create or replace function public\.yukk_stock_take/i);
 assert.match(sql, /create or replace function public\.yukk_log_activity/i);
 assert.match(sql, /create or replace function public\.yukk_get_activity_logs/i);
 assert.doesNotMatch(sql, /drop table|truncate\s+/i);
+assert.match(permissions, /has_permission\('pos\\.use'\)/);
+assert.match(permissions, /has_permission\('inventory\\.transfer'\)/);
+assert.match(permissions, /has_permission\('inventory\\.adjust'\)/);
+assert.match(permissions, /has_permission\('products\\.manage'\)/);
+assert.match(permissions, /has_permission\('reports\\.view'\)/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
