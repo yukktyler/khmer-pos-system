@@ -418,12 +418,8 @@
   }
 
   function setPage(next) {
-    if (!isAdminOrOwner() && !["pos", "inventory"].includes(next)) {
-      return toast(lang === "km" ? "គណនី Staff អាចប្រើ POS និងស្តុកប៉ុណ្ណោះ" : "Staff accounts can access POS and Inventory only");
-    }
-    if (next === "staff" && !isAdminOrOwner()) {
-      return toast(lang === "km" ? "សិទ្ធិ Admin/Owner ត្រូវបានទាមទារ" : "Admin/Owner access required");
-    }
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    if (pagePermission[next] && !hasPermission(pagePermission[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     updatePageHeader();
@@ -1367,12 +1363,9 @@
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
-    // Cashier is the database role used for Staff. Limit Staff navigation to POS and Inventory.
-    document.querySelectorAll(".nav-link").forEach(el => {
-      const allowedForStaff = ["pos", "inventory"].includes(el.dataset.page);
-      el.classList.toggle("hidden", !isAdminOrOwner() && !allowedForStaff);
-    });
-    page = isAdminOrOwner() ? "dashboard" : "pos";
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    document.querySelectorAll(".nav-link").forEach(el => { const key=pagePermission[el.dataset.page]; el.classList.toggle("hidden", !!key && !hasPermission(key)); });
+    page = hasPermission("dashboard.view") ? "dashboard" : (hasPermission("pos.use") ? "pos" : "inventory");
 
     await refresh();
     $("loginScreen").classList.add("hidden");
