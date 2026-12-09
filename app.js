@@ -278,7 +278,287 @@
       settings: t("nav_settings")
     };
     $("pageTitle").textContent = titles[page] || "Dashboard";
-            }
+  }
+
+  function setPage(next) {
+    if (next === "staff" && !isAdminOrOwner()) {
+      return toast(lang === "km" ? "សិទ្ធិ Admin/Owner ត្រូវបានទាមទារ" : "Admin/Owner access required");
+    }
+    page = next;
+    document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+    updatePageHeader();
+    $("sidebar").classList.remove("open");
+    render();
+  }
+
+  function render() {
+    const root = $("pageContent");
+    const pages = {
+      dashboard: dashboardPage,
+      pos: posPage,
+      products: productsPage,
+      inventory: inventoryPage,
+      sales: salesPage,
+      reports: reportsPage,
+      branches: branchesPage,
+      staff: staffPage,
+      settings: settingsPage
+    };
+    (pages[page] || dashboardPage)(root);
+  }
+
+  // 1. DASHBOARD PAGE
+  function dashboardPage(root) {
+    const inv = branchInventory();
+    const daySales = sales.filter(s => s.branch_id === currentBranch && s.created_at.slice(0, 10) === today() && s.payment_status !== "void");
+    const revenue = daySales.reduce((a, s) => a + Number(s.total), 0);
+    const low = inv.filter(x => Number(x.quantity) > 0 && Number(x.quantity) <= Number(x.products?.min_stock || 0)).length;
+    const out = inv.filter(x => Number(x.quantity) === 0).length;
+
+    root.innerHTML = `
+      <div class="stats-grid">
+        ${stat(t("today_sales"), money(revenue), "↗", esc(branchName()))}
+        ${stat(t("orders_today"), daySales.length, "▣", today())}
+        ${stat(t("active_products"), activeProducts().length, "▤", "Catalog")}
+        ${stat(t("accessible_branches"), branches.length, "⌂", profile.role.toUpperCase())}
+        ${stat(t("low_stock"), low, "⚠", "Needs reorder")}
+        ${stat(t("out_of_stock"), out, "⊘", "Zero stock")}
+      </div>
+      <div class="panel">
+        <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="muted">${esc(branchName())}</span></div>
+        ${stockTable(inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)))}
+      </div>
+      <div class="panel">
+        <div class="section-row"><h2>${t("recent_tx")}</h2><button class="btn ghost" data-go="sales">${t("view_all")}</button></div>
+        ${recentSales(sales.filter(s => s.branch_id === currentBranch).slice(0, 6))}
+      </div>
+    `;
+    root.querySelector("[data-go]")?.addEventListener("click", () => setPage("sales"));
+  }
+
+  function stockTable(rows) {
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
+      rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) === 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`
+    }</tbody></table></div>`;
+  }
+
+  function recentSales(rows) {
+    return rows.map(s => `<div class="activity"><div><b>${esc(s.invoice_no)}</b><span class="muted">${new Date(s.created_at).toLocaleString()} · ${esc(s.payment_method)}</span></div><strong>${money(s.total)}</strong></div>`).join("") || `<div class="empty">${t("no_data")}</div>`;
+  }
+
+  // 2. POS & BARCODE SCANNER PAGE
+  function posPage(root) {
+    root.innerHTML = `
+      <div class="pos-layout">
+        <div>
+          <div class="barcode-bar">
+            <input id="barcodeInput" placeholder="${lang === "km" ? "ស្កេនបាកូដ ឬវាយ SKU រួចចុច Enter..." : "Scan barcode or enter SKU & press Enter..."}" autofocus>
+            <button type="button" class="btn outline" id="openPosScanner">${t("scan_btn")}</button>
+          </div>
+          <div class="toolbar">
+            <input id="posSearch" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះទំនិញ ឬប្រភេទ..." : "Filter by product name or category..."}">
+          </div>
+          <div id="posProducts" class="product-grid"></div>
+        </div>
+
+        <div class="panel cart-panel">
+          <div class="section-row">
+            <h2>${t("current_order")}</h2>
+            <button class="mini" id="clearCart">${t("clear_cart")}</button>
+          </div>
+          <div id="cartLines"></div>
+          <div class="discount-row">
+            <span class="muted">${t("discount_label")}</span>
+            <input id="cartDiscount" type="number" min="0" step="0.01" value="${discountAmount}">
+          </div>
+          <div id="cartTotals"></div>
+          <label class="field-label">${t("payment_method")}</label>
+          <select id="payMethod" style="width:100%">
+            <option value="cash">Cash (សាច់ប្រាក់)</option>
+            <option value="khqr">KHQR / Bakong</option>
+            <option value="aba payway">ABA PayWay</option>
+            <option value="bank transfer">Bank Transfer</option>
+            <option value="card">Card</option>
+          </select>
+          <button class="btn primary full" id="checkoutBtn">${t("complete_sale")}</button>
+        </div>
+      </div>
+    `;
+
+    const drawProducts = () => {
+      const q = $("posSearch").value.toLowerCase();
+      const filtered = activeProducts().filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
+      $("posProducts").innerHTML = filtered.map(p => {
+        const stock = qty(p.id);
+        return `
+          <button class="product-tile" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
+            <div class="tile-top">
+              <span class="tile-icon">▤</span>
+              <span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span>
+            </div>
+            <b>${esc(p.name)}</b>
+            <small>${esc(p.sku)}</small>
+            <strong>${money(p.selling_price)}</strong>
+          </button>
+        `;
+      }).join("") || `<div class="empty">${t("no_data")}</div>`;
+    };
+
+    drawProducts();
+    $("posSearch").oninput = drawProducts;
+
+    // Hardware Barcode Scanner / Enter key support
+    $("barcodeInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const code = $("barcodeInput").value.trim();
+        if (code) {
+          addProductByBarcode(code);
+          $("barcodeInput").value = "";
+        }
+      }
+    });
+
+    $("openPosScanner").onclick = () => startBarcodeScanner("pos");
+
+    $("posProducts").onclick = e => {
+      const id = e.target.closest("[data-add]")?.dataset.add;
+      if (id) addToCart(id);
+    };
+
+    $("cartDiscount").oninput = () => {
+      discountAmount = Math.max(0, Number($("cartDiscount").value || 0));
+      drawCart();
+    };
+
+    $("clearCart").onclick = () => { cart = []; discountAmount = 0; $("cartDiscount").value = 0; drawCart(); };
+    $("checkoutBtn").onclick = () => checkout().catch(fail);
+    drawCart();
+  }
+
+  function addProductByBarcode(code) {
+    const clean = code.trim().toLowerCase();
+    const match = activeProducts().find(p => p.sku.toLowerCase() === clean);
+    if (!match) {
+      toast(lang === "km" ? `រកមិនឃើញបាកូដ: ${code}` : `Barcode not found: ${code}`);
+      return false;
+    }
+    addToCart(match.id);
+    toast(`+1 ${match.name}`);
+    return true;
+  }
+
+  function addToCart(productId) {
+    const p = products.find(x => x.id === productId);
+    if (!p) return;
+    const available = qty(productId);
+    const line = cart.find(x => x.id === productId);
+    if ((line?.quantity || 0) + 1 > available) {
+      return toast(lang === "km" ? "ស្តុកមិនគ្រប់គ្រាន់ទេ!" : "Insufficient stock!");
+    }
+    if (line) line.quantity++;
+    else cart.push({ id: productId, quantity: 1 });
+    drawCart();
+  }
+
+  function drawCart() {
+    const lines = $("cartLines");
+    if (!lines) return;
+    lines.innerHTML = cart.map(c => {
+      const p = products.find(x => x.id === c.id);
+      return `
+        <div class="cart-line">
+          <div><b>${esc(p.name)}</b><div class="muted">${money(p.selling_price)}</div></div>
+          <div class="qty-control">
+            <button data-q="${p.id}" data-d="-1">−</button>
+            <span>${c.quantity}</span>
+            <button data-q="${p.id}" data-d="1">+</button>
+          </div>
+          <b>${money(Number(p.selling_price) * c.quantity)}</b>
+        </div>
+      `;
+    }).join("") || `<div class="empty">${t("cart_empty")}</div>`;
+
+    const subtotal = cart.reduce((a, c) => a + Number(products.find(p => p.id === c.id).selling_price) * c.quantity, 0);
+    const grand = Math.max(0, subtotal - discountAmount);
+
+    $("cartTotals").innerHTML = `
+      <div class="total-line"><span>${t("subtotal_label")}</span><span>${money(subtotal)}</span></div>
+      <div class="total-line grand"><span>${t("total_label")}</span><b>${money(grand)}</b></div>
+    `;
+
+    lines.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+      const c = cart.find(x => x.id === b.dataset.q);
+      c.quantity += Number(b.dataset.d);
+      if (c.quantity <= 0) cart = cart.filter(x => x !== c);
+      if (c && c.quantity > qty(c.id)) {
+        c.quantity = qty(c.id);
+        toast(lang === "km" ? "ដល់កម្រិតស្តុកអតិបរមា" : "Max stock reached");
+      }
+      drawCart();
+    });
+  }
+
+  async function checkout() {
+    if (!cart.length) return toast(t("cart_empty"));
+    const method = $("payMethod").value;
+    const itemsSnapshot = cart.map(c => {
+      const p = products.find(x => x.id === c.id);
+      return { product_id: c.id, name: p.name, quantity: c.quantity, price: Number(p.selling_price) };
+    });
+    const subtotal = itemsSnapshot.reduce((a, i) => a + i.price * i.quantity, 0);
+    const total = Math.max(0, subtotal - discountAmount);
+
+    const rpcItems = cart.map(c => ({ product_id: c.id, quantity: c.quantity }));
+    const { data, error } = await cloud.rpc("pos_checkout", {
+      p_branch_id: currentBranch,
+      p_payment_method: method,
+      p_items: rpcItems,
+      p_discount: discountAmount
+    });
+    if (error) throw error;
+
+    const invoiceNo = data?.invoice_no || "INV-" + Date.now();
+    cart = [];
+    const savedDiscount = discountAmount;
+    discountAmount = 0;
+
+    await refresh();
+    toast(`${lang === "km" ? "លក់ជោគជ័យ" : "Sale completed"}: ${invoiceNo}`);
+    openReceiptModal({
+      invoice_no: invoiceNo,
+      date: new Date().toLocaleString(),
+      branch: branchName(),
+      cashier: profile.full_name,
+      method,
+      items: itemsSnapshot,
+      subtotal,
+      discount: savedDiscount,
+      total
+    });
+  }
+
+  // 3. CAMERA BARCODE SCANNER (html5-qrcode)
+  function startBarcodeScanner(mode) {
+    scanTargetMode = mode;
+    $("scannerDialog").showModal();
+    if (!window.Html5Qrcode) {
+      $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Camera scanner library offline. Use USB scanner.</div>`;
+      return;
+    }
+    html5QrScanner = new Html5Qrcode("qrReader");
+    html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      decodedText => {
+        stopBarcodeScanner();
+        if (scanTargetMode === "pos") {
+          addProductByBarcode(decodedText);
+        } else if (scanTargetMode === "product") {
+          $("pSku").value = decodedText.trim();
+          toast(`Barcode: ${decodedText.trim()}`);
+        }
       },
       () => {}
     ).catch(err => {
@@ -383,14 +663,13 @@
   function inventoryPage(root) {
     const canEdit = isAdminOrOwner();
     const rows = branchInventory();
-    const km = lang === "km";
     root.innerHTML = `
       <div class="notice">${canEdit
-        ? (km ? "បញ្ចូលចំនួនដែលចង់បន្ថែម ឬដក រួចចុចប៊ូតុងខាងក្រោម។ រាល់ការកែតម្រូវត្រូវបានកត់ត្រាក្នុង stock_movements។" : "Enter a quantity, then add or remove stock. Every adjustment is logged in stock_movements.")
+        ? (lang === "km" ? "ការកែតម្រូវស្តុកត្រូវបានកត់ត្រាដោយស្វ័យប្រវត្តិទៅក្នុង stock_movements។" : "Stock adjustments are protected by RLS and logged in stock_movements.")
         : t("staff_only_notice")}</div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>PRODUCT</th><th>BARCODE</th><th>ON HAND</th><th>MIN STOCK</th>${canEdit ? (km ? "<th>កែស្តុក</th>" : "<th>ADJUST STOCK</th>") : ""}</tr></thead>
+          <thead><tr><th>PRODUCT</th><th>BARCODE</th><th>ON HAND</th><th>MIN STOCK</th>${canEdit ? "<th>QUICK ADJUST</th>" : ""}</tr></thead>
           <tbody>
             ${rows.map(x => `
               <tr>
@@ -398,52 +677,33 @@
                 <td><code>${esc(x.products?.sku || "")}</code></td>
                 <td><b>${x.quantity}</b></td>
                 <td>${x.products?.min_stock ?? 0}</td>
-                ${canEdit ? `<td><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:210px">
-                  <input type="number" min="1" step="1" inputmode="numeric" placeholder="${km ? "ចំនួន" : "Qty"}" aria-label="${km ? "ចំនួនស្តុក" : "Stock quantity"}" data-adjust-qty="${x.product_id}" style="width:82px;min-width:70px">
-                  <button type="button" class="mini" data-adjust-input="${x.product_id}" data-mode="add">${km ? "＋ បន្ថែម" : "＋ Add"}</button>
-                  <button type="button" class="mini" data-adjust-input="${x.product_id}" data-mode="remove">${km ? "− ដក" : "− Remove"}</button>
-                </div></td>` : ""}
+                ${canEdit ? `<td>
+                  <button class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button>
+                  <button class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button>
+                  <button class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
+                </td>` : ""}
               </tr>
-            `).join("") || `<tr><td colspan="${canEdit ? 5 : 4}" class="empty">${t("no_data")}</td></tr>`}
+            `).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
           </tbody>
         </table>
-      </div>`;
-    if (!canEdit) return;
-    const adjustStock = async (productId, delta, note, button) => {
-      if (!Number.isSafeInteger(delta) || delta === 0 || Math.abs(delta) > 2147483647) {
-        toast(km ? "សូមបញ្ចូលចំនួនគត់ត្រឹមត្រូវ" : "Enter a valid whole-number quantity.");
-        return false;
-      }
-      if (button) button.disabled = true;
-      try {
-        const { error } = await cloud.rpc("admin_adjust_stock", {
-          p_branch_id: currentBranch, p_product_id: productId, p_delta: delta, p_note: note
-        });
-        if (error) throw error;
-        await refresh();
-        toast(km ? "បានរក្សាទុកការកែស្តុកជោគជ័យ" : "Stock adjustment saved.");
-        return true;
-      } catch (err) {
-        if (button) button.disabled = false;
-        fail(err);
-        return false;
-      }
-    };
-    root.querySelectorAll("[data-adjust-input]").forEach(button => {
-      button.onclick = async () => {
-        const productId = button.dataset.adjustInput;
-        const input = root.querySelector(`[data-adjust-qty="${productId}"]`);
-        const amount = Number(input?.value);
-        if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 2147483647) {
-          toast(km ? "សូមបញ្ចូលចំនួនគត់ធំជាង 0" : "Please enter a whole number greater than 0.");
-          input?.focus();
-          return;
-        }
-        const removing = button.dataset.mode === "remove";
-        const saved = await adjustStock(productId, removing ? -amount : amount, removing ? "Manual stock removal" : "Manual stock addition", button);
-        if (saved) input.value = "";
-      };
-    });
+      </div>
+    `;
+
+    if (canEdit) {
+      root.querySelectorAll("[data-adjust]").forEach(b => b.onclick = async () => {
+        try {
+          const { error } = await cloud.rpc("admin_adjust_stock", {
+            p_branch_id: currentBranch,
+            p_product_id: b.dataset.adjust,
+            p_delta: Number(b.dataset.delta),
+            p_note: "Manual adjustment"
+          });
+          if (error) throw error;
+          await refresh();
+          toast(lang === "km" ? "បានកែប្រែចំនួនស្តុក" : "Stock updated");
+        } catch (err) { fail(err); }
+      });
+    }
   }
 
   // 6. SALES HISTORY & PRINTABLE RECEIPT
@@ -553,12 +813,6 @@
         ${isAdminOrOwner() ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "▤", "Product cost") : ""}
         ${isAdminOrOwner() ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
       </div>
-      <div class="panel">
-        <h2>${lang === "km" ? "សង្ខេបការលក់តាមវិធីទូទាត់" : "Sales by Payment Method"}</h2>
-        ${paymentBreakdownTable(rows)}
-      </div>
-    `;
-          </div>
       <div class="panel">
         <h2>${lang === "km" ? "សង្ខេបការលក់តាមវិធីទូទាត់" : "Sales by Payment Method"}</h2>
         ${paymentBreakdownTable(rows)}
@@ -717,7 +971,8 @@
         </div>
       </div>
     `;
-  } 
+  }
+
   // App Lifecycle & Auth
   async function refresh() {
     await loadCore();
