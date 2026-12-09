@@ -1116,7 +1116,7 @@
     const grossProfit = revenue - totalCost;
 
     root.innerHTML = `
-      <div class="toolbar"><label>From <input type="date" id="reportFrom"></label><label>To <input type="date" id="reportTo"></label><button class="btn outline" id="exportReport">Export CSV</button></div>
+      <div class="report-filter-toolbar"><label class="report-date-field">From<input type="date" id="reportFrom"></label><label class="report-date-field">To<input type="date" id="reportTo"></label><button class="btn outline report-export-btn" id="exportReport">Export CSV</button></div>
       <div class="section-row">
         <h2>${t("nav_reports")} — ${esc(branchName())}</h2>
         <button class="btn outline" id="printReport">🖨 ${lang === "km" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
