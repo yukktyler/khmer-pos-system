@@ -1556,3 +1556,37 @@ button, input, select, textarea {
   .lang-chip { padding: 4px 9px !important; border-radius: 4px !important; }
   .theme-quick-toggle { border-radius: 5px !important; }
 }
+
+
+/* YUKK POS — iPhone readability size adjustment (preserve all dashboard sections) */
+@media only screen and (max-width: 680px) {
+  /* Hide only the decorative brand mark in the slide-out menu; keep YUKK POS text. */
+  #sidebar .brand .yukk-logo-wrap { display: none !important; }
+  #sidebar .brand { gap: 0 !important; padding: 18px 18px 20px !important; }
+
+  /* Slightly larger overall content without changing the desktop layout. */
+  .page-content { padding: 13px !important; }
+  .topbar { min-height: 72px !important; height: 72px !important; padding-left: 15px !important; padding-right: 15px !important; }
+  .topbar h1 { font-size: 19px !important; }
+  .eyebrow { font-size: 10px !important; }
+  .stats-grid { gap: 11px !important; margin-bottom: 15px !important; }
+  .stat-card { padding: 15px !important; }
+  .stat-top { font-size: 12px !important; }
+  .stat-value { font-size: 21px !important; }
+  .stat-foot, .muted { font-size: 12px !important; }
+  .panel, .branch-card, .content-card, .cart-panel { padding: 15px !important; margin-bottom: 15px !important; }
+  .section-row { margin-bottom: 13px !important; }
+  .section-row h2, .panel h2, .page-content h2 { font-size: 16px !important; }
+  .activity { padding: 13px 0 !important; gap: 10px !important; }
+  .activity b { font-size: 13px !important; }
+  .activity span { font-size: 12px !important; }
+  .data-table th { font-size: 11px !important; padding: 10px !important; }
+  .data-table td { font-size: 13px !important; padding: 11px 10px !important; }
+  .nav-link { min-height: 44px !important; font-size: 13px !important; padding: 10px 13px !important; }
+  .nav-ico, .nav-ico svg { width: 21px !important; height: 21px !important; }
+  .branch-box { padding: 13px !important; }
+  .branch-box label { font-size: 12px !important; }
+  .branch-box select { min-height: 40px !important; font-size: 13px !important; }
+  .btn { min-height: 36px; font-size: 12px !important; }
+  input, select, textarea { min-height: 38px; font-size: 13px !important; }
+}
