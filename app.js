@@ -32,7 +32,7 @@
   let scanTargetMode = "pos"; // "pos" or "product"
 
   // Persistent Light / Dark / System appearance preference.
-  let themePreference = localStorage.getItem("yukk_pos_theme") || "system";
+  let themePreference = ["light","dark","system"].includes(localStorage.getItem("yukk_pos_theme")) ? localStorage.getItem("yukk_pos_theme") : "system";
   const systemThemeQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
   function applyTheme() {
     const effectiveTheme = themePreference === "system"
@@ -40,6 +40,16 @@
       : themePreference;
     document.documentElement.dataset.theme = effectiveTheme;
     document.documentElement.style.colorScheme = effectiveTheme;
+    const quickToggle = $("themeQuickToggle");
+    if (quickToggle) {
+      const isDark = effectiveTheme === "dark";
+      quickToggle.innerHTML = isDark
+        ? '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Light</span>'
+        : '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg><span>Dark</span>';
+      quickToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      quickToggle.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+      quickToggle.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
     document.querySelectorAll("[data-theme-value]").forEach(button => {
       const selected = button.dataset.themeValue === themePreference;
       button.classList.toggle("active", selected);
@@ -1543,6 +1553,10 @@
       render();
     };
     $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+    $("themeQuickToggle").onclick = () => {
+      const current = document.documentElement.dataset.theme || "light";
+      setThemePreference(current === "dark" ? "light" : "dark");
+    };
 
     // Product Modal
     $("productForm").addEventListener("submit", e => saveProduct(e).catch(fail));
