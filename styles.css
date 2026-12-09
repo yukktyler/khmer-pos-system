@@ -1510,3 +1510,49 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .theme-quick-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap}
 .theme-quick-toggle .ui-icon{width:16px;height:16px}
 @media only screen and (max-width:680px){.top-actions{gap:7px!important}.theme-quick-toggle{min-height:30px;padding:5px 7px;gap:4px;font-size:10px;border-radius:9px}.theme-quick-toggle .ui-icon{width:14px;height:14px}.today{display:none}}
+
+
+/* Khmer typography and sharper, compact control styling */
+:root { --font-khmer: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif; }
+body {
+  font-family: var(--font-khmer);
+  line-height: 1.75;
+}
+button, input, select, textarea {
+  font-family: var(--font-khmer);
+}
+.lang-toggle {
+  padding: 2px !important;
+  gap: 1px !important;
+  border-radius: 5px !important;
+}
+.lang-btn {
+  min-width: 34px !important;
+  min-height: 27px !important;
+  padding: 3px 8px !important;
+  border-radius: 3px !important;
+  font-size: 10px !important;
+  letter-spacing: .035em;
+}
+.lang-btn.active {
+  box-shadow: none !important;
+}
+.login-lang-switch { gap: 6px !important; }
+.lang-chip {
+  padding: 5px 11px !important;
+  border-radius: 5px !important;
+}
+.theme-quick-toggle {
+  border-radius: 6px !important;
+}
+.btn { border-radius: 7px !important; }
+.mini { border-radius: 5px !important; }
+.icon-btn { border-radius: 6px !important; }
+.nav-link { border-radius: 7px !important; }
+.theme-option { border-radius: 7px !important; }
+@media only screen and (max-width:680px) {
+  .lang-toggle { padding: 2px !important; border-radius: 4px !important; }
+  .lang-btn { min-width: 30px !important; min-height: 25px !important; padding: 2px 6px !important; font-size: 9px !important; border-radius: 2px !important; }
+  .lang-chip { padding: 4px 9px !important; border-radius: 4px !important; }
+  .theme-quick-toggle { border-radius: 5px !important; }
+}
