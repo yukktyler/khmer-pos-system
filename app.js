@@ -82,8 +82,8 @@
       inv_alerts: "ការជូនដំណឹងស្តុកទាប",
       recent_tx: "ប្រតិបត្តិការថ្មីៗ",
       view_all: "មើលទាំងអស់",
-      add_product_btn: "＋ បន្ថែមទំនិញ",
-      scan_btn: "📷 ស្កេនបាកូដ",
+      add_product_btn: "បន្ថែមទំនិញ",
+      scan_btn: "ស្កេនបាកូដ",
       current_order: "បញ្ជីកុម្ម៉ង់បច្ចុប្បន្ន",
       clear_cart: "សម្អាត",
       discount_label: "បញ្ចុះតម្លៃ ($)",
@@ -144,8 +144,8 @@
       inv_alerts: "Low Stock Alerts",
       recent_tx: "Recent Transactions",
       view_all: "View All",
-      add_product_btn: "＋ Add Product",
-      scan_btn: "📷 Scan Barcode",
+      add_product_btn: "Add Product",
+      scan_btn: "Scan Barcode",
       current_order: "Current Order",
       clear_cart: "Clear",
       discount_label: "Discount ($)",
@@ -158,6 +158,23 @@
       staff_only_notice: "Staff accounts can process POS sales and view inventory for assigned branches."
     }
   };
+
+
+  function svgIcon(name, extraClass = "") {
+    const paths = {
+      trend: '<path d="M3 17 9 11l4 4L21 7"/><path d="M15 7h6v6"/>',
+      cart: '<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>',
+      box: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 13l9 5 9-5M3 8v9l9 5 9-5V8"/>',
+      store: '<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
+      alert: '<path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
+      ban: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+      scan: '<path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/>',
+      close: '<path d="m6 6 12 12M18 6 6 18"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>'
+    };
+    return `<svg class="ui-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || paths.box}</svg>`;
+  }
 
   function t(key) {
     return I18N[lang]?.[key] || I18N.en[key] || key;
@@ -456,12 +473,12 @@
 
     root.innerHTML = `
       <div class="stats-grid">
-        ${stat(t("today_sales"), money(revenue), "↗", esc(branchName()))}
-        ${stat(t("orders_today"), daySales.length, "▣", today())}
-        ${stat(t("active_products"), activeProducts().length, "▤", "Catalog")}
-        ${stat(t("accessible_branches"), branches.length, "⌂", profile.role.toUpperCase())}
-        ${stat(t("low_stock"), low, "⚠", "Needs reorder")}
-        ${stat(t("out_of_stock"), out, "⊘", "Zero stock")}
+        ${stat(t("today_sales"), money(revenue), "trend", esc(branchName()))}
+        ${stat(t("orders_today"), daySales.length, "cart", today())}
+        ${stat(t("active_products"), activeProducts().length, "box", "Catalog")}
+        ${stat(t("accessible_branches"), branches.length, "store", profile.role.toUpperCase())}
+        ${stat(t("low_stock"), low, "alert", "Needs reorder")}
+        ${stat(t("out_of_stock"), out, "ban", "Zero stock")}
       </div>
       <div class="panel">
         <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="muted">${esc(branchName())}</span></div>
@@ -533,7 +550,7 @@
         return `
           <button class="product-tile" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
             <div class="tile-top">
-              <span class="tile-icon">▤</span>
+              <span class="tile-icon">${svgIcon("box")}</span>
               <span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span>
             </div>
             <b>${esc(p.name)}</b>
@@ -615,7 +632,7 @@
             <button data-q="${p.id}" data-d="-1">−</button>
             <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
             <button data-q="${p.id}" data-d="1">+</button>
-            <button class="mini danger" title="Remove" data-remove="${p.id}">×</button>
+            <button class="mini danger" title="Remove" aria-label="Remove item" data-remove="${p.id}">${svgIcon("trash")}</button>
           </div>
           <b>${money(Number(p.selling_price) * c.quantity)}</b>
         </div>
@@ -1080,7 +1097,7 @@
       </div>
       <div class="stats-grid">
         ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), "$", `${rows.length} invoices`)}
-        ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "▤", "Product cost") : ""}
+        ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "box", "Product cost") : ""}
         ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
       </div>
       <div class="panel">
