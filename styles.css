@@ -783,3 +783,18 @@ button:disabled { opacity:.55; cursor:not-allowed; }
     white-space: nowrap !important;
   }
 }
+
+
+/* =========================================================
+   YUKK POS — iPhone compact layout (40% smaller)
+   Applies to narrow/mobile screens only. Desktop is unchanged.
+   ========================================================= */
+@media only screen and (max-width: 680px) {
+  html {
+    zoom: 0.6;
+  }
+  body {
+    width: 166.666667%;
+    min-width: 166.666667%;
+  }
+}
