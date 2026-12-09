@@ -1066,3 +1066,13 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   .quick-adjust-input { width:64px !important; min-width:64px !important; height:26px !important; min-height:26px !important; padding:2px 5px !important; font-size:12px !important; }
   .quick-adjust .mini { width:48px !important; min-width:48px !important; height:26px !important; min-height:26px !important; padding:2px 4px !important; }
 }
+
+
+/* Extra compact permission list on iPhone */
+@media only screen and (max-width: 680px) {
+  .permission-panel { padding: 3px 5px !important; margin-top: 6px !important; }
+  .permission-panel summary { padding: 4px 2px !important; font-size: 10px !important; line-height: 1.2 !important; }
+  .permission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px !important; padding: 4px 0 !important; }
+  .permission-toggle { min-height: 25px !important; padding: 3px 5px !important; gap: 4px !important; border-radius: 5px !important; font-size: 8.5px !important; line-height: 1.15 !important; }
+  .permission-toggle input { width: 13px !important; height: 13px !important; min-height: 13px !important; flex: 0 0 13px !important; margin: 0 !important; }
+}
