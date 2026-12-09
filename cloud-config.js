@@ -1,7 +1,11 @@
+// YUKK POS V3.2 Cloud Configuration
+// Replace supabaseAnonKey with your actual Supabase anon/publishable key.
+// NEVER place the Supabase service_role key in frontend code.
+
 window.YUKK_POS_CLOUD_CONFIG = {
   appName: "YUKK POS V3.2",
   supabaseUrl: "https://amqsfdykxdycmmxbhwlk.supabase.co",
-  supabaseAnonKey: "sb_publishable_5vQO2bht_YtZxOsMoTE4Lw_Pcykecx_",
+  supabaseAnonKey: "YOUR-SUPABASE-ANON-KEY",
   storageBucket: "product-images",
   createUserEdgeFunction: "create-user",
   defaultLanguage: "km",

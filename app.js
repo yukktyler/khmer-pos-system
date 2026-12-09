@@ -67,6 +67,15 @@
       staff_fullname: "ឈ្មោះពេញ",
       staff_role: "តួនាទី (Role)",
       assign_branches: "ជ្រើសរើសសាខាដែលអាចប្រើបាន",
+      add_branch_title: "បង្កើតសាខាថ្មី",
+      branch_name_label: "ឈ្មោះសាខា",
+      branch_address_label: "អាសយដ្ឋាន",
+      branch_phone_label: "លេខទូរស័ព្ទ",
+      edit_branch_title: "កែសម្រួលសាខា",
+      export_csv: "ទាញយក CSV",
+      void_sale: "បោះបង់វិក្កយបត្រ",
+      voided_badge: "Void",
+      search_placeholder_general: "ស្វែងរក..."
       create_account_btn: "បង្កើតគណនី",
       receipt_title: "វិក្កយបត្រលក់ទំនិញ",
       print_receipt: "បោះពុម្ពវិក្កយបត្រ",
@@ -132,6 +141,15 @@
       staff_fullname: "Full Name",
       staff_role: "Account Role",
       assign_branches: "Assigned Branches",
+      add_branch_title: "Create New Branch",
+      branch_name_label: "Branch Name",
+      branch_address_label: "Address",
+      branch_phone_label: "Phone",
+      edit_branch_title: "Edit Branch",
+      export_csv: "Export CSV",
+      void_sale: "Void Invoice",
+      voided_badge: "Void",
+      search_placeholder_general: "Search..."
       create_account_btn: "Create Account",
       receipt_title: "Sales Receipt",
       print_receipt: "Print Receipt",
@@ -176,6 +194,25 @@
     el.textContent = msg;
     el.classList.add("show");
     setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+
+  function downloadCsv(filename, headers, rows) {
+    const escapeCsv = val => {
+      const s = String(val ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [headers.map(escapeCsv).join(",")];
+    rows.forEach(r => lines.push(r.map(escapeCsv).join(",")));
+    const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function fail(err) {
@@ -760,6 +797,7 @@
                     <td>
                       <button type="button" class="mini" data-edit="${p.id}">Edit</button>
                       <button type="button" class="mini" data-toggle-active="${p.id}">${activeFlag ? "Disable" : "Enable"}</button>
+                      <button type="button" class="mini" data-delete-prod="${p.id}" style="color:var(--danger)">Delete</button>
                     </td>
                   </tr>
                 `;
@@ -789,6 +827,37 @@
           await refresh();
           toast(nextActive ? "Product enabled" : "Product disabled");
         } catch (err) { fail(err); }
+        return;
+      }
+
+      const delId = e.target.dataset.deleteProd;
+      if (delId) {
+        const prod = products.find(p => p.id === delId);
+        if (!prod) return;
+        const confirmMsg = lang === "km"
+          ? `តើអ្នកប្រាកដថាចង់លុបផលិតផល "${prod.name}" មែនឬ?`
+          : `Delete product "${prod.name}"?`;
+        if (!window.confirm(confirmMsg)) return;
+        try {
+          const invDel = await cloud.from("branch_inventory").delete().eq("product_id", delId);
+          if (invDel.error) throw invDel.error;
+          const movDel = await cloud.from("stock_movements").delete().eq("product_id", delId);
+          if (movDel.error) throw movDel.error;
+          const { error } = await cloud.from("products").delete().eq("id", delId);
+          if (error) throw error;
+          cart = cart.filter(c => c.id !== delId);
+          await refresh();
+          toast(lang === "km" ? "បានលុបផលិតផល" : "Product deleted");
+        } catch (err) {
+          const msg = String(err?.message || "");
+          if (msg.toLowerCase().includes("foreign key") || msg.includes("sale_items")) {
+            toast(lang === "km"
+              ? "ផលិតផលនេះមានប្រវត្តិលក់រួចហើយ មិនអាចលុបបានទេ — សូមប្រើ Disable ជំនួស"
+              : "Product has sales history and cannot be deleted — use Disable instead");
+          } else {
+            fail(err);
+          }
+        }
       }
     };
   }
@@ -932,31 +1001,42 @@
       <div class="toolbar">
         <input id="salesSearch" placeholder="${lang === "km" ? "ស្វែងរកតាម Invoice Number..." : "Search by invoice number..."}">
         <input id="salesDate" type="date">
+        <button type="button" class="btn outline" id="exportSalesCsv">⬇ ${t("export_csv")}</button>
       </div>
       <div id="salesRows"></div>
     `;
-    const draw = () => {
+    const getFiltered = () => {
       const q = $("salesSearch").value.toLowerCase();
       const d = $("salesDate").value;
-      const list = rows.filter(s =>
+      return rows.filter(s =>
         s.invoice_no.toLowerCase().includes(q) &&
         (!d || s.created_at.slice(0, 10) === d)
       );
+    };
+
+    const draw = () => {
+      const list = getFiltered();
       $("salesRows").innerHTML = `
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th><th>RECEIPT</th></tr></thead>
+            <thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th><th>ACTION</th></tr></thead>
             <tbody>
-              ${list.map(s => `
+              ${list.map(s => {
+                const isVoid = s.payment_status === "void";
+                return `
                 <tr>
                   <td><b>${esc(s.invoice_no)}</b></td>
                   <td>${new Date(s.created_at).toLocaleString()}</td>
                   <td>${esc(s.payment_method)}</td>
-                  <td><span class="pill ${s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status || "paid")}</span></td>
+                  <td><span class="pill ${isVoid ? "out" : s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status || "paid")}</span></td>
                   <td><b>${money(s.total)}</b></td>
-                  <td><button type="button" class="mini" data-print-sale="${s.id}">🖨 Print</button></td>
+                  <td>
+                    <button type="button" class="mini" data-print-sale="${s.id}">🖨 Print</button>
+                    ${isOwner() && !isVoid ? `<button type="button" class="mini" data-void-sale="${s.id}" style="color:var(--danger)">${t("void_sale")}</button>` : ""}
+                  </td>
                 </tr>
-              `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
+              `;
+              }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -984,10 +1064,46 @@
           });
         };
       });
+
+      $("salesRows").querySelectorAll("[data-void-sale]").forEach(btn => {
+        btn.onclick = async () => {
+          const sale = sales.find(x => x.id === btn.dataset.voidSale);
+          if (!sale) return;
+          const msg = lang === "km"
+            ? `បោះបង់វិក្កយបត្រ "${sale.invoice_no}" មែនឬ?`
+            : `Void invoice "${sale.invoice_no}"?`;
+          if (!window.confirm(msg)) return;
+          try {
+            const { error } = await cloud.from("sales").update({ payment_status: "void" }).eq("id", sale.id);
+            if (error) throw error;
+            await refresh();
+            toast(lang === "km" ? "បានបោះបង់វិក្កយបត្រ" : "Invoice voided");
+          } catch (err) {
+            fail(err);
+          }
+        };
+      });
     };
     draw();
     $("salesSearch").oninput = draw;
     $("salesDate").onchange = draw;
+    $("exportSalesCsv").onclick = () => {
+      const list = getFiltered();
+      downloadCsv(
+        `yukk-pos-sales-${todayStr()}.csv`,
+        ["Invoice", "Date", "Branch", "Payment Method", "Status", "Subtotal", "Discount", "Total"],
+        list.map(s => [
+          s.invoice_no,
+          s.created_at,
+          branchName(s.branch_id),
+          s.payment_method,
+          s.payment_status || "paid",
+          Number(s.subtotal || s.total).toFixed(2),
+          Number(s.discount || 0).toFixed(2),
+          Number(s.total || 0).toFixed(2)
+        ])
+      );
+    };
   }
 
   function openReceiptModal(r) {
@@ -1040,7 +1156,10 @@
     root.innerHTML = `
       <div class="section-row">
         <h2>${t("nav_reports")} — ${esc(branchName())}</h2>
-        <button type="button" class="btn outline" onclick="window.print()">🖨 ${lang === "km" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
+        <div class="lang-inline">
+          <button type="button" class="mini" id="exportReportCsv">⬇ ${t("export_csv")}</button>
+          <button type="button" class="mini" onclick="window.print()">🖨 ${lang === "km" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
+        </div>
       </div>
       <div class="stats-grid">
         ${stat(lang === "km" ? "របាយការណ៍ចំណូល" : "Revenue Report", money(revenue), "$", `${rows.length} invoices`)}
@@ -1064,22 +1183,74 @@
         ${stockTable(branchInventory())}
       </div>
     `;
+    $("exportReportCsv")?.addEventListener("click", () => {
+      downloadCsv(
+        `yukk-pos-report-${todayStr()}.csv`,
+        ["Metric", "Value"],
+        [
+          ["Branch", branchName()],
+          ["Invoices", rows.length],
+          ["Revenue", revenue.toFixed(2)],
+          ["COGS", cogs.toFixed(2)],
+          ["Gross Profit", profit.toFixed(2)]
+        ]
+      );
+    });
   }
 
   // 8. BRANCHES
   function branchesPage(root) {
     root.innerHTML = `
+      ${isOwner() ? `
+      <div class="section-row">
+        <div>
+          <h2>${t("nav_branches")}</h2>
+          <p class="muted">${lang === "km" ? "បង្កើត និងប្តូរសាខាហាង" : "Create and switch store branches"}</p>
+        </div>
+        <button type="button" class="btn primary" id="openAddBranch">＋ ${t("add_branch_title")}</button>
+      </div>` : ""}
       <div class="branch-cards">
         ${branches.map(b => `
           <div class="branch-card">
             <span class="pill">Active</span>
             <h3>${esc(b.name)}</h3>
             <p>${esc(b.address || "Cambodia")} ${b.phone ? "· " + esc(b.phone) : ""}</p>
-            <button type="button" class="btn ghost" data-open="${b.id}">${lang === "km" ? "ប្តូរទៅសាខានេះ" : "Switch Branch"}</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn ghost" data-open="${b.id}">${lang === "km" ? "ប្តូរទៅសាខានេះ" : "Switch Branch"}</button>
+              ${isOwner() ? `<button type="button" class="mini" data-edit-branch="${b.id}">✏️ ${lang === "km" ? "កែ" : "Edit"}</button>` : ""}
+            </div>
           </div>
         `).join("") || `<div class="empty">${lang === "km" ? "មិនមាន Branch ត្រូវបានចាត់តាំងទេ" : "No assigned branches"}</div>`}
       </div>
     `;
+    $("openAddBranch")?.addEventListener("click", () => {
+      $("branchForm")?.reset();
+      if ($("branchId")) $("branchId").value = "";
+      $("branchFormMsg").textContent = "";
+      $("branchDialog")?.showModal();
+    });
+    root.querySelectorAll("[data-edit-branch]").forEach(btn => {
+      btn.onclick = async () => {
+        const br = branches.find(x => x.id === btn.dataset.editBranch);
+        if (!br) return;
+        const newName = window.prompt(lang === "km" ? "ឈ្មោះសាខា:" : "Branch name:", br.name);
+        if (!newName || !newName.trim()) return;
+        const newAddr = window.prompt(lang === "km" ? "អាសយដ្ឋាន:" : "Address:", br.address || "Cambodia");
+        const newPhone = window.prompt(lang === "km" ? "លេខទូរស័ព្ទ:" : "Phone:", br.phone || "");
+        try {
+          const { error } = await cloud.from("branches").update({
+            name: newName.trim(),
+            address: (newAddr || "Cambodia").trim(),
+            phone: newPhone ? newPhone.trim() : null
+          }).eq("id", br.id);
+          if (error) throw error;
+          await refresh();
+          toast(lang === "km" ? "បានកែប្រែសាខា" : "Branch updated");
+        } catch (err) {
+          fail(err);
+        }
+      };
+    });
     root.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
       currentBranch = b.dataset.open;
       $("branchSelect").value = currentBranch;
@@ -1087,6 +1258,40 @@
       discountAmount = 0;
       setPage("dashboard");
     });
+  }
+
+  async function createBranchAccount(e) {
+    e.preventDefault();
+    const btn = $("saveBranchBtn");
+    const msg = $("branchFormMsg");
+    msg.textContent = "";
+    const nameVal = $("bName").value.trim();
+    const addrVal = $("bAddress").value.trim() || "Cambodia";
+    const phoneVal = $("bPhone").value.trim() || null;
+    if (!nameVal) return;
+
+    btn.disabled = true;
+    try {
+      const { data, error } = await cloud
+        .from("branches")
+        .insert({ name: nameVal, address: addrVal, phone: phoneVal, is_active: true })
+        .select("id")
+        .single();
+      if (error) throw error;
+
+      if (data?.id && profile?.id) {
+        await cloud.from("user_branches").insert({ user_id: profile.id, branch_id: data.id });
+        currentBranch = data.id;
+      }
+
+      $("branchDialog").close();
+      await refresh();
+      toast(lang === "km" ? "បង្កើតសាខាជោគជ័យ!" : "Branch created!");
+    } catch (err) {
+      msg.textContent = err.message || "Failed to create branch";
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   // 9. STAFF & PERMISSIONS (Owner Only)
@@ -1306,6 +1511,9 @@
     $("scanForProductBtn").onclick = () => startBarcodeScanner("product");
 
     $("closeScanner").onclick = $("closeScannerBtn").onclick = stopBarcodeScanner;
+
+    $("branchForm")?.addEventListener("submit", e => createBranchAccount(e).catch(fail));
+    if ($("closeBranch")) $("closeBranch").onclick = $("cancelBranch").onclick = () => $("branchDialog").close();
 
     $("staffForm").addEventListener("submit", e => createStaffAccount(e).catch(fail));
     $("closeStaff").onclick = $("cancelStaff").onclick = () => $("staffDialog").close();

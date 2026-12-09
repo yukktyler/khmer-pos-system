@@ -191,6 +191,31 @@
     </div>
   </dialog>
 
+  <!-- BRANCH MODAL -->
+  <dialog id="branchDialog" class="modal-dialog">
+    <form id="branchForm" class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="add_branch_title">បង្កើតសាខាថ្មី</h3>
+        <button type="button" class="icon-btn" id="closeBranch">✕</button>
+      </div>
+      <div class="stack-form">
+        <label class="field-label" data-i18n="branch_name_label">ឈ្មោះសាខា</label>
+        <input id="bName" type="text" required placeholder="Branch 2" />
+
+        <label class="field-label" data-i18n="branch_address_label">អាសយដ្ឋាន</label>
+        <input id="bAddress" type="text" placeholder="Phnom Penh" />
+
+        <label class="field-label" data-i18n="branch_phone_label">លេខទូរស័ព្ទ</label>
+        <input id="bPhone" type="text" placeholder="012 345 678" />
+      </div>
+      <p id="branchFormMsg" class="form-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelBranch" data-i18n="cancel">បោះបង់</button>
+        <button type="submit" class="btn primary" id="saveBranchBtn" data-i18n="save">រក្សាទុក</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- STAFF MODAL -->
   <dialog id="staffDialog" class="modal-dialog">
     <form id="staffForm" class="modal-card">
