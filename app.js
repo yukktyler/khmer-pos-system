@@ -417,7 +417,7 @@
   }
 
   function stat(label, value, icon, foot) {
-    return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`;
+    return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${svgIcon(icon)}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`;
   }
 
   function updatePageHeader() {
@@ -1098,7 +1098,7 @@
       <div class="stats-grid">
         ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), "$", `${rows.length} invoices`)}
         ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "box", "Product cost") : ""}
-        ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
+        ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "trend", "Revenue − Cost") : ""}
       </div>
       <div class="panel">
         <h2>${lang === "km" ? "សង្ខេបការលក់តាមវិធីទូទាត់" : "Sales by Payment Method"}</h2>
@@ -1147,7 +1147,7 @@
   function branchesPage(root) {
     const visible = isOwner() ? allBranches : branches;
     root.innerHTML = `
-      <div class="section-row"><div><h2>${t("nav_branches")}</h2><p class="muted">${isOwner() ? "Manage active and inactive branches" : "Your assigned branches"}</p></div>${isOwner() ? '<button class="btn primary" id="addBranch">＋ Add Branch</button>' : ""}</div>
+      <div class="section-row"><div><h2>${t("nav_branches")}</h2><p class="muted">${isOwner() ? "Manage active and inactive branches" : "Your assigned branches"}</p></div>${isOwner() ? '<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>' : ""}</div>
       <div class="branch-cards">
         ${visible.map(b => `
           <div class="branch-card">
@@ -1210,7 +1210,7 @@
           <h2>${t("nav_staff")}</h2>
           <p class="muted">${lang === "km" ? "គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា" : "Manage Owner, Admin & Staff accounts and branch access"}</p>
         </div>
-        <button class="btn primary" id="openAddStaff">＋ ${t("add_staff_title")}</button>
+        <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
       </div>
       <div class="panel">
         <div class="table-wrap">
