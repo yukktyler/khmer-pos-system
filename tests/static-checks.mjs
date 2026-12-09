@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const root = new URL('../', import.meta.url);
+const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
+const app = read('app.js');
+const html = read('index.html');
+const cfg = read('cloud-config.js');
+const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
+
+execFileSync('node', ['--check', new URL('app.js', root).pathname]);
+execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
+execFileSync('node', ['--check', new URL('cloud-config.js', root).pathname]);
+execFileSync('node', ['--check', new URL('sw.js', root).pathname]);
+
+assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
+assert.match(app, /functions\.invoke\("manage-user"/);
+assert.match(app, /yukk_stock_transfer/);
+assert.match(app, /yukk_stock_take/);
+assert.match(app, /product-images/);
+assert.match(app, /yukk_log_activity/);
+assert.doesNotMatch(app, /profiles"\)\.select\([^)]*email/i);
+assert.doesNotMatch(cfg, /service_role\s*[:=]|SERVICE_ROLE_KEY\s*[:=]/i);
+assert.match(sql, /create or replace function public\.yukk_stock_transfer/i);
+assert.match(sql, /create or replace function public\.yukk_stock_take/i);
+assert.match(sql, /create or replace function public\.yukk_log_activity/i);
+assert.match(sql, /create or replace function public\.yukk_get_activity_logs/i);
+assert.doesNotMatch(sql, /drop table|truncate\s+/i);
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
+const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+assert.deepEqual([...new Set(duplicates)], [], 'HTML static IDs must be unique');
+
+console.log('YUKK POS V4 static checks passed');
