@@ -785,17 +785,51 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 }
 
 
-/* =========================================================
-   YUKK POS — iPhone compact layout (40% smaller)
-   Applies to narrow/mobile screens only. Desktop is unchanged.
-   ========================================================= */
+/* iPhone layout: preserve the original responsive page scale.
+   Keep form controls compact and consistent without zooming the whole page. */
 @media only screen and (max-width: 680px) {
-  html {
-    zoom: 0.6;
+  input, select, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 1.35;
+    border-radius: 8px;
   }
-  body {
-    width: 166.666667%;
-    min-width: 166.666667%;
+
+  .form-grid,
+  .toolbar {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .form-grid label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .toolbar input,
+  .toolbar select {
+    flex: 1 1 160px;
+    max-width: 100%;
+  }
+
+  .btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .btn.full {
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+
+  .field-label {
+    margin: 10px 0 5px;
   }
 }
 
