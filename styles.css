@@ -2183,20 +2183,28 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
   .report-filter-toolbar{
     grid-template-columns:repeat(3,minmax(0,1fr));
     align-items:end;
-    gap:7px;
-    margin-bottom:13px;
+    gap:6px;
+    margin-bottom:12px;
   }
-  .report-date-field{font-size:10px;gap:5px}
-  .report-date-field input{height:40px;min-height:40px;padding:7px 7px!important;font-size:10px!important;width:100%}
+  .report-date-field{font-size:9px;gap:4px;line-height:1.15}
+  .report-date-field input{
+    height:36px!important;
+    min-height:36px!important;
+    padding:5px 6px!important;
+    font-size:9px!important;
+    line-height:1!important;
+    width:100%;
+  }
   .report-export-btn{
     grid-column:auto;
     align-self:end;
-    height:40px;
-    min-height:40px;
-    margin:0;
-    padding:6px 5px!important;
-    font-size:9px!important;
+    height:36px!important;
+    min-height:36px!important;
+    margin:0 0 2px!important;
+    padding:5px 4px!important;
+    font-size:8px!important;
+    line-height:1!important;
     white-space:nowrap;
-    transform:translateY(4px);
+    transform:translateY(-2px);
   }
 }
