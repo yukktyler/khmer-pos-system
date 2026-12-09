@@ -2003,3 +2003,21 @@ button:disabled { cursor: not-allowed; }
   .product-tile strong { font-size: 11px !important; }
   .product-tile > .pill { min-width: 24px; padding: 3px 6px; font-size: 9px; }
 }
+
+
+/* FINAL FIX: force both language selectors to stay fully rounded */
+#langToggle.lang-toggle,
+.login-lang-switch {
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+#langToggle.lang-toggle .lang-btn,
+.login-lang-switch .lang-chip {
+  border-radius: 999px !important;
+  min-height: 30px !important;
+}
+@media (max-width:680px) {
+  #langToggle.lang-toggle { border-radius: 999px !important; }
+  #langToggle.lang-toggle .lang-btn,
+  .login-lang-switch .lang-chip { border-radius: 999px !important; }
+}
