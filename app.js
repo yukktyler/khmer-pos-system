@@ -31,9 +31,35 @@
   let html5QrScanner = null;
   let scanTargetMode = "pos"; // "pos" or "product"
 
+  // Persistent Light / Dark / System appearance preference.
+  let themePreference = localStorage.getItem("yukk_pos_theme") || "system";
+  const systemThemeQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+  function applyTheme() {
+    const effectiveTheme = themePreference === "system"
+      ? (systemThemeQuery?.matches ? "dark" : "light")
+      : themePreference;
+    document.documentElement.dataset.theme = effectiveTheme;
+    document.documentElement.style.colorScheme = effectiveTheme;
+    document.querySelectorAll("[data-theme-value]").forEach(button => {
+      const selected = button.dataset.themeValue === themePreference;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+  }
+  function setThemePreference(value) {
+    if (!["light", "dark", "system"].includes(value)) return;
+    themePreference = value;
+    localStorage.setItem("yukk_pos_theme", value);
+    applyTheme();
+  }
+  systemThemeQuery?.addEventListener?.("change", () => {
+    if (themePreference === "system") applyTheme();
+  });
+
   // Bilingual Dictionary (Khmer / English)
   const I18N = {
     km: {
+      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
       email_label: "អ៊ីមែល Owner / Username បុគ្គលិក",
@@ -96,6 +122,7 @@
       staff_only_notice: "គណនី Staff អាចប្រើមុខងារលក់ (POS) និងមើលស្តុកតាមសាខាដែលបានកំណត់ប៉ុណ្ណោះ។"
     },
     en: {
+      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
       email_label: "Owner Email / Staff Username",
@@ -1345,6 +1372,14 @@
   // 10. SETTINGS PAGE
   function settingsPage(root) {
     root.innerHTML = `
+      <div class="panel appearance-panel">
+        <div class="section-row"><div><h2>${t("appearance")}</h2><p class="muted">${t("appearance_desc")}</p></div></div>
+        <div class="theme-switcher" role="group" aria-label="Choose appearance">
+          <button type="button" class="theme-option" data-theme-value="light"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>${t("theme_light")}</span></button>
+          <button type="button" class="theme-option" data-theme-value="dark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg><span>${t("theme_dark")}</span></button>
+          <button type="button" class="theme-option" data-theme-value="system"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>${t("theme_system")}</span></button>
+        </div>
+      </div>
       <div class="panel">
         <h2>YUKK POS V4.0 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
@@ -1365,6 +1400,8 @@
       if (error) { box.textContent = "Activity log RPC is not deployed or permission is unavailable."; return; }
       box.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody>${(data || []).map(x => `<tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.full_name || x.username || x.user_id)}</td><td>${esc(x.action)}</td><td>${esc(x.entity || "")}</td><td><code>${esc(JSON.stringify(x.metadata || {}))}</code></td></tr>`).join("") || `<tr><td colspan="5">No activity yet</td></tr>`}</tbody></table></div>`;
     };
+    root.querySelectorAll("[data-theme-value]").forEach(button => { button.addEventListener("click", () => setThemePreference(button.dataset.themeValue)); });
+    applyTheme();
     $("refreshActivity").onclick = loadLogs;
     loadLogs();
   }
@@ -1476,6 +1513,7 @@
     }
     $("todayLabel").textContent = new Date().toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     applyLanguage(lang);
+    applyTheme();
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker registration failed", err));
     }
