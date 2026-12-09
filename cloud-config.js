@@ -1,4 +1,4 @@
-// YUKK POS V3.2 — Supabase public client configuration
+// YUKK POS V3.3 — Supabase public client configuration
 // Publishable/anon key is intended for browser use with correct RLS.
 // NEVER put service_role or secret keys in this file.
 window.YUKK_POS_CLOUD_CONFIG = {

@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -9,7 +8,7 @@
   const today = () => new Date().toLocaleDateString("en-CA");
 
   // App State
-  let lang = localStorage.getItem("yukk_pos_lang") || "km";
+  let lang = (localStorage.getItem("yukk_pos_lang") || "km") === "en" ? "en" : "km";
   let profile = null;
   let branches = [];
   let userBranchIds = [];
@@ -24,17 +23,17 @@
   let discountAmount = 0;
   let page = "dashboard";
   let html5QrScanner = null;
-  let scanTargetMode = "pos";
+  let scanTargetMode = "pos"; // "pos" or "product"
 
   // Bilingual Dictionary (Khmer / English)
   const I18N = {
     km: {
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
-      email_label: "ឈ្មោះអ្នកប្រើ / Email Owner",
+      email_label: "អ៊ីមែល / Email",
       password_label: "ពាក្យសម្ងាត់ / Password",
       sign_in_btn: "ចូលប្រើប្រព័ន្ធ / Sign In",
-      login_note: "Owner ប្រើ Email។ Admin និង Staff ប្រើ Username។",
+      login_note: "ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។",
       current_branch: "សាខាបច្ចុប្បន្ន",
       nav_dashboard: "ផ្ទាំងគ្រប់គ្រង",
       nav_pos: "លក់ទំនិញ (POS)",
@@ -92,10 +91,10 @@
     en: {
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
-      email_label: "Username / Owner Email",
+      email_label: "Email Address",
       password_label: "Password",
       sign_in_btn: "Sign In",
-      login_note: "Owner uses Email. Admin and Staff use Username.",
+      login_note: "Use your Owner, Admin, or Staff account credentials.",
       current_branch: "Current Branch",
       nav_dashboard: "Dashboard",
       nav_pos: "POS / Checkout",
@@ -158,7 +157,7 @@
 
   function applyLanguage(newLang) {
     lang = newLang;
-    localStorage.setItem("yukk_pos_lang", lang);
+    try { localStorage.setItem("yukk_pos_lang", lang); } catch (err) { console.warn("Language preference unavailable:", err); }
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
       if (I18N[lang]?.[k]) el.textContent = I18N[lang][k];
@@ -174,9 +173,7 @@
 
   // Role Helpers
   function isOwner() { return profile?.role === "owner"; }
-  function isAdminOrOwner() {
-    return profile?.role === "owner" || profile?.role === "admin";
-  }
+  function isAdminOrOwner() { return profile?.role === "owner" || profile?.role === "admin"; }
 
   function toast(message) {
     const el = $("toast");
@@ -191,13 +188,7 @@
   }
 
   function esc(v) {
-    return String(v ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
+    return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
   function branchName(id = currentBranch) {
@@ -220,23 +211,31 @@
   async function loadCore() {
     const [bRes, ubRes, pRes, iRes, sRes] = await Promise.all([
       cloud.from("branches").select("id,name,address,phone,is_active").eq("is_active", true).order("name"),
-      cloud.from("user_branches").select("branch_id").eq("user_id", profile.id),
+      isOwner()
+        ? Promise.resolve({ data: [], error: null })
+        : cloud.from("user_branches").select("branch_id").eq("user_id", profile.id),
       cloud.from("products").select("id,name,sku,category,cost_price,selling_price,min_stock,is_active").eq("is_active", true).order("name"),
       cloud.from("branch_inventory").select("branch_id,product_id,quantity,products(name,sku,selling_price,cost_price,min_stock)").order("updated_at", { ascending: false }),
-      cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at,created_by").order("created_at", { ascending: false }).limit(400)
+      cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").order("created_at", { ascending: false }).limit(400)
     ]);
 
-    for (const r of [bRes, pRes, iRes, sRes]) {
+    // A failed assignment lookup must never be interpreted as unrestricted access.
+    for (const r of [bRes, ubRes, pRes, iRes, sRes]) {
       if (r.error) throw r.error;
     }
 
     const allBranches = bRes.data || [];
     userBranchIds = (ubRes.data || []).map(x => x.branch_id);
 
-    if (isOwner() || userBranchIds.length === 0) {
-      branches = allBranches;
-    } else {
-      branches = allBranches.filter(b => userBranchIds.includes(b.id));
+    // Owner sees all active branches. Every other role must have explicit assignments.
+    branches = isOwner()
+      ? allBranches
+      : allBranches.filter(b => userBranchIds.includes(b.id));
+
+    if (!isOwner() && branches.length === 0) {
+      throw new Error(lang === "km"
+        ? "គណនីនេះមិនទាន់មានសាខាដែលបានកំណត់ទេ។ សូមទាក់ទង Owner។"
+        : "No branch is assigned to this account. Contact the Owner.");
     }
 
     products = pRes.data || [];
@@ -247,48 +246,32 @@
       currentBranch = branches[0]?.id || null;
     }
 
-    $("branchSelect").innerHTML = branches.map(x =>
-      `<option value="${x.id}">${esc(x.name)}</option>`
-    ).join("");
+    $("branchSelect").innerHTML = branches.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
     $("branchSelect").value = currentBranch || "";
   }
 
   async function loadSaleItems() {
-    if (!sales.length) {
-      saleItems = [];
-      return;
-    }
+    if (!sales.length) { saleItems = []; return; }
     const ids = sales.map(s => s.id);
-    const { data, error } = await cloud.from("sale_items")
-      .select("sale_id,product_name,quantity,unit_price,unit_cost")
-      .in("sale_id", ids);
+    const { data, error } = await cloud.from("sale_items").select("sale_id,product_name,quantity,unit_price,unit_cost").in("sale_id", ids);
     if (error) throw error;
     saleItems = data || [];
   }
 
   async function loadStaffData() {
     if (!isAdminOrOwner()) return;
-
     const [profRes, ubAllRes] = await Promise.all([
-      cloud.from("profiles")
-        .select("id,full_name,username,role,is_active,created_at")
-        .order("created_at", { ascending: false }),
+      cloud.from("profiles").select("id,full_name,email,role,is_active,created_at").order("created_at", { ascending: false }),
       cloud.from("user_branches").select("user_id,branch_id")
     ]);
-
     if (profRes.error) throw profRes.error;
     if (ubAllRes.error) throw ubAllRes.error;
-
     staffList = profRes.data || [];
     staffBranchMap = ubAllRes.data || [];
   }
 
   function stat(label, value, icon, foot) {
-    return `<div class="stat-card">
-      <div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div>
-      <div class="stat-value">${value}</div>
-      <div class="stat-foot">${foot}</div>
-    </div>`;
+    return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`;
   }
 
   function updatePageHeader() {
@@ -311,9 +294,7 @@
       return toast(lang === "km" ? "សិទ្ធិ Admin/Owner ត្រូវបានទាមទារ" : "Admin/Owner access required");
     }
     page = next;
-    document.querySelectorAll(".nav-link").forEach(b =>
-      b.classList.toggle("active", b.dataset.page === page)
-    );
+    document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     updatePageHeader();
     $("sidebar").classList.remove("open");
     render();
@@ -338,16 +319,9 @@
   // 1. DASHBOARD PAGE
   function dashboardPage(root) {
     const inv = branchInventory();
-    const daySales = sales.filter(s =>
-      s.branch_id === currentBranch &&
-      s.created_at.slice(0, 10) === today() &&
-      s.payment_status !== "void"
-    );
+    const daySales = sales.filter(s => s.branch_id === currentBranch && s.created_at.slice(0, 10) === today() && s.payment_status !== "void");
     const revenue = daySales.reduce((a, s) => a + Number(s.total), 0);
-    const low = inv.filter(x =>
-      Number(x.quantity) > 0 &&
-      Number(x.quantity) <= Number(x.products?.min_stock || 0)
-    ).length;
+    const low = inv.filter(x => Number(x.quantity) > 0 && Number(x.quantity) <= Number(x.products?.min_stock || 0)).length;
     const out = inv.filter(x => Number(x.quantity) === 0).length;
 
     root.innerHTML = `
@@ -361,9 +335,7 @@
       </div>
       <div class="panel">
         <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="muted">${esc(branchName())}</span></div>
-        ${stockTable(inv.filter(x =>
-          Number(x.quantity) <= Number(x.products?.min_stock || 0)
-        ))}
+        ${stockTable(inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)))}
       </div>
       <div class="panel">
         <div class="section-row"><h2>${t("recent_tx")}</h2><button class="btn ghost" data-go="sales">${t("view_all")}</button></div>
@@ -374,28 +346,14 @@
   }
 
   function stockTable(rows) {
-    return `<div class="table-wrap"><table class="data-table">
-      <thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead>
-      <tbody>${
-        rows.map(x => `<tr>
-          <td><b>${esc(x.products?.name || "")}</b></td>
-          <td>${esc(x.products?.sku || "")}</td>
-          <td><b>${x.quantity}</b></td>
-          <td>${x.products?.min_stock ?? 0}</td>
-          <td>${Number(x.quantity) === 0
-            ? '<span class="pill out">Out</span>'
-            : '<span class="pill low">Low</span>'}</td>
-        </tr>`).join("") ||
-        `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`
-      }</tbody>
-    </table></div>`;
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
+      rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) === 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`
+    }</tbody></table></div>`;
   }
 
   function recentSales(rows) {
-    return rows.map(s => `<div class="activity">
-      <div><b>${esc(s.invoice_no)}</b><span class="muted">${new Date(s.created_at).toLocaleString()} · ${esc(s.payment_method)}</span></div>
-      <strong>${money(s.total)}</strong>
-    </div>`).join("") || `<div class="empty">${t("no_data")}</div>`;
+    return rows.map(s => `<div class="activity"><div><b>${esc(s.invoice_no)}</b><span class="muted">${new Date(s.created_at).toLocaleString()} · ${esc(s.payment_method)}</span></div><strong>${money(s.total)}</strong></div>`).join("") || `<div class="empty">${t("no_data")}</div>`;
   }
 
   // 2. POS & BARCODE SCANNER PAGE
@@ -439,9 +397,7 @@
 
     const drawProducts = () => {
       const q = $("posSearch").value.toLowerCase();
-      const filtered = activeProducts().filter(p =>
-        (p.name + p.sku + p.category).toLowerCase().includes(q)
-      );
+      const filtered = activeProducts().filter(p => `${p.name || ""} ${p.sku || ""} ${p.category || ""}`.toLowerCase().includes(q));
       $("posProducts").innerHTML = filtered.map(p => {
         const stock = qty(p.id);
         return `
@@ -461,6 +417,7 @@
     drawProducts();
     $("posSearch").oninput = drawProducts;
 
+    // Hardware Barcode Scanner / Enter key support
     $("barcodeInput").addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -472,7 +429,7 @@
       }
     });
 
-    $("openPosScanner").onclick = () => startBarcodeScanner("pos");
+    $("openPosScanner").onclick = () => startBarcodeScanner("pos").catch(fail);
 
     $("posProducts").onclick = e => {
       const id = e.target.closest("[data-add]")?.dataset.add;
@@ -484,20 +441,14 @@
       drawCart();
     };
 
-    $("clearCart").onclick = () => {
-      cart = [];
-      discountAmount = 0;
-      $("cartDiscount").value = 0;
-      drawCart();
-    };
-
+    $("clearCart").onclick = () => { cart = []; discountAmount = 0; $("cartDiscount").value = 0; drawCart(); };
     $("checkoutBtn").onclick = () => checkout().catch(fail);
     drawCart();
   }
 
   function addProductByBarcode(code) {
     const clean = code.trim().toLowerCase();
-    const match = activeProducts().find(p => p.sku.toLowerCase() === clean);
+    const match = activeProducts().find(p => String(p.sku || "").trim().toLowerCase() === clean);
     if (!match) {
       toast(lang === "km" ? `រកមិនឃើញបាកូដ: ${code}` : `Barcode not found: ${code}`);
       return false;
@@ -523,9 +474,9 @@
   function drawCart() {
     const lines = $("cartLines");
     if (!lines) return;
-
     lines.innerHTML = cart.map(c => {
       const p = products.find(x => x.id === c.id);
+      if (!p) return "";
       return `
         <div class="cart-line">
           <div><b>${esc(p.name)}</b><div class="muted">${money(p.selling_price)}</div></div>
@@ -539,10 +490,12 @@
       `;
     }).join("") || `<div class="empty">${t("cart_empty")}</div>`;
 
-    const subtotal = cart.reduce((a, c) =>
-      a + Number(products.find(p => p.id === c.id).selling_price) * c.quantity, 0
-    );
-    const grand = Math.max(0, subtotal - discountAmount);
+    const subtotal = cart.reduce((a, c) => {
+      const product = products.find(p => p.id === c.id);
+      return a + (Number(product?.selling_price) || 0) * Number(c.quantity || 0);
+    }, 0);
+    discountAmount = Math.min(subtotal, Math.max(0, Number(discountAmount) || 0));
+    const grand = subtotal - discountAmount;
 
     $("cartTotals").innerHTML = `
       <div class="total-line"><span>${t("subtotal_label")}</span><span>${money(subtotal)}</span></div>
@@ -551,6 +504,7 @@
 
     lines.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
       const c = cart.find(x => x.id === b.dataset.q);
+      if (!c) return;
       c.quantity += Number(b.dataset.d);
       if (c.quantity <= 0) cart = cart.filter(x => x !== c);
       if (c && c.quantity > qty(c.id)) {
@@ -563,22 +517,24 @@
 
   async function checkout() {
     if (!cart.length) return toast(t("cart_empty"));
-
+    if (!currentBranch || !branches.some(b => b.id === currentBranch)) {
+      throw new Error(lang === "km" ? "សូមជ្រើសរើសសាខាដែលមានសិទ្ធិ។" : "Select an authorized branch.");
+    }
+    if (!Number.isFinite(Number(discountAmount)) || Number(discountAmount) < 0) {
+      throw new Error(lang === "km" ? "តម្លៃបញ្ចុះមិនត្រឹមត្រូវទេ។" : "Invalid discount amount.");
+    }
     const method = $("payMethod").value;
     const itemsSnapshot = cart.map(c => {
       const p = products.find(x => x.id === c.id);
-      return {
-        product_id: c.id,
-        name: p.name,
-        quantity: c.quantity,
-        price: Number(p.selling_price)
-      };
+      return { product_id: c.id, name: p.name, quantity: c.quantity, price: Number(p.selling_price) };
     });
-
     const subtotal = itemsSnapshot.reduce((a, i) => a + i.price * i.quantity, 0);
-    const total = Math.max(0, subtotal - discountAmount);
-    const rpcItems = cart.map(c => ({ product_id: c.id, quantity: c.quantity }));
+    if (discountAmount > subtotal) {
+      throw new Error(lang === "km" ? "ការបញ្ចុះតម្លៃមិនអាចលើសតម្លៃសរុបបានទេ។" : "Discount cannot exceed subtotal.");
+    }
+    const total = subtotal - discountAmount;
 
+    const rpcItems = cart.map(c => ({ product_id: c.id, quantity: c.quantity }));
     const { data, error } = await cloud.rpc("pos_checkout", {
       p_branch_id: currentBranch,
       p_payment_method: method,
@@ -594,7 +550,6 @@
 
     await refresh();
     toast(`${lang === "km" ? "លក់ជោគជ័យ" : "Sale completed"}: ${invoiceNo}`);
-
     openReceiptModal({
       invoice_no: invoiceNo,
       date: new Date().toLocaleString(),
@@ -608,48 +563,60 @@
     });
   }
 
-  // 3. CAMERA BARCODE SCANNER
-  function startBarcodeScanner(mode) {
+  // 3. CAMERA BARCODE SCANNER (html5-qrcode)
+  async function startBarcodeScanner(mode) {
+    await stopBarcodeScanner();
     scanTargetMode = mode;
+    $("qrReader").innerHTML = "";
     $("scannerDialog").showModal();
-
     if (!window.Html5Qrcode) {
       $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Camera scanner library offline. Use USB scanner.</div>`;
       return;
     }
 
-    html5QrScanner = new Html5Qrcode("qrReader");
-    html5QrScanner.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 250, height: 150 } },
-      decodedText => {
-        stopBarcodeScanner();
-        if (scanTargetMode === "pos") {
-          addProductByBarcode(decodedText);
-        } else if (scanTargetMode === "product") {
-          $("pSku").value = decodedText.trim();
-          toast(`Barcode: ${decodedText.trim()}`);
-        }
-      },
-      () => {}
-    ).catch(err => {
-      console.warn(err);
-      $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Camera permission denied or unavailable.</div>`;
-    });
+    const scanner = new Html5Qrcode("qrReader");
+    html5QrScanner = scanner;
+    try {
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        decodedText => {
+          const targetMode = scanTargetMode;
+          stopBarcodeScanner().catch(fail);
+          if (targetMode === "pos") {
+            addProductByBarcode(decodedText);
+          } else if (targetMode === "product") {
+            $("pSku").value = decodedText.trim();
+            toast(`Barcode: ${decodedText.trim()}`);
+          }
+        },
+        () => {}
+      );
+    } catch (err) {
+      console.warn("Barcode scanner start:", err);
+      if (html5QrScanner === scanner) html5QrScanner = null;
+      try { scanner.clear(); } catch (_) {}
+      $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Camera permission denied or unavailable. Use USB scanner.</div>`;
+    }
   }
 
-  function stopBarcodeScanner() {
-    if (html5QrScanner) {
-      html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
-      html5QrScanner = null;
+  async function stopBarcodeScanner() {
+    const scanner = html5QrScanner;
+    html5QrScanner = null;
+    if (scanner) {
+      try {
+        if (scanner.isScanning) await scanner.stop();
+      } catch (err) {
+        console.warn("Barcode scanner stop:", err);
+      }
+      try { scanner.clear(); } catch (err) { console.warn("Barcode scanner clear:", err); }
     }
-    if ($("scannerDialog").open) $("scannerDialog").close();
+    if ($("scannerDialog")?.open) $("scannerDialog").close();
   }
 
   // 4. PRODUCTS PAGE
   function productsPage(root) {
     const canEdit = isAdminOrOwner();
-
     root.innerHTML = `
       ${!canEdit ? `<div class="notice">${t("staff_only_notice")}</div>` : ""}
       <div class="toolbar">
@@ -661,10 +628,7 @@
 
     const draw = () => {
       const q = $("productSearch").value.toLowerCase();
-      const rows = activeProducts().filter(p =>
-        (p.name + p.sku + p.category).toLowerCase().includes(q)
-      );
-
+      const rows = activeProducts().filter(p => `${p.name || ""} ${p.sku || ""} ${p.category || ""}`.toLowerCase().includes(q));
       $("productRows").innerHTML = `
         <div class="table-wrap">
           <table class="data-table">
@@ -689,7 +653,6 @@
 
     draw();
     $("productSearch").oninput = draw;
-
     if (canEdit) {
       $("addProduct").onclick = () => openProduct();
       $("productRows").onclick = e => {
@@ -702,9 +665,7 @@
   function openProduct(p = null) {
     $("productForm").reset();
     $("productId").value = p?.id || "";
-    $("productModalTitle").textContent = p
-      ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product")
-      : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
+    $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product") : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
     $("pName").value = p?.name || "";
     $("pSku").value = p?.sku || "";
     $("pCategory").value = p?.category || "General";
@@ -712,31 +673,42 @@
     $("pPrice").value = p?.selling_price ?? 1.00;
     $("pMin").value = p?.min_stock ?? 5;
     $("pStock").value = p ? qty(p.id) : 0;
-    $("pBranch").innerHTML = branches.map(b =>
-      `<option value="${b.id}">${esc(b.name)}</option>`
-    ).join("");
+    $("pBranch").innerHTML = branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
     $("pBranch").value = currentBranch || "";
     $("productDialog").showModal();
   }
 
   async function saveProduct(e) {
     e.preventDefault();
-
+    const name = $("pName").value.trim();
+    const sku = $("pSku").value.trim();
+    const cost = Number($("pCost").value);
+    const price = Number($("pPrice").value);
+    const minStock = Number($("pMin").value);
+    const stock = Number($("pStock").value);
+    if (!name || !sku || !Number.isFinite(cost) || !Number.isFinite(price) ||
+        !Number.isFinite(minStock) || !Number.isFinite(stock) ||
+        cost < 0 || price < 0 || minStock < 0 || stock < 0) {
+      throw new Error(lang === "km"
+        ? "សូមពិនិត្យព័ត៌មានទំនិញ និងតម្លៃទាំងអស់។"
+        : "Check product details and ensure all numeric values are zero or greater.");
+    }
+    if (!$("pBranch").value || !branches.some(b => b.id === $("pBranch").value)) {
+      throw new Error(lang === "km" ? "សូមជ្រើសរើសសាខាដែលមានសិទ្ធិ។" : "Select an authorized branch.");
+    }
     const payload = {
       p_id: $("productId").value || null,
-      p_name: $("pName").value.trim(),
-      p_sku: $("pSku").value.trim(),
+      p_name: name,
+      p_sku: sku,
       p_category: $("pCategory").value.trim() || "General",
-      p_cost: Number($("pCost").value),
-      p_price: Number($("pPrice").value),
-      p_min_stock: Number($("pMin").value),
+      p_cost: cost,
+      p_price: price,
+      p_min_stock: minStock,
       p_branch_id: $("pBranch").value,
-      p_quantity: Number($("pStock").value)
+      p_quantity: stock
     };
-
     const { error } = await cloud.rpc("admin_upsert_product", payload);
     if (error) throw error;
-
     $("productDialog").close();
     await refresh();
     toast(lang === "km" ? "រក្សាទុកទំនិញជោគជ័យ!" : "Product saved to Cloud");
@@ -746,7 +718,6 @@
   function inventoryPage(root) {
     const canEdit = isAdminOrOwner();
     const rows = branchInventory();
-
     root.innerHTML = `
       <div class="notice">${canEdit
         ? (lang === "km" ? "ការកែតម្រូវស្តុកត្រូវបានកត់ត្រាដោយស្វ័យប្រវត្តិទៅក្នុង stock_movements។" : "Stock adjustments are protected by RLS and logged in stock_movements.")
@@ -785,9 +756,7 @@
           if (error) throw error;
           await refresh();
           toast(lang === "km" ? "បានកែប្រែចំនួនស្តុក" : "Stock updated");
-        } catch (err) {
-          fail(err);
-        }
+        } catch (err) { fail(err); }
       });
     }
   }
@@ -795,18 +764,15 @@
   // 6. SALES HISTORY & PRINTABLE RECEIPT
   function salesPage(root) {
     const rows = sales.filter(s => s.branch_id === currentBranch);
-
     root.innerHTML = `
       <div class="toolbar">
         <input id="salesSearch" placeholder="${lang === "km" ? "ស្វែងរកលេខវិក្កយបត្រ..." : "Search invoice number..."}">
       </div>
       <div id="salesRows"></div>
     `;
-
     const draw = () => {
       const q = $("salesSearch").value.toLowerCase();
       const list = rows.filter(s => s.invoice_no.toLowerCase().includes(q));
-
       $("salesRows").innerHTML = `
         <div class="table-wrap">
           <table class="data-table">
@@ -826,18 +792,15 @@
           </table>
         </div>
       `;
-
       $("salesRows").querySelectorAll("[data-print-sale]").forEach(btn => {
         btn.onclick = () => {
           const sale = sales.find(x => x.id === btn.dataset.printSale);
           if (!sale) return;
-
           const items = saleItems.filter(i => i.sale_id === sale.id).map(i => ({
             name: i.product_name,
             quantity: i.quantity,
             price: Number(i.unit_price)
           }));
-
           openReceiptModal({
             invoice_no: sale.invoice_no,
             date: new Date(sale.created_at).toLocaleString(),
@@ -852,7 +815,6 @@
         };
       });
     };
-
     draw();
     $("salesSearch").oninput = draw;
   }
@@ -872,9 +834,7 @@
       <table class="receipt-table">
         <thead><tr><th>Item</th><th>Qty</th><th style="text-align:right">Total</th></tr></thead>
         <tbody>
-          ${receipt.items.map(i =>
-            `<tr><td>${esc(i.name)}</td><td>x${i.quantity}</td><td style="text-align:right">${money(i.price * i.quantity)}</td></tr>`
-          ).join("")}
+          ${receipt.items.map(i => `<tr><td>${esc(i.name)}</td><td>x${i.quantity}</td><td style="text-align:right">${money(i.price * i.quantity)}</td></tr>`).join("")}
         </tbody>
       </table>
       <div class="receipt-totals">
@@ -889,17 +849,13 @@
     $("receiptDialog").showModal();
   }
 
-  // 7. REPORTS PAGE
+  // 7. REPORTS PAGE (With Profit Calculation & Print)
   function reportsPage(root) {
-    const rows = sales.filter(s =>
-      s.branch_id === currentBranch && s.payment_status !== "void"
-    );
+    const rows = sales.filter(s => s.branch_id === currentBranch && s.payment_status !== "void");
     const revenue = rows.reduce((a, s) => a + Number(s.total), 0);
     const branchSaleIds = new Set(rows.map(s => s.id));
     const items = saleItems.filter(i => branchSaleIds.has(i.sale_id));
-    const totalCost = items.reduce((a, i) =>
-      a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0
-    );
+    const totalCost = items.reduce((a, i) => a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0);
     const grossProfit = revenue - totalCost;
 
     root.innerHTML = `
@@ -921,25 +877,17 @@
 
   function paymentBreakdownTable(rows) {
     const map = {};
-
     rows.forEach(s => {
       const m = s.payment_method || "other";
       if (!map[m]) map[m] = { count: 0, sum: 0 };
       map[m].count++;
       map[m].sum += Number(s.total);
     });
-
     const entries = Object.entries(map);
-
-    return `<div class="table-wrap"><table class="data-table">
-      <thead><tr><th>PAYMENT METHOD</th><th>TRANSACTIONS</th><th>TOTAL AMOUNT</th></tr></thead>
-      <tbody>${
-        entries.map(([m, v]) =>
-          `<tr><td><b>${esc(m.toUpperCase())}</b></td><td>${v.count}</td><td><b>${money(v.sum)}</b></td></tr>`
-        ).join("") ||
-        `<tr><td colspan="3" class="empty">${t("no_data")}</td></tr>`
-      }</tbody>
-    </table></div>`;
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PAYMENT METHOD</th><th>TRANSACTIONS</th><th>TOTAL AMOUNT</th></tr></thead><tbody>${
+      entries.map(([m, v]) => `<tr><td><b>${esc(m.toUpperCase())}</b></td><td>${v.count}</td><td><b>${money(v.sum)}</b></td></tr>`).join("") ||
+      `<tr><td colspan="3" class="empty">${t("no_data")}</td></tr>`
+    }</tbody></table></div>`;
   }
 
   // 8. BRANCHES PAGE
@@ -956,21 +904,20 @@
         `).join("") || `<div class="empty">${t("no_data")}</div>`}
       </div>
     `;
-
     root.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
+      if (!branches.some(x => x.id === b.dataset.open)) return;
       $("branchSelect").value = b.dataset.open;
       currentBranch = b.dataset.open;
       refresh().then(() => setPage("dashboard")).catch(fail);
     });
   }
 
-  // 9. STAFF & ROLE MANAGEMENT
+  // 9. STAFF & ROLE MANAGEMENT (Connected to Edge Function)
   function staffPage(root) {
     if (!isAdminOrOwner()) {
       root.innerHTML = `<div class="notice">Admin or Owner access required.</div>`;
       return;
     }
-
     root.innerHTML = `
       <div class="section-row">
         <div>
@@ -982,21 +929,17 @@
       <div class="panel">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>FULL NAME</th><th>USERNAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
+            <thead><tr><th>FULL NAME</th><th>EMAIL</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th></tr></thead>
             <tbody>
               ${staffList.map(u => {
-                const assignedIds = staffBranchMap
-                  .filter(m => m.user_id === u.id)
-                  .map(m => m.branch_id);
-
+                const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
                 const assignedNames = u.role === "owner"
                   ? (lang === "km" ? "គ្រប់សាខាទាំងអស់ (All Branches)" : "All Branches")
                   : (assignedIds.map(id => branchName(id)).join(", ") || "—");
-
                 return `
                   <tr>
                     <td><b>${esc(u.full_name || "User")}</b></td>
-                    <td>${esc(u.username || "—")}</td>
+                    <td>${esc(u.email || "—")}</td>
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role.toUpperCase())}</span></td>
                     <td>${esc(assignedNames)}</td>
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
@@ -1008,14 +951,12 @@
         </div>
       </div>
     `;
-
     $("openAddStaff").onclick = openStaffModal;
   }
 
   function openStaffModal() {
     $("staffForm").reset();
     $("staffFormMsg").textContent = "";
-
     // Only Owner can create Admin accounts; Admin can create Staff accounts
     $("sRole").innerHTML = isOwner()
       ? `<option value="staff">Staff (POS & Sales)</option><option value="admin">Admin (Inventory, Products & Staff)</option>`
@@ -1027,48 +968,17 @@
         <span>${esc(b.name)}</span>
       </label>
     `).join("");
-
     $("staffDialog").showModal();
   }
 
   async function createStaffAccount(e) {
     e.preventDefault();
-
     const btn = $("saveStaffBtn");
     const msg = $("staffFormMsg");
     msg.textContent = "";
-
-    const username = $("sUsername").value.trim().toLowerCase();
-    const password = $("sPassword").value;
-    const fullName = $("sFullName").value.trim();
-
-    const selectedBranches = Array.from(
-      document.querySelectorAll('input[name="staffBranches"]:checked')
-    ).map(cb => cb.value);
-
-    if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
-      msg.textContent = lang === "km"
-        ? "Username ត្រូវមាន 3-32 តួអក្សរ និងប្រើតែ a-z, 0-9, dot, underscore ឬ dash ប៉ុណ្ណោះ។"
-        : "Username must be 3-32 characters using a-z, 0-9, dot, underscore or dash.";
-      return;
-    }
-
-    if (password.length < 8) {
-      msg.textContent = lang === "km"
-        ? "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 8 តួអក្សរ។"
-        : "Password must be at least 8 characters.";
-      return;
-    }
-
-    if (!fullName) {
-      msg.textContent = lang === "km" ? "សូមបញ្ចូលឈ្មោះពេញ។" : "Please enter full name.";
-      return;
-    }
-
+    const selectedBranches = Array.from(document.querySelectorAll('input[name="staffBranches"]:checked')).map(cb => cb.value);
     if (!selectedBranches.length) {
-      msg.textContent = lang === "km"
-        ? "សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ សាខា!"
-        : "Please select at least one branch.";
+      msg.textContent = lang === "km" ? "សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ សាខា!" : "Please select at least one branch.";
       return;
     }
 
@@ -1077,17 +987,16 @@
 
     try {
       const payload = {
-        username,
-        password,
-        full_name: fullName,
+        email: $("sEmail").value.trim(),
+        password: $("sPassword").value,
+        full_name: $("sFullName").value.trim(),
         role: $("sRole").value,
         branch_ids: selectedBranches
       };
 
+      // Invoke deployed Supabase Edge Function (create-user)
       const fnName = cfg.createUserEdgeFunction || "create-user";
-      const { data, error } = await cloud.functions.invoke(fnName, {
-        body: payload
-      });
+      const { data, error } = await cloud.functions.invoke(fnName, { body: payload });
 
       if (error) throw new Error(error.message || "Edge Function error");
       if (data?.error) throw new Error(data.error);
@@ -1095,10 +1004,7 @@
       $("staffDialog").close();
       await loadStaffData();
       render();
-
-      toast(lang === "km"
-        ? "បង្កើតគណនីបុគ្គលិកជោគជ័យ!"
-        : "User account created!");
+      toast(lang === "km" ? "បង្កើតគណនីបុគ្គលិកជោគជ័យ!" : "User account created!");
     } catch (err) {
       console.error(err);
       msg.textContent = err.message || "Failed to create account";
@@ -1112,7 +1018,7 @@
   function settingsPage(root) {
     root.innerHTML = `
       <div class="panel">
-        <h2>YUKK POS V3.2 — Cloud Status</h2>
+        <h2>YUKK POS V3.3 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
@@ -1132,131 +1038,67 @@
   }
 
   async function showApp(user) {
-    const { data: prof, error } = await cloud
-      .from("profiles")
-      .select("id,full_name,role,is_active")
-      .eq("id", user.id)
-      .single();
-
+    const { data: prof, error } = await cloud.from("profiles").select("id,full_name,email,role,is_active").eq("id", user.id).single();
     if (error) throw error;
     if (!prof.is_active) throw new Error("Account is inactive. Contact Owner.");
-
+    if (!["owner", "admin", "staff"].includes(prof.role)) {
+      throw new Error("Account role is invalid. Contact the Owner.");
+    }
     profile = prof;
 
-    $("userName").textContent = prof.full_name || user.email || prof.username || "User";
+    $("userName").textContent = prof.full_name || user.email;
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
+    // Hide Admin/Owner tabs from Staff
     document.querySelectorAll(".admin-only").forEach(el => {
       el.classList.toggle("hidden", !isAdminOrOwner());
     });
 
     await refresh();
-
     $("loginScreen").classList.add("hidden");
     $("appShell").classList.remove("hidden");
     applyLanguage(lang);
   }
 
-  // Owner: Email Login
-  // Admin/Staff: Username Login through username-login Edge Function
   async function signIn(e) {
     e.preventDefault();
-
-    const identifier = $("email").value.trim();
-    const password = $("password").value;
-
-    $("loginMessage").textContent = lang === "km"
-      ? "កំពុងចូលប្រើ..."
-      : "Signing in...";
-
+    $("loginMessage").textContent = lang === "km" ? "កំពុងចូលប្រើ..." : "Signing in...";
+    if (!cloud?.auth) throw new Error("Cloud client is unavailable. Check network and Supabase configuration.");
+    const { data, error } = await cloud.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      return;
+    }
     try {
-      let user = null;
-
-      if (identifier.includes("@")) {
-        // Owner uses the existing Supabase Email Login
-        const { data, error } = await cloud.auth.signInWithPassword({
-          email: identifier,
-          password
-        });
-
-        if (error) throw error;
-        user = data.user;
-      } else {
-        // Admin / Staff use Username Login Edge Function
-        const { data, error } = await cloud.functions.invoke("username-login", {
-          body: {
-            username: identifier.toLowerCase(),
-            password
-          }
-        });
-
-        if (error) {
-          throw new Error(error.message || "Username login failed");
-        }
-
-        if (data?.error || data?.success === false) {
-          throw new Error(data?.error || "Invalid username or password");
-        }
-
-        if (!data?.session?.access_token || !data?.session?.refresh_token) {
-          throw new Error("Login session was not returned by the server.");
-        }
-
-        const { data: sessionData, error: sessionError } = await cloud.auth.setSession({
-          access_token: data.session.access_token,
-          refresh_token: data.session.refresh_token
-        });
-
-        if (sessionError) throw sessionError;
-
-        user = sessionData?.user || data.user;
-
-        if (!user) {
-          const { data: userData, error: userError } = await cloud.auth.getUser();
-          if (userError) throw userError;
-          user = userData.user;
-        }
-      }
-
-      if (!user) throw new Error("Could not identify signed-in user.");
-
-      await showApp(user);
-      $("loginMessage").textContent = "";
+      await showApp(data.user);
     } catch (err) {
-      console.error(err);
-      $("loginMessage").textContent = err.message || (
-        lang === "km" ? "មិនអាចចូលប្រើបានទេ" : "Unable to sign in"
-      );
-
+      $("loginMessage").textContent = err.message;
       await cloud.auth.signOut();
     }
   }
 
   async function logout() {
+    await stopBarcodeScanner();
     await cloud.auth.signOut();
     profile = null;
     cart = [];
     $("appShell").classList.add("hidden");
     $("loginScreen").classList.remove("hidden");
-    $("email").value = "";
-    $("password").value = "";
-    $("loginMessage").textContent = "";
   }
 
   async function boot() {
     if (!cloud) {
-      $("loginMessage").textContent = "Supabase configuration is missing.";
+      $("loginMessage").textContent = window.YUKK_POS_CLOUD_ERROR ||
+        "Supabase configuration is missing. Check cloud-config.js and network access.";
       return;
     }
-
-    $("todayLabel").textContent = new Date().toLocaleDateString("en", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric"
-    });
-
+    $("todayLabel").textContent = new Date().toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    window.addEventListener("online", () => toast(lang === "km" ? "បានភ្ជាប់អ៊ីនធឺណិតវិញ" : "Internet connection restored"));
+    window.addEventListener("offline", () => toast(lang === "km" ? "គ្មានការតភ្ជាប់អ៊ីនធឺណិត" : "You are offline"));
     applyLanguage(lang);
 
     // Language switchers
@@ -1266,42 +1108,38 @@
 
     $("loginForm").addEventListener("submit", e => signIn(e).catch(fail));
     $("logoutBtn").onclick = () => logout().catch(fail);
-
     $("mainNav").onclick = e => {
       const b = e.target.closest("[data-page]");
       if (b) setPage(b.dataset.page);
     };
-
     $("branchSelect").onchange = () => {
       currentBranch = $("branchSelect").value;
       cart = [];
       discountAmount = 0;
       render();
     };
-
     $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 
     // Product Modal
     $("productForm").addEventListener("submit", e => saveProduct(e).catch(fail));
-    $("closeProduct").onclick = $("cancelProduct").onclick = () =>
-      $("productDialog").close();
-    $("scanForProductBtn").onclick = () => startBarcodeScanner("product");
+    $("closeProduct").onclick = $("cancelProduct").onclick = () => $("productDialog").close();
+    $("scanForProductBtn").onclick = () => startBarcodeScanner("product").catch(fail);
 
     // Scanner Modal
-    $("closeScanner").onclick = stopBarcodeScanner;
+    $("closeScanner").onclick = () => stopBarcodeScanner().catch(fail);
+    $("scannerDialog").addEventListener("close", () => {
+      if (html5QrScanner) stopBarcodeScanner().catch(fail);
+    });
 
     // Staff Modal
     $("staffForm").addEventListener("submit", e => createStaffAccount(e).catch(fail));
-    $("closeStaff").onclick = $("cancelStaff").onclick = () =>
-      $("staffDialog").close();
+    $("closeStaff").onclick = $("cancelStaff").onclick = () => $("staffDialog").close();
 
     // Receipt Modal
-    $("closeReceipt").onclick = $("closeReceiptBtn").onclick = () =>
-      $("receiptDialog").close();
+    $("closeReceipt").onclick = $("closeReceiptBtn").onclick = () => $("receiptDialog").close();
     $("printReceiptBtn").onclick = () => window.print();
 
     const { data: { session } } = await cloud.auth.getSession();
-
     if (session) {
       try {
         await showApp(session.user);

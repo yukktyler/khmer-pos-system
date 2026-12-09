@@ -388,3 +388,28 @@ dialog::backdrop { background: rgba(11, 18, 32, 0.7); backdrop-filter: blur(2px)
   .branch-cards { grid-template-columns: 1fr; }
   footer span { float: none; display: block; margin-top: 4px; }
 }
+
+
+/* V3.3 accessibility and touch improvements */
+:where(button, input, select, textarea, a):focus-visible {
+  outline: 3px solid rgba(16, 185, 129, .75);
+  outline-offset: 2px;
+}
+button, .product-tile, .nav-link { touch-action: manipulation; }
+input, select, textarea { max-width: 100%; }
+dialog { max-width: min(96vw, 760px); }
+@media (max-width: 680px) {
+  .cart-panel { min-width: 0; }
+  .barcode-bar { gap: 8px; }
+  .barcode-bar input { min-width: 0; }
+  .data-table { min-width: 560px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
