@@ -841,3 +841,108 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .permission-toggle { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 10px; border:1px solid var(--border,#e5e7eb); border-radius:9px; font-size:13px; }
 .permission-toggle input { width:18px; height:18px; accent-color:#059669; }
 @media(max-width:680px){ .permission-grid { grid-template-columns:1fr; } }
+
+
+/* =====================================================
+   YUKK POS — COMPACT STAFF & PERMISSIONS LAYOUT
+   Applies only to the Staff table and permission controls.
+   Keeps all actions readable and preserves horizontal scrolling.
+   ===================================================== */
+.data-table:has([data-user-edit]) {
+  min-width: 560px;
+}
+.data-table:has([data-user-edit]) th {
+  padding: 7px 8px;
+  font-size: 9px;
+  letter-spacing: .035em;
+}
+.data-table:has([data-user-edit]) td {
+  padding: 7px 8px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.data-table:has([data-user-edit]) td b,
+.data-table:has([data-user-edit]) td code {
+  font-size: 11px;
+}
+.data-table:has([data-user-edit]) .pill {
+  padding: 2px 7px;
+  font-size: 9px;
+}
+.data-table:has([data-user-edit]) td:has(.mini) {
+  white-space: normal !important;
+  min-width: 230px;
+}
+.data-table:has([data-user-edit]) td .mini {
+  width: 66px !important;
+  min-width: 66px !important;
+  max-width: 66px !important;
+  height: 25px !important;
+  min-height: 25px !important;
+  padding: 0 3px !important;
+  margin: 1px !important;
+  font-size: 10px !important;
+}
+.permission-panel {
+  padding: 5px 8px;
+  border-radius: 9px;
+}
+.permission-panel summary {
+  padding: 6px 2px;
+  font-size: 12px;
+}
+.permission-grid {
+  gap: 6px;
+  padding: 7px 0;
+}
+.permission-toggle {
+  min-height: 34px;
+  padding: 5px 8px;
+  gap: 7px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+.permission-toggle input {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  flex: 0 0 16px;
+}
+@media (max-width: 680px) {
+  .data-table:has([data-user-edit]) {
+    min-width: 540px;
+  }
+  .data-table:has([data-user-edit]) th {
+    padding: 6px 6px;
+    font-size: 8px;
+  }
+  .data-table:has([data-user-edit]) td {
+    padding: 6px;
+    font-size: 10px;
+  }
+  .data-table:has([data-user-edit]) td b,
+  .data-table:has([data-user-edit]) td code {
+    font-size: 10px;
+  }
+  .data-table:has([data-user-edit]) td .mini {
+    width: 58px !important;
+    min-width: 58px !important;
+    max-width: 58px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    font-size: 9px !important;
+    margin: 1px !important;
+  }
+  .data-table:has([data-user-edit]) td:has(.mini) {
+    min-width: 190px;
+  }
+  .permission-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .permission-toggle {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}
