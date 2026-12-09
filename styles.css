@@ -1059,3 +1059,10 @@ button:disabled { opacity:.55; cursor:not-allowed; }
     font-size: 9px !important;
   }
 }
+
+/* Inventory quick adjust: numeric delta + Save */
+@media (max-width: 640px) {
+  .quick-adjust { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; min-width:118px; }
+  .quick-adjust-input { width:64px !important; min-width:64px !important; height:26px !important; min-height:26px !important; padding:2px 5px !important; font-size:12px !important; }
+  .quick-adjust .mini { width:48px !important; min-width:48px !important; height:26px !important; min-height:26px !important; padding:2px 4px !important; }
+}
