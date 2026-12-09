@@ -1137,8 +1137,10 @@
             <span class="pill ${b.is_active ? "" : "out"}">${b.is_active ? "Active" : "Inactive"}</span>
             <h3>${esc(b.name)}</h3>
             <p>${esc(b.address || "Cambodia")} ${b.phone ? "· " + esc(b.phone) : ""}</p>
-            ${b.is_active ? `<button class="btn ghost" data-open="${b.id}">${lang === "km" ? "បើកសាខានេះ" : "Switch to Branch"}</button>` : ""}
-            ${isOwner() ? `<div class="row-actions"><button class="mini" data-branch-edit="${b.id}">Edit</button><button class="mini" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? "Deactivate" : "Activate"}</button></div>` : ""}
+            ${(b.is_active || isOwner()) ? `<div class="row-actions branch-actions">
+              ${b.is_active ? `<button class="btn ghost" data-open="${b.id}">${lang === "km" ? "បើកសាខានេះ" : "Switch to Branch"}</button>` : ""}
+              ${isOwner() ? `<button class="mini" data-branch-edit="${b.id}">Edit</button><button class="mini" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? "Deactivate" : "Activate"}</button>` : ""}
+            </div>` : ""}
           </div>
         `).join("") || `<div class="empty">${t("no_data")}</div>`}
       </div>
