@@ -9,6 +9,7 @@ const html = read('index.html');
 const cfg = read('cloud-config.js');
 const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
 const permissions = read('permissions-v2-security.sql');
+const hardening = read('permissions-v3-hardening.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -33,6 +34,13 @@ assert.match(permissions, /has_permission\('inventory\.transfer'\)/);
 assert.match(permissions, /has_permission\('inventory\.adjust'\)/);
 assert.match(permissions, /has_permission\('products\.manage'\)/);
 assert.match(permissions, /has_permission\('reports\.view'\)/);
+assert.match(hardening, /admin_set_product_active/i);
+assert.match(hardening, /admin_set_product_image/i);
+assert.match(hardening, /admin_update_product_category/i);
+assert.match(hardening, /has_permission\('inventory\.adjust'\)/);
+assert.match(app, /admin_set_product_active/);
+assert.match(app, /admin_set_product_image/);
+assert.match(app, /hasPermission\("finance\.view"\)/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
