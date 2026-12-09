@@ -2119,3 +2119,27 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 .product-management-numbers>span{min-width:32px}
 .product-management-actions .mini{padding:4px 5px!important;font-size:7px!important}
 }
+
+
+/* YUKK POS — keep slide-out sidebar and logo above the sticky header */
+@media only screen and (max-width: 680px) {
+  #sidebar {
+    position: fixed !important;
+    z-index: 60 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    height: 100dvh !important;
+    overflow-y: auto !important;
+    isolation: isolate !important;
+  }
+  #sidebar .brand,
+  #sidebar .brand .yukk-logo-wrap,
+  #sidebar .brand .yukk-logo-svg {
+    position: relative !important;
+    z-index: 61 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .topbar { z-index: 25 !important; }
+}
