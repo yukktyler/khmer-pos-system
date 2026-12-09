@@ -76,10 +76,9 @@ begin
 
   if not public.has_permission('inventory.transfer') then raise exception 'Stock transfer permission required'; end if;
 
-  if v_role <> 'owner' and (
-    not exists (select 1 from public.user_branches where user_id = auth.uid() and branch_id = p_from_branch_id)
-    or not exists (select 1 from public.user_branches where user_id = auth.uid() and branch_id = p_to_branch_id)
-  ) then raise exception 'Branch access denied'; end if;
+  if not public.can_access_branch(p_from_branch_id) or not public.can_access_branch(p_to_branch_id) then
+    raise exception 'Branch access denied';
+  end if;
 
   if not exists (select 1 from public.branches where id = p_from_branch_id and is_active = true)
      or not exists (select 1 from public.branches where id = p_to_branch_id and is_active = true) then
@@ -144,9 +143,7 @@ begin
     raise exception 'Permission denied';
   end if;
   if not public.has_permission('inventory.adjust') then raise exception 'Stock adjustment permission required'; end if;
-  if v_role <> 'owner' and not exists (
-    select 1 from public.user_branches where user_id = auth.uid() and branch_id = p_branch_id
-  ) then raise exception 'Branch access denied'; end if;
+  if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
   if not exists (select 1 from public.branches where id = p_branch_id and is_active = true) then raise exception 'Branch is inactive'; end if;
   if not exists (select 1 from public.products where id = p_product_id and is_active = true) then raise exception 'Product is unavailable'; end if;
 
@@ -182,11 +179,11 @@ using (public.can_access_branch(branch_id) and (public.has_permission('inventory
 
 drop policy if exists "sales read assigned branch" on public.sales;
 create policy "sales read assigned branch" on public.sales for select
-using (public.can_access_branch(branch_id) and public.has_permission('sales.view'));
+using (public.can_access_branch(branch_id) and (public.has_permission('sales.view') or public.has_permission('reports.view')));
 
 drop policy if exists "sale items read authorized sale" on public.sale_items;
 create policy "sale items read authorized sale" on public.sale_items for select
-using (public.has_permission('sales.view') and exists(select 1 from public.sales s where s.id=sale_id and public.can_access_branch(s.branch_id)));
+using ((public.has_permission('sales.view') or public.has_permission('reports.view')) and exists(select 1 from public.sales s where s.id=sale_id and public.can_access_branch(s.branch_id)));
 
 drop policy if exists "stock movements read assigned branch" on public.stock_movements;
 create policy "stock movements read assigned branch" on public.stock_movements for select
