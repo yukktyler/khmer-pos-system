@@ -1,50 +1,27 @@
 # YUKK POS SYSTEM V3.3 — Cloud Edition
 
-កំណែនេះជាការកែលម្អលើគម្រោង YUKK POS V3.2 ដែលអ្នកបានផ្តល់។ វារក្សា Supabase Project, តារាង Database និងឈ្មោះ RPC Functions ដើម ដើម្បីជៀសវាងការបំបែកទិន្នន័យចាស់។
+ប្រព័ន្ធគ្រប់គ្រងការលក់ និងស្តុកលើ Cloud សម្រាប់អាជីវកម្មពហុសាខា (Multi-Branch) រចនាថ្មីជាមួយ **YUKK POS Logo**, ភាសា **ខ្មែរ / English**, **Barcode Scanner**, និងការគ្រប់គ្រងសិទ្ធិ **Owner / Admin / Staff**។
 
-## ឯកសារក្នុងគម្រោង
+## មុខងារថ្មីក្នុង V3.2
+1. **YUKK POS Branding & Modern UI**: ឡូហ្គោ YUKK POS ថ្មី និងពណ៌ Emerald/Slate ទាន់សម័យ ប្រើបានទាំងលើកុំព្យូទ័រ ថេប្លេត និងទូរស័ព្ទ។
+2. **ប្តូរភាសា ខ្មែរ / English**: ប៊ូតុងប្តូរភាសាភ្លាមៗនៅលើ Login Screen និង Topbar។
+3. **POS & Barcode Scanner**: គាំទ្រទាំងម៉ាស៊ីនស្កេនបាកូដ USB/Bluetooth និងកាមេរ៉ាទូរស័ព្ទ/Laptop ដោយផ្ទាល់។
+4. **Owner / Admin / Staff Security**:
+   - **Owner**: មើលឃើញគ្រប់សាខា បង្កើត Admin & Staff និងមើលរបាយការណ៍ប្រាក់ចំណេញ។
+   - **Admin**: គ្រប់គ្រងទំនិញ ស្តុក និងបង្កើតគណនី Staff ក្នុងសាខារបស់ខ្លួន។
+   - **Staff**: ប្រើប្រាស់ផ្ទាំងលក់ (POS) ចេញវិក្កយបត្រ និងពិនិត្យស្តុកតាមសាខាដែលបានកំណត់។
+5. **Printable Receipt & Reports**: បោះពុម្ពវិក្កយបត្រភ្លាមៗក្រោយពេលលក់ ឬពីប្រវត្តិលក់។
 
-- `index.html` — រចនាសម្ព័ន្ធ UI និង Dialogs
-- `styles.css` — រចនាប័ទ្ម Desktop / Tablet / Mobile និង Print
-- `app.js` — Login, Roles, Branches, POS, Barcode, Inventory, Sales និង Reports
-- `cloud-config.js` — Supabase URL, Publishable/Anon Key និងឈ្មោះ Edge Function
-- `cloud-client.js` — ការបង្កើត Supabase browser client
-
-## ការកែលម្អសំខាន់ៗក្នុង V3.3
-
-1. កែសម្រួល Branch Access៖ Admin/Staff ដែលគ្មាន Branch Assignment មិនត្រូវបានផ្តល់សិទ្ធិមើលគ្រប់សាខាដោយស្វ័យប្រវត្តិទៀតទេ។
-2. កំហុសពេលទាញយក `user_branches` និងទិន្នន័យសំខាន់ៗ ត្រូវបានបង្ហាញជាកំហុស ជំនួសឱ្យការបន្តដោយសន្មតថាមានសិទ្ធិ។
-3. បន្ថែមការត្រួតពិនិត្យ Role, Branch, តម្លៃទំនិញ និង Discount មុនពេលបញ្ជូនទៅ RPC។
-4. កែលម្អ Cart ដើម្បីគ្រប់គ្រងទំនិញដែលមិនមានក្នុងទិន្នន័យ និងការកំណត់ចំនួនស្តុក។
-5. កែលម្អ Camera Barcode Scanner សម្រាប់ Start/Stop, Permission Error និងការបិទ Dialog។
-6. កែលម្អ Cloud Client Error Handling និងបង្ហាញស្ថានភាពពេល Supabase JS ឬ Configuration មិនអាចផ្ទុកបាន។
-7. កែលម្អ Mobile Layout, Keyboard Focus, Touch និង Reduced Motion។
-8. បន្ថែមការជូនដំណឹងពេលអ៊ីនធឺណិតដាច់/ភ្ជាប់វិញ។
-
-## សុវត្ថិភាព និង Database
-
-- កំណែនេះ **មិនមាន SQL Migration** ហើយមិនប្តូរឈ្មោះតារាង ឬ RPC ដើមទេ។
-- កូដនៅតែប្រើ `pos_checkout`, `admin_upsert_product`, `admin_adjust_stock` និង Edge Function `create-user` ដូចកំណែដើម។
-- ការកំណត់សិទ្ធិពិតប្រាកដត្រូវអនុវត្តនៅ Supabase RLS Policies, RPC Functions និង Edge Function ផងដែរ។ ការលាក់ប៊ូតុងក្នុង Frontend មិនមែនជាវិធានការសុវត្ថិភាពជំនួស Server-side Authorization ទេ។
-- សូមពិនិត្យថា RLS បើកសម្រាប់តារាងដែលមានទិន្នន័យអាជីវកម្ម ហើយ RPC ត្រួតពិនិត្យ `auth.uid()`, Role និង Branch Assignment មុនធ្វើការផ្លាស់ប្តូរទិន្នន័យ។
-- `cloud-config.js` មានតែ Publishable/Anon Key ដែលប្រើនៅ Browser។ កុំដាក់ `service_role` key ឬ Secret Key នៅក្នុងឯកសារ Frontend។
-- មិនបានបញ្ចូល Credentials ថ្មី ឬបង្កើត Database ថ្មីទេ។
-
-## របៀបដាក់ប្រើ
-
-1. ទាញយក និង Extract ZIP។
-2. Backup GitHub Repository និង Export/Backup Supabase Database មុនពេលដាក់ប្រើ។
-3. ពិនិត្យ `cloud-config.js` ថា Supabase URL និង Publishable/Anon Key នៅតែជារបស់ Project ដើមរបស់អ្នក។
-4. Upload ឯកសារទាំង 5 (`index.html`, `styles.css`, `app.js`, `cloud-config.js`, `cloud-client.js`) ទៅ Repository ដោយជំនួសឯកសារចាស់។
-5. Deploy ហើយសាកល្បង Login ជា Owner, Admin និង Staff ដាច់ដោយឡែក។
-6. សាកល្បង Branch Isolation, POS Checkout, Stock Deduction, Receipt, Product Update, Staff Creation និង Camera Barcode មុនបើកប្រើពិត។
-
-## ចំណាំអំពីការផ្ទៀងផ្ទាត់
-
-កូដ JavaScript ត្រូវបានពិនិត្យ Syntax ដោយ `node --check`។ ការតេស្ត End-to-End ជាមួយ Supabase ពិត មិនអាចធ្វើបានពី ZIP តែប៉ុណ្ណោះទេ ព្រោះត្រូវការសិទ្ធិ និងបរិស្ថាន Database របស់ម្ចាស់ Project។
+## របៀបដំឡើងលើ GitHub (ជំនួសឯកសារចាស់)
+1. ពន្លា (Extract) ឯកសារ `yukk-pos-v3.2-cloud-edition.zip`។
+2. Upload ឯកសារទាំងអស់ (`index.html`, `styles.css`, `app.js`, `cloud-config.js`, `cloud-client.js`, `README-KM.md`) ទៅកាន់ GitHub Repository របស់អ្នក ដើម្បីជំនួសឯកសារ V3.1 ចាស់។
+3. ប្រព័ន្ធនឹងភ្ជាប់ទៅកាន់ Supabase Project ដើមរបស់អ្នកដោយស្វ័យប្រវត្តិ ដោយមិនបាច់បង្កើត Database ថ្មីឡើយ។
 
 
-## កំណែជួសជុល Schema (profiles.email)
-- កែ Query ទៅកាន់ `profiles` ដោយដក `email` ចេញ ព្រោះ Schema មួយចំនួនមិនមាន column `profiles.email`។
-- ទំព័របុគ្គលិកមិនទាញ Email ពី `profiles` ទៀតទេ។ Email សម្រាប់ Login នៅតែប្រើ Supabase Auth។
-- មិនមានការបន្ថែម/លុប Column ឬកែ Database ដោយស្វ័យប្រវត្តិទេ។ ប្រសិនបើអ្នកចង់បង្ហាញ Email ក្នុង Staff list ត្រូវរៀបចំ RPC/Edge Function ដែលមានសិទ្ធិ Admin ដើម្បីអាន `auth.users` ដោយសុវត្ថិភាព; កុំបើក `auth.users` ទៅ Browser។
+## V3.3 — Clean UX/UI Edition
+- Refined visual hierarchy, spacing, typography, surfaces, and controls.
+- Cleaner navigation and dashboard component styling.
+- Improved responsive behavior for phone and tablet layouts.
+- Consistent focus states and reduced-motion support.
+- This UI layer preserves the existing frontend logic and Supabase configuration.
+- No database migration or Supabase project replacement is included.
