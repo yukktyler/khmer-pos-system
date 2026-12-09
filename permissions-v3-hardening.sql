@@ -87,9 +87,26 @@ begin
 end;
 $$;
 
+
+create or replace function public.admin_update_product_category(p_old_category text,p_new_category text)
+returns integer language plpgsql security definer set search_path=public
+as $
+declare v_count integer;
+begin
+ if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
+ if not public.has_permission('products.manage') then raise exception 'Product management permission required'; end if;
+ if nullif(trim(p_old_category),'') is null or nullif(trim(p_new_category),'') is null then raise exception 'Category names are required'; end if;
+ update public.products set category=trim(p_new_category) where category=trim(p_old_category);
+ get diagnostics v_count = row_count;
+ return v_count;
+end;
+$;
+
+revoke all on function public.admin_update_product_category(text,text) from public;
 revoke all on function public.admin_upsert_product(uuid,text,text,text,numeric,numeric,integer,uuid,integer) from public;
 revoke all on function public.admin_set_product_active(uuid,boolean) from public;
 revoke all on function public.admin_set_product_image(uuid,text,text) from public;
+grant execute on function public.admin_update_product_category(text,text) to authenticated;
 grant execute on function public.admin_upsert_product(uuid,text,text,text,numeric,numeric,integer,uuid,integer) to authenticated;
 grant execute on function public.admin_set_product_active(uuid,boolean) to authenticated;
 grant execute on function public.admin_set_product_image(uuid,text,text) to authenticated;
