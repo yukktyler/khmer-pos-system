@@ -1262,3 +1262,52 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   .toast { bottom:12px !important; padding:8px 12px !important; font-size:10px !important; }
   .loading { padding:30px !important; font-size:11px !important; }
 }
+
+
+/* Dashboard Recent Transactions — match Low Stock Alerts panel */
+@media only screen and (max-width: 680px) {
+  .dashboard-recent-panel {
+    padding: 9px !important;
+    margin-bottom: 9px !important;
+    border-radius: 10px !important;
+  }
+  .dashboard-recent-panel .section-row {
+    gap: 5px !important;
+    margin-bottom: 7px !important;
+    align-items: center !important;
+  }
+  .dashboard-recent-panel .section-row h2 {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+  .dashboard-recent-panel .section-row .btn {
+    min-height: 24px !important;
+    height: 24px !important;
+    padding: 3px 7px !important;
+    font-size: 9px !important;
+    border-radius: 5px !important;
+  }
+  .dashboard-recent-panel .activity {
+    gap: 7px !important;
+    padding: 6px 2px !important;
+    min-height: 34px !important;
+    border-bottom: 1px solid #edf1f5 !important;
+  }
+  .dashboard-recent-panel .activity b {
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+  }
+  .dashboard-recent-panel .activity span {
+    margin-top: 2px !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+  .dashboard-recent-panel .activity strong {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  .dashboard-recent-panel .empty {
+    padding: 12px !important;
+    font-size: 9px !important;
+  }
+}
