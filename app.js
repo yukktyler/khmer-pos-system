@@ -467,7 +467,7 @@
         <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="muted">${esc(branchName())}</span></div>
         ${stockTable(inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)))}
       </div>
-      <div class="panel">
+      <div class="panel dashboard-recent-panel">
         <div class="section-row"><h2>${t("recent_tx")}</h2><button class="btn ghost" data-go="sales">${t("view_all")}</button></div>
         ${recentSales(sales.filter(s => s.branch_id === currentBranch).slice(0, 6))}
       </div>
