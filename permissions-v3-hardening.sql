@@ -12,6 +12,7 @@ declare
  v_id uuid;
  v_old_qty integer := 0;
  v_cost numeric(14,2) := 0;
+ v_inventory_exists boolean := false;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('products.manage') then raise exception 'Product management permission required'; end if;
@@ -40,16 +41,19 @@ begin
 
  select quantity into v_old_qty from public.branch_inventory
  where branch_id=p_branch_id and product_id=v_id for update;
+ v_inventory_exists := found;
  v_old_qty := coalesce(v_old_qty,0);
  if p_quantity <> v_old_qty and not public.has_permission('inventory.adjust') then
    raise exception 'Stock adjustment permission required';
  end if;
- if p_quantity <> v_old_qty then
+ if not v_inventory_exists or p_quantity <> v_old_qty then
    insert into public.branch_inventory(branch_id,product_id,quantity)
    values(p_branch_id,v_id,p_quantity)
    on conflict(branch_id,product_id) do update set quantity=excluded.quantity,updated_at=now();
-   insert into public.stock_movements(branch_id,product_id,movement_type,quantity_delta,reference,created_by)
-   values(p_branch_id,v_id,'product_save_adjustment',p_quantity-v_old_qty,'Product save',auth.uid());
+   if p_quantity <> v_old_qty then
+     insert into public.stock_movements(branch_id,product_id,movement_type,quantity_delta,reference,created_by)
+     values(p_branch_id,v_id,'product_save_adjustment',p_quantity-v_old_qty,'Product save',auth.uid());
+   end if;
  end if;
  insert into public.activity_logs(user_id,action,entity,entity_id,metadata)
  values(auth.uid(),'admin_upsert_product','product',v_id::text,jsonb_build_object('branch_id',p_branch_id));
