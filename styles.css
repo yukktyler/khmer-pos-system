@@ -1,3 +1,4 @@
+
 * { box-sizing: border-box; }
 :root {
   --bg: #f1f5f9;
@@ -389,7 +390,6 @@ dialog::backdrop { background: rgba(11, 18, 32, 0.7); backdrop-filter: blur(2px)
   footer span { float: none; display: block; margin-top: 4px; }
 }
 
-
 /* =========================================================
    YUKK POS V3.4 — AUTH & BRANCH SECURITY
    Presentation-only upgrade; existing application logic kept.
@@ -676,168 +676,110 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 }
 
 /* =====================================================
-   YUKK POS V4.1 — STAFF TABLE COMPACT DESIGN
+   YUKK POS — RESPONSIVE ACTION BUTTONS
+   Desktop: normal-size equal buttons
+   iPhone: compact equal buttons in one horizontal row
    ===================================================== */
 
-/* Staff table only */
-.data-table:has([data-user-edit]) {
-  width: 100%;
-  min-width: 760px;
-  table-layout: auto;
-  border-collapse: collapse;
-}
-
-/* All staff table text */
-.data-table:has([data-user-edit]) th,
-.data-table:has([data-user-edit]) td {
-  font-size: 9px !important;
-  padding: 6px 7px !important;
-  line-height: 1.35;
-  vertical-align: middle;
-}
-
-/* Staff action column */
-.data-table:has([data-user-edit]) td:has([data-user-edit]) {
-  white-space: nowrap;
-  min-width: 276px;
-}
-
-/* Equal size: Edit, Deactivate, Reset PW, Delete */
-.data-table:has([data-user-edit]) td:has([data-user-edit]) .mini {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 64px !important;
-  min-width: 64px !important;
-  max-width: 64px !important;
-  height: 22px !important;
-  min-height: 22px !important;
-  padding: 0 2px !important;
-  margin: 0 1px 0 0;
-  border-radius: 4px;
-  font-size: 9px !important;
-  line-height: 1;
-  font-weight: 600;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-
-/* Delete button */
-.data-table:has([data-user-edit]) td:has([data-user-edit]) .mini.danger {
-  color: #dc2626;
-  border-color: #fecaca;
-  background: #fff;
-}
-
-/* Hover effects */
-.data-table:has([data-user-edit]) td:has([data-user-edit]) .mini:hover {
-  background: #ecfdf5;
-  border-color: #059669;
-}
-
-.data-table:has([data-user-edit]) td:has([data-user-delete]) .mini.danger:hover {
-  background: #fef2f2;
-  border-color: #dc2626;
-}
-
-/* Smaller status labels */
-.data-table:has([data-user-edit]) .pill {
-  font-size: 9px !important;
-  padding: 2px 6px;
-}
-
-/* Mobile horizontal scrolling */
-.table-wrap {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.table-wrap .data-table {
-  flex-shrink: 0;
-}
-
-/* Keep the four action buttons on one line */
-.data-table:has([data-user-edit]) td:has([data-user-edit]) {
-  white-space: nowrap !important;
-}
-
-/* =====================================================
-   YUKK POS V4.2 — UNIFIED ACTION BUTTONS
-   Product, Inventory, Sales History, Report, Branch
-   ===================================================== */
-
-/* Table action buttons across all pages */
+/* Desktop and computer */
 .data-table td .mini,
-.data-table td button.mini,
 .row-actions .mini {
   display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-
-  width: 64px !important;
-  min-width: 64px !important;
-  max-width: 64px !important;
-
-  height: 22px !important;
-  min-height: 22px !important;
-
-  padding: 0 2px !important;
-  margin: 2px 1px !important;
-
-  border-radius: 4px !important;
-  font-size: 9px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 5px !important;
+  margin: 2px 2px 2px 0 !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   line-height: 1 !important;
   white-space: nowrap !important;
-  vertical-align: middle;
+  border-radius: 6px !important;
+  vertical-align: middle !important;
 }
 
-/* Keep action buttons aligned */
-.data-table td,
+/* Staff action buttons */
+.data-table:has([data-user-edit]) td:has([data-user-edit]) .mini {
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  font-size: 12px !important;
+}
+
+/* Keep desktop table actions aligned */
+.data-table td:has(.mini) {
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+
+/* Desktop action groups may wrap naturally */
 .row-actions {
-  vertical-align: middle;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
 }
 
-.row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Consistent danger buttons */
+/* Danger buttons */
 .data-table td .mini.danger,
 .row-actions .mini.danger {
-  color: #dc2626;
-  border-color: #fecaca;
-  background: #fff;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+  background: #fff !important;
 }
 
-/* Consistent hover */
+/* Hover states */
 .data-table td .mini:hover,
 .row-actions .mini:hover {
-  background: #ecfdf5;
-  border-color: #059669;
+  background: #ecfdf5 !important;
+  border-color: #059669 !important;
 }
 
 .data-table td .mini.danger:hover,
 .row-actions .mini.danger:hover {
-  background: #fef2f2;
-  border-color: #dc2626;
+  background: #fef2f2 !important;
+  border-color: #dc2626 !important;
 }
 
-/* Mobile */
-@media (max-width: 640px) {
+/* iPhone / narrow mobile screens only */
+@media only screen and (max-width: 680px) {
   .data-table td .mini,
   .row-actions .mini {
     width: 64px !important;
     min-width: 64px !important;
     max-width: 64px !important;
     height: 22px !important;
+    min-height: 22px !important;
+    padding: 0 2px !important;
+    margin: 1px !important;
     font-size: 9px !important;
+    border-radius: 4px !important;
+  }
+
+  .data-table:has([data-user-edit]) td:has([data-user-edit]) .mini {
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    font-size: 9px !important;
+  }
+
+  .row-actions {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  .data-table td:has(.mini) {
+    white-space: nowrap !important;
   }
 }
