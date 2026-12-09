@@ -1029,3 +1029,33 @@ button:disabled { opacity:.55; cursor:not-allowed; }
     border-radius: 7px !important;
   }
 }
+
+
+/* Dashboard Low Stock Alerts — match compact mobile module sizing */
+@media only screen and (max-width: 680px) {
+  .panel:has(.data-table) {
+    padding: 9px !important;
+    margin-bottom: 9px !important;
+    border-radius: 10px !important;
+  }
+  .panel:has(.data-table) .section-row {
+    gap: 5px !important;
+    margin-bottom: 7px !important;
+    align-items: center !important;
+  }
+  .panel:has(.data-table) .section-row h2 {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+  .panel:has(.data-table) .section-row .muted {
+    font-size: 9px !important;
+  }
+  .panel:has(.data-table) .data-table th {
+    padding: 5px 6px !important;
+    font-size: 8px !important;
+  }
+  .panel:has(.data-table) .data-table td {
+    padding: 5px 6px !important;
+    font-size: 9px !important;
+  }
+}
