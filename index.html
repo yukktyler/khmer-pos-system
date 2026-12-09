@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="kh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#0F4C81" />
+  <title>YUKK POS V3.3 — Cloud Point of Sale</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=37" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');}</script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="cloud-config.js?v=37"></script>
+  <script src="cloud-client.js?v=37"></script>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-top">
+        <img src="logo.png" onerror="this.style.display='none'" alt="YUKK POS Logo" class="brand-logo-lg" />
+        <div>
+          <span class="badge-pill">V3.3 CLOUD</span>
+          <h1 data-i18n="login_title">ចូលប្រើប្រព័ន្ធ</h1>
+          <p data-i18n="login_sub">ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក</p>
+        </div>
+      </div>
+
+      <div class="lang-switch-group">
+        <button type="button" class="lang-chip active" data-lang="kh">ខ្មែរ (KH)</button>
+        <button type="button" class="lang-chip" data-lang="en">English (EN)</button>
+      </div>
+
+      <form id="loginForm" class="stack-form">
+        <div>
+          <label class="field-label" data-i18n="email_label">អ៊ីមែល / Email</label>
+          <input id="email" type="email" required autocomplete="email" placeholder="owner@yukkpos.com" />
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="password_label">ពាក្យសម្ងាត់ / Password</label>
+          <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+
+        <button type="submit" class="btn primary full" id="loginBtn" data-i18n="sign_in_btn">ចូលប្រើប្រព័ន្ធ / Sign In</button>
+      </form>
+
+      <p id="loginMessage" class="form-msg"></p>
+      <p id="diagStatus" class="muted-note"></p>
+      <p class="muted-note" data-i18n="login_note">ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។</p>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="logo.png" onerror="this.style.display='none'" alt="YUKK POS" class="brand-logo" />
+        <div>
+          <div class="brand-title">YUKK POS</div>
+          <div class="brand-sub">V3.3 CLOUD</div>
+        </div>
+      </div>
+
+      <nav id="mainNav" class="nav-list">
+        <button class="nav-link active" data-page="dashboard"><span>📊</span><span data-i18n="nav_dashboard">ផ្ទាំងគ្រប់គ្រង</span></button>
+        <button class="nav-link" data-page="pos"><span>🛒</span><span data-i18n="nav_pos">លក់ទំនិញ (POS)</span></button>
+        <button class="nav-link owner-only" data-page="products"><span>📦</span><span data-i18n="nav_products">មុខទំនិញ</span></button>
+        <button class="nav-link owner-only" data-page="inventory"><span>🏬</span><span data-i18n="nav_inventory">គ្រប់គ្រងស្តុក</span></button>
+        <button class="nav-link" data-page="sales"><span>🧾</span><span data-i18n="nav_sales">ប្រវត្តិលក់</span></button>
+        <button class="nav-link" data-page="reports"><span>📈</span><span data-i18n="nav_reports">របាយការណ៍</span></button>
+        <button class="nav-link" data-page="branches"><span>🏢</span><span data-i18n="nav_branches">សាខាហាង</span></button>
+        <button class="nav-link owner-only" data-page="staff"><span>👥</span><span data-i18n="nav_staff">បុគ្គលិក & សិទ្ធិ</span></button>
+        <button class="nav-link" data-page="settings"><span>⚙️</span><span data-i18n="nav_settings">ការកំណត់</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="userAvatar" class="avatar">Y</div>
+          <div class="user-meta">
+            <div id="userName" class="user-name">Owner</div>
+            <div id="userRoleBadge" class="user-role">owner</div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn ghost full">🚪 <span data-i18n="logout_btn">ចាកចេញ</span></button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuBtn" class="icon-btn mobile-only" aria-label="Menu">☰</button>
+          <div class="title-group">
+            <h1 id="pageTitle" class="page-title">ផ្ទាំងគ្រប់គ្រង</h1>
+            <div id="todayLabel" class="sub-date"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="branch-picker">
+            <label for="branchSelect" data-i18n="current_branch">សាខាបច្ចុប្បន្ន</label>
+            <select id="branchSelect" class="ctrl-uniform"></select>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="lang-inline">
+              <button type="button" class="lang-btn active" data-lang="kh">KH</button>
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+
+            <span class="status-pill"><span class="dot"></span><span data-i18n="cloud_online">ភ្ជាប់ Cloud</span></span>
+          </div>
+        </div>
+      </header>
+
+      <main id="pageContent" class="page-content"></main>
+    </div>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <dialog id="productDialog" class="modal-dialog">
+    <form id="productForm" class="modal-card">
+      <div class="modal-head">
+        <h3 id="productModalTitle">បន្ថែមទំនិញថ្មី</h3>
+        <button type="button" class="icon-btn" id="closeProduct">✕</button>
+      </div>
+      <input type="hidden" id="productId" />
+      <input type="hidden" id="pExistingImageUrl" />
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" data-i18n="prod_name">ឈ្មោះទំនិញ</label>
+          <input id="pName" type="text" required />
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_sku">បាកូដ / SKU</label>
+          <div class="input-with-btn">
+            <input id="pSku" type="text" required />
+            <button type="button" class="btn outline scan-mini-btn" id="scanForProductBtn">📷</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_cat">ប្រភេទទំនិញ</label>
+          <input id="pCategory" type="text" value="General" />
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_branch">សាខា</label>
+          <select id="pBranch"></select>
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_cost">តម្លៃដើម ($)</label>
+          <input id="pCost" type="number" step="0.01" min="0" value="0" />
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_price">តម្លៃលក់ ($)</label>
+          <input id="pPrice" type="number" step="0.01" min="0" value="1.00" required />
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_stock">ចំនួនស្តុក</label>
+          <input id="pStock" type="number" step="1" min="0" value="0" />
+        </div>
+        <div>
+          <label class="field-label" data-i18n="prod_min">ស្តុកអប្បបរមា</label>
+          <input id="pMin" type="number" step="1" min="0" value="5" />
+        </div>
+      </div>
+
+      <div class="image-upload-box">
+        <label class="field-label" data-i18n="prod_image">រូបភាពផលិតផល (1:1 · Optional)</label>
+        <input id="pImageFile" type="file" accept="image/*" />
+        <small class="muted" data-i18n="image_upload_hint">ប្រសិនបើ Storage Bucket មិនទាន់បានកំណត់ ប្រព័ន្ធនឹងរក្សាទុកទំនិញដោយគ្មានរូបភាព។</small>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelProduct" data-i18n="cancel">បោះបង់</button>
+        <button type="submit" class="btn primary" data-i18n="save">រក្សាទុក</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- BARCODE SCANNER MODAL -->
+  <dialog id="scannerDialog" class="modal-dialog dark-modal">
+    <div class="modal-card dark-card">
+      <div class="modal-head">
+        <h3 data-i18n="scan_barcode_title">ស្កេនបាកូដទំនិញ</h3>
+        <button type="button" class="icon-btn light" id="closeScanner">✕</button>
+      </div>
+      <div id="qrReader" class="qr-reader-box"></div>
+      <p class="scanner-hint" data-i18n="scan_hint">ដាក់បាកូដឱ្យចំកាមេរ៉ា ឬប្រើម៉ាស៊ីនស្កេន USB/Bluetooth ដោយផ្ទាល់។</p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost light" id="closeScannerBtn" data-i18n="close">បិទ</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- BRANCH MODAL -->
+  <dialog id="branchDialog" class="modal-dialog">
+    <form id="branchForm" class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="add_branch_title">បង្កើតសាខាថ្មី</h3>
+        <button type="button" class="icon-btn" id="closeBranch">✕</button>
+      </div>
+      <div class="stack-form">
+        <div>
+          <label class="field-label" data-i18n="branch_name_label">ឈ្មោះសាខា</label>
+          <input id="bName" type="text" required placeholder="Branch 2" />
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="branch_address_label">អាសយដ្ឋាន</label>
+          <input id="bAddress" type="text" placeholder="Phnom Penh" />
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="branch_phone_label">លេខទូរស័ព្ទ</label>
+          <input id="bPhone" type="text" placeholder="012 345 678" />
+        </div>
+      </div>
+      <p id="branchFormMsg" class="form-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelBranch" data-i18n="cancel">បោះបង់</button>
+        <button type="submit" class="btn primary" id="saveBranchBtn" data-i18n="save">រក្សាទុក</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- STAFF MODAL -->
+  <dialog id="staffDialog" class="modal-dialog">
+    <form id="staffForm" class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="add_staff_title">បង្កើតគណនីបុគ្គលិកថ្មី</h3>
+        <button type="button" class="icon-btn" id="closeStaff">✕</button>
+      </div>
+      <div class="stack-form">
+        <div>
+          <label class="field-label" data-i18n="staff_fullname">ឈ្មោះពេញ</label>
+          <input id="sFullName" type="text" required placeholder="Sok Dara" />
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="email_label">អ៊ីមែល / Email</label>
+          <input id="sEmail" type="email" required placeholder="staff@yukkpos.com" />
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="password_label">ពាក្យសម្ងាត់ / Password</label>
+          <input id="sPassword" type="password" required minlength="6" placeholder="Min 6 characters" />
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="staff_role">តួនាទី (Role)</label>
+          <select id="sRole"></select>
+        </div>
+
+        <div>
+          <label class="field-label" data-i18n="assign_branches">ជ្រើសរើសសាខាដែលអាចប្រើបាន</label>
+          <div id="sBranchCheckboxes" class="checkbox-grid"></div>
+        </div>
+      </div>
+      <p id="staffFormMsg" class="form-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelStaff" data-i18n="cancel">បោះបង់</button>
+        <button type="submit" class="btn primary" id="saveStaffBtn" data-i18n="create_account_btn">បង្កើតគណនី</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- RECEIPT MODAL -->
+  <dialog id="receiptDialog" class="modal-dialog">
+    <div class="modal-card receipt-card">
+      <div class="modal-head no-print">
+        <h3 data-i18n="receipt_title">វិក្កយបត្រលក់ទំនិញ</h3>
+        <button type="button" class="icon-btn" id="closeReceipt">✕</button>
+      </div>
+      <div id="receiptPrintArea" class="receipt-paper"></div>
+      <div class="modal-actions no-print">
+        <button type="button" class="btn ghost" id="closeReceiptBtn" data-i18n="close">បិទ</button>
+        <button type="button" class="btn primary" id="printReceiptBtn">🖨 <span data-i18n="print_receipt">បោះពុម្ពវិក្កយបត្រ</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=37"></script>
+</body>
+</html>
