@@ -2407,3 +2407,29 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 @media(prefers-color-scheme:dark){
   .cart-panel{box-shadow:0 10px 30px rgba(0,0,0,.18)}
 }
+
+
+/* POS product picker — four compact product tiles per row */
+#posProducts.product-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;
+  align-items:stretch;
+}
+@media(max-width:680px){
+  #posProducts.product-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:6px!important;
+  }
+  #posProducts .product-card,
+  #posProducts .product-item{
+    min-width:0!important;
+    padding:6px!important;
+    border-radius:11px!important;
+  }
+  #posProducts .product-card img,
+  #posProducts .product-item img{
+    max-width:100%;
+    height:auto;
+    object-fit:contain;
+  }
+}
