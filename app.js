@@ -899,11 +899,10 @@
                 <td><b>${x.quantity}</b></td>
                 <td>${x.products?.min_stock ?? 0}</td>
                 ${canAdjust ? `<td>
-                  <button class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button>
-                  <button class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button>
-                  <button class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
-                  <button class="mini" data-stock-in="${x.product_id}">Stock In</button>
-                  <button class="mini" data-stock-out="${x.product_id}">Stock Out</button>
+                  <div class="row-actions quick-adjust">
+                    <input class="quick-adjust-input" type="number" step="1" inputmode="numeric" placeholder="+ / −" aria-label="Stock adjustment for ${esc(x.products?.name || "")}" data-adjust-input="${x.product_id}">
+                    <button class="mini" data-adjust-save="${x.product_id}">Save</button>
+                  </div>
                 </td>` : ""}
               </tr>
             `).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
@@ -948,17 +947,15 @@
         await logActivity("stock_adjustment", "inventory", { product_id: productId, quantity_delta: delta, branch_id: currentBranch, note });
         await refresh(); render(); toast(lang === "km" ? "បានកែប្រែចំនួនស្តុក" : "Stock updated");
       };
-      root.querySelectorAll("[data-adjust]").forEach(b => b.onclick = async () => {
-        try { await adjustStock(b.dataset.adjust, Number(b.dataset.delta), "Manual adjustment"); } catch (err) { fail(err); }
-      });
-      root.querySelectorAll("[data-stock-in]").forEach(b => b.onclick = async () => {
-        const n = Number(prompt("Stock In quantity:", "1")); if (!Number.isInteger(n) || n <= 0) return;
-        try { await adjustStock(b.dataset.stockIn, n, "Stock In"); } catch (err) { fail(err); }
-      });
-      root.querySelectorAll("[data-stock-out]").forEach(b => b.onclick = async () => {
-        const n = Number(prompt("Stock Out quantity:", "1")); if (!Number.isInteger(n) || n <= 0) return;
-        if (n > qty(b.dataset.stockOut)) return toast("Insufficient stock");
-        try { await adjustStock(b.dataset.stockOut, -n, "Stock Out"); } catch (err) { fail(err); }
+      root.querySelectorAll("[data-adjust-save]").forEach(b => b.onclick = async () => {
+        const productId = b.dataset.adjustSave;
+        const input = root.querySelector('[data-adjust-input="' + productId + '"]');
+        const delta = Number(input?.value);
+        if (!Number.isInteger(delta) || delta === 0) return toast(lang === "km" ? "សូមបញ្ចូលចំនួនវិជ្ជមាន ឬអវិជ្ជមាន" : "Enter a non-zero whole number");
+        if (qty(productId) + delta < 0) return toast(lang === "km" ? "ស្តុកមិនគ្រប់គ្រាន់" : "Insufficient stock");
+        b.disabled = true;
+        try { await adjustStock(productId, delta, "Manual adjustment"); }
+        catch (err) { fail(err); b.disabled = false; }
       });
     }
     const history = stockMovements.filter(m => m.branch_id === currentBranch);
