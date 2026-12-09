@@ -1,4 +1,4 @@
-// YUKK POS V3.2 Supabase Client Wrapper
+// YUKK POS V3.3 Supabase Client Wrapper
 (() => {
   "use strict";
 

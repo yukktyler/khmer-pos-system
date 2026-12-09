@@ -507,6 +507,9 @@
               <span class="muted">${t("cash_received")}</span>
               <input id="cashReceived" type="number" min="0" step="0.01" placeholder="0.00">
             </div>
+            <div id="quickCashBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+            <div>
+            </div>
             <div class="change-row">
               <span>${t("change_due")}</span>
               <span id="changeAmount">${money(0)}</span>
@@ -590,11 +593,36 @@
     return { subtotal, grand: Math.max(0, subtotal - discountAmount) };
   }
 
+
+  // --- V3.3 ENHANCEMENTS ---
+  function quickCashPresets(grand) {
+    const g = Number(grand || 0);
+    const exact = Number(g.toFixed(2));
+    const vals = Array.from(new Set([exact, 1, 5, 10, 20, 50].filter(v => v > 0))).sort((a, b) => a - b);
+    return vals.map(v => `<button type="button" class="mini" data-qc="${v}">${v === exact ? (lang === "kh" ? "គ្រប់ចំនួន" : "Exact") : money(v)}</button>`).join("");
+  }
+
+  function bindPosQuickCash() {
+    const box = $("quickCashBar");
+    if (!box) return;
+    const { grand } = getCartGrandTotal();
+    box.innerHTML = quickCashPresets(grand);
+    box.querySelectorAll("[data-qc]").forEach(btn => {
+      btn.onclick = () => {
+        if ($("cashReceived")) {
+          $("cashReceived").value = Number(btn.dataset.qc).toFixed(2);
+          updateChangeDue();
+        }
+      };
+    });
+  }
+
   function updateChangeDue() {
     const { grand } = getCartGrandTotal();
     const cashIn = Number($("cashReceived")?.value || 0);
     const change = Math.max(0, cashIn - grand);
     if ($("changeAmount")) $("changeAmount").textContent = money(change);
+    bindPosQuickCash();
   }
 
   function addProductByBarcode(code) {
@@ -1160,7 +1188,7 @@
   function openReceiptModal(r) {
     $("receiptPrintArea").innerHTML = `
       <div class="receipt-header">
-        <h3>YUKK POS V3.2</h3>
+        <h3>YUKK POS V3.3</h3>
         <div>${esc(r.branch)}</div>
       </div>
       <div class="receipt-meta">
@@ -1459,7 +1487,7 @@
     const pCfg = cfg.payments || {};
     root.innerHTML = `
       <div class="panel">
-        <h2>YUKK POS V3.2 — Cloud & Payment Status</h2>
+        <h2>YUKK POS V3.3 — Cloud & Payment Status</h2>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase URL: <code>${esc(cfg.supabaseUrl || "")}</code></p>
         <div class="table-wrap">
@@ -1513,7 +1541,7 @@
     applyLanguage(lang);
 
     const diagEl = $("diagStatus");
-    if (diagEl) {
+    const _dLang = $("diagStatus"); if (_dLang) {
       diagEl.textContent = !window.supabase
         ? "Status: Supabase SDK not loaded (check network/CDN)"
         : !cloud
@@ -1560,8 +1588,8 @@
     document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
       btn.addEventListener("click", () => {
         applyLanguage(btn.dataset.lang);
-        if (diagEl) {
-          diagEl.textContent = (btn.dataset.lang === "kh" ? "ភាសា៖ ខ្មែរ (KH)" : "Language: English (EN)") +
+        const _dLang = $("diagStatus"); if (_dLang) {
+          _dLang.textContent = (btn.dataset.lang === "kh" ? "ភាសា៖ ខ្មែរ (KH)" : "Language: English (EN)") +
             (!cloud ? " · Set Anon Key in cloud-config.js" : " · Ready");
         }
       });
