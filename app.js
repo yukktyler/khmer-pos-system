@@ -351,7 +351,7 @@
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
-      allowedBranchIds.length && hasPermission("sales.view")
+      allowedBranchIds.length && (hasPermission("sales.view") || hasPermission("reports.view"))
         ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
@@ -901,7 +901,7 @@
       </div>
     `;
 
-    $("exportInventory").onclick = () => exportCsv("yukk-inventory.csv", [["Product","SKU","Branch","Quantity","Minimum","Unit Cost","Stock Value"], ...rows.map(x => [x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,x.products?.cost_price,Number(x.quantity) * Number(x.products?.cost_price || 0)])]);
+    $("exportInventory").onclick = () => { const finance=hasPermission("finance.view"); const header=["Product","SKU","Branch","Quantity","Minimum",...(finance?["Unit Cost","Stock Value"]:[])]; exportCsv("yukk-inventory.csv",[header,...rows.map(x=>[x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,...(finance?[x.products?.cost_price,Number(x.quantity)*Number(x.products?.cost_price||0)]:[])])]); };
     if (canTransfer) {
       $("stockTransfer").onclick = async () => {
         const targets = branches.filter(b => b.id !== currentBranch);
@@ -953,7 +953,7 @@
     const history = stockMovements.filter(m => m.branch_id === currentBranch);
     const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * Number(x.products?.cost_price || 0), 0);
     root.insertAdjacentHTML("beforeend", `
-      ${canEdit ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
+      ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
       <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Reference</th></tr></thead><tbody>
           ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
@@ -1072,8 +1072,8 @@
       </div>
       <div class="stats-grid">
         ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), "$", `${rows.length} invoices`)}
-        ${isAdminOrOwner() ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "▤", "Product cost") : ""}
-        ${isAdminOrOwner() ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
+        ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "▤", "Product cost") : ""}
+        ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
       </div>
       <div class="panel">
         <h2>${lang === "km" ? "សង្ខេបការលក់តាមវិធីទូទាត់" : "Sales by Payment Method"}</h2>
@@ -1346,7 +1346,7 @@
   async function refresh() {
     await loadCore();
     if (profile) { const {data,error}=await cloud.from("user_permissions").select("permission_key,enabled").eq("user_id",profile.id); if(error) throw error; myPermissionRows=data||[]; }
-    if (hasPermission("sales.view")) await loadSaleItems();
+    if (hasPermission("sales.view") || hasPermission("reports.view")) await loadSaleItems();
     if (isAdminOrOwner()) {
       await loadStaffData();
     } else {
