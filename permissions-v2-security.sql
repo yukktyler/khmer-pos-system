@@ -70,8 +70,8 @@ begin
 
   select role, is_active into v_role, v_active
   from public.profiles where id = auth.uid();
-  if not found or v_active is distinct from true or v_role not in ('owner','admin') then
-    raise exception 'Permission denied';
+  if not found or v_active is distinct from true then
+    raise exception 'Active account required';
   end if;
 
   if not public.has_permission('inventory.transfer') then raise exception 'Stock transfer permission required'; end if;
@@ -139,8 +139,8 @@ begin
 
   select role, is_active into v_role, v_active
   from public.profiles where id = auth.uid();
-  if not found or v_active is distinct from true or v_role not in ('owner','admin') then
-    raise exception 'Permission denied';
+  if not found or v_active is distinct from true then
+    raise exception 'Active account required';
   end if;
   if not public.has_permission('inventory.adjust') then raise exception 'Stock adjustment permission required'; end if;
   if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
