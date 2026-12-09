@@ -90,7 +90,7 @@ $$;
 
 create or replace function public.admin_update_product_category(p_old_category text,p_new_category text)
 returns integer language plpgsql security definer set search_path=public
-as $
+as $$
 declare v_count integer;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
@@ -100,7 +100,7 @@ begin
  get diagnostics v_count = row_count;
  return v_count;
 end;
-$;
+$$;
 
 revoke all on function public.admin_update_product_category(text,text) from public;
 revoke all on function public.admin_upsert_product(uuid,text,text,text,numeric,numeric,integer,uuid,integer) from public;
