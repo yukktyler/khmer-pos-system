@@ -576,14 +576,14 @@
       $("posProducts").innerHTML = filtered.map(p => {
         const stock = qty(p.id);
         return `
-          <button class="product-tile" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
-            <span class="tile-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</span>
+          <button class="product-tile pos-product-card" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
+            <span class="tile-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : svgIcon("box")}</span>
             <span class="tile-info">
               <b>${esc(p.name)}</b>
-              <small>${esc(p.sku)}</small>
+              <small>Barcode / SKU: ${esc(p.sku || "—")}</small>
             </span>
-            <strong>${money(p.selling_price)}</strong>
-            <span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span>
+            <strong class="pos-product-price">${money(p.selling_price)}</strong>
+            <span class="pos-stock-line"><small>Stock</small><span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span></span>
           </button>
         `;
       }).join("") || `<div class="empty">${t("no_data")}</div>`;
@@ -1381,7 +1381,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.1.2 — Cloud Status</h2>
+        <h2>YUKK POS V5.1.3 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
