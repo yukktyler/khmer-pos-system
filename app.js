@@ -20,6 +20,10 @@
   let stockMovements = [];
   let staffList = [];
   let staffBranchMap = [];
+  let userPermissionRows = [];
+  let myPermissionRows = [];
+  const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","Finance"]];
+  function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); if(row) return !!row.enabled; if(profile?.role==="admin") return true; return key==="pos.use" || key==="inventory.view"; }
   let currentBranch = null;
   let cart = [];
   let discountAmount = 0;
@@ -268,7 +272,7 @@
     const { error: uploadError } = await cloud.storage.from("product-images").upload(path, blob, { contentType: "image/jpeg", upsert: true });
     if (uploadError) throw uploadError;
     const { data } = cloud.storage.from("product-images").getPublicUrl(path);
-    const { error: updateError } = await cloud.from("products").update({ image_path: path, image_url: data.publicUrl }).eq("id", productId);
+    const { error: updateError } = await cloud.rpc("admin_set_product_image", { p_product_id: productId, p_image_path: path, p_image_url: data.publicUrl });
     if (updateError) throw updateError;
     return data.publicUrl;
   }
@@ -336,10 +340,10 @@
       products = []; inventory = []; sales = [];
       return;
     }
-    const productColumns = isAdminOrOwner()
+    const productColumns = hasPermission("finance.view")
       ? "id,name,sku,category,cost_price,selling_price,min_stock,is_active,image_path,image_url"
       : "id,name,sku,category,selling_price,min_stock,is_active,image_path,image_url";
-    const inventoryProductColumns = isAdminOrOwner()
+    const inventoryProductColumns = hasPermission("finance.view")
       ? "name,sku,selling_price,cost_price,min_stock"
       : "name,sku,selling_price,min_stock";
     const [pRes, iRes, sRes, mRes] = await Promise.all([
@@ -347,7 +351,7 @@
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
-      allowedBranchIds.length && isAdminOrOwner()
+      allowedBranchIds.length && (hasPermission("sales.view") || hasPermission("reports.view"))
         ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
@@ -374,21 +378,25 @@
   async function loadSaleItems() {
     if (!sales.length) { saleItems = []; return; }
     const ids = sales.map(s => s.id);
-    const { data, error } = await cloud.from("sale_items").select("sale_id,product_name,quantity,unit_price,unit_cost").in("sale_id", ids);
+    const columns = hasPermission("finance.view") ? "sale_id,product_name,quantity,unit_price,unit_cost" : "sale_id,product_name,quantity,unit_price";
+    const { data, error } = await cloud.from("sale_items").select(columns).in("sale_id", ids);
     if (error) throw error;
     saleItems = data || [];
   }
 
   async function loadStaffData() {
     if (!isAdminOrOwner()) return;
-    const [profRes, ubAllRes] = await Promise.all([
+    const [profRes, ubAllRes, permRes] = await Promise.all([
       cloud.from("profiles").select("id,full_name,username,role,is_active,created_at").order("created_at", { ascending: false }),
-      cloud.from("user_branches").select("user_id,branch_id")
+      cloud.from("user_branches").select("user_id,branch_id"),
+      cloud.from("user_permissions").select("user_id,permission_key,enabled")
     ]);
     if (profRes.error) throw profRes.error;
     if (ubAllRes.error) throw ubAllRes.error;
+    if (permRes.error) throw permRes.error;
     staffList = profRes.data || [];
     staffBranchMap = ubAllRes.data || [];
+    userPermissionRows = permRes.data || [];
   }
 
   function stat(label, value, icon, foot) {
@@ -411,12 +419,8 @@
   }
 
   function setPage(next) {
-    if (!isAdminOrOwner() && !["pos", "inventory"].includes(next)) {
-      return toast(lang === "km" ? "គណនី Staff អាចប្រើ POS និងស្តុកប៉ុណ្ណោះ" : "Staff accounts can access POS and Inventory only");
-    }
-    if (next === "staff" && !isAdminOrOwner()) {
-      return toast(lang === "km" ? "សិទ្ធិ Admin/Owner ត្រូវបានទាមទារ" : "Admin/Owner access required");
-    }
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    if (pagePermission[next] && !hasPermission(pagePermission[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     updatePageHeader();
@@ -437,6 +441,8 @@
       staff: staffPage,
       settings: settingsPage
     };
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">You do not have permission to access this page.</div>`; return; }
     (pages[page] || dashboardPage)(root);
   }
 
@@ -647,6 +653,7 @@
   }
 
   async function checkout() {
+    if (!hasPermission("pos.use")) return toast("POS permission required");
     if (!cart.length) return toast(t("cart_empty"));
     const method = $("payMethod").value;
     const itemsSnapshot = cart.map(c => {
@@ -726,7 +733,8 @@
 
   // 4. PRODUCTS PAGE
   function productsPage(root) {
-    const canEdit = isAdminOrOwner();
+    const canEdit = hasPermission("products.manage");
+    const canViewCost = hasPermission("finance.view");
     root.innerHTML = `
       ${!canEdit ? `<div class="notice">${t("staff_only_notice")}</div>` : ""}
       <div class="toolbar">
@@ -742,14 +750,14 @@
       $("productRows").innerHTML = `
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>CATEGORY</th>${canEdit ? "<th>COST</th>" : ""}<th>PRICE</th><th>STOCK</th>${canEdit ? "<th>ACTION</th>" : ""}</tr></thead>
+            <thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>CATEGORY</th>${canViewCost ? "<th>COST</th>" : ""}<th>PRICE</th><th>STOCK</th>${canEdit ? "<th>ACTION</th>" : ""}</tr></thead>
             <tbody>
               ${rows.map(p => `
                 <tr>
                   <td><b>${p.image_url ? `<img src="${esc(p.image_url)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px">` : ""}${esc(p.name)}</b></td>
                   <td><code>${esc(p.sku)}</code></td>
                   <td>${esc(p.category)}</td>
-                  ${canEdit ? `<td>${money(p.cost_price)}</td>` : ""}
+                  ${canViewCost ? `<td>${money(p.cost_price)}</td>` : ""}
                   <td><b>${money(p.selling_price)}</b></td>
                   <td><span class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</span></td>
                   ${canEdit ? `<td><button class="mini" data-edit="${p.id}">Edit</button> <button class="mini" data-label="${p.id}">Label</button> <button class="mini danger" data-product-disable="${p.id}">Deactivate</button></td>` : ""}
@@ -775,8 +783,8 @@
         const action = prompt(`Manage "${oldName}". Type R to rename or D to move products to General:`);
         if (!action) return;
         try {
-          if (action.toLowerCase() === "r") { const newName = prompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.from("products").update({ category: newName.trim() }).eq("category", oldName); if (error) throw error; }
-          else if (action.toLowerCase() === "d") { if (!confirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.from("products").update({ category: "General" }).eq("category", oldName); if (error) throw error; }
+          if (action.toLowerCase() === "r") { const newName = prompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: newName.trim() }); if (error) throw error; }
+          else if (action.toLowerCase() === "d") { if (!confirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" }); if (error) throw error; }
           else return;
           await refresh(); render(); toast("Category updated");
         } catch (err) { fail(err); }
@@ -809,7 +817,7 @@
         if (editId) openProduct(products.find(p => p.id === editId));
         const disableId = e.target.closest("[data-product-disable]")?.dataset.productDisable;
         if (disableId && confirm("Deactivate this product? Existing sales history will be preserved.")) {
-          const { error } = await cloud.from("products").update({ is_active: false }).eq("id", disableId);
+          const { error } = await cloud.rpc("admin_set_product_active", { p_product_id: disableId, p_is_active: false });
           if (error) return fail(error);
           await refresh(); render(); toast("Product deactivated");
         }
@@ -818,6 +826,7 @@
   }
 
   function openProduct(p = null) {
+    if (!hasPermission("products.manage")) return toast("Product management permission required");
     $("productForm").reset();
     $("productId").value = p?.id || "";
     $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product") : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
@@ -825,7 +834,9 @@
     $("pSku").value = p?.sku || "";
     $("pCategory").value = p?.category || "General";
     $("productCategories").innerHTML = [...new Set(products.map(x => x.category).filter(Boolean))].sort().map(x => `<option value="${esc(x)}"></option>`).join("");
-    $("pCost").value = p?.cost_price ?? 0;
+    $("pCost").value = hasPermission("finance.view") ? (p?.cost_price ?? 0) : 0;
+    $("pCost").disabled = !hasPermission("finance.view");
+    $("pCost").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
     $("pPrice").value = p?.selling_price ?? 1.00;
     $("pMin").value = p?.min_stock ?? 5;
     $("pStock").value = p ? qty(p.id) : 0;
@@ -838,12 +849,15 @@
 
   async function saveProduct(e) {
     e.preventDefault();
+    if (!hasPermission("products.manage")) return toast("Product management permission required");
+    const existingProduct = products.find(p => p.id === $("productId").value);
+    if (!hasPermission("inventory.adjust") && Number($("pStock").value || 0) !== (existingProduct ? qty(existingProduct.id) : 0)) return toast("Stock adjustment permission required");
     const payload = {
       p_id: $("productId").value || null,
       p_name: $("pName").value.trim(),
       p_sku: $("pSku").value.trim(),
       p_category: $("pCategory").value.trim() || "General",
-      p_cost: Number($("pCost").value),
+      p_cost: hasPermission("finance.view") ? Number($("pCost").value) : 0,
       p_price: Number($("pPrice").value),
       p_min_stock: Number($("pMin").value),
       p_branch_id: $("pBranch").value,
@@ -865,16 +879,18 @@
 
   // 5. INVENTORY PAGE
   function inventoryPage(root) {
-    const canEdit = isAdminOrOwner();
+    const canAdjust = hasPermission("inventory.adjust");
+    const canTransfer = hasPermission("inventory.transfer");
+    const canEdit = canAdjust || canTransfer;
     const rows = branchInventory();
     root.innerHTML = `
-      <div class="toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canEdit ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button><button class="btn outline" id="stockTake">Stock Take</button>` : ""}</div>
+      <div class="toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canTransfer ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button>` : ""}${canAdjust ? `<button class="btn outline" id="stockTake">Stock Take</button>` : ""}</div>
       <div class="notice">${canEdit
         ? (lang === "km" ? "ការកែតម្រូវស្តុកត្រូវបានកត់ត្រាដោយស្វ័យប្រវត្តិទៅក្នុង stock_movements។" : "Stock adjustments are protected by RLS and logged in stock_movements.")
         : t("staff_only_notice")}</div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>PRODUCT</th><th>BARCODE</th><th>ON HAND</th><th>MIN STOCK</th>${canEdit ? "<th>QUICK ADJUST</th>" : ""}</tr></thead>
+          <thead><tr><th>PRODUCT</th><th>BARCODE</th><th>ON HAND</th><th>MIN STOCK</th>${canAdjust ? "<th>QUICK ADJUST</th>" : ""}</tr></thead>
           <tbody>
             ${rows.map(x => `
               <tr>
@@ -882,7 +898,7 @@
                 <td><code>${esc(x.products?.sku || "")}</code></td>
                 <td><b>${x.quantity}</b></td>
                 <td>${x.products?.min_stock ?? 0}</td>
-                ${canEdit ? `<td>
+                ${canAdjust ? `<td>
                   <button class="mini" data-adjust="${x.product_id}" data-delta="-1">−1</button>
                   <button class="mini" data-adjust="${x.product_id}" data-delta="1">+1</button>
                   <button class="mini" data-adjust="${x.product_id}" data-delta="10">+10</button>
@@ -896,8 +912,8 @@
       </div>
     `;
 
-    $("exportInventory").onclick = () => exportCsv("yukk-inventory.csv", [["Product","SKU","Branch","Quantity","Minimum","Unit Cost","Stock Value"], ...rows.map(x => [x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,x.products?.cost_price,Number(x.quantity) * Number(x.products?.cost_price || 0)])]);
-    if (canEdit) {
+    $("exportInventory").onclick = () => { const finance=hasPermission("finance.view"); const header=["Product","SKU","Branch","Quantity","Minimum",...(finance?["Unit Cost","Stock Value"]:[])]; exportCsv("yukk-inventory.csv",[header,...rows.map(x=>[x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,...(finance?[x.products?.cost_price,Number(x.quantity)*Number(x.products?.cost_price||0)]:[])])]); };
+    if (canTransfer) {
       $("stockTransfer").onclick = async () => {
         const targets = branches.filter(b => b.id !== currentBranch);
         if (!targets.length) return toast("No other accessible branch available");
@@ -910,6 +926,8 @@
         const note = prompt("Reference / note (optional):", "Branch transfer") || "Branch transfer";
         try { const { error } = await cloud.rpc("yukk_stock_transfer", { p_from_branch_id: currentBranch, p_to_branch_id: dest.id, p_product_id: product.id, p_quantity: n, p_reference: note }); if (error) throw error; await logActivity("stock_transfer", "inventory", { product_id: product.id, quantity: n, from_branch_id: currentBranch, to_branch_id: dest.id }); await refresh(); render(); toast("Stock transferred"); } catch (err) { fail(err); }
       };
+    }
+    if (canAdjust) {
       $("stockTake").onclick = async () => {
         const sku = prompt("Enter product SKU / barcode to count:"); if (!sku) return;
         const product = products.find(p => p.sku.toLowerCase() === sku.trim().toLowerCase()); if (!product) return toast("Product not found");
@@ -923,7 +941,7 @@
       const term = $("inventorySearch").value.toLowerCase();
       root.querySelectorAll("tbody tr").forEach(tr => tr.hidden = !tr.textContent.toLowerCase().includes(term));
     };
-    if (canEdit) {
+    if (canAdjust) {
       const adjustStock = async (productId, delta, note) => {
         const { error } = await cloud.rpc("admin_adjust_stock", { p_branch_id: currentBranch, p_product_id: productId, p_delta: delta, p_note: note });
         if (error) throw error;
@@ -946,7 +964,7 @@
     const history = stockMovements.filter(m => m.branch_id === currentBranch);
     const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * Number(x.products?.cost_price || 0), 0);
     root.insertAdjacentHTML("beforeend", `
-      ${canEdit ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
+      ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
       <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Reference</th></tr></thead><tbody>
           ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
@@ -1065,8 +1083,8 @@
       </div>
       <div class="stats-grid">
         ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), "$", `${rows.length} invoices`)}
-        ${isAdminOrOwner() ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "▤", "Product cost") : ""}
-        ${isAdminOrOwner() ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
+        ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "▤", "Product cost") : ""}
+        ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "↗", "Revenue − Cost") : ""}
       </div>
       <div class="panel">
         <h2>${lang === "km" ? "សង្ខេបការលក់តាមវិធីទូទាត់" : "Sales by Payment Method"}</h2>
@@ -1197,6 +1215,7 @@
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
                     <td>${u.role === "owner" ? "—" : `<button class="mini" data-user-edit="${u.id}">Edit</button> <button class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? "Deactivate" : "Activate"}</button> <button class="mini" data-user-reset="${u.id}">Reset PW</button> <button class="mini danger" data-user-delete="${u.id}">Delete</button>`}</td>
                   </tr>
+                  ${u.role === "owner" || !isOwner() ? "" : `<tr><td colspan="6"><details class="permission-panel"><summary>Permissions — ${esc(u.full_name || u.username || "Staff")}</summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : (u.role==="admin" || key==="pos.use" || key==="inventory.view"); return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details></td></tr>`}
                 `;
               }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
@@ -1205,6 +1224,7 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
+    root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc("owner_set_user_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
     root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
       const user = staffList.find(x => x.id === btn.dataset.userEdit);
       if (!user) return;
@@ -1335,14 +1355,22 @@
 
   // App Lifecycle & Auth
   async function refresh() {
+    // Load the signed-in user's overrides BEFORE loading data or deciding access.
+    if (profile) {
+      const { data, error } = await cloud.from("user_permissions")
+        .select("permission_key,enabled").eq("user_id", profile.id);
+      if (error) throw error;
+      myPermissionRows = data || [];
+    }
     await loadCore();
+    if (hasPermission("sales.view") || hasPermission("reports.view")) await loadSaleItems();
+    else saleItems = [];
     if (isAdminOrOwner()) {
-      await loadSaleItems();
       await loadStaffData();
     } else {
-      saleItems = [];
       staffList = [];
       staffBranchMap = [];
+      userPermissionRows = [];
     }
     render();
   }
@@ -1357,14 +1385,17 @@
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
-    // Cashier is the database role used for Staff. Limit Staff navigation to POS and Inventory.
-    document.querySelectorAll(".nav-link").forEach(el => {
-      const allowedForStaff = ["pos", "inventory"].includes(el.dataset.page);
-      el.classList.toggle("hidden", !isAdminOrOwner() && !allowedForStaff);
-    });
-    page = isAdminOrOwner() ? "dashboard" : "pos";
-
     await refresh();
+
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    document.querySelectorAll(".nav-link").forEach(el => {
+      const key = pagePermission[el.dataset.page];
+      el.classList.toggle("hidden", !!key && !hasPermission(key));
+    });
+    page = hasPermission("dashboard.view") ? "dashboard" : (hasPermission("pos.use") ? "pos" : "inventory");
+    document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+    updatePageHeader();
+    render();
     $("loginScreen").classList.add("hidden");
     $("appShell").classList.remove("hidden");
     applyLanguage(lang);

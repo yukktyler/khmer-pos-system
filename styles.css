@@ -783,3 +783,27 @@ button:disabled { opacity:.55; cursor:not-allowed; }
     white-space: nowrap !important;
   }
 }
+
+
+/* =========================================================
+   YUKK POS — iPhone compact layout (40% smaller)
+   Applies to narrow/mobile screens only. Desktop is unchanged.
+   ========================================================= */
+@media only screen and (max-width: 680px) {
+  html {
+    zoom: 0.6;
+  }
+  body {
+    width: 166.666667%;
+    min-width: 166.666667%;
+  }
+}
+
+
+/* Staff permission controls */
+.permission-panel { padding:12px 4px; }
+.permission-panel summary { cursor:pointer; font-weight:700; padding:8px 4px; }
+.permission-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px 0; }
+.permission-toggle { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 10px; border:1px solid var(--border,#e5e7eb); border-radius:9px; font-size:13px; }
+.permission-toggle input { width:18px; height:18px; accent-color:#059669; }
+@media(max-width:680px){ .permission-grid { grid-template-columns:1fr; } }
