@@ -4760,3 +4760,40 @@ html,body{
     align-items:center!important;gap:2px!important;
   }
 }
+
+
+/* Inventory Quick Adjust: equal-sized input and green Save button. */
+#appShell .page-content .quick-adjust{
+  display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;
+  gap:5px!important;width:100%!important;min-width:0!important;
+}
+#appShell .page-content .quick-adjust .quick-adjust-input,
+#appShell .page-content .quick-adjust .quick-adjust-save{
+  box-sizing:border-box!important;flex:1 1 0!important;
+  width:calc(50% - 2.5px)!important;min-width:0!important;max-width:none!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  margin:0!important;padding:3px 5px!important;border-radius:7px!important;
+  font-size:10px!important;line-height:1!important;
+}
+#appShell .page-content .quick-adjust .quick-adjust-input{
+  text-align:center!important;font-weight:650!important;
+}
+#appShell .page-content .quick-adjust .quick-adjust-save,
+#appShell .page-content .quick-adjust .quick-adjust-save:disabled{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  background:linear-gradient(180deg,#0da17e,#07866c)!important;
+  color:#fff!important;border:1px solid #07866c!important;
+  box-shadow:0 2px 5px rgba(5,150,105,.16)!important;
+  font-weight:750!important;opacity:1!important;
+}
+#appShell .page-content .quick-adjust .quick-adjust-save:disabled{
+  opacity:.65!important;
+}
+@media(max-width:680px){
+  #appShell .page-content .quick-adjust{gap:3px!important}
+  #appShell .page-content .quick-adjust .quick-adjust-input,
+  #appShell .page-content .quick-adjust .quick-adjust-save{
+    height:24px!important;min-height:24px!important;max-height:24px!important;
+    padding:2px 3px!important;font-size:8px!important;border-radius:5px!important;
+  }
+}
