@@ -417,14 +417,12 @@
     allBranches = bRes.data || [];
     userBranchIds = (ubRes.data || []).map(x => x.branch_id);
 
-    // Owner sees all active branches. Every other role sees ONLY assigned branches.
-    // An empty membership list must never grant access to every branch.
-    branches = isOwner()
-      ? allBranches.filter(b => b.is_active)
-      : allBranches.filter(b => b.is_active && userBranchIds.includes(b.id));
+    // Branch access is tenant-scoped: Admin sees only owned branches,
+    // Staff sees only assigned branches, and Owner sees no Admin branches.
+    branches = allBranches.filter(b => b.is_active && userBranchIds.includes(b.id));
 
     const allowedBranchIds = branches.map(b => b.id);
-    if (!isOwner() && allowedBranchIds.length === 0) {
+    if (allowedBranchIds.length === 0) {
       currentBranch = null;
       $("branchSelect").innerHTML = "";
       products = []; inventory = []; sales = [];
@@ -1322,8 +1320,12 @@
 
   // 8. BRANCHES PAGE
   function branchesPage(root) {
-    const canManageBranches = isOwner() || profile?.role === "admin";
-    const visible = isOwner() ? allBranches : branches;
+    const canManageBranches = profile?.role === "admin";
+    const visible = branches;
+    if (isOwner()) {
+      root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនមានសិទ្ធិមើល ឬគ្រប់គ្រង Branch របស់ Admin ទេ។" : "Owner cannot view or manage Admin branches."}</div>`;
+      return;
+    }
     root.innerHTML = `
       <div class="section-row">
         <div><h2>${t("nav_branches")}</h2><p class="muted">${canManageBranches ? "Manage your business branches" : "Your assigned branches"}</p></div>
@@ -1353,8 +1355,7 @@
         const name = prompt("Branch name:"); if (!name?.trim()) return;
         const address = prompt("Address (optional):") || "";
         const phone = prompt("Phone (optional):") || "";
-        const branchPayload = { name: name.trim(), address, phone, is_active: true };
-        if (!isOwner()) branchPayload.owner_admin_id = profile.id;
+        const branchPayload = { name: name.trim(), address, phone, is_active: true, owner_admin_id: profile.id };
         const { error } = await cloud.from("branches").insert(branchPayload);
         if (error) return fail(error);
         await logActivity("branch_created", "branch", { name: name.trim() });
@@ -1762,9 +1763,12 @@
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
     document.querySelectorAll(".nav-link").forEach(el => {
       const key = pagePermission[el.dataset.page];
-      el.classList.toggle("hidden", !!key && !hasPermission(key));
+      const ownerBlockedBranchPage = isOwner() && el.dataset.page === "branches";
+      el.classList.toggle("hidden", ownerBlockedBranchPage || (!!key && !hasPermission(key)));
     });
-    const availablePages = ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings"];
+    const availablePages = isOwner()
+      ? ["dashboard","pos","products","inventory","sales","reports","staff","settings"]
+      : ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings"];
     page = availablePages.find(name => hasPermission(pagePermission[name])) || "no-access";
     document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
     updatePageHeader();
