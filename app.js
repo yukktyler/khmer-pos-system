@@ -663,6 +663,7 @@
       const panel = document.querySelector(".cart-panel");
       const isOpening = panel.classList.contains("is-hidden");
       panel.classList.toggle("is-hidden", !isOpening);
+      document.querySelector(".pos-layout")?.classList.toggle("current-order-open", isOpening);
       $("toggleCurrentOrder").setAttribute("aria-expanded", String(isOpening));
       $("toggleCurrentOrder").setAttribute("aria-label", isOpening ? "Hide Current Order" : "Show Current Order");
       $("toggleCurrentOrder").classList.toggle("active", isOpening);
