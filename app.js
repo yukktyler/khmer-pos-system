@@ -1109,7 +1109,7 @@
       const q = $("salesSearch").value.toLowerCase();
       const list = rows.filter(s => s.invoice_no.toLowerCase().includes(q));
       $("salesRows").innerHTML = `
-        <div class="table-wrap">
+        <div class="table-wrap staff-table-scroll">
           <table class="data-table">
             <thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th><th>RECEIPT</th></tr></thead>
             <tbody>
