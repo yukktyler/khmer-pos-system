@@ -73,11 +73,12 @@ Deno.serve(async (req) => {
     const reqTime = utcStamp();
     const amount = currency === "KHR" ? String(Math.round(Number(intent.amount))) : Number(intent.amount).toFixed(2);
     const callbackUrl = b64(supabaseUrl + "/functions/v1/aba-payway-callback");
+    const returnParams = JSON.stringify({ payment_transaction_id: intent.payment_transaction_id, order_reference: tranId });
     const lifetime = 10;
     const qrTemplate = "template3_color";
     const hashInput = [
       reqTime, merchantId, tranId, amount, "", "", "", "", "", "purchase",
-      "abapay_khqr", callbackUrl, "", currency, "", "", "", String(lifetime), qrTemplate
+      "abapay_khqr", callbackUrl, "", currency, "", returnParams, "", String(lifetime), qrTemplate
     ].join("");
     const hash = await hmacBase64(apiKey, hashInput);
 
@@ -90,6 +91,7 @@ Deno.serve(async (req) => {
       purchase_type: "purchase",
       payment_option: "abapay_khqr",
       callback_url: callbackUrl,
+      return_params: returnParams,
       lifetime,
       qr_image_template: qrTemplate,
       hash,
