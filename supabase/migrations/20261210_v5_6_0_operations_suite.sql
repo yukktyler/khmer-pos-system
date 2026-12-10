@@ -214,7 +214,7 @@ create or replace function public.yukk_create_sale_return(
 as $$
 declare v_sale public.sales%rowtype; v_line public.sale_items%rowtype;
  v_item jsonb; v_qty integer; v_previously integer; v_total numeric:=0;
- v_return uuid; v_ref text; v_tenant uuid;
+ v_return uuid; v_ref text; v_tenant uuid; v_net_unit numeric;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('returns.manage') then raise exception 'Return permission required'; end if;
