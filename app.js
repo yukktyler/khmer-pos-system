@@ -192,7 +192,7 @@
     const paths = {
       trend: '<path d="M3 17 9 11l4 4L21 7"/><path d="M15 7h6v6"/>',
       cart: '<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>',
-      basket: '<path d="m3 10 2 10h14l2-10H3Z"/><path d="m8 10 4-7 4 7M8 14v3m4-3v3m4-3v3"/>',
+      basket: '<path d="M2.5 3.5h2l2.4 12h12.2l3-9H6"/><path d="M7.5 9h13.2M8.2 12.5h11.1M11 6.5l1 9m4-9-.3 9"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
       more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
       box: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 13l9 5 9-5M3 8v9l9 5 9-5V8"/>',
       store: '<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
@@ -1445,7 +1445,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.1.7 — Cloud Status</h2>
+        <h2>YUKK POS V5.1.8 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
