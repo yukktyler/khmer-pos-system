@@ -158,6 +158,29 @@ begin
 end;
 $$;
 
+
+-- Permission rows are visible only to their user, the Owner, or the
+-- Admin who manages that Staff member. All changes must go through RPCs.
+alter table public.user_permissions enable row level security;
+
+drop policy if exists user_permissions_read on public.user_permissions;
+drop policy if exists user_permissions_owner_write on public.user_permissions;
+drop policy if exists user_permissions_read_tenant_scope on public.user_permissions;
+
+create policy user_permissions_read_tenant_scope
+on public.user_permissions for select to authenticated
+using (
+  user_id = auth.uid()
+  or public.is_owner_user()
+  or (
+    public.is_active_admin_user()
+    and public.admin_can_view_staff(user_id)
+  )
+);
+
+revoke insert, update, delete on public.user_permissions from authenticated;
+grant select on public.user_permissions to authenticated;
+
 revoke all on function public.has_permission(text) from public;
 revoke all on function public.owner_set_user_permission(uuid,text,boolean) from public;
 revoke all on function public.admin_set_staff_permission(uuid,text,boolean) from public;
