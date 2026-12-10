@@ -1412,8 +1412,8 @@
                         <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
                         <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
                         <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
+                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<details class="staff-permission-menu"><summary class="staff-action-btn" aria-label="Permissions" title="Permissions">${svgIcon("shield")}</summary><div class="staff-action-popover" popover="auto"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></details>`}
                       </div>`}
-                      ${u.role === "owner" || !isAdminOrOwner() ? "" : `<details class="staff-permission-menu"><summary class="staff-action-btn" aria-label="Permissions" title="Permissions">${svgIcon("shield")}</summary><div class="staff-action-popover"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></details>`}
                     </td>
                   </tr>
                 `;
@@ -1424,6 +1424,22 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
+    root.querySelectorAll(".staff-permission-menu").forEach(details => {
+      const trigger = details.querySelector("summary");
+      const menu = details.querySelector(".staff-action-popover");
+      if (!trigger || !menu || typeof menu.showPopover !== "function") return;
+      trigger.addEventListener("click", event => {
+        event.preventDefault();
+        if (menu.matches(":popover-open")) { menu.hidePopover(); return; }
+        const rect = trigger.getBoundingClientRect();
+        menu.style.width = "min(245px, calc(100vw - 24px))";
+        menu.showPopover();
+        const width = Math.min(245, window.innerWidth - 24);
+        const height = menu.getBoundingClientRect().height;
+        menu.style.left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)) + "px";
+        menu.style.top = (rect.bottom + height + 12 > window.innerHeight ? Math.max(12, rect.top - height - 7) : rect.bottom + 7) + "px";
+      });
+    });
     root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
     root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
       const user = staffList.find(x => x.id === btn.dataset.userEdit);
