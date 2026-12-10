@@ -42,6 +42,10 @@
   const OWNER_PAGES = new Set(["dashboard","staff","settings"]);
   function hasPermission(key) {
     if (isOwner()) return true;
+    if (key.endsWith(".view")) {
+      const manageKey = key.replace(".view", ".manage");
+      if (myPermissionRows.some(x => x.permission_key === manageKey && x.enabled === true)) return true;
+    }
     const row = myPermissionRows.find(x => x.permission_key === key);
     if (row) return row.enabled === true;
     if (profile?.role === "admin") return key !== "finance.manage" && PERMISSIONS.some(([permission]) => permission === key);
