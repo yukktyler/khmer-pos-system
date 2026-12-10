@@ -69,8 +69,10 @@ Deno.serve(async (req) => {
     if (intentError) return json({ error: intentError.message }, 400);
     createdIntentId = String(intent.payment_transaction_id);
 
-    const tranId = String(intent.order_reference || "");
-    if (tranId.length > 20) throw new Error("Invalid PayWay transaction reference");
+    const tranId = String(intent?.order_reference ?? "").trim();
+    if (!/^YK[A-F0-9]{18}$/.test(tranId)) {
+      throw new Error(`Invalid PayWay transaction reference (length: ${tranId.length})`);
+    }
     const reqTime = utcStamp();
     const amount = currency === "KHR" ? String(Math.round(Number(intent.amount))) : Number(intent.amount).toFixed(2);
     const callbackUrl = b64(supabaseUrl.replace(/\/+$/, "") + "/functions/v1/aba-payway-callback?token=" + encodeURIComponent(callbackToken));
