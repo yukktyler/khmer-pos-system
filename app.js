@@ -5,7 +5,19 @@
   const cfg = window.YUKK_POS_CLOUD_CONFIG || {};
   const $ = id => document.getElementById(id);
   let exchangeRate = 4100;
-  const money = n => "$" + Number(n || 0).toFixed(2) + " · ៛" + Math.round(Number(n || 0) * exchangeRate).toLocaleString("en-US");
+  let displayCurrency = localStorage.getItem("yukk_pos_currency") === "KHR" ? "KHR" : "USD";
+  const currencySymbol = () => displayCurrency === "KHR" ? "៛" : "$";
+  const displayAmount = n => displayCurrency === "KHR"
+    ? String(Math.round(Number(n || 0) * exchangeRate))
+    : Number(n || 0).toFixed(2);
+  const fromDisplayAmount = n => {
+    const value = Number(n || 0);
+    return displayCurrency === "KHR" ? value / exchangeRate : value;
+  };
+  const money = n => displayCurrency === "KHR"
+    ? "៛" + Math.round(Number(n || 0) * exchangeRate).toLocaleString("en-US")
+    : "$" + Number(n || 0).toFixed(2);
+  const currencyLabel = key => t(key).replace(/\(\$\)/g, "(" + currencySymbol() + ")");
   const today = () => new Date().toLocaleDateString("en-CA");
 
   // App State
@@ -60,7 +72,7 @@
   // Bilingual Dictionary (Khmer / English)
   const I18N = {
     km: {
-      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ $10 = ៛41,000", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
+      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ កំណត់អត្រារៀលសម្រាប់ 1 USD", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
       email_label: "អ៊ីមែល Owner / Username បុគ្គលិក",
@@ -123,7 +135,7 @@
       staff_only_notice: "គណនី Staff អាចប្រើមុខងារលក់ (POS) និងមើលស្តុកតាមសាខាដែលបានកំណត់ប៉ុណ្ណោះ។"
     },
     en: {
-      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: $10 = ៛41,000", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
+      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: Set the KHR rate for 1 USD", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
       email_label: "Owner Email / Staff Username",
@@ -210,6 +222,32 @@
     return I18N[lang]?.[key] || I18N.en[key] || key;
   }
 
+  function applyCurrency() {
+    document.querySelectorAll("[data-currency]").forEach(button => {
+      const selected = button.dataset.currency === displayCurrency;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    ["prod_cost", "prod_price", "discount_label"].forEach(key => {
+      const el = document.querySelector('[data-i18n="' + key + '"]');
+      if (el) el.textContent = currencyLabel(key);
+    });
+    const step = displayCurrency === "KHR" ? "1" : "0.01";
+    ["pCost", "pPrice", "cartDiscount"].forEach(id => { if ($(id)) $(""+id).step = step; });
+  }
+
+  function setDisplayCurrency(next) {
+    if (!["USD", "KHR"].includes(next) || next === displayCurrency) return;
+    const costBase = $("pCost") ? fromDisplayAmount($("pCost").value) : null;
+    const priceBase = $("pPrice") ? fromDisplayAmount($("pPrice").value) : null;
+    displayCurrency = next;
+    localStorage.setItem("yukk_pos_currency", displayCurrency);
+    if (costBase !== null) $("pCost").value = displayAmount(costBase);
+    if (priceBase !== null) $("pPrice").value = displayAmount(priceBase);
+    applyCurrency();
+    if (profile) render();
+  }
+
   function applyLanguage(newLang) {
     lang = newLang;
     localStorage.setItem("yukk_pos_lang", lang);
@@ -220,6 +258,7 @@
     document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.lang === lang);
     });
+    applyCurrency();
     if (profile) {
       updatePageHeader();
       render();
@@ -560,8 +599,8 @@
           </div>
           <div id="cartLines"></div>
           <div class="discount-row">
-            <span class="muted">${t("discount_label")}</span>
-            <input id="cartDiscount" type="number" min="0" step="0.01" value="${discountAmount}">
+            <span class="muted">${currencyLabel("discount_label")}</span>
+            <input id="cartDiscount" type="number" min="0" step="${displayCurrency === "KHR" ? "1" : "0.01"}" value="${displayAmount(discountAmount)}">
           </div>
           <div id="cartTotals"></div>
           <label class="field-label">${t("payment_method")}</label>
@@ -627,7 +666,7 @@
     };
 
     $("cartDiscount").oninput = () => {
-      discountAmount = Math.max(0, Number($("cartDiscount").value || 0));
+      discountAmount = Math.max(0, fromDisplayAmount($("cartDiscount").value));
       drawCart();
     };
 
@@ -895,10 +934,10 @@
     $("pSku").value = p?.sku || "";
     $("pCategory").value = p?.category || "General";
     $("productCategories").innerHTML = [...new Set(products.map(x => x.category).filter(Boolean))].sort().map(x => `<option value="${esc(x)}"></option>`).join("");
-    $("pCost").value = hasPermission("finance.view") ? (p?.cost_price ?? 0) : 0;
+    $("pCost").value = displayAmount(hasPermission("finance.view") ? (p?.cost_price ?? 0) : 0);
     $("pCost").disabled = !hasPermission("finance.view");
     $("pCost").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
-    $("pPrice").value = p?.selling_price ?? 1.00;
+    $("pPrice").value = displayAmount(p?.selling_price ?? 1.00);
     $("pMin").value = p?.min_stock ?? 5;
     $("pStock").value = p ? qty(p.id) : 0;
     $("pBranch").innerHTML = branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
@@ -918,8 +957,8 @@
       p_name: $("pName").value.trim(),
       p_sku: $("pSku").value.trim(),
       p_category: $("pCategory").value.trim() || "General",
-      p_cost: hasPermission("finance.view") ? Number($("pCost").value) : 0,
-      p_price: Number($("pPrice").value),
+      p_cost: hasPermission("finance.view") ? fromDisplayAmount($("pCost").value) : 0,
+      p_price: fromDisplayAmount($("pPrice").value),
       p_min_stock: Number($("pMin").value),
       p_branch_id: $("pBranch").value,
       p_quantity: Number($("pStock").value)
@@ -1140,7 +1179,7 @@
         <button class="btn outline" id="printReport">🖨 ${lang === "km" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
       </div>
       <div class="stats-grid">
-        ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), "$", `${rows.length} invoices`)}
+        ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), currencySymbol(), `${rows.length} invoices`)}
         ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "box", "Product cost") : ""}
         ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "trend", "Revenue − Cost") : ""}
       </div>
@@ -1433,7 +1472,7 @@
             ${isOwner() ? `<button type="button" class="btn primary" id="saveExchangeRate">${t("save_exchange_rate")}</button>` : ""}
           </div>
           <p class="muted exchange-rate-example">${t("exchange_rate_example")}</p>
-          <p class="exchange-rate-preview"><b>$1.00</b><span> = </span><b>៛${Math.round(exchangeRate).toLocaleString("en-US")}</b></p>
+          <p class="exchange-rate-preview"><b>${money(1)}</b></p>
         </div>
       </div>
       <div class="panel appearance-panel">
@@ -1445,7 +1484,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.1.9 — Cloud Status</h2>
+        <h2>YUKK POS V5.2.0 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
@@ -1596,6 +1635,10 @@
     document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
     });
+    document.querySelectorAll("[data-currency]").forEach(button => {
+      button.addEventListener("click", () => setDisplayCurrency(button.dataset.currency));
+    });
+    applyCurrency();
 
     $("loginForm").addEventListener("submit", e => signIn(e).catch(fail));
     $("logoutBtn").onclick = () => logout().catch(fail);
