@@ -1445,14 +1445,13 @@
       const gap = 5;
       const margin = 8;
       const width = Math.min(220, Math.max(180, window.innerWidth - margin * 2));
-      const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+      // Center the popup directly under the Permissions SVG button.
+      const centeredLeft = rect.left + (rect.width / 2) - (width / 2);
+      const left = Math.max(margin, Math.min(centeredLeft, window.innerWidth - width - margin));
       const roomBelow = window.innerHeight - rect.bottom - gap - margin;
-      const roomAbove = rect.top - gap - margin;
-      const openAbove = roomBelow < 180 && roomAbove > roomBelow;
-      const available = Math.max(120, (openAbove ? roomAbove : roomBelow));
-      const maxHeight = Math.min(460, available);
+      const maxHeight = Math.min(460, Math.max(120, roomBelow));
       menu.style.setProperty("left", left + "px", "important");
-      menu.style.setProperty("top", (openAbove ? Math.max(margin, rect.top - gap - maxHeight) : rect.bottom + gap) + "px", "important");
+      menu.style.setProperty("top", (rect.bottom + gap) + "px", "important");
       menu.style.setProperty("width", width + "px", "important");
       menu.style.setProperty("max-height", maxHeight + "px", "important");
     };
