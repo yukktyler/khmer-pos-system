@@ -2644,3 +2644,16 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
     padding-inline:2px;
   }
 }
+
+
+/* YUKK POS V5.1.5 — USD / KHR exchange rate settings */
+.exchange-rate-panel{margin-bottom:16px}
+.exchange-rate-form{max-width:520px}
+.exchange-rate-form .field-label{display:block;margin:0 0 7px;font-size:12px;font-weight:700}
+.exchange-rate-input-row{display:flex;align-items:center;gap:10px}
+.exchange-rate-input-row input{flex:1;min-width:0;height:42px;min-height:42px;padding:0 13px;border:1px solid var(--border,#dbe3e8);border-radius:11px;font-size:15px;font-weight:700}
+.exchange-rate-input-row .btn{min-height:42px;white-space:nowrap}
+.exchange-rate-example{margin:8px 0;font-size:11px}
+.exchange-rate-preview{display:flex;align-items:center;gap:7px;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(5,150,105,.07);font-size:15px}
+.exchange-rate-preview b:last-child{color:#07835f}
+@media(max-width:480px){.exchange-rate-input-row{gap:7px}.exchange-rate-input-row .btn{padding-inline:11px;font-size:11px}.exchange-rate-input-row input{font-size:14px}}
