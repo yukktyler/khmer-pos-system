@@ -93,7 +93,7 @@ create index if not exists cashier_shifts_branch_date_idx on public.cashier_shif
 
 create or replace function public.yukk_can_operate_branch(p_branch_id uuid)
 returns boolean language sql stable security definer set search_path=public
-as $
+as $$
  select exists(
   select 1 from public.branches b
   where b.id=p_branch_id
@@ -107,7 +107,7 @@ as $
     ))
    )
  );
-$;
+$$;
 
 alter table public.customers enable row level security;
 alter table public.suppliers enable row level security;
