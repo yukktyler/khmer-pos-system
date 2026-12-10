@@ -43,7 +43,10 @@ begin
   select lower(role) into v_role
   from public.profiles where id = v_user_id and is_active = true;
 
-  if not public.can_access_branch(p_branch_id) then
+  if v_role <> 'owner' and not exists (
+    select 1 from public.user_branches
+    where user_id = v_user_id and branch_id = p_branch_id
+  ) then
     raise exception 'Branch access denied';
   end if;
 
@@ -183,7 +186,7 @@ end;
 $$;
 
 revoke all on function public.pos_create_payment_intent(uuid,text,text,text,jsonb,numeric) from public;
-grant execute on function public.pos_create_payment_intent(uuid,text,text,text,numeric,jsonb,numeric) to authenticated;
+grant execute on function public.pos_create_payment_intent(uuid,text,text,text,jsonb,numeric) to authenticated;
 
 create or replace function public.payment_finalize_verified(
   p_payment_transaction_id uuid,
