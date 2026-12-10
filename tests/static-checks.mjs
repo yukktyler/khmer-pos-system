@@ -11,7 +11,7 @@ const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
 const permissions = read('permissions-v2-security.sql');
 const hardening = read('permissions-v3-hardening.sql');
 const exchangeRates = read('supabase/migrations/20261210_v5_admin_exchange_rate_isolation.sql');
-const productTenants = read('supabase/migrations/20261210_v5_5_7_product_tenant_isolation.sql');
+const productTenants = read('supabase/migrations/20261210_v5_zz_product_tenant_isolation.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
