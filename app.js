@@ -1180,7 +1180,7 @@
                 ${canAdjust ? `<td>
                   <div class="row-actions quick-adjust">
                     <input class="quick-adjust-input" type="number" step="1" inputmode="numeric" placeholder="+ / −" aria-label="Stock adjustment for ${esc(x.products?.name || "")}" data-adjust-input="${x.product_id}">
-                    <button class="mini" data-adjust-save="${x.product_id}">Save</button>
+                    <button class="mini primary quick-adjust-save" data-adjust-save="${x.product_id}">Save</button>
                   </div>
                 </td>` : ""}
               </tr>
