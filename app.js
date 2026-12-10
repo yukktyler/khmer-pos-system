@@ -43,7 +43,7 @@
     if (isOwner()) return true;
     const row = myPermissionRows.find(x => x.permission_key === key);
     if (row) return row.enabled === true;
-    if (profile?.role === "admin") return key !== "finance.manage";
+    if (profile?.role === "admin") return key !== "finance.manage" && PERMISSIONS.some(([permission]) => permission === key);
     return profile?.role === "cashier" && ["dashboard.view","pos.use","products.view","inventory.view"].includes(key);
   }
   let currentBranch = null;
@@ -1564,7 +1564,7 @@
                         <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
                         <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
                         <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
-                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
+                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const defaultOn = u.role === "admin" ? key !== "finance.manage" : ["dashboard.view","pos.use","products.view","inventory.view"].includes(key); const on=row ? row.enabled : defaultOn; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
                       </div>`}
                     </td>
                   </tr>
@@ -1744,7 +1744,7 @@
     $("staffFormMsg").textContent = "";
     // Only Owner can create Admin accounts; Admin can create Staff accounts
     $("sRole").innerHTML = isOwner()
-      ? `<option value="staff">Staff (POS & Sales)</option><option value="admin">Admin (Inventory, Products & Staff)</option>`
+      ? `<option value="admin">Admin (Separate Business & Main Branch)</option>`
       : `<option value="staff">Staff (POS & Sales)</option>`;
 
     const branchOptions = branches.map(b => `
