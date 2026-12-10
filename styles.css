@@ -3687,3 +3687,13 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
  .staff-permission-menu .staff-action-popover{width:min(210px,78vw);max-height:60vh}
  .staff-permission-menu .permission-toggle{min-height:28px!important;font-size:9px!important}
 }
+
+
+/* YUKK POS v5.3.6 — top-layer floating staff permissions */
+.staff-action-row{display:flex!important;align-items:center!important;gap:4px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+.staff-permission-menu{display:inline-flex!important;position:static!important;flex:0 0 auto!important}
+.staff-permission-menu .staff-action-popover[popover]{position:fixed!important;inset:auto!important;margin:0!important;left:12px;top:12px;width:245px;max-width:calc(100vw - 24px);max-height:min(65vh,390px);overflow:auto!important;padding:10px!important;border:1px solid var(--line,#dbe3ea)!important;border-radius:13px!important;background:var(--card,#fff)!important;color:var(--ink,#172033)!important;box-shadow:0 16px 42px rgba(15,23,42,.22)!important;z-index:2147483000!important}
+.staff-permission-menu .staff-action-popover[popover]::backdrop{background:transparent!important}
+.staff-permission-menu .permission-grid{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;padding:5px 0!important;max-height:none!important;overflow:visible!important}
+.staff-permission-menu .permission-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:34px!important;padding:6px 8px!important;font-size:11px!important}
+@media(max-width:680px){.staff-action-row{gap:3px!important}.staff-action-row .staff-action-btn{flex:0 0 25px!important;width:25px!important;min-width:25px!important;max-width:25px!important;height:25px!important;min-height:25px!important;max-height:25px!important}.staff-permission-menu .staff-action-popover[popover]{width:min(230px,calc(100vw - 24px))!important;max-height:60vh!important}}
