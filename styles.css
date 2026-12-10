@@ -3650,3 +3650,22 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
   }
   .staff-action-row .staff-action-btn svg{width:13px!important;height:13px!important}
 }
+
+
+/* YUKK POS v5.3.4 — Staff & Roles: show six account rows, scroll for more */
+.staff-table-scroll{
+  max-height:430px!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  border-radius:12px;
+}
+.staff-table-scroll .data-table thead th{
+  position:sticky!important;
+  top:0!important;
+  z-index:2!important;
+}
+.staff-table-scroll .data-table tbody tr{min-height:54px}
+@media(max-width:680px){
+  .staff-table-scroll{max-height:390px!important;-webkit-overflow-scrolling:touch}
+}
