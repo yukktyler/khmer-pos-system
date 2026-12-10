@@ -1541,9 +1541,28 @@
     });
   }
 
+  async function edgeFunctionErrorMessage(error) {
+    if (!error) return "Edge Function failed";
+    const context = error.context;
+    if (context && typeof context.clone === "function") {
+      try {
+        const response = context.clone();
+        const body = await response.json();
+        return body?.error || body?.message || error.message || "Edge Function failed";
+      } catch (_) {
+        try {
+          const response = context.clone();
+          const bodyText = await response.text();
+          if (bodyText) return bodyText.slice(0, 500);
+        } catch (_) {}
+      }
+    }
+    return error.message || "Edge Function failed";
+  }
+
   async function manageUser(payload) {
     const { data, error } = await invokeAuthenticatedFunction("manage-user", payload);
-    if (error || data?.error) throw new Error(data?.error || error.message);
+    if (error || data?.error) throw new Error(data?.error || await edgeFunctionErrorMessage(error));
     await logActivity(`user_${payload.action}`, "user", { target_user_id: payload.user_id });
     await loadStaffData(); render();
     toast(data?.message || "User updated");
@@ -1605,7 +1624,7 @@
       const fnName = cfg.createUserEdgeFunction || "create-user";
       const { data, error } = await invokeAuthenticatedFunction(fnName, payload);
 
-      if (error) throw new Error(error.message || "Edge Function error");
+      if (error) throw new Error(await edgeFunctionErrorMessage(error));
       if (data?.error) throw new Error(data.error);
 
       $("staffDialog").close();
