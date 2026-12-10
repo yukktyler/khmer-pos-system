@@ -26,6 +26,7 @@ Deno.serve(async (req: Request) => {
   }
 
   let newUserId: string | null = null;
+  let newBranchId: string | null = null;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -158,7 +159,7 @@ Deno.serve(async (req: Request) => {
       }, 403);
     }
 
-    if (branchIds.length === 0) {
+    if (role === "staff" && branchIds.length === 0) {
       return response({
         error: "Please assign at least one branch",
       }, 400);
@@ -167,56 +168,30 @@ Deno.serve(async (req: Request) => {
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    if (!branchIds.every((id: string) => uuidPattern.test(id))) {
-      return response({ error: "Invalid branch ID" }, 400);
-    }
-
-    const { data: branches, error: branchError } = await db
-      .from("branches")
-      .select("id")
-      .in("id", branchIds)
-      .eq("is_active", true);
-
-    if (
-      branchError ||
-      !branches ||
-      branches.length !== branchIds.length
-    ) {
-      console.error("BRANCH_VALIDATION_ERROR", {
-        error: branchError?.message ?? null,
-        requested: branchIds.length,
-        found: branches?.length ?? 0,
-      });
-
-      return response({
-        error: "One or more selected branches are invalid or inactive",
-      }, 400);
-    }
-
-    if (callerRole === "admin") {
-      const { data: memberships, error: membershipError } = await db
-        .from("user_branches")
-        .select("branch_id")
-        .eq("user_id", callerId);
-
-      if (membershipError) {
-        console.error("MEMBERSHIP_ERROR", membershipError.message);
-        return response({
-          error: "Could not verify branch permissions",
-        }, 500);
+    if (role === "staff") {
+      if (!branchIds.every((id: string) => uuidPattern.test(id))) {
+        return response({ error: "Invalid branch ID" }, 400);
       }
 
-      const allowedBranches = new Set(
-        (memberships ?? []).map(
-          (item: { branch_id: string }) => item.branch_id,
-        ),
-      );
+      let branchQuery = db.from("branches")
+        .select("id,owner_admin_id")
+        .in("id", branchIds)
+        .eq("is_active", true);
 
-      if (!branchIds.every((id: string) => allowedBranches.has(id))) {
-        console.error("BRANCH_PERMISSION_DENIED");
+      if (callerRole === "admin") {
+        branchQuery = branchQuery.eq("owner_admin_id", callerId);
+      }
+
+      const { data: selectedBranches, error: branchError } = await branchQuery;
+      if (branchError || !selectedBranches || selectedBranches.length !== branchIds.length) {
+        console.error("BRANCH_VALIDATION_ERROR", {
+          error: branchError?.message ?? null,
+          requested: branchIds.length,
+          found: selectedBranches?.length ?? 0,
+        });
         return response({
-          error: "You cannot assign users to that branch",
-        }, 403);
+          error: "One or more selected branches are invalid, inactive, or outside your business",
+        }, 400);
       }
     }
 
@@ -256,34 +231,79 @@ Deno.serve(async (req: Request) => {
       throw new Error(profileError.message);
     }
 
+    let assignedBranchIds = branchIds;
+    let mainBranch: { id: string; name: string } | null = null;
+
+    if (role === "admin") {
+      const { data: createdBranch, error: mainBranchError } = await db
+        .from("branches")
+        .insert({
+          name: "Main Branch",
+          address: "",
+          phone: "",
+          is_active: true,
+          owner_admin_id: newUserId,
+        })
+        .select("id,name")
+        .single();
+
+      if (mainBranchError || !createdBranch) {
+        throw new Error(mainBranchError?.message || "Could not create Admin Main Branch");
+      }
+      newBranchId = createdBranch.id;
+      mainBranch = createdBranch;
+      assignedBranchIds = [createdBranch.id];
+    }
+
     const { error: insertMembershipError } = await db
       .from("user_branches")
       .insert(
-        branchIds.map((branchId: string) => ({
+        assignedBranchIds.map((branchId: string) => ({
           user_id: newUserId,
           branch_id: branchId,
         })),
       );
 
-    if (insertMembershipError) {
-      throw new Error(insertMembershipError.message);
+    if (insertMembershipError) throw new Error(insertMembershipError.message);
+
+    if (role === "admin") {
+      const allPermissions = [
+        "dashboard.view", "pos.use", "products.view", "products.manage",
+        "inventory.view", "inventory.adjust", "inventory.transfer",
+        "sales.view", "reports.view", "branches.manage", "staff.manage",
+        "settings.manage", "finance.view", "finance.manage",
+      ];
+      const { error: permissionError } = await db
+        .from("user_permissions")
+        .insert(allPermissions.map((permission_key: string) => ({
+          user_id: newUserId,
+          permission_key,
+          enabled: true,
+          updated_by: callerId,
+        })));
+      if (permissionError) throw new Error(permissionError.message);
     }
 
     console.log("CREATE_USER_SUCCESS", {
       userId: newUserId,
       role: databaseRole,
+      mainBranchId: newBranchId,
     });
 
     return response({
       success: true,
-      message: "User created successfully",
+      message: role === "admin"
+        ? "Admin created with all permissions and a separate Main Branch"
+        : "User created successfully",
       user: {
         id: newUserId,
         username,
         full_name: fullName,
         role,
         database_role: databaseRole,
-        branch_ids: branchIds,
+        branch_ids: assignedBranchIds,
+        main_branch: mainBranch,
+        permissions: role === "admin" ? "all" : undefined,
       },
     });
   } catch (error) {
@@ -304,7 +324,9 @@ Deno.serve(async (req: Request) => {
           },
         });
 
+        await db.from("user_permissions").delete().eq("user_id", newUserId);
         await db.from("user_branches").delete().eq("user_id", newUserId);
+        if (newBranchId) await db.from("branches").delete().eq("id", newBranchId);
         await db.from("profiles").delete().eq("id", newUserId);
         await db.auth.admin.deleteUser(newUserId);
       } catch (cleanupError) {
