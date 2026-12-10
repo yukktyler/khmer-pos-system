@@ -1202,6 +1202,13 @@
       const otherIncome = entries.filter(e => e.entry_type === "income").reduce((a,e) => a + toUSD(e), 0);
       const expenses = entries.filter(e => e.entry_type === "expense").reduce((a,e) => a + toUSD(e), 0);
       const net = salesRevenue + otherIncome - totalCost - expenses;
+      const paymentSummary = [["cash","USD"],["cash","KHR"],["bank","USD"],["bank","KHR"]].map(([method,currency]) => {
+        const group = entries.filter(e => e.payment_method === method && e.currency === currency);
+        const income = group.filter(e => e.entry_type === "income").reduce((a,e) => a + Number(e.amount || 0),0);
+        const expense = group.filter(e => e.entry_type === "expense").reduce((a,e) => a + Number(e.amount || 0),0);
+        const format = value => currency === "KHR" ? "៛" + Math.round(value).toLocaleString("en-US") : "$" + value.toFixed(2);
+        return '<tr><td><b>' + (method === "bank" ? "Bank" : "Cash") + ' · ' + currency + '</b></td><td>' + format(income) + '</td><td>' + format(expense) + '</td><td><b>' + format(income-expense) + '</b></td></tr>';
+      }).join("");
 
       let html = '<div class="report-filter-toolbar">' +
         '<label class="report-date-field">' + label("ចាប់ពី","From") + '<input type="date" id="reportFrom" value="' + fromDate + '"></label>' +
@@ -1233,6 +1240,7 @@
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>' + label("កាលបរិច្ឆេទ","Date") + '</th><th>' + label("ប្រភេទ","Type") + '</th><th>' + label("ប្រភេទរង","Category") + '</th><th>' + label("វិធីទូទាត់","Method") + '</th><th>' + label("ទឹកប្រាក់","Amount") + '</th><th>' + label("កំណត់ចំណាំ","Description") + '</th></tr></thead><tbody>' +
         (entries.map(e => '<tr><td>' + new Date(e.created_at).toLocaleString() + '</td><td><b>' + (e.entry_type === "income" ? label("ចំណូល","Income") : label("ចំណាយ","Expense")) + '</b></td><td>' + esc(e.category) + '</td><td>' + (e.payment_method === "bank" ? "Bank" : "Cash") + ' · ' + e.currency + '</td><td><b>' + originalAmount(e) + '</b></td><td>' + esc(e.description || "") + '</td></tr>').join("") ||
           '<tr><td colspan="6" class="empty">' + t("no_data") + '</td></tr>') + '</tbody></table></div></div>' +
+        '<div class="panel"><h2>' + label("សង្ខេប Cash / Bank តាមរូបិយប័ណ្ណ","Cash / Bank by Currency") + '</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>Account</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead><tbody>' + paymentSummary + '</tbody></table></div></div>' +
         '<div class="panel"><h2>' + label("សង្ខេបការលក់តាមវិធីទូទាត់","Sales by Payment Method") + '</h2>' + paymentBreakdownTable(salesRows) + '</div>' +
         '<div class="panel" style="margin-top:18px"><h2>' + label("ទំនិញលក់ដាច់","Best Selling Products") + '</h2>' + bestSellerTable(items) + '</div>';
 
@@ -1246,6 +1254,9 @@
         ...salesRows.map(s => ["sale",s.created_at,"Sales",s.payment_method,"USD",s.total,s.invoice_no])
       ]);
 
+      const currencyInput = $("financeCurrency");
+      const amountInput = $("financeAmount");
+      if (currencyInput && amountInput) currencyInput.onchange = () => { amountInput.step = currencyInput.value === "KHR" ? "1" : "0.01"; };
       const form = $("financeEntryForm");
       if (form) form.onsubmit = async event => {
         event.preventDefault();
