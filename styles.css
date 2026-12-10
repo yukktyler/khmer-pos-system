@@ -3583,3 +3583,70 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
     grid-template-columns:repeat(4,minmax(0,1fr))!important;
   }
 }
+
+
+/* YUKK POS v5.3.3 — Staff & Role icon actions: compact, equal, single horizontal row */
+.data-table:has([data-user-edit]) .staff-actions-cell{
+  min-width:132px!important;
+  white-space:nowrap!important;
+  vertical-align:middle!important;
+}
+.staff-action-row{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  width:max-content!important;
+  white-space:nowrap!important;
+}
+.staff-action-row .staff-action-btn{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  display:inline-flex!important;
+  flex:0 0 27px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:27px!important;
+  min-width:27px!important;
+  max-width:27px!important;
+  height:27px!important;
+  min-height:27px!important;
+  max-height:27px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid var(--line,#dbe3ea)!important;
+  border-radius:7px!important;
+  background:var(--panel,#fff)!important;
+  color:var(--ink,#172033)!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05)!important;
+  line-height:1!important;
+}
+.staff-action-row .staff-action-btn svg{
+  display:block!important;
+  width:14px!important;
+  height:14px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  pointer-events:none!important;
+}
+.staff-action-row .staff-action-btn.is-warning{color:#b7791f!important;background:#fffbeb!important;border-color:#f5dfad!important}
+.staff-action-row .staff-action-btn.is-success{color:#087f5b!important;background:#ecfdf5!important;border-color:#bce8d4!important}
+.staff-action-row .staff-action-btn.is-danger{color:#dc2626!important;background:#fff!important;border-color:#fecaca!important}
+.staff-action-row .staff-action-btn:hover{transform:translateY(-1px);border-color:var(--primary,#059669)!important}
+.staff-action-row .staff-action-btn:focus-visible{outline:2px solid var(--primary,#059669)!important;outline-offset:2px!important}
+.staff-actions-cell .permission-panel{margin-top:5px!important;padding:2px 0!important}
+.staff-actions-cell .permission-panel>summary{font-size:9px!important;padding:3px 2px!important}
+@media(max-width:680px){
+  .data-table:has([data-user-edit]){min-width:560px!important}
+  .data-table:has([data-user-edit]) .staff-actions-cell{min-width:128px!important;padding:5px 4px!important}
+  .staff-action-row{gap:3px!important}
+  .staff-action-row .staff-action-btn{
+    flex-basis:25px!important;width:25px!important;min-width:25px!important;max-width:25px!important;
+    height:25px!important;min-height:25px!important;max-height:25px!important;border-radius:6px!important;
+  }
+  .staff-action-row .staff-action-btn svg{width:13px!important;height:13px!important}
+}
