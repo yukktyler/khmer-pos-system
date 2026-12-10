@@ -4616,3 +4616,52 @@ body { overflow-x: hidden; }
   border-color: #8f3b4b!important;
   color: #ffd4dc!important;
 }
+
+
+/* V5.5.9 — restore the original comfortable content sizing.
+   Keep Header, Topbar and Sidebar/Menu untouched; preserve responsive scrolling. */
+#appShell .page-content{
+  width:100%!important;
+  max-width:1520px!important;
+  padding:24px 28px!important;
+}
+#appShell .page-content .panel,
+#appShell .page-content .branch-card,
+#appShell .page-content .stat-card{
+  padding:18px!important;
+}
+#appShell .page-content .data-table th{
+  padding:11px!important;
+  font-size:11px!important;
+}
+#appShell .page-content .data-table td{
+  padding:12px 11px!important;
+  font-size:13px!important;
+}
+#appShell .page-content :where(input,select,textarea){
+  min-height:unset!important;
+  padding:10px 12px!important;
+  font-size:14px!important;
+}
+#appShell .page-content .btn{
+  min-height:unset!important;
+  padding:10px 16px!important;
+  font-size:14px!important;
+}
+#appShell .page-content .stat-value{font-size:25px!important}
+#appShell .page-content .section-row h2,
+#appShell .page-content .panel h2{font-size:16px!important}
+@media(min-width:681px) and (max-width:1024px){
+  #appShell .page-content{padding:20px!important}
+}
+@media(max-width:680px){
+  #appShell .page-content{max-width:none!important;padding:14px!important}
+  #appShell .page-content .panel,
+  #appShell .page-content .branch-card,
+  #appShell .page-content .stat-card{padding:14px!important}
+  #appShell .page-content .data-table th{padding:9px!important;font-size:10px!important}
+  #appShell .page-content .data-table td{padding:10px!important;font-size:12px!important}
+  #appShell .page-content :where(input,select,textarea){min-height:38px!important;padding:8px 10px!important;font-size:16px!important}
+  #appShell .page-content .btn{min-height:36px!important;padding:8px 13px!important;font-size:13px!important}
+  #appShell .page-content .staff-fullwidth-table{min-width:920px!important}
+}
