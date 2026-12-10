@@ -1508,7 +1508,15 @@
     });
     root.querySelectorAll("[data-user-delete]").forEach(btn => btn.onclick = async () => {
       if (!confirm("Delete this user permanently? This cannot be undone.")) return;
-      await manageUser({ action: "delete", user_id: btn.dataset.userDelete });
+      btn.disabled = true;
+      try {
+        await manageUser({ action: "delete", user_id: btn.dataset.userDelete });
+      } catch (err) {
+        console.error("User deletion failed:", err);
+        toast(err.message || "Could not delete user");
+      } finally {
+        btn.disabled = false;
+      }
     });
     root.querySelectorAll("[data-user-reset]").forEach(btn => btn.onclick = async () => {
       const pw = prompt("Enter new password (minimum 8 characters):");
