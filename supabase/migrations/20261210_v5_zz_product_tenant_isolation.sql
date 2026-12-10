@@ -398,6 +398,7 @@ begin
   if p_from_branch_id=p_to_branch_id then raise exception 'Source and destination branches must differ'; end if;
   if p_quantity is null or p_quantity<=0 then raise exception 'Quantity must be a positive integer'; end if;
   if not public.has_permission('inventory.transfer') then raise exception 'Stock transfer permission required'; end if;
+  if not exists(select 1 from public.products where id=p_product_id and is_active=true) then raise exception 'Product is unavailable'; end if;
   if not public.product_tenant_matches_branch(p_product_id,p_from_branch_id)
      or not public.product_tenant_matches_branch(p_product_id,p_to_branch_id) then
     raise exception 'Product and branches must belong to the same business';
@@ -436,6 +437,7 @@ begin
   if p_branch_id is null or p_product_id is null then raise exception 'Branch and product are required'; end if;
   if p_counted_quantity is null or p_counted_quantity<0 then raise exception 'Counted quantity cannot be negative'; end if;
   if not public.has_permission('inventory.adjust') then raise exception 'Stock adjustment permission required'; end if;
+  if not exists(select 1 from public.products where id=p_product_id and is_active=true) then raise exception 'Product is unavailable'; end if;
   if not public.product_tenant_matches_branch(p_product_id,p_branch_id) then
     raise exception 'Product and branch must belong to the same business';
   end if;
