@@ -47,7 +47,6 @@ as $$
     select 1 from public.profiles target
     where target.id = p_user_id
       and target.role = 'cashier'
-      and target.is_active = true
       and exists (select 1 from public.user_branches ub where ub.user_id = target.id)
       and not exists (
         select 1 from public.user_branches ub
