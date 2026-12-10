@@ -180,7 +180,8 @@ begin
  if not public.has_permission('purchases.manage') then raise exception 'Purchase permission required'; end if;
  if not public.yukk_can_operate_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  select owner_admin_id into v_tenant from public.branches where id=p_branch_id;
- if p_supplier_id is not null and not exists(select 1 from public.suppliers where id=p_supplier_id and branch_id=p_branch_id) then raise exception 'Supplier is not assigned to this branch'; end if;\n if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Purchase items required'; end if;
+ if p_supplier_id is not null and not exists(select 1 from public.suppliers where id=p_supplier_id and branch_id=p_branch_id) then raise exception 'Supplier is not assigned to this branch'; end if;
+ if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Purchase items required'; end if;
  for v_item in select value from jsonb_array_elements(p_items) loop
   v_qty:=(v_item->>'quantity')::integer; v_cost:=(v_item->>'unit_cost')::numeric;
   select * into v_product from public.products where id=(v_item->>'product_id')::uuid and owner_admin_id is not distinct from v_tenant and is_active;
@@ -217,6 +218,7 @@ declare v_sale public.sales%rowtype; v_line public.sale_items%rowtype;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('returns.manage') then raise exception 'Return permission required'; end if;
+ if lower(coalesce(p_refund_method,'')) not in ('cash','bank transfer','card','khqr') then raise exception 'Unsupported refund method'; end if;
  if not public.yukk_can_operate_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  select * into v_sale from public.sales where id=p_sale_id and branch_id=p_branch_id for update;
  if not found or v_sale.payment_status not in ('paid','refunded') then raise exception 'Only paid sales can be returned'; end if;
@@ -278,10 +280,10 @@ begin
  if not found then raise exception 'Open shift not found or access denied'; end if;
  if not public.yukk_can_operate_branch(v_shift.branch_id) then raise exception 'Branch access denied'; end if;
  if p_closing_cash<0 then raise exception 'Closing cash cannot be negative'; end if;
- select v_shift.opening_cash+coalesce(sum(total),0) into v_expected
- from public.sales where branch_id=v_shift.branch_id and cashier_id=v_shift.cashier_id
- and payment_method='cash' and payment_status in ('paid','refunded')
- and created_at between v_shift.opened_at and now();
+ select v_shift.opening_cash
+   + coalesce((select sum(s.total) from public.sales s where s.branch_id=v_shift.branch_id and s.cashier_id=v_shift.cashier_id and lower(s.payment_method)='cash' and s.payment_status in ('paid','refunded') and s.created_at between v_shift.opened_at and now()),0)
+   - coalesce((select sum(r.total) from public.sale_returns r join public.sales s on s.id=r.sale_id where r.branch_id=v_shift.branch_id and s.cashier_id=v_shift.cashier_id and lower(r.refund_method)='cash' and r.created_at between v_shift.opened_at and now()),0)
+ into v_expected;
  update public.cashier_shifts set closing_cash=p_closing_cash,expected_cash=v_expected,
  variance=p_closing_cash-v_expected,status='closed',closed_at=now(),note=coalesce(p_note,note)
  where id=p_shift_id;
@@ -341,7 +343,9 @@ begin
 end;
 $$;
 
-revoke all on function public.yukk_can_operate_branch(uuid) from public;\ngrant execute on function public.yukk_can_operate_branch(uuid) to authenticated;\nrevoke all on function public.yukk_upsert_contact(text,uuid,uuid,text,text,text,text,text) from public;
+revoke all on function public.yukk_can_operate_branch(uuid) from public;
+grant execute on function public.yukk_can_operate_branch(uuid) to authenticated;
+revoke all on function public.yukk_upsert_contact(text,uuid,uuid,text,text,text,text,text) from public;
 revoke all on function public.yukk_receive_purchase(uuid,uuid,text,text,jsonb) from public;
 revoke all on function public.yukk_create_sale_return(uuid,uuid,text,text,jsonb) from public;
 revoke all on function public.yukk_open_cashier_shift(uuid,numeric,text) from public;
