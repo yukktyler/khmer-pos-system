@@ -1404,7 +1404,7 @@
                           <button type="button" class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? (lang === "km" ? "បិទគណនី" : "Deactivate") : (lang === "km" ? "បើកគណនី" : "Activate")}</button>
                           <button type="button" class="mini" data-user-reset="${u.id}">${lang === "km" ? "ប្តូរពាក្យសម្ងាត់" : "Reset PW"}</button>
                           <button type="button" class="mini danger" data-user-delete="${u.id}">${lang === "km" ? "លុបគណនី" : "Delete"}</button>
-                          ${!isOwner() ? "" : `<details class="permission-panel"><summary>${svgIcon("shield")}<span>Permissions</span></summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details>`}
+                          ${!isAdminOrOwner() ? "" : `<details class="permission-panel"><summary>${svgIcon("shield")}<span>Permissions</span></summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details>`}
                         </div>
                       </details>`}
                     </td>
@@ -1417,7 +1417,7 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
-    root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc("owner_set_user_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
+    root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
     root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
       const user = staffList.find(x => x.id === btn.dataset.userEdit);
       if (!user) return;
