@@ -3550,3 +3550,28 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 @media(max-width:420px){
   .finance-entry-form{grid-template-columns:1fr}
 }
+
+/* YUKK POS v5.3.1 — Desktop POS product catalog: seven cards per row */
+@media (min-width: 961px){
+  #posProducts.product-grid{
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  #posProducts .pos-product-card{
+    min-width:0!important;
+    padding:7px!important;
+    gap:5px!important;
+  }
+  #posProducts .pos-product-card .tile-image{
+    width:100%!important;
+    aspect-ratio:1/1!important;
+    height:auto!important;
+  }
+  #posProducts .pos-product-card .tile-info b{
+    font-size:10px!important;
+    line-height:1.2!important;
+  }
+  #posProducts .pos-product-card .pos-product-price{
+    font-size:11px!important;
+  }
+}
