@@ -4488,3 +4488,77 @@ body { overflow-x: hidden; }
   #appShell .page-content .branch-cards,
   #appShell .page-content .product-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* V5.5.7 accessibility + standard responsive content layout.
+   Keep the existing topbar/header and sidebar/menu styling intact. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+#appShell .main-area { min-width: 0; }
+#appShell .page-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(14px, 2vw, 28px);
+  min-width: 0;
+}
+#appShell .page-content :where(.panel,.card,.stat-card,.branch-card,.content-card) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#appShell .page-content :where(input,select,textarea,button) { font: inherit; }
+#appShell .page-content :where(input,select,textarea) { min-height: 42px; }
+#appShell .page-content :where(.table-wrap,.staff-table-scroll,.staff-fullwidth-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+#appShell .page-content table { max-width: 100%; }
+#appShell dialog {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+@media (max-width: 680px) {
+  #appShell .page-content {
+    width: 100%;
+    max-width: none;
+    padding: 14px;
+    margin: 0;
+  }
+  #appShell .page-content :where(.stats-grid,.branch-cards) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #appShell .page-content .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #appShell .page-content .pos-layout,
+  #appShell .page-content .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #appShell .page-content .toolbar,
+  #appShell .page-content .section-row {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  #appShell .page-content .toolbar > *,
+  #appShell .page-content .section-row > * { min-width: 0; }
+  #appShell .page-content :where(input,select,textarea) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  #appShell .page-content .data-table { min-width: 620px; }
+  #appShell .page-content .staff-fullwidth-table { min-width: 860px; }
+  #appShell dialog { width: calc(100vw - 24px); }
+}
+@media (max-width: 380px) {
+  #appShell .page-content { padding: 10px; }
+  #appShell .page-content .product-grid,
+  #appShell .page-content .branch-cards { grid-template-columns: minmax(0, 1fr); }
+  #appShell .page-content :where(.stats-grid) { gap: 8px; }
+}
