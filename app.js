@@ -1427,20 +1427,34 @@
     root.querySelectorAll(".staff-permission-menu").forEach(details => {
       const trigger = details.querySelector("summary");
       const menu = details.querySelector(".staff-action-popover");
-      if (!trigger || !menu || typeof menu.showPopover !== "function") return;
+      if (!trigger || !menu) return;
       trigger.addEventListener("click", event => {
         event.preventDefault();
-        if (menu.matches(":popover-open")) { menu.hidePopover(); return; }
+        const isOpen = details.dataset.permissionOpen === "true";
+        if (isOpen) {
+          if (typeof menu.hidePopover === "function" && menu.matches(":popover-open")) menu.hidePopover();
+          menu.style.display = "none";
+          details.open = false;
+          details.dataset.permissionOpen = "false";
+          return;
+        }
         const rect = trigger.getBoundingClientRect();
-        menu.style.width = "min(245px, calc(100vw - 24px))";
-        menu.showPopover();
         const width = Math.min(245, window.innerWidth - 24);
-        const top = Math.min(rect.bottom + 8, window.innerHeight - 100);
-        const availableHeight = Math.max(180, window.innerHeight - top - 12);
+        const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - 120));
+        const availableHeight = Math.max(100, window.innerHeight - top - 12);
+        menu.style.width = width + "px";
         menu.style.left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)) + "px";
         menu.style.top = top + "px";
         menu.style.setProperty("max-height", Math.min(availableHeight, 460) + "px", "important");
         menu.style.setProperty("overflow-y", "auto", "important");
+        details.open = true;
+        details.dataset.permissionOpen = "true";
+        if (typeof menu.showPopover === "function") {
+          try { menu.showPopover(); }
+          catch (_) { menu.style.display = "block"; }
+        } else {
+          menu.style.display = "block";
+        }
       });
     });
     root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
