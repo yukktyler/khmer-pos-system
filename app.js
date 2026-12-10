@@ -711,14 +711,19 @@
       const p = products.find(x => x.id === c.id);
       return `
         <div class="cart-line">
-          <div><b>${esc(p.name)}</b><div class="muted">${money(p.selling_price)}</div></div>
-          <div class="qty-control">
-            <button data-q="${p.id}" data-d="-1">−</button>
-            <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
-            <button data-q="${p.id}" data-d="1">+</button>
-            <button class="mini danger" title="Remove" aria-label="Remove item" data-remove="${p.id}">${svgIcon("trash")}</button>
+          <div class="cart-item-info">
+            <b class="cart-item-name">${esc(p.name)}</b>
+            <div class="cart-item-unit-price">${money(p.selling_price)}</div>
           </div>
-          <b>${money(Number(p.selling_price) * c.quantity)}</b>
+          <div class="cart-item-summary">
+            <b class="cart-item-total">${money(Number(p.selling_price) * c.quantity)}</b>
+            <div class="qty-control cart-item-actions">
+              <button type="button" aria-label="Decrease quantity" data-q="${p.id}" data-d="-1">−</button>
+              <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
+              <button type="button" aria-label="Increase quantity" data-q="${p.id}" data-d="1">+</button>
+              <button type="button" class="mini danger" title="Remove" aria-label="Remove item" data-remove="${p.id}">${svgIcon("trash")}</button>
+            </div>
+          </div>
         </div>
       `;
     }).join("") || `<div class="empty">${t("cart_empty")}</div>`;
@@ -1484,7 +1489,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.2.0 — Cloud Status</h2>
+        <h2>YUKK POS V5.2.1 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
