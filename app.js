@@ -192,6 +192,8 @@
     const paths = {
       trend: '<path d="M3 17 9 11l4 4L21 7"/><path d="M15 7h6v6"/>',
       cart: '<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>',
+      basket: '<path d="m3 10 2 10h14l2-10H3Z"/><path d="m8 10 4-7 4 7M8 14v3m4-3v3m4-3v3"/>',
+      more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
       box: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 13l9 5 9-5M3 8v9l9 5 9-5V8"/>',
       store: '<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
       alert: '<path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
@@ -541,13 +543,17 @@
             <input id="barcodeInput" placeholder="${lang === "km" ? "ស្កេនបាកូដ ឬវាយ SKU រួចចុច Enter..." : "Scan barcode or enter SKU & press Enter..."}" autofocus>
             <button type="button" class="btn outline" id="openPosScanner">${t("scan_btn")}</button>
           </div>
-          <div class="toolbar">
+          <div class="toolbar pos-toolbar">
             <input id="posSearch" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះទំនិញ ឬប្រភេទ..." : "Filter by product name or category..."}">
+            <button type="button" class="pos-cart-toggle" id="toggleCurrentOrder" aria-label="Show Current Order" aria-expanded="false" title="Current Order">
+              ${svgIcon("basket")}
+              <span class="pos-cart-count" id="posCartCount">0</span>
+            </button>
           </div>
           <div id="posProducts" class="product-grid"></div>
         </div>
 
-        <div class="panel cart-panel">
+        <div class="panel cart-panel is-hidden">
           <div class="section-row">
             <h2>${t("current_order")}</h2>
             <div class="row-actions"><button type="button" class="mini current-order-action hold" id="holdCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg><span>Hold</span></button><button type="button" class="mini current-order-action resume" id="resumeCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg><span>Resume</span></button><button type="button" class="mini current-order-action clear" id="clearCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>${t("clear_cart")}</span></button></div>
@@ -606,6 +612,14 @@
     });
 
     $("openPosScanner").onclick = () => startBarcodeScanner("pos");
+    $("toggleCurrentOrder").onclick = () => {
+      const panel = document.querySelector(".cart-panel");
+      const isOpening = panel.classList.contains("is-hidden");
+      panel.classList.toggle("is-hidden", !isOpening);
+      $("toggleCurrentOrder").setAttribute("aria-expanded", String(isOpening));
+      $("toggleCurrentOrder").setAttribute("aria-label", isOpening ? "Hide Current Order" : "Show Current Order");
+      $("toggleCurrentOrder").classList.toggle("active", isOpening);
+    };
 
     $("posProducts").onclick = e => {
       const id = e.target.closest("[data-add]")?.dataset.add;
@@ -652,6 +666,8 @@
   function drawCart() {
     const lines = $("cartLines");
     if (!lines) return;
+    const countBadge = $("posCartCount");
+    if (countBadge) countBadge.textContent = String(cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
     lines.innerHTML = cart.map(c => {
       const p = products.find(x => x.id === c.id);
       return `
@@ -1257,9 +1273,19 @@
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
                     <td>${esc(assignedNames)}</td>
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
-                    <td>${u.role === "owner" ? "—" : `<button class="mini" data-user-edit="${u.id}">Edit</button> <button class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? "Deactivate" : "Activate"}</button> <button class="mini" data-user-reset="${u.id}">Reset PW</button> <button class="mini danger" data-user-delete="${u.id}">Delete</button>`}</td>
+                    <td>
+                      ${u.role === "owner" ? "—" : `<details class="staff-action-menu">
+                        <summary aria-label="More actions" title="More actions">${svgIcon("more")}</summary>
+                        <div class="staff-action-popover">
+                          <button type="button" class="mini" data-user-edit="${u.id}">${lang === "km" ? "កែប្រែ" : "Edit"}</button>
+                          <button type="button" class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? (lang === "km" ? "បិទគណនី" : "Deactivate") : (lang === "km" ? "បើកគណនី" : "Activate")}</button>
+                          <button type="button" class="mini" data-user-reset="${u.id}">${lang === "km" ? "ប្តូរពាក្យសម្ងាត់" : "Reset PW"}</button>
+                          <button type="button" class="mini danger" data-user-delete="${u.id}">${lang === "km" ? "លុបគណនី" : "Delete"}</button>
+                          ${!isOwner() ? "" : `<details class="permission-panel"><summary>Permissions — ${esc(u.full_name || u.username || "Staff")}</summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details>`}
+                        </div>
+                      </details>`}
+                    </td>
                   </tr>
-                  ${u.role === "owner" || !isOwner() ? "" : `<tr><td colspan="6"><details class="permission-panel"><summary>Permissions — ${esc(u.full_name || u.username || "Staff")}</summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details></td></tr>`}
                 `;
               }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
@@ -1419,7 +1445,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.1.5 — Cloud Status</h2>
+        <h2>YUKK POS V5.1.6 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
