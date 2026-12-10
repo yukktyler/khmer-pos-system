@@ -639,7 +639,7 @@
             <div class="row-actions"><button type="button" class="mini current-order-action hold" id="holdCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg><span>Hold</span></button><button type="button" class="mini current-order-action resume" id="resumeCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg><span>Resume</span></button><button type="button" class="mini current-order-action clear" id="clearCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>${t("clear_cart")}</span></button></div>
           </div>
           <div id="cartLines"></div>
-          <div class="discount-row">
+          ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}\n          <div class="discount-row">
             <span class="muted">${currencyLabel("discount_label")}</span>
             <input id="cartDiscount" type="number" min="0" step="${displayCurrency === "KHR" ? "1" : "0.01"}" value="${displayAmount(discountAmount)}">
           </div>
