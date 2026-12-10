@@ -8,9 +8,18 @@
 5. Deploy Edge Functions:
    - `aba-payway-create-qr`
    - `aba-payway-check`
-   - `aba-payway-callback`
+   - `aba-payway-callback` (deploy with JWT verification disabled because ABA posts without a Supabase user session).
 
-## Deploy commands\nRun from the repository root after linking your Supabase project:\n\n```bash\nsupabase functions deploy aba-payway-create-qr\nsupabase functions deploy aba-payway-check\nsupabase functions deploy aba-payway-callback --no-verify-jwt\n```\n\n## Supabase Edge Function secrets
+## Deploy commands
+Run from the repository root after linking your Supabase project:
+
+```bash
+supabase functions deploy aba-payway-create-qr
+supabase functions deploy aba-payway-check
+supabase functions deploy aba-payway-callback --no-verify-jwt
+```
+
+## Supabase Edge Function secrets
 Set these in Supabase Dashboard → Edge Functions → Secrets (or with Supabase CLI):
 - `PAYWAY_ENV=sandbox`
 - `PAYWAY_MERCHANT_ID` = your Sandbox Merchant ID
