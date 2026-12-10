@@ -1431,13 +1431,30 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
-    // Permissions popup: direct trigger handlers for reliable Safari/iOS clicks.
+    // Permissions popup: stable body portal, anchored directly below its trigger.
     document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
     const closePermissionMenus = () => {
-      document.querySelectorAll(".staff-permission-trigger").forEach(button => {
+      document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
         button.setAttribute("aria-expanded", "false");
         if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
       });
+    };
+    const positionPermissionMenu = (trigger, menu) => {
+      if (!trigger.isConnected || !menu.isConnected) return;
+      const rect = trigger.getBoundingClientRect();
+      const gap = 5;
+      const margin = 8;
+      const width = Math.min(220, Math.max(180, window.innerWidth - margin * 2));
+      const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+      const roomBelow = window.innerHeight - rect.bottom - gap - margin;
+      const roomAbove = rect.top - gap - margin;
+      const openAbove = roomBelow < 180 && roomAbove > roomBelow;
+      const available = Math.max(120, (openAbove ? roomAbove : roomBelow));
+      const maxHeight = Math.min(460, available);
+      menu.style.setProperty("left", left + "px", "important");
+      menu.style.setProperty("top", (openAbove ? Math.max(margin, rect.top - gap - maxHeight) : rect.bottom + gap) + "px", "important");
+      menu.style.setProperty("width", width + "px", "important");
+      menu.style.setProperty("max-height", maxHeight + "px", "important");
     };
     root.querySelectorAll(".staff-permission-menu").forEach(container => {
       const trigger = container.querySelector(".staff-permission-trigger");
@@ -1453,49 +1470,38 @@
         if (wasOpen) return;
         if (menu.parentNode !== document.body) document.body.appendChild(menu);
         menu.dataset.permissionPortal = "true";
-        const rect = trigger.getBoundingClientRect();
-        const width = Math.min(230, window.innerWidth - 20);
-        const left = Math.max(10, Math.min(rect.right - width, window.innerWidth - width - 10));
-        const top = Math.min(rect.bottom + 5, window.innerHeight - 100);
-        const maxHeight = Math.max(120, window.innerHeight - top - 10);
-        const styles = {
-          position:"fixed", inset:"auto",
-          left:left+"px", top:top+"px",
-          right:"auto", bottom:"auto", width:width+"px",
-          "max-height":Math.min(460,maxHeight)+"px", "overflow-y":"auto",
-          "z-index":"2147483647", display:"flex",
-          visibility:"visible", opacity:"1", "box-sizing":"border-box"
-        };
-        Object.entries(styles).forEach(([key,value]) => menu.style.setProperty(key,value,"important"));
-        trigger.setAttribute("aria-expanded","true");
+        menu.style.setProperty("position", "fixed", "important");
+        menu.style.setProperty("inset", "auto", "important");
+        menu.style.setProperty("right", "auto", "important");
+        menu.style.setProperty("bottom", "auto", "important");
+        menu.style.setProperty("z-index", "2147483647", "important");
+        menu.style.setProperty("display", "flex", "important");
+        menu.style.setProperty("visibility", "visible", "important");
+        menu.style.setProperty("opacity", "1", "important");
+        menu.style.setProperty("box-sizing", "border-box", "important");
+        positionPermissionMenu(trigger, menu);
+        trigger.setAttribute("aria-expanded", "true");
       };
       menu.onclick = event => event.stopPropagation();
     });
     if (!document._yukkPermissionOutsideBound) {
       document._yukkPermissionOutsideBound = true;
       document.addEventListener("click", event => {
-        if (event.target.closest?.(".staff-action-popover[data-permission-portal]")) return;
-        if (event.target.closest?.(".staff-permission-trigger")) return;
+        const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+        if (target?.closest?.(".staff-action-popover[data-permission-portal]")) return;
+        if (target?.closest?.(".staff-permission-trigger")) return;
         closePermissionMenus();
       });
     }
-    if (!window._yukkPermissionResizeBound) {
-      window._yukkPermissionResizeBound = true;
-      window.addEventListener("resize", () => {
+    if (!window._yukkPermissionPositionBound) {
+      window._yukkPermissionPositionBound = true;
+      const repositionOpenPermissionMenus = () => {
         document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
-          const menu = button._permissionMenu;
-          if (!menu) return;
-          const rect = button.getBoundingClientRect();
-          const width = Math.min(230, window.innerWidth - 20);
-          const left = Math.max(10, Math.min(rect.right - width, window.innerWidth - width - 10));
-          const top = Math.min(rect.bottom + 5, window.innerHeight - 100);
-          const maxHeight = Math.max(120, window.innerHeight - top - 10);
-          menu.style.setProperty("left",left+"px","important");
-          menu.style.setProperty("top",top+"px","important");
-          menu.style.setProperty("width",width+"px","important");
-          menu.style.setProperty("max-height",Math.min(460,maxHeight)+"px","important");
+          if (button._permissionMenu) positionPermissionMenu(button, button._permissionMenu);
         });
-      });
+      };
+      window.addEventListener("resize", repositionOpenPermissionMenus);
+      window.addEventListener("scroll", repositionOpenPermissionMenus, true);
     }
     document.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
     root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
