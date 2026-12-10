@@ -231,7 +231,8 @@ begin
   if v_qty<=0 then raise exception 'Invalid return quantity'; end if;
   select coalesce(sum(ri.quantity),0) into v_previously from public.sale_return_items ri join public.sale_returns r on r.id=ri.return_id where ri.sale_item_id=v_line.id;
   if v_previously+v_qty>v_line.quantity then raise exception 'Return quantity exceeds sold quantity'; end if;
-  v_total:=v_total+v_qty*v_line.unit_price;
+  v_net_unit:=case when coalesce(v_sale.subtotal,0)>0 then v_line.unit_price*(v_sale.total/v_sale.subtotal) else 0 end;
+  v_total:=v_total+v_qty*v_net_unit;
  end loop;
  v_ref:='RET-'||upper(substr(gen_random_uuid()::text,1,10));
  insert into public.sale_returns(branch_id,sale_id,reference_no,reason,refund_method,total,created_by)
@@ -239,8 +240,9 @@ begin
  for v_item in select value from jsonb_array_elements(p_items) loop
   select * into v_line from public.sale_items where id=(v_item->>'sale_item_id')::uuid and sale_id=p_sale_id;
   v_qty:=(v_item->>'quantity')::integer;
+  v_net_unit:=case when coalesce(v_sale.subtotal,0)>0 then v_line.unit_price*(v_sale.total/v_sale.subtotal) else 0 end;
   insert into public.sale_return_items(return_id,sale_item_id,product_id,product_name,quantity,unit_price,line_total)
-  values(v_return,v_line.id,v_line.product_id,v_line.product_name,v_qty,v_line.unit_price,v_qty*v_line.unit_price);
+  values(v_return,v_line.id,v_line.product_id,v_line.product_name,v_qty,v_net_unit,v_qty*v_net_unit);
   if v_line.product_id is not null then
    update public.branch_inventory set quantity=quantity+v_qty,updated_at=now() where branch_id=p_branch_id and product_id=v_line.product_id;
    insert into public.stock_movements(branch_id,product_id,movement_type,quantity_delta,reference,created_by)
