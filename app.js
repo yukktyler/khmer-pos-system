@@ -491,6 +491,16 @@
     staffList = profRes.data || [];
     staffBranchMap = ubAllRes.data || [];
     userPermissionRows = permRes.data || [];
+    if (!isOwner()) {
+      const myBranches = new Set(staffBranchMap.filter(x => x.user_id === profile.id).map(x => x.branch_id));
+      staffList = staffList.filter(user => {
+        if (user.role !== "cashier") return false;
+        const assigned = staffBranchMap.filter(x => x.user_id === user.id).map(x => x.branch_id);
+        return assigned.length > 0 && assigned.every(id => myBranches.has(id));
+      });
+      const visibleStaffIds = new Set(staffList.map(user => user.id));
+      userPermissionRows = userPermissionRows.filter(row => visibleStaffIds.has(row.user_id));
+    }
   }
 
   function stat(label, value, icon, foot) {
