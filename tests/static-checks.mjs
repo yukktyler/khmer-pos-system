@@ -19,7 +19,7 @@ execFileSync('node', ['--check', new URL('cloud-config.js', root).pathname]);
 execFileSync('node', ['--check', new URL('sw.js', root).pathname]);
 
 assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
-assert.match(app, /functions\.invoke\("manage-user"/);
+assert.match(app, /invokeAuthenticatedFunction\("manage-user"/);
 assert.match(app, /yukk_stock_transfer/);
 assert.match(app, /yukk_stock_take/);
 assert.match(app, /product-images/);
