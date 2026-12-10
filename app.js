@@ -1431,56 +1431,51 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
-    // Permission menu: delegated click handling + body portal.
+    // Permissions popup: direct trigger handlers for reliable Safari/iOS clicks.
     document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
+    const closePermissionMenus = () => {
+      document.querySelectorAll(".staff-permission-trigger").forEach(button => {
+        button.setAttribute("aria-expanded", "false");
+        if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
+      });
+    };
     root.querySelectorAll(".staff-permission-menu").forEach(container => {
       const trigger = container.querySelector(".staff-permission-trigger");
       const menu = container.querySelector(".staff-action-popover");
       if (!trigger || !menu) return;
       trigger._permissionMenu = menu;
       menu.style.setProperty("display", "none", "important");
+      trigger.onclick = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const wasOpen = trigger.getAttribute("aria-expanded") === "true";
+        closePermissionMenus();
+        if (wasOpen) return;
+        if (menu.parentNode !== document.body) document.body.appendChild(menu);
+        menu.dataset.permissionPortal = "true";
+        const width = Math.min(320, Math.max(220, window.innerWidth - 24));
+        const height = Math.min(520, Math.max(220, window.innerHeight - 24));
+        const styles = {
+          position:"fixed", inset:"auto",
+          left:Math.max(12,(window.innerWidth-width)/2)+"px",
+          top:Math.max(12,(window.innerHeight-height)/2)+"px",
+          right:"auto", bottom:"auto", width:width+"px",
+          "max-height":height+"px", "overflow-y":"auto",
+          "z-index":"2147483647", display:"flex",
+          visibility:"visible", opacity:"1", "box-sizing":"border-box"
+        };
+        Object.entries(styles).forEach(([key,value]) => menu.style.setProperty(key,value,"important"));
+        trigger.setAttribute("aria-expanded","true");
+      };
+      menu.onclick = event => event.stopPropagation();
     });
-    if (!document._yukkPermissionClickBound) {
-      document._yukkPermissionClickBound = true;
+    if (!document._yukkPermissionOutsideBound) {
+      document._yukkPermissionOutsideBound = true;
       document.addEventListener("click", event => {
-        const trigger = event.target.closest?.(".staff-permission-trigger");
-        if (trigger) {
-          event.preventDefault();
-          event.stopPropagation();
-          const menu = trigger._permissionMenu;
-          if (!menu) return;
-          const wasOpen = trigger.getAttribute("aria-expanded") === "true";
-          document.querySelectorAll(".staff-permission-trigger").forEach(button => {
-            button.setAttribute("aria-expanded", "false");
-            if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
-          });
-          if (wasOpen) return;
-          if (menu.parentNode !== document.body) document.body.appendChild(menu);
-          menu.dataset.permissionPortal = "true";
-          const width = Math.min(320, Math.max(220, window.innerWidth - 24));
-          const height = Math.min(520, Math.max(220, window.innerHeight - 24));
-          menu.style.setProperty("position", "fixed", "important");
-          menu.style.setProperty("inset", "auto", "important");
-          menu.style.setProperty("left", Math.max(12, (window.innerWidth-width)/2) + "px", "important");
-          menu.style.setProperty("top", Math.max(12, (window.innerHeight-height)/2) + "px", "important");
-          menu.style.setProperty("right", "auto", "important");
-          menu.style.setProperty("bottom", "auto", "important");
-          menu.style.setProperty("width", width + "px", "important");
-          menu.style.setProperty("max-height", height + "px", "important");
-          menu.style.setProperty("overflow-y", "auto", "important");
-          menu.style.setProperty("z-index", "2147483647", "important");
-          menu.style.setProperty("display", "flex", "important");
-          menu.style.setProperty("visibility", "visible", "important");
-          menu.style.setProperty("opacity", "1", "important");
-          trigger.setAttribute("aria-expanded", "true");
-          return;
-        }
-        if (event.target.closest?.(".staff-action-popover")) return;
-        document.querySelectorAll(".staff-permission-trigger").forEach(button => {
-          button.setAttribute("aria-expanded", "false");
-          if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
-        });
-      }, true);
+        if (event.target.closest?.(".staff-action-popover[data-permission-portal]")) return;
+        if (event.target.closest?.(".staff-permission-trigger")) return;
+        closePermissionMenus();
+      });
     }
     if (!window._yukkPermissionResizeBound) {
       window._yukkPermissionResizeBound = true;
@@ -1490,9 +1485,9 @@
           if (!menu) return;
           const width = Math.min(320, Math.max(220, window.innerWidth - 24));
           const height = Math.min(520, Math.max(220, window.innerHeight - 24));
-          menu.style.setProperty("left", Math.max(12, (window.innerWidth-width)/2) + "px", "important");
-          menu.style.setProperty("top", Math.max(12, (window.innerHeight-height)/2) + "px", "important");
-          menu.style.setProperty("max-height", height + "px", "important");
+          menu.style.setProperty("left", Math.max(12,(window.innerWidth-width)/2)+"px","important");
+          menu.style.setProperty("top", Math.max(12,(window.innerHeight-height)/2)+"px","important");
+          menu.style.setProperty("max-height",height+"px","important");
         });
       });
     }
