@@ -44,6 +44,8 @@
   let page = "dashboard";
   let html5QrScanner = null;
   let scanTargetMode = "pos"; // "pos" or "product"
+  let activeAbaPayment = null;
+  let abaPaymentPollTimer = null;
 
   // Persistent Light / Dark / System appearance preference.
   let themePreference = ["light","dark","system"].includes(localStorage.getItem("yukk_pos_theme")) ? localStorage.getItem("yukk_pos_theme") : "system";
@@ -775,9 +777,130 @@
     });
   }
 
+  async function finishAbaPayment(payment) {
+    if (!payment || activeAbaPayment?.payment_transaction_id !== payment.payment_transaction_id) return;
+    activeAbaPayment = null;
+    if (abaPaymentPollTimer) clearTimeout(abaPaymentPollTimer);
+    abaPaymentPollTimer = null;
+    if ($("abaPaymentDialog")?.open) $("abaPaymentDialog").close();
+    await refresh();
+    await logActivity("checkout", "sale", {
+      invoice_no: payment.invoice_no,
+      branch_id: payment.branch_id,
+      payment_method: "aba payway",
+      payment_status: "paid",
+      total: payment.total
+    });
+    toast((lang === "km" ? "ទូទាត់ជោគជ័យ៖ " : "Payment successful: ") + payment.invoice_no);
+    openReceiptModal({
+      invoice_no: payment.invoice_no,
+      date: new Date().toLocaleString(),
+      branch: payment.branch,
+      cashier: payment.cashier,
+      method: "aba payway",
+      payment_status: "paid",
+      items: payment.items,
+      subtotal: payment.subtotal,
+      discount: payment.discount,
+      total: payment.total
+    });
+  }
+
+  async function pollAbaPayment() {
+    const current = activeAbaPayment;
+    if (!current) return;
+    try {
+      const { data, error } = await cloud.functions.invoke("aba-payway-check", {
+        body: { payment_transaction_id: current.payment_transaction_id }
+      });
+      if (error) throw error;
+      if (data?.paid) {
+        await finishAbaPayment(current);
+        return;
+      }
+      if (data?.status === "expired" || data?.status === "cancelled" || data?.status === "failed") {
+        activeAbaPayment = null;
+        if ($("abaPaymentDialog")?.open) $("abaPaymentDialog").close();
+        await refresh();
+        toast(lang === "km" ? "QR ផុតកំណត់។ សូមបង្កើតការទូទាត់ថ្មី។" : "QR expired. Please create a new payment.");
+        return;
+      }
+      if ($("abaPaymentStatus")) {
+        $("abaPaymentStatus").textContent = lang === "km"
+          ? "កំពុងរង់ចាំការទូទាត់... សូមកុំបិទផ្ទាំងនេះ"
+          : "Waiting for payment... Keep this screen open.";
+      }
+    } catch (error) {
+      console.warn("ABA PayWay status check:", error);
+      if ($("abaPaymentStatus")) {
+        $("abaPaymentStatus").textContent = lang === "km"
+          ? "កំពុងពិនិត្យស្ថានភាពឡើងវិញ..."
+          : "Rechecking payment status...";
+      }
+    }
+    if (activeAbaPayment) abaPaymentPollTimer = setTimeout(pollAbaPayment, 3000);
+  }
+
+  function showAbaPaymentQr(data, payment) {
+    activeAbaPayment = payment;
+    const image = $("abaPaymentQrImage");
+    if (image && String(data.qr_image || "").startsWith("data:image/")) {
+      image.src = data.qr_image;
+      image.hidden = false;
+    } else if (image) {
+      image.hidden = true;
+    }
+    $("abaPaymentInvoice").textContent = data.invoice_no || payment.invoice_no;
+    $("abaPaymentAmount").textContent = data.currency === "KHR"
+      ? "៛" + Math.round(Number(data.amount)).toLocaleString("en-US")
+      : "$" + Number(data.amount).toFixed(2);
+    $("abaPaymentStatus").textContent = lang === "km"
+      ? "កំពុងរង់ចាំការទូទាត់... សូមស្កេន QR"
+      : "Waiting for payment... Scan the QR code.";
+    const deeplink = $("abaPaymentDeeplink");
+    if (data.abapay_deeplink) {
+      deeplink.href = data.abapay_deeplink;
+      deeplink.hidden = false;
+    } else {
+      deeplink.hidden = true;
+    }
+    if (!$("abaPaymentDialog").open) $("abaPaymentDialog").showModal();
+    if (abaPaymentPollTimer) clearTimeout(abaPaymentPollTimer);
+    abaPaymentPollTimer = setTimeout(pollAbaPayment, 2500);
+  }
+
+  async function createAbaPaywayPayment(rpcItems, itemsSnapshot, subtotal, total, savedDiscount) {
+    const { data, error } = await cloud.functions.invoke("aba-payway-create-qr", {
+      body: {
+        branch_id: currentBranch,
+        currency: displayCurrency,
+        items: rpcItems,
+        discount: savedDiscount
+      }
+    });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || "Could not create ABA PayWay QR");
+    const payment = {
+      payment_transaction_id: data.payment_transaction_id,
+      invoice_no: data.invoice_no,
+      branch_id: currentBranch,
+      branch: branchName(),
+      cashier: profile.full_name,
+      items: itemsSnapshot,
+      subtotal,
+      discount: savedDiscount,
+      total
+    };
+    cart = [];
+    discountAmount = 0;
+    await refresh();
+    showAbaPaymentQr(data, payment);
+  }
+
   async function checkout() {
     if (!hasPermission("pos.use")) return toast("POS permission required");
     if (!cart.length) return toast(t("cart_empty"));
+    if (activeAbaPayment) return toast(lang === "km" ? "សូមបញ្ចប់ការទូទាត់បច្ចុប្បន្នជាមុន" : "Please finish the current payment first");
     const method = $("payMethod").value;
     const itemsSnapshot = cart.map(c => {
       const p = products.find(x => x.id === c.id);
@@ -785,8 +908,14 @@
     });
     const subtotal = itemsSnapshot.reduce((a, i) => a + i.price * i.quantity, 0);
     const total = Math.max(0, subtotal - discountAmount);
-
     const rpcItems = cart.map(c => ({ product_id: c.id, quantity: c.quantity }));
+    const savedDiscount = discountAmount;
+
+    if (method === "aba payway") {
+      await createAbaPaywayPayment(rpcItems, itemsSnapshot, subtotal, total, savedDiscount);
+      return;
+    }
+
     const { data, error } = await cloud.rpc("pos_checkout", {
       p_branch_id: currentBranch,
       p_payment_method: method,
@@ -797,7 +926,6 @@
 
     const invoiceNo = data?.invoice_no || "INV-" + Date.now();
     cart = [];
-    const savedDiscount = discountAmount;
     discountAmount = 0;
 
     await refresh();
@@ -1942,6 +2070,12 @@
     // Staff Modal
     $("staffForm").addEventListener("submit", e => createStaffAccount(e).catch(fail));
     $("closeStaff").onclick = $("cancelStaff").onclick = () => $("staffDialog").close();
+
+    // ABA PayWay QR Modal
+    $("closeAbaPayment").onclick = () => $("abaPaymentDialog").close();
+    $("abaPaymentDialog").addEventListener("cancel", () => {
+      // Closing the dialog does not cancel the provider transaction; status polling continues.
+    });
 
     // Receipt Modal
     $("closeReceipt").onclick = $("closeReceiptBtn").onclick = () => $("receiptDialog").close();
