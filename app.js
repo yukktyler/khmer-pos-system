@@ -1574,6 +1574,7 @@
     const password = $("password").value;
     const message = $("loginMessage");
     message.textContent = lang === "km" ? "កំពុងចូលប្រើ..." : "Signing in...";
+    let authenticated = false;
     try {
       let user = null;
       if (identity.includes("@")) {
@@ -1603,11 +1604,20 @@
         user = sessionData.user;
       }
       if (!user) throw new Error("Could not load authenticated user");
-      await showApp(user);
+      authenticated = true;
+      try {
+        await showApp(user);
+      } catch (appError) {
+        console.error("YUKK POS dashboard initialization failed:", appError);
+        message.textContent = (lang === "km"
+          ? "បានចូលគណនីហើយ ប៉ុន្តែ Dashboard មិនអាចផ្ទុកបាន៖ "
+          : "Signed in, but the dashboard could not load: ") + (appError?.message || "Unknown error");
+        return;
+      }
       await logActivity("login", "auth", { role: profile?.role || null });
     } catch (err) {
       message.textContent = err.message || (lang === "km" ? "ចូលប្រើមិនបានជោគជ័យ" : "Sign in failed");
-      await cloud.auth.signOut();
+      if (!authenticated) await cloud.auth.signOut();
     }
   }
 
@@ -1683,8 +1693,10 @@
       try {
         await showApp(session.user);
       } catch (e) {
-        fail(e);
-        await cloud.auth.signOut();
+        console.error("YUKK POS session restore failed:", e);
+        $("loginMessage").textContent = (lang === "km"
+          ? "បានរកឃើញ Session ប៉ុន្តែ Dashboard មិនអាចផ្ទុកបាន៖ "
+          : "Session found, but the dashboard could not load: ") + (e?.message || "Unknown error");
       }
     }
   }
