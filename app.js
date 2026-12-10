@@ -1453,14 +1453,16 @@
         if (wasOpen) return;
         if (menu.parentNode !== document.body) document.body.appendChild(menu);
         menu.dataset.permissionPortal = "true";
-        const width = Math.min(320, Math.max(220, window.innerWidth - 24));
-        const height = Math.min(520, Math.max(220, window.innerHeight - 24));
+        const rect = trigger.getBoundingClientRect();
+        const width = Math.min(230, window.innerWidth - 20);
+        const left = Math.max(10, Math.min(rect.right - width, window.innerWidth - width - 10));
+        const top = Math.min(rect.bottom + 5, window.innerHeight - 100);
+        const maxHeight = Math.max(120, window.innerHeight - top - 10);
         const styles = {
           position:"fixed", inset:"auto",
-          left:Math.max(12,(window.innerWidth-width)/2)+"px",
-          top:Math.max(12,(window.innerHeight-height)/2)+"px",
+          left:left+"px", top:top+"px",
           right:"auto", bottom:"auto", width:width+"px",
-          "max-height":height+"px", "overflow-y":"auto",
+          "max-height":Math.min(460,maxHeight)+"px", "overflow-y":"auto",
           "z-index":"2147483647", display:"flex",
           visibility:"visible", opacity:"1", "box-sizing":"border-box"
         };
@@ -1483,11 +1485,15 @@
         document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
           const menu = button._permissionMenu;
           if (!menu) return;
-          const width = Math.min(320, Math.max(220, window.innerWidth - 24));
-          const height = Math.min(520, Math.max(220, window.innerHeight - 24));
-          menu.style.setProperty("left", Math.max(12,(window.innerWidth-width)/2)+"px","important");
-          menu.style.setProperty("top", Math.max(12,(window.innerHeight-height)/2)+"px","important");
-          menu.style.setProperty("max-height",height+"px","important");
+          const rect = button.getBoundingClientRect();
+          const width = Math.min(230, window.innerWidth - 20);
+          const left = Math.max(10, Math.min(rect.right - width, window.innerWidth - width - 10));
+          const top = Math.min(rect.bottom + 5, window.innerHeight - 100);
+          const maxHeight = Math.max(120, window.innerHeight - top - 10);
+          menu.style.setProperty("left",left+"px","important");
+          menu.style.setProperty("top",top+"px","important");
+          menu.style.setProperty("width",width+"px","important");
+          menu.style.setProperty("max-height",Math.min(460,maxHeight)+"px","important");
         });
       });
     }
