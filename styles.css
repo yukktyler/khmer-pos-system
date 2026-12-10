@@ -3697,3 +3697,19 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 .staff-permission-menu .permission-grid{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;padding:5px 0!important;max-height:none!important;overflow:visible!important}
 .staff-permission-menu .permission-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:34px!important;padding:6px 8px!important;font-size:11px!important}
 @media(max-width:680px){.staff-action-row{gap:3px!important}.staff-action-row .staff-action-btn{flex:0 0 25px!important;width:25px!important;min-width:25px!important;max-width:25px!important;height:25px!important;min-height:25px!important;max-height:25px!important}.staff-permission-menu .staff-action-popover[popover]{width:min(230px,calc(100vw - 24px))!important;max-height:60vh!important}}
+
+
+/* V5.3.9 — Reliable permission menu without native popover/details */
+.staff-permission-menu{display:inline-flex!important;position:static!important;flex:0 0 auto!important}
+.staff-permission-trigger{appearance:none!important;-webkit-appearance:none!important;cursor:pointer!important}
+.staff-permission-trigger[aria-expanded="true"]{background:var(--primary-soft,#ecfdf5)!important;border-color:var(--primary,#059669)!important;color:var(--primary,#059669)!important}
+.staff-permission-menu .staff-action-popover{
+  flex-direction:column!important;gap:7px!important;padding:10px!important;
+  border:1px solid var(--line,#dbe3ea)!important;border-radius:13px!important;
+  background:var(--card,#fff)!important;color:var(--ink,#172033)!important;
+  box-shadow:0 16px 42px rgba(15,23,42,.22)!important;white-space:normal!important;
+}
+.staff-permission-menu .staff-permission-title{font-size:12px!important;font-weight:700!important;padding-bottom:6px!important;border-bottom:1px solid var(--line,#e5e7eb)!important}
+.staff-permission-menu .permission-grid{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;padding:5px 0!important}
+.staff-permission-menu .permission-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:32px!important;padding:6px 8px!important;font-size:11px!important}
+@media(max-width:680px){.staff-permission-menu .staff-action-popover{width:min(230px,calc(100vw - 24px))!important;max-height:60vh!important}.staff-permission-menu .permission-toggle{min-height:30px!important}}
