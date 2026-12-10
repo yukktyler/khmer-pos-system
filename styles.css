@@ -2657,3 +2657,126 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 .exchange-rate-preview{display:flex;align-items:center;gap:7px;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(5,150,105,.07);font-size:15px}
 .exchange-rate-preview b:last-child{color:#07835f}
 @media(max-width:480px){.exchange-rate-input-row{gap:7px}.exchange-rate-input-row .btn{padding-inline:11px;font-size:11px}.exchange-rate-input-row input{font-size:14px}}
+
+
+/* YUKK POS V5.1.6 — compact staff action menu and cart drawer toggle */
+.data-table:has([data-user-edit]) td:has(.staff-action-menu){
+  position:relative;
+  white-space:nowrap!important;
+  overflow:visible;
+}
+.data-table:has([data-user-edit]) td:has(.staff-action-menu) .staff-action-menu{
+  position:relative;
+  display:inline-block;
+}
+.staff-action-menu > summary{
+  list-style:none;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:30px;
+  border:1px solid var(--line,#dbe3ea);
+  border-radius:8px;
+  background:var(--panel,#fff);
+  color:var(--ink,#0f172a);
+  cursor:pointer;
+}
+.staff-action-menu > summary::-webkit-details-marker{display:none}
+.staff-action-menu > summary .ui-icon{width:18px;height:18px}
+.staff-action-menu[open] > summary{
+  background:var(--primary-soft,#ecfdf5);
+  border-color:var(--primary,#059669);
+}
+.staff-action-popover{
+  position:absolute;
+  z-index:30;
+  top:calc(100% + 6px);
+  right:0;
+  width:min(260px,78vw);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:10px;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:12px;
+  background:var(--panel,#fff);
+  box-shadow:0 14px 36px rgba(15,23,42,.16);
+  white-space:normal;
+}
+.staff-action-popover > .mini{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:32px!important;
+  height:auto!important;
+  text-align:left;
+  padding:8px 10px!important;
+  font-size:12px!important;
+}
+.staff-action-popover .permission-panel{
+  padding:4px 0 0;
+  border-top:1px solid var(--line,#e5e7eb);
+}
+.staff-action-popover .permission-panel summary{
+  padding:9px 3px;
+  font-size:12px;
+}
+.staff-action-popover .permission-grid{
+  grid-template-columns:1fr;
+  max-height:260px;
+  overflow-y:auto;
+  padding:6px 0;
+}
+.staff-action-popover .permission-toggle{
+  font-size:11px;
+  padding:7px 8px;
+}
+.pos-toolbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.pos-toolbar > input{min-width:0;flex:1}
+.pos-cart-toggle{
+  position:relative;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line,#dbe3ea);
+  border-radius:11px;
+  background:var(--panel,#fff);
+  color:var(--primary,#059669);
+  cursor:pointer;
+}
+.pos-cart-toggle .ui-icon{width:22px;height:22px}
+.pos-cart-toggle.active{
+  background:var(--primary-soft,#ecfdf5);
+  border-color:var(--primary,#059669);
+}
+.pos-cart-count{
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  min-width:17px;
+  height:17px;
+  padding:0 4px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--primary,#059669);
+  color:#fff;
+  font-size:10px;
+  font-weight:750;
+  line-height:1;
+}
+.pos-layout:has(.cart-panel.is-hidden){
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.cart-panel.is-hidden{display:none!important}
+@media(max-width:680px){
+  .pos-toolbar{gap:6px}
+  .pos-cart-toggle{width:38px;height:38px;flex-basis:38px;border-radius:10px}
+  .staff-action-popover{right:0;width:min(250px,75vw)}
+}
