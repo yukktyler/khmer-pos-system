@@ -70,9 +70,12 @@ create or replace function public.can_access_branch(p_branch uuid)
 returns boolean language sql stable security definer set search_path = public
 as $$
   select public.is_owner_user()
-    or exists (
-      select 1 from public.branches b
-      where b.id = p_branch and b.owner_admin_id = auth.uid()
+    or (
+      public.is_active_admin_user()
+      and exists (
+        select 1 from public.branches b
+        where b.id = p_branch and b.owner_admin_id = auth.uid()
+      )
     )
     or (
       public.is_active_cashier_user()
@@ -142,8 +145,8 @@ with check (
 
 create policy branches_update_owner_or_admin
 on public.branches for update
-using (public.is_owner_user() or owner_admin_id = auth.uid())
-with check (public.is_owner_user() or owner_admin_id = auth.uid());
+using (public.is_owner_user() or (public.is_active_admin_user() and owner_admin_id = auth.uid()))
+with check (public.is_owner_user() or (public.is_active_admin_user() and owner_admin_id = auth.uid()));
 
 create policy branches_delete_owner_only
 on public.branches for delete
