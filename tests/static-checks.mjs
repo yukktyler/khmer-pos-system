@@ -56,7 +56,7 @@ assert.match(productTenants, /Product tenant access denied/);
 assert.match(productTenants, /pos_create_payment_intent/);
 assert.match(productTenants, /pos_checkout/);
 assert.ok(app.includes("const productId = saved || payload.p_id"));
-assert.doesNotMatch(app, /\\.eq\\(\"sku\", payload\\.p_sku\\)/);
+assert.ok(!app.includes('.eq("sku", payload.p_sku)'));
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
