@@ -3736,3 +3736,118 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   gap:10px!important;min-height:32px!important;padding:6px 8px!important;font-size:11px!important;
 }
+
+
+/* YUKK POS V5.5.0 — full-width responsive layout across every page */
+html,body{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:clip;
+}
+#appShell.app-shell{
+  width:100%;
+  max-width:none;
+  min-height:100dvh;
+}
+#appShell .main-area{
+  flex:1 1 auto;
+  width:calc(100% - 260px);
+  max-width:none;
+  min-width:0;
+}
+#appShell .page-content{
+  width:100%;
+  max-width:none!important;
+  margin:0!important;
+  padding:clamp(16px,2vw,28px);
+  min-width:0;
+}
+#appShell .topbar{
+  width:100%;
+  min-width:0;
+  padding-inline:clamp(16px,2vw,28px);
+}
+#appShell footer{
+  width:100%;
+  padding-inline:clamp(16px,2vw,28px);
+}
+#appShell .page-content > *,
+#appShell .page-content .panel,
+#appShell .page-content .stat-card,
+#appShell .page-content .branch-card,
+#appShell .page-content .table-wrap,
+#appShell .page-content .staff-table-scroll{
+  min-width:0;
+  max-width:100%;
+}
+#appShell .page-content .stats-grid,
+#appShell .page-content .branch-cards,
+#appShell .page-content .pos-layout,
+#appShell .page-content .product-grid{
+  width:100%;
+  min-width:0;
+}
+#appShell .page-content input,
+#appShell .page-content select,
+#appShell .page-content textarea{
+  max-width:100%;
+}
+#appShell .page-content img,
+#appShell .page-content svg{
+  max-width:100%;
+}
+#appShell .page-content .panel,
+#appShell .page-content .stat-card,
+#appShell .page-content .branch-card{
+  overflow-wrap:anywhere;
+}
+#appShell .page-content .table-wrap,
+#appShell .page-content .staff-table-scroll{
+  width:100%;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+@media(min-width:1440px){
+  #appShell .page-content{padding:28px 32px}
+  #appShell .page-content .stats-grid{gap:18px}
+}
+@media(max-width:960px){
+  #appShell .main-area{width:calc(100% - 225px)}
+  #appShell .page-content{padding:16px}
+}
+@media(max-width:680px){
+  #appShell .main-area{width:100%;max-width:100%}
+  #appShell .topbar{
+    height:auto;
+    min-height:64px;
+    padding:10px 12px;
+    gap:9px;
+  }
+  #appShell .topbar > div:first-of-type{min-width:0}
+  #appShell .topbar h1{font-size:17px;line-height:1.25}
+  #appShell .top-actions{gap:6px;min-width:0;flex-wrap:nowrap}
+  #appShell .page-content{
+    width:100%;
+    padding:12px;
+    margin:0;
+  }
+  #appShell footer{padding:12px}
+  #appShell .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #appShell .stat-card,#appShell .panel,#appShell .branch-card{padding:12px;border-radius:13px}
+  #appShell .section-row{gap:8px}
+  #appShell .toolbar{gap:7px}
+  #appShell .toolbar input{min-width:0;max-width:none;width:100%}
+  #appShell .pos-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  #appShell .cart-panel{position:static}
+  #appShell .form-grid{grid-template-columns:minmax(0,1fr)}
+  #appShell .span-2{grid-column:1/-1}
+  #appShell .modal-actions{flex-wrap:wrap}
+  #appShell .modal-actions > button{flex:1 1 auto}
+}
+@media(max-width:380px){
+  #appShell .page-content{padding:10px}
+  #appShell .topbar{padding-inline:9px;gap:7px}
+  #appShell .top-actions{gap:4px}
+  #appShell .stats-grid{gap:7px}
+}
