@@ -1395,9 +1395,9 @@
         </div>
         <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
       </div>
-      <div class="panel">
-        <div class="table-wrap">
-          <table class="data-table">
+      <div class="panel staff-fullwidth-panel">
+        <div class="table-wrap staff-fullwidth-wrap">
+          <table class="data-table staff-fullwidth-table">
             <thead><tr><th>FULL NAME</th><th>USERNAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
             <tbody>
               ${staffList.map(u => {
