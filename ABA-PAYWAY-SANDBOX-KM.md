@@ -3,13 +3,14 @@
 ## Files and order
 1. Run the payment ledger migration: `20261210_v5_payment_integration_foundation.sql`.
 2. Run the payment lifecycle migration: `20261210_v5_payment_lifecycle.sql`.
-3. Run `20261210_v5_aba_payway_qr_tenant_safe.sql`.
-4. Deploy Edge Functions:
+3. Ensure `20261210_v5_admin_exchange_rate_isolation.sql` has already been run (it creates the per-Admin rate table used by this payment function).
+4. Run `20261210_v5_z_aba_payway_qr_tenant_safe.sql`.
+5. Deploy Edge Functions:
    - `aba-payway-create-qr`
    - `aba-payway-check`
    - `aba-payway-callback`
 
-## Supabase Edge Function secrets
+## Deploy commands\nRun from the repository root after linking your Supabase project:\n\n```bash\nsupabase functions deploy aba-payway-create-qr\nsupabase functions deploy aba-payway-check\nsupabase functions deploy aba-payway-callback --no-verify-jwt\n```\n\n## Supabase Edge Function secrets
 Set these in Supabase Dashboard → Edge Functions → Secrets (or with Supabase CLI):
 - `PAYWAY_ENV=sandbox`
 - `PAYWAY_MERCHANT_ID` = your Sandbox Merchant ID
@@ -30,7 +31,7 @@ Do not commit API keys, service-role keys, or RSA private keys to GitHub or brow
 - The API key previously pasted into ChatGPT should be rotated before use. Never paste the replacement key into chat.
 - Sandbox only; the Edge Function intentionally rejects production mode.
 - ABA PayWay may require your deployed callback domain/IP to be whitelisted. If PayWay reports a wrong-domain error, request sandbox whitelist access from ABA.
-- Run the first two payment migrations before the new tenant-safe migration.
+- Run the payment foundation and lifecycle migrations first, confirm the Admin exchange-rate migration is applied, then run the `v5_z_aba_payway_qr_tenant_safe.sql` migration.
 - Test using Sandbox payment instruments only. No live charges are possible through this configuration.
 
 Official documentation:
