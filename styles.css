@@ -3669,3 +3669,21 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 @media(max-width:680px){
   .staff-table-scroll{max-height:390px!important;-webkit-overflow-scrolling:touch}
 }
+
+
+/* Staff permissions icon menu inside the horizontal Actions row */
+.staff-action-row{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.staff-permission-menu{position:relative;display:inline-flex;flex:0 0 auto}
+.staff-permission-menu>summary{list-style:none;display:grid;place-items:center;cursor:pointer}
+.staff-permission-menu>summary::-webkit-details-marker{display:none}
+.staff-permission-menu>summary .ui-icon,
+.staff-permission-menu>summary svg{width:15px;height:15px}
+.staff-permission-menu[open]>summary{background:var(--primary-soft,#ecfdf5)!important;border-color:var(--primary,#059669)!important;color:var(--primary,#059669)!important}
+.staff-permission-menu .staff-action-popover{top:calc(100% + 7px);right:0;width:min(245px,78vw);max-height:min(65vh,390px);overflow-y:auto}
+.staff-permission-title{font-size:11px;font-weight:750;color:var(--ink,#172033);padding:2px 3px 6px;border-bottom:1px solid var(--line,#e5e7eb)}
+.staff-permission-menu .permission-grid{display:grid!important;grid-template-columns:1fr!important;max-height:none!important;overflow:visible!important;gap:5px!important;padding:5px 0!important}
+.staff-permission-menu .permission-toggle{min-height:30px!important;padding:5px 7px!important;font-size:10px!important}
+@media(max-width:680px){
+ .staff-permission-menu .staff-action-popover{width:min(210px,78vw);max-height:60vh}
+ .staff-permission-menu .permission-toggle{min-height:28px!important;font-size:9px!important}
+}
