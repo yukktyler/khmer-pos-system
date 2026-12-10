@@ -20,6 +20,10 @@ where b.owner_admin_id is null
     where ub.branch_id = b.id
   );
 
+alter table public.branches enable row level security;
+alter table public.profiles enable row level security;
+alter table public.user_branches enable row level security;
+
 create index if not exists branches_owner_admin_id_idx on public.branches(owner_admin_id);
 
 create or replace function public.is_owner_user()
