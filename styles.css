@@ -4131,3 +4131,19 @@ html,body{
 @media(max-width:680px){
   #appShell .page-content .staff-fullwidth-panel{padding:6px!important}
 }
+
+
+/* Remove forced 100% height from Staff & Role outer table */
+#appShell .page-content .staff-fullwidth-panel{
+  height:auto!important;
+  min-height:0!important;
+  display:block!important;
+}
+#appShell .page-content .staff-fullwidth-wrap{
+  height:auto!important;
+  min-height:0!important;
+  flex:initial!important;
+}
+#appShell .page-content .staff-fullwidth-table{
+  height:auto!important;
+}
