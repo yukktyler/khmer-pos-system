@@ -128,16 +128,16 @@ create policy purchase_orders_branch_read on public.purchase_orders for select t
 using (public.yukk_can_operate_branch(branch_id) and public.has_permission('purchases.view'));
 drop policy if exists purchase_items_branch_read on public.purchase_items;
 create policy purchase_items_branch_read on public.purchase_items for select to authenticated
-using (exists(select 1 from public.purchase_orders p where p.id=purchase_id and public.can_access_branch(p.branch_id) and public.has_permission('purchases.view')));
+using (exists(select 1 from public.purchase_orders p where p.id=purchase_id and public.yukk_can_operate_branch(p.branch_id) and public.has_permission('purchases.view')));
 drop policy if exists sale_returns_branch_read on public.sale_returns;
 create policy sale_returns_branch_read on public.sale_returns for select to authenticated
 using (public.yukk_can_operate_branch(branch_id) and public.has_permission('returns.view'));
 drop policy if exists sale_return_items_branch_read on public.sale_return_items;
 create policy sale_return_items_branch_read on public.sale_return_items for select to authenticated
-using (exists(select 1 from public.sale_returns r where r.id=return_id and public.can_access_branch(r.branch_id) and public.has_permission('returns.view')));
+using (exists(select 1 from public.sale_returns r where r.id=return_id and public.yukk_can_operate_branch(r.branch_id) and public.has_permission('returns.view')));
 drop policy if exists cashier_shifts_branch_read on public.cashier_shifts;
 create policy cashier_shifts_branch_read on public.cashier_shifts for select to authenticated
-using (public.can_access_branch(branch_id) and (cashier_id=auth.uid() or public.has_permission('shifts.view')));
+using (public.yukk_can_operate_branch(branch_id) and (cashier_id=auth.uid() or public.has_permission('shifts.view')));
 
 -- All writes happen through validated RPCs; no direct client table writes.
 revoke insert, update, delete on public.customers,public.suppliers,public.purchase_orders,public.purchase_items,public.sale_returns,public.sale_return_items,public.cashier_shifts from authenticated;
