@@ -1432,8 +1432,8 @@
         event.preventDefault();
         const isOpen = details.dataset.permissionOpen === "true";
         if (isOpen) {
-          if (typeof menu.hidePopover === "function" && menu.matches(":popover-open")) menu.hidePopover();
-          menu.style.display = "none";
+          if (details.dataset.permissionFallback === "true") menu.style.display = "none";
+          else if (typeof menu.hidePopover === "function" && menu.matches(":popover-open")) menu.hidePopover();
           details.open = false;
           details.dataset.permissionOpen = "false";
           return;
@@ -1449,10 +1449,12 @@
         menu.style.setProperty("overflow-y", "auto", "important");
         details.open = true;
         details.dataset.permissionOpen = "true";
+        details.dataset.permissionFallback = "false";
         if (typeof menu.showPopover === "function") {
-          try { menu.showPopover(); }
-          catch (_) { menu.style.display = "block"; }
+          try { menu.style.removeProperty("display"); menu.showPopover(); }
+          catch (_) { details.dataset.permissionFallback = "true"; menu.style.display = "block"; }
         } else {
+          details.dataset.permissionFallback = "true";
           menu.style.display = "block";
         }
       });
