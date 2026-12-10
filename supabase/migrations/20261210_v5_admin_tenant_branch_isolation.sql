@@ -31,6 +31,15 @@ as $$
   );
 $$;
 
+create or replace function public.is_active_admin_user()
+returns boolean language sql stable security definer set search_path = public
+as $
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin' and is_active = true
+  );
+$;
+
 create or replace function public.admin_can_view_staff(p_user_id uuid)
 returns boolean language sql stable security definer set search_path = public
 as $$
@@ -48,6 +57,15 @@ as $$
       )
   );
 $$;
+
+create or replace function public.is_active_cashier_user()
+returns boolean language sql stable security definer set search_path = public
+as $
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'cashier' and is_active = true
+  );
+$;
 
 create or replace function public.can_access_branch(p_branch uuid)
 returns boolean language sql stable security definer set search_path = public
@@ -86,7 +104,7 @@ using (
   public.is_owner_user()
   or id = auth.uid()
   or (
-    exists (select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin' and me.is_active = true)
+    public.is_active_admin_user()
     and public.admin_can_view_staff(id)
   )
 );
@@ -97,7 +115,7 @@ using (
   public.is_owner_user()
   or user_id = auth.uid()
   or (
-    exists (select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin' and me.is_active = true)
+    public.is_active_admin_user()
     and public.admin_can_view_staff(user_id)
   )
 );
@@ -108,7 +126,7 @@ using (
   public.is_owner_user()
   or owner_admin_id = auth.uid()
   or (
-    exists (select 1 from public.profiles me where me.id = auth.uid() and me.role = 'cashier' and me.is_active = true)
+    public.is_active_cashier_user()
     and exists (
       select 1 from public.user_branches ub
       where ub.user_id = auth.uid() and ub.branch_id = branches.id
@@ -120,10 +138,7 @@ create policy branches_insert_owner_or_admin
 on public.branches for insert
 with check (
   (public.is_owner_user() and owner_admin_id is null)
-  or (
-    exists (select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin' and me.is_active = true)
-    and owner_admin_id = auth.uid()
-  )
+  or (public.is_active_admin_user() and owner_admin_id = auth.uid())
 );
 
 create policy branches_update_owner_or_admin
@@ -155,8 +170,12 @@ after insert on public.branches
 for each row execute function public.attach_admin_branch_membership();
 
 revoke all on function public.is_owner_user() from public;
+revoke all on function public.is_active_admin_user() from public;
+revoke all on function public.is_active_cashier_user() from public;
 revoke all on function public.admin_can_view_staff(uuid) from public;
 revoke all on function public.can_access_branch(uuid) from public;
 grant execute on function public.is_owner_user() to authenticated;
+grant execute on function public.is_active_admin_user() to authenticated;
+grant execute on function public.is_active_cashier_user() to authenticated;
 grant execute on function public.admin_can_view_staff(uuid) to authenticated;
 grant execute on function public.can_access_branch(uuid) to authenticated;
