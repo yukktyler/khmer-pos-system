@@ -24,6 +24,7 @@ Set these in Supabase Dashboard → Edge Functions → Secrets (or with Supabase
 - `PAYWAY_ENV=sandbox`
 - `PAYWAY_MERCHANT_ID` = your Sandbox Merchant ID
 - `PAYWAY_API_KEY` = your newly generated Sandbox API/Public Key
+- `PAYWAY_CALLBACK_TOKEN` = a random secret used to protect the public callback URL (generate with `openssl rand -hex 32`).
 - Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to deployed Edge Functions.
 
 Do not commit API keys, service-role keys, or RSA private keys to GitHub or browser files. The RSA public key is not used by this QR generation + check-transaction flow.
