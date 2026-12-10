@@ -4271,3 +4271,15 @@ html,body{
 :root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .empty{
   color:#94a3b8!important;
 }
+
+
+/* ABA PayWay QR payment modal */
+#abaPaymentDialog{width:min(420px,94vw)!important}
+.aba-payment-modal{padding:22px;text-align:center}
+.aba-payment-modal .modal-head{text-align:left}
+.aba-payment-invoice{font-size:12px;color:var(--muted);margin:8px 0}
+.aba-payment-amount{font-size:30px;font-weight:850;color:var(--ink);margin:10px 0 16px}
+.aba-payment-qr{display:block;width:min(290px,78vw);height:auto;aspect-ratio:1;object-fit:contain;background:#fff;padding:8px;border-radius:14px;margin:0 auto 14px}
+.aba-payment-status{font-size:13px;font-weight:700;color:#059669;margin:12px 0}
+.aba-payment-note{font-size:10px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+.aba-payment-deeplink{margin:0 auto 10px;max-width:290px}
