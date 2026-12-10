@@ -10,6 +10,7 @@ const cfg = read('cloud-config.js');
 const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
 const permissions = read('permissions-v2-security.sql');
 const hardening = read('permissions-v3-hardening.sql');
+const exchangeRates = read('supabase/migrations/20261210_v5_admin_exchange_rate_isolation.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -41,6 +42,12 @@ assert.match(hardening, /has_permission\('inventory\.adjust'\)/);
 assert.match(app, /admin_set_product_active/);
 assert.match(app, /admin_set_product_image/);
 assert.match(app, /hasPermission\("finance\.view"\)/);
+assert.match(app, /admin_exchange_rates/);
+assert.match(app, /profile\?\.role === "admin"/);
+assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
+assert.match(exchangeRates, /admin_can_access_exchange_rate/);
+assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
+assert.match(exchangeRates, /initialize_admin_exchange_rate/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
