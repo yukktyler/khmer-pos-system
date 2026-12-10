@@ -4549,3 +4549,46 @@ html,body{
     overflow:hidden!important;text-overflow:ellipsis!important;
   }
 }
+
+
+/* Staff & Role: balanced standard mobile table spacing. */
+@media(max-width:680px){
+  #appShell .page-content .staff-fullwidth-panel{
+    padding:8px!important;
+    border-radius:16px!important;
+  }
+  #appShell .page-content .table-wrap.staff-fullwidth-wrap{
+    padding:0!important;
+    margin:0!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th,
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    padding:8px 4px!important;
+    line-height:1.25!important;
+    vertical-align:middle!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th{
+    padding-top:10px!important;
+    padding-bottom:10px!important;
+    font-size:6.5px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    font-size:7.5px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-action-row{
+    gap:2px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-action-row .staff-action-btn{
+    flex-basis:18px!important;
+    width:18px!important;min-width:18px!important;max-width:18px!important;
+    height:20px!important;min-height:20px!important;max-height:20px!important;
+    padding:2px!important;border-radius:4px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-action-row .staff-action-btn svg{
+    width:10px!important;height:10px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .pill{
+    padding:3px 3px!important;
+    line-height:1.2!important;
+  }
+}
