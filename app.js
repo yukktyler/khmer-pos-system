@@ -1435,9 +1435,12 @@
         menu.style.width = "min(245px, calc(100vw - 24px))";
         menu.showPopover();
         const width = Math.min(245, window.innerWidth - 24);
-        const height = menu.getBoundingClientRect().height;
+        const top = Math.min(rect.bottom + 8, window.innerHeight - 100);
+        const availableHeight = Math.max(180, window.innerHeight - top - 12);
         menu.style.left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)) + "px";
-        menu.style.top = (rect.bottom + height + 12 > window.innerHeight ? Math.max(12, rect.top - height - 7) : rect.bottom + 7) + "px";
+        menu.style.top = top + "px";
+        menu.style.setProperty("max-height", Math.min(availableHeight, 460) + "px", "important");
+        menu.style.setProperty("overflow-y", "auto", "important");
       });
     });
     root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
