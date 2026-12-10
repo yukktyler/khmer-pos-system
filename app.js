@@ -39,7 +39,13 @@
   const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","View Finance"],["finance.manage","Record Income / Expenses"]];
   const STAFF_PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["sales.view","Sales History"],["reports.view","Reports"]];
   const OWNER_PAGES = new Set(["dashboard","staff","settings"]);
-  function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); return row?.enabled === true; }
+  function hasPermission(key) {
+    if (isOwner()) return true;
+    const row = myPermissionRows.find(x => x.permission_key === key);
+    if (row) return row.enabled === true;
+    if (profile?.role === "admin") return key !== "finance.manage";
+    return profile?.role === "cashier" && ["dashboard.view","pos.use","products.view","inventory.view"].includes(key);
+  }
   let currentBranch = null;
   let cart = [];
   let discountAmount = 0;
