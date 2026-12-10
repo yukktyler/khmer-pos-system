@@ -91,6 +91,24 @@ create unique index if not exists cashier_one_open_shift_idx
  on public.cashier_shifts(cashier_id,branch_id) where status='open';
 create index if not exists cashier_shifts_branch_date_idx on public.cashier_shifts(branch_id,opened_at desc);
 
+create or replace function public.yukk_can_operate_branch(p_branch_id uuid)
+returns boolean language sql stable security definer set search_path=public
+as $
+ select exists(
+  select 1 from public.branches b
+  where b.id=p_branch_id
+   and public.can_access_branch(b.id)
+   and (
+    (public.is_owner_user() and b.owner_admin_id is null)
+    or (public.is_active_admin_user() and b.owner_admin_id=auth.uid())
+    or (public.is_active_cashier_user() and exists(
+      select 1 from public.user_branches ub
+      where ub.user_id=auth.uid() and ub.branch_id=b.id
+    ))
+   )
+ );
+$;
+
 alter table public.customers enable row level security;
 alter table public.suppliers enable row level security;
 alter table public.purchase_orders enable row level security;
@@ -101,19 +119,19 @@ alter table public.cashier_shifts enable row level security;
 
 drop policy if exists customers_branch_read on public.customers;
 create policy customers_branch_read on public.customers for select to authenticated
-using (public.can_access_branch(branch_id) and public.has_permission('customers.view'));
+using (public.yukk_can_operate_branch(branch_id) and public.has_permission('customers.view'));
 drop policy if exists suppliers_branch_read on public.suppliers;
 create policy suppliers_branch_read on public.suppliers for select to authenticated
-using (public.can_access_branch(branch_id) and public.has_permission('suppliers.view'));
+using (public.yukk_can_operate_branch(branch_id) and public.has_permission('suppliers.view'));
 drop policy if exists purchase_orders_branch_read on public.purchase_orders;
 create policy purchase_orders_branch_read on public.purchase_orders for select to authenticated
-using (public.can_access_branch(branch_id) and public.has_permission('purchases.view'));
+using (public.yukk_can_operate_branch(branch_id) and public.has_permission('purchases.view'));
 drop policy if exists purchase_items_branch_read on public.purchase_items;
 create policy purchase_items_branch_read on public.purchase_items for select to authenticated
 using (exists(select 1 from public.purchase_orders p where p.id=purchase_id and public.can_access_branch(p.branch_id) and public.has_permission('purchases.view')));
 drop policy if exists sale_returns_branch_read on public.sale_returns;
 create policy sale_returns_branch_read on public.sale_returns for select to authenticated
-using (public.can_access_branch(branch_id) and public.has_permission('returns.view'));
+using (public.yukk_can_operate_branch(branch_id) and public.has_permission('returns.view'));
 drop policy if exists sale_return_items_branch_read on public.sale_return_items;
 create policy sale_return_items_branch_read on public.sale_return_items for select to authenticated
 using (exists(select 1 from public.sale_returns r where r.id=return_id and public.can_access_branch(r.branch_id) and public.has_permission('returns.view')));
@@ -133,7 +151,7 @@ as $$
 declare v_id uuid; v_table text;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
- if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
+ if not public.yukk_can_operate_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  if p_kind='customer' then
    if not public.has_permission('customers.manage') then raise exception 'Customer management permission required'; end if;
    if p_id is null then
@@ -160,7 +178,7 @@ declare v_tenant uuid; v_item jsonb; v_product public.products%rowtype;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('purchases.manage') then raise exception 'Purchase permission required'; end if;
- if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
+ if not public.yukk_can_operate_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  select owner_admin_id into v_tenant from public.branches where id=p_branch_id;
  if p_supplier_id is not null and not exists(select 1 from public.suppliers where id=p_supplier_id and branch_id=p_branch_id) then raise exception 'Supplier is not assigned to this branch'; end if;\n if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Purchase items required'; end if;
  for v_item in select value from jsonb_array_elements(p_items) loop
@@ -199,7 +217,7 @@ declare v_sale public.sales%rowtype; v_line public.sale_items%rowtype;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('returns.manage') then raise exception 'Return permission required'; end if;
- if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
+ if not public.yukk_can_operate_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  select * into v_sale from public.sales where id=p_sale_id and branch_id=p_branch_id for update;
  if not found or v_sale.payment_status not in ('paid','refunded') then raise exception 'Only paid sales can be returned'; end if;
  select owner_admin_id into v_tenant from public.branches where id=p_branch_id;
@@ -242,7 +260,7 @@ declare v_id uuid;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('shifts.manage') then raise exception 'Shift permission required'; end if;
- if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
+ if not public.yukk_can_operate_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  if p_opening_cash<0 then raise exception 'Opening cash cannot be negative'; end if;
  insert into public.cashier_shifts(branch_id,cashier_id,opening_cash,note)
  values(p_branch_id,auth.uid(),p_opening_cash,p_note) returning id into v_id;
@@ -258,7 +276,7 @@ begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  select * into v_shift from public.cashier_shifts where id=p_shift_id and status='open' and (cashier_id=auth.uid() or public.has_permission('shifts.manage')) for update;
  if not found then raise exception 'Open shift not found or access denied'; end if;
- if not public.can_access_branch(v_shift.branch_id) then raise exception 'Branch access denied'; end if;
+ if not public.yukk_can_operate_branch(v_shift.branch_id) then raise exception 'Branch access denied'; end if;
  if p_closing_cash<0 then raise exception 'Closing cash cannot be negative'; end if;
  select v_shift.opening_cash+coalesce(sum(total),0) into v_expected
  from public.sales where branch_id=v_shift.branch_id and cashier_id=v_shift.cashier_id
@@ -323,7 +341,7 @@ begin
 end;
 $$;
 
-revoke all on function public.yukk_upsert_contact(text,uuid,uuid,text,text,text,text,text) from public;
+revoke all on function public.yukk_can_operate_branch(uuid) from public;\ngrant execute on function public.yukk_can_operate_branch(uuid) to authenticated;\nrevoke all on function public.yukk_upsert_contact(text,uuid,uuid,text,text,text,text,text) from public;
 revoke all on function public.yukk_receive_purchase(uuid,uuid,text,text,jsonb) from public;
 revoke all on function public.yukk_create_sale_return(uuid,uuid,text,text,jsonb) from public;
 revoke all on function public.yukk_open_cashier_shift(uuid,numeric,text) from public;
@@ -346,7 +364,7 @@ begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('customers.view') then raise exception 'Customer access required'; end if;
  select branch_id into v_branch from public.sales where id=p_sale_id and (cashier_id=auth.uid() or public.has_permission('sales.view'));
- if v_branch is null or not public.can_access_branch(v_branch) then raise exception 'Sale access denied'; end if;
+ if v_branch is null or not public.yukk_can_operate_branch(v_branch) then raise exception 'Sale access denied'; end if;
  if p_customer_id is not null and not exists(select 1 from public.customers where id=p_customer_id and branch_id=v_branch) then raise exception 'Customer does not belong to this branch'; end if;
  update public.sales set customer_id=p_customer_id where id=p_sale_id;
 end;
