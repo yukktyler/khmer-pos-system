@@ -3851,3 +3851,29 @@ html,body{
   #appShell .top-actions{gap:4px}
   #appShell .stats-grid{gap:7px}
 }
+
+
+/* YUKK POS — Staff & Role: use the full available page width */
+#appShell .page-content .staff-fullwidth-panel{
+  width:100%!important;max-width:none!important;min-width:0!important;padding:10px!important;
+}
+#appShell .page-content .staff-fullwidth-wrap{
+  display:block;width:100%!important;max-width:none!important;min-width:0!important;overflow-x:auto!important;
+}
+#appShell .page-content .staff-fullwidth-table{
+  width:100%!important;min-width:760px;table-layout:fixed!important;
+}
+#appShell .page-content .staff-fullwidth-table th,
+#appShell .page-content .staff-fullwidth-table td{
+  padding:7px 8px!important;white-space:normal;overflow-wrap:anywhere;
+}
+#appShell .page-content .staff-fullwidth-table th:nth-child(1){width:19%}
+#appShell .page-content .staff-fullwidth-table th:nth-child(2){width:14%}
+#appShell .page-content .staff-fullwidth-table th:nth-child(3){width:10%}
+#appShell .page-content .staff-fullwidth-table th:nth-child(4){width:25%}
+#appShell .page-content .staff-fullwidth-table th:nth-child(5){width:12%}
+#appShell .page-content .staff-fullwidth-table th:nth-child(6){width:20%}
+@media(max-width:680px){
+  #appShell .page-content .staff-fullwidth-panel{padding:7px!important}
+  #appShell .page-content .staff-fullwidth-table{min-width:760px}
+}
