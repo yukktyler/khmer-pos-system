@@ -36,8 +36,9 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const merchantId = Deno.env.get("PAYWAY_MERCHANT_ID")!;
     const apiKey = Deno.env.get("PAYWAY_API_KEY")!;
+    const callbackToken = Deno.env.get("PAYWAY_CALLBACK_TOKEN")!;
     const paywayEnv = Deno.env.get("PAYWAY_ENV") || "sandbox";
-    if (!supabaseUrl || !anonKey || !serviceKey || !merchantId || !apiKey) {
+    if (!supabaseUrl || !anonKey || !serviceKey || !merchantId || !apiKey || !callbackToken) {
       return json({ error: "Payment service is not configured. Set Supabase Edge Function secrets." }, 503);
     }
     if (paywayEnv !== "sandbox") return json({ error: "This deployment is restricted to Sandbox." }, 403);
@@ -72,7 +73,7 @@ Deno.serve(async (req) => {
     if (tranId.length > 20) throw new Error("Invalid PayWay transaction reference");
     const reqTime = utcStamp();
     const amount = currency === "KHR" ? String(Math.round(Number(intent.amount))) : Number(intent.amount).toFixed(2);
-    const callbackUrl = b64(supabaseUrl + "/functions/v1/aba-payway-callback");
+    const callbackUrl = b64(supabaseUrl.replace(/\\/+$/, "") + "/functions/v1/aba-payway-callback?token=" + encodeURIComponent(callbackToken));
     const returnParams = JSON.stringify({ payment_transaction_id: intent.payment_transaction_id, order_reference: tranId });
     const lifetime = 10;
     const qrTemplate = "template3_color";
