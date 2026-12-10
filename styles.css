@@ -3877,3 +3877,22 @@ html,body{
   #appShell .page-content .staff-fullwidth-panel{padding:7px!important}
   #appShell .page-content .staff-fullwidth-table{min-width:760px}
 }
+
+/* YUKK POS V5.5.1 — compact Staff & Role table and centered permissions panel */
+#appShell .page-content .staff-fullwidth-panel{padding:8px!important}
+#appShell .page-content .staff-fullwidth-table{width:100%!important;min-width:680px!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;font-size:11px!important}
+#appShell .page-content .staff-fullwidth-table th,#appShell .page-content .staff-fullwidth-table td{padding:5px 6px!important;line-height:1.25!important;vertical-align:middle!important}
+#appShell .page-content .staff-fullwidth-table th:nth-child(1){width:18%!important}
+#appShell .page-content .staff-fullwidth-table th:nth-child(2){width:13%!important}
+#appShell .page-content .staff-fullwidth-table th:nth-child(3){width:9%!important}
+#appShell .page-content .staff-fullwidth-table th:nth-child(4){width:23%!important}
+#appShell .page-content .staff-fullwidth-table th:nth-child(5){width:11%!important}
+#appShell .page-content .staff-fullwidth-table th:nth-child(6){width:26%!important}
+#appShell .page-content .staff-fullwidth-table tbody tr{height:42px!important}
+#appShell .page-content .staff-fullwidth-table .staff-actions-cell{min-width:170px!important;white-space:nowrap!important;overflow:visible!important}
+#appShell .page-content .staff-action-row{gap:3px!important}
+#appShell .page-content .staff-action-row .staff-action-btn{flex-basis:24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;border-radius:6px!important}
+#appShell .page-content .staff-action-row .staff-action-btn svg{width:12px!important;height:12px!important}
+.staff-action-popover[data-permission-portal]{width:min(320px,calc(100vw - 24px))!important;max-height:min(520px,calc(100dvh - 24px))!important;left:50%!important;transform:translateX(-50%)!important;box-sizing:border-box!important}
+.staff-action-popover[data-permission-portal] .permission-toggle{min-height:34px!important;padding:7px 9px!important;font-size:11px!important}
+@media(max-width:680px){#appShell .page-content .staff-fullwidth-panel{padding:6px!important}#appShell .page-content .staff-fullwidth-table{min-width:680px!important}}
