@@ -32,12 +32,13 @@
   let saleItems = [];
   let stockMovements = [];
   let expenseRecords = [];
+  let customerRows = [], supplierRows = [], purchaseRows = [], returnRows = [], shiftRows = [];
   let staffList = [];
   let staffBranchMap = [];
   let userPermissionRows = [];
   let myPermissionRows = [];
-  const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","View Finance"],["finance.manage","Record Income / Expenses"]];
-  const STAFF_PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["sales.view","Sales History"],["reports.view","Reports"]];
+  const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","View Finance"],["finance.manage","Record Income / Expenses"],["customers.view","View Customers"],["customers.manage","Manage Customers"],["suppliers.view","View Suppliers"],["suppliers.manage","Manage Suppliers"],["purchases.view","View Purchases"],["purchases.manage","Receive Purchases"],["returns.view","View Returns"],["returns.manage","Process Returns"],["shifts.view","View Cashier Shifts"],["shifts.manage","Manage Cashier Shifts"]];
+  const STAFF_PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["sales.view","Sales History"],["reports.view","Reports"],["customers.view","View Customers"],["customers.manage","Manage Customers"],["shifts.view","View Cashier Shifts"],["shifts.manage","Manage Cashier Shifts"]];
   const OWNER_PAGES = new Set(["dashboard","staff","settings"]);
   function hasPermission(key) {
     if (isOwner()) return true;
@@ -480,7 +481,7 @@
   async function loadSaleItems() {
     if (!sales.length) { saleItems = []; return; }
     const ids = sales.map(s => s.id);
-    const columns = hasPermission("finance.view") ? "sale_id,product_name,quantity,unit_price,unit_cost" : "sale_id,product_name,quantity,unit_price";
+    const columns = hasPermission("finance.view") ? "id,sale_id,product_id,product_name,quantity,unit_price,unit_cost" : "id,sale_id,product_id,product_name,quantity,unit_price";
     const { data, error } = await cloud.from("sale_items").select(columns).in("sale_id", ids);
     if (error) throw error;
     saleItems = data || [];
@@ -525,14 +526,14 @@
       reports: t("nav_reports"),
       branches: t("nav_branches"),
       staff: t("nav_staff"),
-      settings: t("nav_settings")
+      settings: t("nav_settings"), customers:"Customers", suppliers:"Suppliers", purchases:"Purchases", returns:"Sales Returns", shifts:"Cashier Shifts"
     };
     $("pageTitle").textContent = titles[page] || "Dashboard";
   }
 
   function setPage(next) {
     if (isOwner() && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
-    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
     if (pagePermission[next] && !hasPermission(pagePermission[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
@@ -552,9 +553,14 @@
       reports: reportsPage,
       branches: branchesPage,
       staff: staffPage,
-      settings: settingsPage
+      settings: settingsPage,
+      customers: customersPage,
+      suppliers: suppliersPage,
+      purchases: purchasesPage,
+      returns: returnsPage,
+      shifts: shiftsPage
     };
-    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
     if (isOwner() && !OWNER_PAGES.has(page)) { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។" : "Owner cannot view or use Admin business or branch data."}</div>`; return; }
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
@@ -1463,6 +1469,62 @@
   }
 
   // 8. BRANCHES PAGE
+
+  // Business operations pages — all records are branch-scoped and protected by RLS/RPC.
+  async function customersPage(root) {
+    if (!currentBranch) { root.innerHTML = '<div class="notice">Select an active branch first.</div>'; return; }
+    root.innerHTML = '<div class="panel">Loading customers…</div>';
+    const {data,error}=await cloud.from("customers").select("*").eq("branch_id",currentBranch).order("created_at",{ascending:false});
+    if(error){root.innerHTML='<div class="notice">Customer module migration is required.</div>';return;}
+    customerRows=data||[];
+    root.innerHTML=`<div class="toolbar"><input id="customerSearch" placeholder="Search customer name / phone"><button class="btn primary" id="addCustomer">+ Add Customer</button><button class="btn outline" id="exportCustomers">Export CSV</button></div><div id="customerTable"></div>`;
+    const draw=()=>{const q=$("customerSearch").value.toLowerCase();const rows=customerRows.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q));$("customerTable").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.phone||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.address||"—")}</td><td><button class="mini" data-edit-contact="${x.id}">Edit</button></td></tr>`).join("")||'<tr><td colspan="5">No customers yet</td></tr>'}</tbody></table></div>`;};
+    const edit=async row=>{const name=prompt("Customer name:",row?.name||"");if(name===null)return;const phone=prompt("Phone:",row?.phone||"")??"";const email=prompt("Email:",row?.email||"")??"";const address=prompt("Address:",row?.address||"")??"";const note=prompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"customer",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Customer saved");customersPage(root);};
+    $("addCustomer").onclick=()=>edit(null);$("customerSearch").oninput=draw;$("exportCustomers").onclick=()=>exportCsv("customers.csv",[["Name","Phone","Email","Address"],...customerRows.map(x=>[x.name,x.phone,x.email,x.address])]);$("customerTable").onclick=e=>{const id=e.target.closest("[data-edit-contact]")?.dataset.editContact;if(id)edit(customerRows.find(x=>x.id===id));};draw();
+  }
+
+  async function suppliersPage(root) {
+    if (!currentBranch) { root.innerHTML = '<div class="notice">Select an active branch first.</div>'; return; }
+    root.innerHTML='<div class="panel">Loading suppliers…</div>';
+    const {data,error}=await cloud.from("suppliers").select("*").eq("branch_id",currentBranch).order("created_at",{ascending:false});
+    if(error){root.innerHTML='<div class="notice">Supplier module migration is required.</div>';return;}
+    supplierRows=data||[];
+    root.innerHTML=`<div class="toolbar"><input id="supplierSearch" placeholder="Search supplier name / phone"><button class="btn primary" id="addSupplier">+ Add Supplier</button><button class="btn outline" id="exportSuppliers">Export CSV</button></div><div id="supplierTable"></div>`;
+    const draw=()=>{const q=$("supplierSearch").value.toLowerCase();const rows=supplierRows.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q));$("supplierTable").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Supplier</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.phone||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.address||"—")}</td><td><button class="mini" data-edit-supplier="${x.id}">Edit</button></td></tr>`).join("")||'<tr><td colspan="5">No suppliers yet</td></tr>'}</tbody></table></div>`;};
+    const edit=async row=>{const name=prompt("Supplier name:",row?.name||"");if(name===null)return;const phone=prompt("Phone:",row?.phone||"")??"";const email=prompt("Email:",row?.email||"")??"";const address=prompt("Address:",row?.address||"")??"";const note=prompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"supplier",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Supplier saved");suppliersPage(root);};
+    $("addSupplier").onclick=()=>edit(null);$("supplierSearch").oninput=draw;$("exportSuppliers").onclick=()=>exportCsv("suppliers.csv",[["Name","Phone","Email","Address"],...supplierRows.map(x=>[x.name,x.phone,x.email,x.address])]);$("supplierTable").onclick=e=>{const id=e.target.closest("[data-edit-supplier]")?.dataset.editSupplier;if(id)edit(supplierRows.find(x=>x.id===id));};draw();
+  }
+
+  async function purchasesPage(root) {
+    if(!currentBranch){root.innerHTML='<div class="notice">Select an active branch first.</div>';return;}
+    const [{data:rows,error},{data:suppliers}]=await Promise.all([cloud.from("purchase_orders").select("id,reference_no,status,subtotal,note,created_at,suppliers(name)").eq("branch_id",currentBranch).order("created_at",{ascending:false}).limit(300),cloud.from("suppliers").select("id,name").eq("branch_id",currentBranch).order("name")]);
+    if(error){root.innerHTML='<div class="notice">Purchase module migration is required.</div>';return;}purchaseRows=rows||[];
+    root.innerHTML=`<div class="toolbar"><button class="btn primary" id="newPurchase">+ Receive Stock / New Purchase</button><button class="btn outline" id="exportPurchases">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Supplier</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>${purchaseRows.map(x=>`<tr><td><b>${esc(x.reference_no)}</b></td><td>${esc(x.suppliers?.name||"—")}</td><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.status)}</td><td>${money(x.subtotal)}</td></tr>`).join("")||'<tr><td colspan="5">No purchase records</td></tr>'}</tbody></table></div>`;
+    $("exportPurchases").onclick=()=>exportCsv("purchases.csv",[["Reference","Supplier","Date","Status","Total"],...purchaseRows.map(x=>[x.reference_no,x.suppliers?.name,x.created_at,x.status,x.subtotal])]);
+    $("newPurchase").onclick=async()=>{const available=activeProducts();if(!available.length)return toast("Create products first");const productId=prompt("Enter product SKU or exact product name:\n"+available.map(p=>p.sku+" — "+p.name).join("\n"));if(!productId)return;const p=available.find(x=>x.sku.toLowerCase()===productId.toLowerCase()||x.name.toLowerCase()===productId.toLowerCase());if(!p)return toast("Product not found");const quantity=Number(prompt("Receive quantity:", "1"));if(!Number.isInteger(quantity)||quantity<=0)return toast("Invalid quantity");const cost=Number(prompt("Unit cost (USD):",String(p.cost_price||0)));if(!Number.isFinite(cost)||cost<0)return toast("Invalid cost");const supplierId=prompt("Supplier ID (optional):\n"+(suppliers||[]).map(s=>s.id+" — "+s.name).join("\n"));const ref=prompt("Reference number (optional):","")??"";const note=prompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_receive_purchase",{p_branch_id:currentBranch,p_supplier_id:supplierId||null,p_reference_no:ref,p_note:note,p_items:[{product_id:p.id,quantity,unit_cost:cost}]});if(error)return fail(error);toast("Stock received successfully");await refresh();setPage("purchases");};
+  }
+
+  async function returnsPage(root) {
+    if(!currentBranch){root.innerHTML='<div class="notice">Select an active branch first.</div>';return;}
+    const {data:rows,error}=await cloud.from("sale_returns").select("id,reference_no,sale_id,reason,refund_method,total,created_at").eq("branch_id",currentBranch).order("created_at",{ascending:false}).limit(300);
+    if(error){root.innerHTML='<div class="notice">Return module migration is required.</div>';return;}returnRows=rows||[];
+    const eligible=sales.filter(s=>s.branch_id===currentBranch&&["paid","refunded"].includes(s.payment_status));
+    root.innerHTML=`<div class="toolbar"><button class="btn primary" id="newReturn">+ Process Return / Refund</button><button class="btn outline" id="exportReturns">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Return Ref</th><th>Sale ID</th><th>Date</th><th>Method</th><th>Refund</th><th>Reason</th></tr></thead><tbody>${returnRows.map(x=>`<tr><td><b>${esc(x.reference_no)}</b></td><td>${esc(x.sale_id.slice(0,8))}</td><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.refund_method)}</td><td>${money(x.total)}</td><td>${esc(x.reason||"—")}</td></tr>`).join("")||'<tr><td colspan="6">No returns yet</td></tr>'}</tbody></table></div>`;
+    $("exportReturns").onclick=()=>exportCsv("returns.csv",[["Reference","Sale ID","Date","Method","Refund","Reason"],...returnRows.map(x=>[x.reference_no,x.sale_id,x.created_at,x.refund_method,x.total,x.reason])]);
+    $("newReturn").onclick=async()=>{if(!eligible.length)return toast("No eligible paid sales");const saleKey=prompt("Enter invoice number:\n"+eligible.map(s=>s.invoice_no).join("\n"));if(!saleKey)return;const sale=eligible.find(s=>s.invoice_no.toLowerCase()===saleKey.toLowerCase());if(!sale)return toast("Invoice not found");const lines=saleItems.filter(x=>x.sale_id===sale.id);const items=[];for(const line of lines){const already=returnRows.filter(r=>r.sale_id===sale.id);const qty=Number(prompt("Return quantity for "+line.product_name+" (sold "+line.quantity+") — enter 0 to skip","0"));if(!Number.isInteger(qty)||qty<0||qty>line.quantity)return toast("Invalid return quantity");if(qty)items.push({sale_item_id:line.id,quantity:qty});}if(!items.length)return toast("No return quantity entered");const reason=prompt("Return reason:","")??"";const method=prompt("Refund method (cash / bank transfer):","cash")||"cash";const {error}=await cloud.rpc("yukk_create_sale_return",{p_branch_id:currentBranch,p_sale_id:sale.id,p_reason:reason,p_refund_method:method,p_items:items});if(error)return fail(error);toast("Return processed and stock restored");await refresh();setPage("returns");};
+  }
+
+  async function shiftsPage(root) {
+    if(!currentBranch){root.innerHTML='<div class="notice">Select an active branch first.</div>';return;}
+    const {data,error}=await cloud.from("cashier_shifts").select("id,cashier_id,opening_cash,closing_cash,expected_cash,variance,status,note,opened_at,closed_at,profiles(full_name)").eq("branch_id",currentBranch).order("opened_at",{ascending:false}).limit(300);
+    if(error){root.innerHTML='<div class="notice">Cashier shift module migration is required or shift permission is disabled.</div>';return;}shiftRows=data||[];
+    const mine=shiftRows.find(x=>x.cashier_id===profile.id&&x.status==="open");
+    root.innerHTML=`<div class="toolbar">${mine?`<button class="btn primary" id="closeShift">Close Current Shift</button>`:`<button class="btn primary" id="openShift">Open Cashier Shift</button>`}<button class="btn outline" id="exportShifts">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cashier</th><th>Opened</th><th>Closed</th><th>Opening</th><th>Expected</th><th>Closing</th><th>Variance</th><th>Status</th></tr></thead><tbody>${shiftRows.map(x=>`<tr><td>${esc(x.profiles?.full_name||x.cashier_id.slice(0,8))}</td><td>${new Date(x.opened_at).toLocaleString()}</td><td>${x.closed_at?new Date(x.closed_at).toLocaleString():"—"}</td><td>${money(x.opening_cash)}</td><td>${x.expected_cash==null?"—":money(x.expected_cash)}</td><td>${x.closing_cash==null?"—":money(x.closing_cash)}</td><td>${x.variance==null?"—":money(x.variance)}</td><td><span class="pill ${x.status==="open"?"low":""}">${esc(x.status)}</span></td></tr>`).join("")||'<tr><td colspan="8">No shifts yet</td></tr>'}</tbody></table></div>`;
+    $("exportShifts").onclick=()=>exportCsv("cashier-shifts.csv",[["Cashier","Opened","Closed","Opening","Expected","Closing","Variance","Status"],...shiftRows.map(x=>[x.profiles?.full_name,x.opened_at,x.closed_at,x.opening_cash,x.expected_cash,x.closing_cash,x.variance,x.status])]);
+    $("openShift")?.addEventListener("click",async()=>{const opening=Number(prompt("Opening cash (USD):","0"));if(!Number.isFinite(opening)||opening<0)return toast("Invalid opening cash");const note=prompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_open_cashier_shift",{p_branch_id:currentBranch,p_opening_cash:opening,p_note:note});if(error)return fail(error);await shiftsPage(root);});
+    $("closeShift")?.addEventListener("click",async()=>{const closing=Number(prompt("Counted closing cash (USD):","0"));if(!Number.isFinite(closing)||closing<0)return toast("Invalid closing cash");const {data,error}=await cloud.rpc("yukk_close_cashier_shift",{p_shift_id:mine.id,p_closing_cash:closing,p_note:null});if(error)return fail(error);toast("Shift closed. Expected: "+money(data.expected_cash)+" | Variance: "+money(data.variance));await shiftsPage(root);});
+  }
+
   function branchesPage(root) {
     const canManageBranches = profile?.role === "admin";
     const visible = branches;
@@ -1955,7 +2017,7 @@
 
     await refresh();
 
-    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
     document.querySelectorAll(".nav-link").forEach(el => {
       const key = pagePermission[el.dataset.page];
       const ownerBlockedPage = isOwner() && !OWNER_PAGES.has(el.dataset.page);
