@@ -255,16 +255,19 @@ Deno.serve(async (req: Request) => {
       assignedBranchIds = [createdBranch.id];
     }
 
-    const { error: insertMembershipError } = await db
-      .from("user_branches")
-      .insert(
-        assignedBranchIds.map((branchId: string) => ({
-          user_id: newUserId,
-          branch_id: branchId,
-        })),
-      );
-
-    if (insertMembershipError) throw new Error(insertMembershipError.message);
+    // Admin membership is attached by the database branch-insert trigger.
+    // Staff memberships are assigned explicitly here.
+    if (role === "staff") {
+      const { error: insertMembershipError } = await db
+        .from("user_branches")
+        .insert(
+          assignedBranchIds.map((branchId: string) => ({
+            user_id: newUserId,
+            branch_id: branchId,
+          })),
+        );
+      if (insertMembershipError) throw new Error(insertMembershipError.message);
+    }
 
     if (role === "admin") {
       const allPermissions = [
