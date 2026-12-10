@@ -3959,3 +3959,8 @@ html,body{
 #appShell .page-content .staff-fullwidth-table{
   height:100%!important;
 }
+
+
+/* Keep YUKK POS version visible in the sidebar menu on all screen sizes */
+#sidebar .brand .version-label{display:block!important;visibility:visible!important;opacity:1!important;font-size:9px!important;line-height:1.4!important;font-weight:800!important;letter-spacing:.08em!important;white-space:nowrap!important;color:#078b70!important;margin-top:3px!important}
+@media(max-width:700px){#sidebar .brand .version-label{font-size:8px!important;letter-spacing:.04em!important}}
