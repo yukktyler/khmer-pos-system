@@ -1238,7 +1238,7 @@
   function branchesPage(root) {
     const visible = isOwner() ? allBranches : branches;
     root.innerHTML = `
-      <div class="section-row"><div><h2>${t("nav_branches")}</h2><p class="muted">${isOwner() ? "Manage active and inactive branches" : "Your assigned branches"}</p></div>${isOwner() ? '<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>' : ""}</div>
+      <div class="section-row"><div><h2>${t("nav_branches")}</h2><p class="muted">${isOwner() ? "Manage active and inactive branches" : "Your assigned branches"}</p></div>${isOwner() ? `<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}</div>
       <div class="branch-cards">
         ${visible.map(b => `
           <div class="branch-card">
