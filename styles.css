@@ -3083,3 +3083,39 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
     white-space:nowrap!important;
   }
 }
+
+
+/* YUKK POS V5.2.0 — global single-currency display switch */
+.currency-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  padding:3px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#f1f5f9;
+  flex:0 0 auto;
+}
+.currency-btn{
+  min-width:30px;
+  min-height:27px;
+  padding:4px 8px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1;
+  font-weight:800;
+  cursor:pointer;
+}
+.currency-btn.active{
+  background:#fff;
+  color:var(--ink);
+  box-shadow:0 1px 3px rgba(0,0,0,.1);
+}
+@media(max-width:680px){
+  .top-actions{gap:7px!important}
+  .currency-btn{min-width:27px;min-height:26px;padding:4px 7px}
+  .currency-toggle{padding:2px}
+}
