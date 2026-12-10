@@ -107,6 +107,12 @@ Deno.serve(async (req) => {
     });
     const paywayData = await paywayResponse.json().catch(() => ({}));
     if (!paywayResponse.ok || String(paywayData?.status?.code) !== "0") {
+      console.error("ABA PayWay generate-qr rejected", {
+        http_status: paywayResponse.status,
+        status_code: paywayData?.status?.code ?? null,
+        status_message: paywayData?.status?.message ?? null,
+        trace_id: paywayData?.status?.trace_id ?? null,
+      });
       const admin = createClient(supabaseUrl, serviceKey);
       await admin.from("payment_transactions").update({ expires_at: new Date().toISOString() })
         .eq("id", intent.payment_transaction_id).eq("status", "pending");
