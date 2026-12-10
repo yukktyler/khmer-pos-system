@@ -37,7 +37,7 @@ async function finalize(admin: any, payment: any, verified: any) {
   if (!Number.isFinite(amount) || Math.abs(amount - Number(payment.amount)) > 0.01 || currency !== payment.currency) {
     throw new Error("Verified payment amount/currency does not match this POS order.");
   }
-  const providerTxn = String(verified.apv || verified.bank_ref || payment.order_reference);
+  const providerTxn = String(payment.order_reference);
   const { data, error } = await admin.rpc("payment_finalize_verified", {
     p_payment_transaction_id: payment.id,
     p_provider_transaction_id: providerTxn,
