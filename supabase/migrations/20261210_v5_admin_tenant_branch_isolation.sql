@@ -76,10 +76,20 @@ as $$
       where b.id = p_branch and b.owner_admin_id = auth.uid()
     )
     or (
-      exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'cashier' and p.is_active = true)
+      public.is_active_cashier_user()
       and exists (
-        select 1 from public.user_branches ub
-        where ub.user_id = auth.uid() and ub.branch_id = p_branch
+        select 1
+        from public.user_branches ub
+        join public.branches target_branch on target_branch.id = ub.branch_id
+        where ub.user_id = auth.uid()
+          and ub.branch_id = p_branch
+          and not exists (
+            select 1
+            from public.user_branches other_ub
+            join public.branches other_branch on other_branch.id = other_ub.branch_id
+            where other_ub.user_id = auth.uid()
+              and other_branch.owner_admin_id is distinct from target_branch.owner_admin_id
+          )
       )
     );
 $$;
@@ -122,17 +132,7 @@ using (
 
 create policy branches_select_tenant_scope
 on public.branches for select
-using (
-  public.is_owner_user()
-  or owner_admin_id = auth.uid()
-  or (
-    public.is_active_cashier_user()
-    and exists (
-      select 1 from public.user_branches ub
-      where ub.user_id = auth.uid() and ub.branch_id = branches.id
-    )
-  )
-);
+using (public.can_access_branch(id));
 
 create policy branches_insert_owner_or_admin
 on public.branches for insert
