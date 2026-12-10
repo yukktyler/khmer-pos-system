@@ -3470,3 +3470,60 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 @media(max-width:680px){
   .staff-action-popover{right:0!important;width:min(195px,76vw)!important}
 }
+
+
+/* YUKK POS V5.2.6 — Match currency switch to language segmented control */
+#currencyToggle.currency-toggle{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  padding:4px!important;
+  min-height:40px!important;
+  border:1px solid rgba(148,163,184,.22)!important;
+  border-radius:999px!important;
+  background:rgba(241,245,249,.78)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 12px rgba(15,23,42,.06)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  backdrop-filter:blur(18px) saturate(160%);
+}
+#currencyToggle .currency-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:42px!important;
+  min-height:32px!important;
+  padding:0 12px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  box-shadow:none!important;
+  transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#currencyToggle .currency-btn:active{transform:scale(.96)}
+#currencyToggle .currency-btn.active{
+  background:#fff!important;
+  color:#047857!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.10),inset 0 0 0 1px rgba(255,255,255,.9)!important;
+}
+#currencyToggle .currency-btn:focus-visible{outline:3px solid rgba(16,185,129,.25);outline-offset:2px}
+:root[data-theme="dark"] #currencyToggle.currency-toggle{
+  background:rgba(17,28,43,.82)!important;
+  border-color:rgba(148,163,184,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #currencyToggle .currency-btn{color:#aebed1!important}
+:root[data-theme="dark"] #currencyToggle .currency-btn.active{
+  background:#26374d!important;
+  color:#6ee7b7!important;
+  box-shadow:inset 0 0 0 1px rgba(110,231,183,.10),0 2px 7px rgba(0,0,0,.18)!important;
+}
+@media(max-width:680px){
+  #currencyToggle.currency-toggle{min-height:36px!important;padding:3px!important;gap:2px!important}
+  #currencyToggle .currency-btn{min-width:36px!important;min-height:28px!important;padding:0 9px!important;font-size:10px!important}
+}
