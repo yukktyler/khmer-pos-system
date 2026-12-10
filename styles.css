@@ -4562,3 +4562,57 @@ body { overflow-x: hidden; }
   #appShell .page-content .branch-cards { grid-template-columns: minmax(0, 1fr); }
   #appShell .page-content :where(.stats-grid) { gap: 8px; }
 }
+
+/* V5.5.8 — improve stock quantity readability in Inventory, Products and POS.
+   Use high-contrast numeric chips in both light and dark themes. */
+#appShell .page-content .data-table td:nth-child(3) > b,
+#appShell .page-content .product-stock > b,
+#appShell .page-content .pos-stock-line > span:not(small) {
+  display: inline-flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  min-width: 42px!important;
+  min-height: 30px!important;
+  padding: 4px 10px!important;
+  border-radius: 8px!important;
+  background: #e8f1ff!important;
+  border: 1px solid #b9d1f5!important;
+  color: #123b78!important;
+  font-size: 14px!important;
+  font-weight: 850!important;
+  line-height: 1.15!important;
+  font-variant-numeric: tabular-nums!important;
+  text-shadow: none!important;
+  opacity: 1!important;
+}
+#appShell .page-content .product-stock > b.pill.low,
+#appShell .page-content .pos-stock-line > .pill.low {
+  background: #fff3d6!important;
+  border-color: #f4cd72!important;
+  color: #854d0e!important;
+}
+#appShell .page-content .product-stock > b.pill.out,
+#appShell .page-content .pos-stock-line > .pill.out {
+  background: #ffe4e6!important;
+  border-color: #fda4af!important;
+  color: #9f1239!important;
+}
+:root[data-theme="dark"] #appShell .page-content .data-table td:nth-child(3) > b,
+:root[data-theme="dark"] #appShell .page-content .product-stock > b,
+:root[data-theme="dark"] #appShell .page-content .pos-stock-line > span:not(small) {
+  background: #18365d!important;
+  border-color: #37649a!important;
+  color: #e5f1ff!important;
+}
+:root[data-theme="dark"] #appShell .page-content .product-stock > b.pill.low,
+:root[data-theme="dark"] #appShell .page-content .pos-stock-line > .pill.low {
+  background: #493719!important;
+  border-color: #8a6828!important;
+  color: #ffe3a3!important;
+}
+:root[data-theme="dark"] #appShell .page-content .product-stock > b.pill.out,
+:root[data-theme="dark"] #appShell .page-content .pos-stock-line > .pill.out {
+  background: #4a202b!important;
+  border-color: #8f3b4b!important;
+  color: #ffd4dc!important;
+}
