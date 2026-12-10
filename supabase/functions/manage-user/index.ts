@@ -79,13 +79,42 @@ Deno.serve(async (req) => {
     }
 
     if (action === "delete") {
-      // Remove memberships/profile before deleting the Auth user.
-      const { error: membershipsError } = await db.from("user_branches").delete().eq("user_id", targetId);
-      if (membershipsError) throw membershipsError;
-      const { error: profileError } = await db.from("profiles").delete().eq("id", targetId);
-      if (profileError) throw profileError;
+      // Remove dependent permission and branch-membership rows before deleting the profile.
+      // Keep each failure explicit so the client can show the actual database reason.
+      const { error: permissionsError } = await db
+        .from("user_permissions")
+        .delete()
+        .eq("user_id", targetId);
+      if (permissionsError) {
+        console.error("DELETE_USER_PERMISSIONS_ERROR", permissionsError);
+        return reply({ error: "Could not remove user permissions: " + permissionsError.message }, 409);
+      }
+
+      const { error: membershipsError } = await db
+        .from("user_branches")
+        .delete()
+        .eq("user_id", targetId);
+      if (membershipsError) {
+        console.error("DELETE_USER_BRANCHES_ERROR", membershipsError);
+        return reply({ error: "Could not remove user branch memberships: " + membershipsError.message }, 409);
+      }
+
+      const { error: profileError } = await db
+        .from("profiles")
+        .delete()
+        .eq("id", targetId);
+      if (profileError) {
+        console.error("DELETE_USER_PROFILE_ERROR", profileError);
+        return reply({ error: "Could not delete user profile: " + profileError.message }, 409);
+      }
+
       const { error: authDeleteError } = await db.auth.admin.deleteUser(targetId);
-      if (authDeleteError) throw authDeleteError;
+      if (authDeleteError) {
+        console.error("DELETE_USER_AUTH_ERROR", authDeleteError);
+        return reply({ error: "Profile removed, but Auth account deletion failed: " + authDeleteError.message }, 409);
+      }
+
+      console.log("DELETE_USER_SUCCESS", { targetId, role: target.role });
       return reply({ success: true, message: "User deleted" });
     }
 
