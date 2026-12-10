@@ -1,0 +1,47 @@
+name: Install Khmer Mondulkiri fonts
+
+on:
+  push:
+    paths:
+      - ".github/workflows/install-mondulkiri-font.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  install-fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download and extract official SIL fonts
+        run: |
+          set -euo pipefail
+          mkdir -p fonts
+          curl -fL --retry 3 "https://software.sil.org/downloads/r/mondulkiri/Mondulkiri-7.100.zip" -o /tmp/Mondulkiri-7.100.zip
+          unzip -Z1 /tmp/Mondulkiri-7.100.zip
+          unzip -o /tmp/Mondulkiri-7.100.zip -d /tmp/mondulkiri
+          REGULAR="$(find /tmp/mondulkiri -type f -name 'Mondulkiri-R.ttf' -print -quit)"
+          BOLD="$(find /tmp/mondulkiri -type f -name 'Mondulkiri-B.ttf' -print -quit)"
+          test -n "$REGULAR"
+          test -n "$BOLD"
+          cp "$REGULAR" fonts/Mondulkiri-R.ttf
+          cp "$BOLD" fonts/Mondulkiri-B.ttf
+          test -s fonts/Mondulkiri-R.ttf
+          test -s fonts/Mondulkiri-B.ttf
+
+      - name: Commit font files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fonts/Mondulkiri-R.ttf fonts/Mondulkiri-B.ttf
+          if git diff --cached --quiet; then
+            echo "Font files already up to date."
+            exit 0
+          fi
+          git commit -m "assets: add Khmer Mondulkiri regular and bold fonts"
+          git push
