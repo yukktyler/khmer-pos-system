@@ -1,4 +1,5 @@
 name: Deploy ABA PayWay Edge Functions
+# Trigger a fresh deployment after Supabase token rotation
 
 on:
   workflow_dispatch:
