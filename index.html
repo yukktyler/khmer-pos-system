@@ -311,6 +311,25 @@
   </form>
 </dialog>
 
+<!-- ABA PAYWAY QR PAYMENT MODAL -->
+<dialog id="abaPaymentDialog">
+  <div class="aba-payment-modal">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">ABA PAYWAY · SANDBOX</div>
+        <h2>ស្កេន QR ដើម្បីទូទាត់ / Scan to Pay</h2>
+      </div>
+      <button type="button" class="icon-btn" id="closeAbaPayment" aria-label="Close">×</button>
+    </div>
+    <div class="aba-payment-invoice">Invoice: <strong id="abaPaymentInvoice">—</strong></div>
+    <div class="aba-payment-amount" id="abaPaymentAmount">—</div>
+    <img id="abaPaymentQrImage" class="aba-payment-qr" alt="ABA PayWay payment QR" hidden>
+    <a id="abaPaymentDeeplink" class="btn outline full aba-payment-deeplink" target="_blank" rel="noopener" hidden>Open ABA Mobile</a>
+    <p id="abaPaymentStatus" class="aba-payment-status" role="status" aria-live="polite">Waiting for payment...</p>
+    <p class="aba-payment-note">Sandbox testing only. Payment is confirmed by the server after PayWay verification.</p>
+  </div>
+</dialog>
+
 <!-- RECEIPT / INVOICE PRINT MODAL -->
 <dialog id="receiptDialog">
   <div class="receipt-modal-body">
