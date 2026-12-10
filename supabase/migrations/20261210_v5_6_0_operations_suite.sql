@@ -300,6 +300,11 @@ begin
  select role into v_role from public.profiles where id=auth.uid() and is_active=true;
  if v_role is null then return false; end if;
  if v_role='owner' then return true; end if;
+ if p_key in ('customers.view','suppliers.view','purchases.view','returns.view','shifts.view')
+    and exists(select 1 from public.user_permissions where user_id=auth.uid()
+      and permission_key=replace(p_key,'.view','.manage') and enabled=true) then
+   return true;
+ end if;
  select enabled into v_enabled from public.user_permissions where user_id=auth.uid() and permission_key=p_key;
  if found then return coalesce(v_enabled,false); end if;
  if v_role='admin' then return p_key in (
