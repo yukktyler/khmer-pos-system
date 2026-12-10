@@ -1115,11 +1115,10 @@
     };
     const { data: saved, error } = await cloud.rpc("admin_upsert_product", payload);
     if (error) throw error;
-    let productId = payload.p_id;
-    if (!productId) {
-      const { data: found, error: findError } = await cloud.from("products").select("id").eq("sku", payload.p_sku).single();
-      if (findError) throw findError; productId = found.id;
-    }
+    // The secure RPC returns the exact product ID; avoid a global SKU lookup
+    // that could be ambiguous when different Admin tenants reuse the same SKU.
+    const productId = saved || payload.p_id;
+    if (!productId) throw new Error("Product was saved but its ID was not returned");
     await uploadProductImage(productId);
     await logActivity(payload.p_id ? "product_updated" : "product_created", "product", { product_id: productId, sku: payload.p_sku, branch_id: payload.p_branch_id });
     $("productDialog").close();
