@@ -3713,3 +3713,26 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 .staff-permission-menu .permission-grid{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;padding:5px 0!important}
 .staff-permission-menu .permission-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:32px!important;padding:6px 8px!important;font-size:11px!important}
 @media(max-width:680px){.staff-permission-menu .staff-action-popover{width:min(230px,calc(100vw - 24px))!important;max-height:60vh!important}.staff-permission-menu .permission-toggle{min-height:30px!important}}
+
+
+/* V5.4.0 — Permission menu is portaled to body and anchored under Actions */
+.staff-action-popover[data-permission-portal]{
+  position:fixed!important;display:flex!important;flex-direction:column!important;
+  gap:7px!important;padding:10px!important;box-sizing:border-box!important;
+  border:1px solid var(--line,#dbe3ea)!important;border-radius:13px!important;
+  background:var(--card,#fff)!important;color:var(--ink,#172033)!important;
+  box-shadow:0 16px 42px rgba(15,23,42,.22)!important;
+  white-space:normal!important;overflow-y:auto!important;
+  z-index:2147483647!important;
+}
+.staff-action-popover[data-permission-portal] .staff-permission-title{
+  font-size:12px!important;font-weight:700!important;padding-bottom:6px!important;
+  border-bottom:1px solid var(--line,#e5e7eb)!important;
+}
+.staff-action-popover[data-permission-portal] .permission-grid{
+  display:grid!important;grid-template-columns:1fr!important;gap:5px!important;padding:5px 0!important;
+}
+.staff-action-popover[data-permission-portal] .permission-toggle{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-height:32px!important;padding:6px 8px!important;font-size:11px!important;
+}
