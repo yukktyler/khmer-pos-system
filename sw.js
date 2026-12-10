@@ -1,4 +1,4 @@
-const CACHE = "yukk-pos-v5.2.5-branch-svg-fix";
+const CACHE = "yukk-pos-v5.3.0-finance-ledger";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-icon.svg", "./assets/yukk-icon-180.png", "./assets/yukk-icon-192.png", "./assets/yukk-icon-512.png"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
