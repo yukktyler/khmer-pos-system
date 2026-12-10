@@ -1518,8 +1518,31 @@
     });
   }
 
+  // Always attach the signed-in user's current access token to protected Edge Function calls.
+  async function invokeAuthenticatedFunction(functionName, payload) {
+    if (!cloud?.auth || !cloud?.functions) throw new Error("Supabase client is not ready. Please reload and sign in again.");
+
+    let { data: sessionData, error: sessionError } = await cloud.auth.getSession();
+    if (sessionError) throw new Error("Could not read login session: " + sessionError.message);
+
+    let session = sessionData?.session;
+    const expiresSoon = session?.expires_at && session.expires_at <= Math.floor(Date.now() / 1000) + 60;
+    if (!session?.access_token || expiresSoon) {
+      const refreshed = await cloud.auth.refreshSession();
+      if (refreshed.error || !refreshed.data?.session?.access_token) {
+        throw new Error("Login session expired. Please sign out and sign in again.");
+      }
+      session = refreshed.data.session;
+    }
+
+    return await cloud.functions.invoke(functionName, {
+      body: payload,
+      headers: { Authorization: "Bearer " + session.access_token }
+    });
+  }
+
   async function manageUser(payload) {
-    const { data, error } = await cloud.functions.invoke("manage-user", { body: payload });
+    const { data, error } = await invokeAuthenticatedFunction("manage-user", payload);
     if (error || data?.error) throw new Error(data?.error || error.message);
     await logActivity(`user_${payload.action}`, "user", { target_user_id: payload.user_id });
     await loadStaffData(); render();
@@ -1580,7 +1603,7 @@
 
       // Invoke deployed Supabase Edge Function (create-user)
       const fnName = cfg.createUserEdgeFunction || "create-user";
-      const { data, error } = await cloud.functions.invoke(fnName, { body: payload });
+      const { data, error } = await invokeAuthenticatedFunction(fnName, payload);
 
       if (error) throw new Error(error.message || "Edge Function error");
       if (data?.error) throw new Error(data.error);
