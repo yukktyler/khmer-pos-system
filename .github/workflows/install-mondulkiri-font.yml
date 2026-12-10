@@ -1,6 +1,7 @@
 name: Install Khmer Mondulkiri fonts
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - ".github/workflows/install-mondulkiri-font.yml"
