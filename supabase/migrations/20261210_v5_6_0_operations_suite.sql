@@ -162,7 +162,7 @@ begin
  if not public.has_permission('purchases.manage') then raise exception 'Purchase permission required'; end if;
  if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  select owner_admin_id into v_tenant from public.branches where id=p_branch_id;
- if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Purchase items required'; end if;
+ if p_supplier_id is not null and not exists(select 1 from public.suppliers where id=p_supplier_id and branch_id=p_branch_id) then raise exception 'Supplier is not assigned to this branch'; end if;\n if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Purchase items required'; end if;
  for v_item in select value from jsonb_array_elements(p_items) loop
   v_qty:=(v_item->>'quantity')::integer; v_cost:=(v_item->>'unit_cost')::numeric;
   select * into v_product from public.products where id=(v_item->>'product_id')::uuid and owner_admin_id is not distinct from v_tenant and is_active;
@@ -333,3 +333,23 @@ grant execute on function public.yukk_receive_purchase(uuid,uuid,text,text,jsonb
 grant execute on function public.yukk_create_sale_return(uuid,uuid,text,text,jsonb) to authenticated;
 grant execute on function public.yukk_open_cashier_shift(uuid,numeric,text) to authenticated;
 grant execute on function public.yukk_close_cashier_shift(uuid,numeric,text) to authenticated;
+
+
+-- Attach a customer to a completed sale without exposing cross-branch records.
+alter table public.sales add column if not exists customer_id uuid references public.customers(id) on delete set null;
+
+create or replace function public.yukk_attach_sale_customer(p_sale_id uuid,p_customer_id uuid)
+returns void language plpgsql security definer set search_path=public
+as $$
+declare v_branch uuid;
+begin
+ if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
+ if not public.has_permission('customers.view') then raise exception 'Customer access required'; end if;
+ select branch_id into v_branch from public.sales where id=p_sale_id and (cashier_id=auth.uid() or public.has_permission('sales.view'));
+ if v_branch is null or not public.can_access_branch(v_branch) then raise exception 'Sale access denied'; end if;
+ if p_customer_id is not null and not exists(select 1 from public.customers where id=p_customer_id and branch_id=v_branch) then raise exception 'Customer does not belong to this branch'; end if;
+ update public.sales set customer_id=p_customer_id where id=p_sale_id;
+end;
+$$;
+revoke all on function public.yukk_attach_sale_customer(uuid,uuid) from public;
+grant execute on function public.yukk_attach_sale_customer(uuid,uuid) to authenticated;
