@@ -10,31 +10,28 @@ jobs:
   deploy:
     name: Deploy PayWay functions to Supabase
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
+      - name: Install Supabase CLI from npm
+        run: |
+          npm install --global supabase@latest
+          supabase --version
 
-      - name: Link Supabase project
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+      - name: Validate deployment configuration
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || (echo "Missing GitHub secret: SUPABASE_ACCESS_TOKEN" && exit 1)
+          test -n "$SUPABASE_PROJECT_REF" || (echo "Missing GitHub secret: SUPABASE_PROJECT_REF" && exit 1)
 
       - name: Deploy create QR function
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy aba-payway-create-qr
+        run: supabase functions deploy aba-payway-create-qr --project-ref "$SUPABASE_PROJECT_REF" --yes
 
       - name: Deploy payment check function
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy aba-payway-check
+        run: supabase functions deploy aba-payway-check --project-ref "$SUPABASE_PROJECT_REF" --yes
 
       - name: Deploy ABA callback function
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy aba-payway-callback --no-verify-jwt
+        run: supabase functions deploy aba-payway-callback --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
