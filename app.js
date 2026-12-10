@@ -31,11 +31,12 @@
   let sales = [];
   let saleItems = [];
   let stockMovements = [];
+  let expenseRecords = [];
   let staffList = [];
   let staffBranchMap = [];
   let userPermissionRows = [];
   let myPermissionRows = [];
-  const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","Finance"]];
+  const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","View Finance"],["finance.manage","Record Income / Expenses"]];
   function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); return row?.enabled === true; }
   let currentBranch = null;
   let cart = [];
@@ -435,7 +436,7 @@
     const inventoryProductColumns = hasPermission("finance.view")
       ? "name,sku,selling_price,cost_price,min_stock"
       : "name,sku,selling_price,min_stock";
-    const [pRes, iRes, sRes, mRes] = await Promise.all([
+    const [pRes, iRes, sRes, mRes, eRes] = await Promise.all([
       cloud.from("products").select(productColumns).eq("is_active", true).order("name"),
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
@@ -445,6 +446,9 @@
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
         ? cloud.from("stock_movements").select("id,branch_id,product_id,movement_type,quantity_delta,reference,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(500)
+        : Promise.resolve({ data: [], error: null }),
+      allowedBranchIds.length && (hasPermission("reports.view") || hasPermission("finance.view") || hasPermission("finance.manage"))
+        ? cloud.from("expense_records").select("id,branch_id,entry_type,category,description,amount,currency,payment_method,created_at,created_by").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(1000)
         : Promise.resolve({ data: [], error: null })
     ]);
     for (const r of [pRes, iRes, sRes]) {
@@ -455,6 +459,7 @@
     inventory = iRes.data || [];
     sales = sRes.data || [];
     stockMovements = mRes.error ? [] : (mRes.data || []);
+    expenseRecords = eRes.error ? [] : (eRes.data || []);
 
     if (!currentBranch || !branches.some(x => x.id === currentBranch)) {
       currentBranch = branches[0]?.id || null;
