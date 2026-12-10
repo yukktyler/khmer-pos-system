@@ -4,7 +4,8 @@
   const cloud = window.YUKK_POS_CLOUD?.client;
   const cfg = window.YUKK_POS_CLOUD_CONFIG || {};
   const $ = id => document.getElementById(id);
-  const money = n => "$" + Number(n || 0).toFixed(2);
+  let exchangeRate = 4100;
+  const money = n => "$" + Number(n || 0).toFixed(2) + " · ៛" + Math.round(Number(n || 0) * exchangeRate).toLocaleString("en-US");
   const today = () => new Date().toLocaleDateString("en-CA");
 
   // App State
@@ -59,7 +60,7 @@
   // Bilingual Dictionary (Khmer / English)
   const I18N = {
     km: {
-      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
+      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ $10 = ៛41,000", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
       email_label: "អ៊ីមែល Owner / Username បុគ្គលិក",
@@ -122,7 +123,7 @@
       staff_only_notice: "គណនី Staff អាចប្រើមុខងារលក់ (POS) និងមើលស្តុកតាមសាខាដែលបានកំណត់ប៉ុណ្ណោះ។"
     },
     en: {
-      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
+      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: $10 = ៛41,000", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
       email_label: "Owner Email / Staff Username",
@@ -1369,9 +1370,46 @@
     }
   }
 
+  // Load the shared USD/KHR exchange rate from Supabase.
+  async function loadExchangeRate() {
+    const { data, error } = await cloud.from("app_settings").select("numeric_value").eq("setting_key", "usd_khr_rate").maybeSingle();
+    if (error) { console.warn("Exchange rate setting unavailable; using local default.", error); return; }
+    const rate = Number(data?.numeric_value);
+    if (Number.isFinite(rate) && rate > 0) exchangeRate = rate;
+  }
+
+  async function saveExchangeRate() {
+    if (!isOwner()) return toast(lang === "km" ? "មានតែ Owner ប៉ុណ្ណោះអាចកែបាន" : "Only Owner can change the exchange rate");
+    const input = $("exchangeRateInput");
+    const rate = Number(input?.value);
+    if (!Number.isFinite(rate) || rate < 1 || rate > 1000000) return toast(lang === "km" ? "សូមបញ្ចូលអត្រាប្តូរប្រាក់ឱ្យបានត្រឹមត្រូវ" : "Enter a valid exchange rate");
+    const button = $("saveExchangeRate");
+    button.disabled = true;
+    try {
+      const { error } = await cloud.from("app_settings").upsert({ setting_key: "usd_khr_rate", numeric_value: rate, updated_by: profile.id, updated_at: new Date().toISOString() }, { onConflict: "setting_key" });
+      if (error) throw error;
+      exchangeRate = rate;
+      render();
+      toast(t("exchange_rate_saved"));
+    } catch (error) { console.error(error); toast(error.message || "Failed to save exchange rate"); }
+    finally { const current = $("saveExchangeRate"); if (current) current.disabled = false; }
+  }
+
   // 10. SETTINGS PAGE
   function settingsPage(root) {
     root.innerHTML = `
+      <div class="panel exchange-rate-panel">
+        <div class="section-row"><div><h2>${t("exchange_rate_title")}</h2><p class="muted">${t("exchange_rate_desc")}</p></div></div>
+        <div class="exchange-rate-form">
+          <label class="field-label" for="exchangeRateInput">${t("exchange_rate_label")}</label>
+          <div class="exchange-rate-input-row">
+            <input id="exchangeRateInput" type="number" min="1" max="1000000" step="1" value="${exchangeRate}" ${isOwner() ? "" : "disabled"} />
+            ${isOwner() ? `<button type="button" class="btn primary" id="saveExchangeRate">${t("save_exchange_rate")}</button>` : ""}
+          </div>
+          <p class="muted exchange-rate-example">${t("exchange_rate_example")}</p>
+          <p class="exchange-rate-preview"><b>$1.00</b><span> = </span><b>៛${Math.round(exchangeRate).toLocaleString("en-US")}</b></p>
+        </div>
+      </div>
       <div class="panel appearance-panel">
         <div class="section-row"><div><h2>${t("appearance")}</h2><p class="muted">${t("appearance_desc")}</p></div></div>
         <div class="theme-switcher" role="group" aria-label="Choose appearance">
@@ -1381,7 +1419,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.1.4 — Cloud Status</h2>
+        <h2>YUKK POS V5.1.5 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
@@ -1403,11 +1441,13 @@
     root.querySelectorAll("[data-theme-value]").forEach(button => { button.addEventListener("click", () => setThemePreference(button.dataset.themeValue)); });
     applyTheme();
     $("refreshActivity").onclick = loadLogs;
+    $("saveExchangeRate")?.addEventListener("click", saveExchangeRate);
     loadLogs();
   }
 
   // App Lifecycle & Auth
   async function refresh() {
+    await loadExchangeRate();
     // Load the signed-in user's overrides BEFORE loading data or deciding access.
     if (profile) {
       const { data, error } = await cloud.from("user_permissions")
