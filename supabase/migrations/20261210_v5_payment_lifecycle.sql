@@ -11,7 +11,6 @@ create or replace function public.pos_create_payment_intent(
   p_payment_method text,
   p_provider text,
   p_currency text,
-  p_exchange_rate numeric,
   p_items jsonb,
   p_discount numeric default 0
 ) returns jsonb
@@ -28,6 +27,7 @@ declare
   v_subtotal numeric(14,2) := 0;
   v_total numeric(14,2);
   v_payment_amount numeric(14,2);
+  v_exchange_rate numeric(14,4) := 4100;
   v_item jsonb;
   v_product public.products%rowtype;
   v_qty integer;
@@ -65,8 +65,12 @@ begin
     raise exception 'Unsupported payment currency';
   end if;
 
-  if p_exchange_rate is null or p_exchange_rate < 1 or p_exchange_rate > 100000 then
-    raise exception 'Invalid exchange rate';
+  if v_currency = 'KHR' then
+    select numeric_value into v_exchange_rate
+    from public.app_settings where setting_key = 'usd_khr_rate';
+    if v_exchange_rate is null or v_exchange_rate < 1 or v_exchange_rate > 1000000 then
+      v_exchange_rate := 4100;
+    end if;
   end if;
 
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
@@ -110,7 +114,7 @@ begin
   if v_total <= 0 then raise exception 'Payment total must be greater than zero'; end if;
 
   v_payment_amount := case
-    when v_currency = 'KHR' then round(v_total * p_exchange_rate, 0)
+    when v_currency = 'KHR' then round(v_total * v_exchange_rate, 0)
     else round(v_total, 2)
   end;
 
@@ -155,7 +159,7 @@ begin
     order_reference, expires_at, created_by, exchange_rate
   ) values (
     p_branch_id, v_sale_id, v_provider, v_currency, v_payment_amount, 'pending',
-    v_order_ref, now() + interval '10 minutes', v_user_id, p_exchange_rate
+    v_order_ref, now() + interval '10 minutes', v_user_id, v_exchange_rate
   ) returning id into v_payment_id;
 
   insert into public.activity_logs(user_id, action, entity, entity_id, metadata)
@@ -178,7 +182,7 @@ begin
 end;
 $$;
 
-revoke all on function public.pos_create_payment_intent(uuid,text,text,text,numeric,jsonb,numeric) from public;
+revoke all on function public.pos_create_payment_intent(uuid,text,text,text,jsonb,numeric) from public;
 grant execute on function public.pos_create_payment_intent(uuid,text,text,text,numeric,jsonb,numeric) to authenticated;
 
 create or replace function public.payment_finalize_verified(
