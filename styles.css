@@ -3919,3 +3919,25 @@ html,body{
   padding:4px 5px!important;
   font-size:10px!important;
 }
+
+
+/* YUKK POS — permissions popup compact horizontal spacing */
+.staff-action-popover[data-permission-portal]{
+  width:220px!important;
+  padding:6px 3px!important;
+  gap:4px!important;
+  border-radius:10px!important;
+}
+.staff-action-popover[data-permission-portal] .staff-permission-title{
+  padding-left:3px!important;
+  padding-right:3px!important;
+}
+.staff-action-popover[data-permission-portal] .permission-grid{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.staff-action-popover[data-permission-portal] .permission-toggle{
+  padding-left:4px!important;
+  padding-right:4px!important;
+  gap:6px!important;
+}
