@@ -1424,27 +1424,29 @@
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
+    document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
     root.querySelectorAll(".staff-permission-menu").forEach(container => {
       const trigger = container.querySelector(".staff-permission-trigger");
       const menu = container.querySelector(".staff-action-popover");
       if (!trigger || !menu) return;
+      trigger._permissionMenu = menu;
       menu.style.setProperty("display", "none", "important");
       trigger.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
         const opening = trigger.getAttribute("aria-expanded") !== "true";
-        root.querySelectorAll(".staff-permission-menu").forEach(other => {
-          const otherButton = other.querySelector(".staff-permission-trigger");
-          const otherMenu = other.querySelector(".staff-action-popover");
-          if (!otherButton || !otherMenu) return;
-          otherButton.setAttribute("aria-expanded", "false");
-          otherMenu.style.setProperty("display", "none", "important");
+        document.querySelectorAll(".staff-permission-trigger").forEach(button => {
+          const otherMenu = button._permissionMenu;
+          button.setAttribute("aria-expanded", "false");
+          if (otherMenu) otherMenu.style.setProperty("display", "none", "important");
         });
         if (!opening) return;
+        if (!menu.isConnected) document.body.appendChild(menu);
+        menu.dataset.permissionPortal = "true";
         const rect = trigger.getBoundingClientRect();
         const width = Math.min(245, window.innerWidth - 24);
         const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
-        const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - 120));
+        const top = Math.min(rect.bottom + 6, Math.max(12, window.innerHeight - 140));
         menu.style.setProperty("position", "fixed", "important");
         menu.style.setProperty("left", left + "px", "important");
         menu.style.setProperty("right", "auto", "important");
@@ -1452,21 +1454,32 @@
         menu.style.setProperty("width", width + "px", "important");
         menu.style.setProperty("max-height", Math.max(100, window.innerHeight - top - 12) + "px", "important");
         menu.style.setProperty("overflow-y", "auto", "important");
-        menu.style.setProperty("z-index", "2147483000", "important");
+        menu.style.setProperty("z-index", "2147483647", "important");
         menu.style.setProperty("display", "flex", "important");
         trigger.setAttribute("aria-expanded", "true");
       });
     });
     document.addEventListener("click", event => {
-      if (event.target.closest(".staff-permission-menu")) return;
-      root.querySelectorAll(".staff-permission-menu").forEach(container => {
-        const trigger = container.querySelector(".staff-permission-trigger");
-        const menu = container.querySelector(".staff-action-popover");
-        if (trigger) trigger.setAttribute("aria-expanded", "false");
-        if (menu) menu.style.setProperty("display", "none", "important");
+      if (event.target.closest(".staff-permission-trigger, .staff-action-popover")) return;
+      document.querySelectorAll(".staff-permission-trigger").forEach(button => {
+        button.setAttribute("aria-expanded", "false");
+        if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
       });
     });
-    root.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
+        const menu = button._permissionMenu;
+        if (!menu) return;
+        const rect = button.getBoundingClientRect();
+        const width = Math.min(245, window.innerWidth - 24);
+        const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+        const top = Math.min(rect.bottom + 6, Math.max(12, window.innerHeight - 140));
+        menu.style.setProperty("left", left + "px", "important");
+        menu.style.setProperty("top", top + "px", "important");
+        menu.style.setProperty("max-height", Math.max(100, window.innerHeight - top - 12) + "px", "important");
+      });
+    });
+    document.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
     root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
       const user = staffList.find(x => x.id === btn.dataset.userEdit);
       if (!user) return;
@@ -1617,7 +1630,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.3.9 — Cloud Status</h2>
+        <h2>YUKK POS V5.4.0 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
