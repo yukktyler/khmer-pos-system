@@ -4451,3 +4451,42 @@ html,body{
     overflow:hidden!important;text-overflow:ellipsis!important;
   }
 }
+
+/* Staff & Role: show complete text on one line; swipe horizontally when needed. */
+@media(max-width:680px){
+  #appShell .page-content .staff-fullwidth-wrap,
+  #appShell .page-content .table-wrap.staff-fullwidth-wrap{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table{
+    display:table!important;width:max-content!important;min-width:100%!important;
+    max-width:none!important;table-layout:auto!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th,
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    width:auto!important;min-width:max-content!important;max-width:none!important;
+    white-space:nowrap!important;overflow:visible!important;
+    text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important;
+    padding:5px 7px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th{
+    font-size:8px!important;letter-spacing:0!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    font-size:9px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table td:first-child b,
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(2) code{
+    display:inline!important;max-width:none!important;
+    white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .pill{
+    max-width:none!important;white-space:nowrap!important;
+    overflow:visible!important;text-overflow:clip!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-actions-cell{
+    min-width:max-content!important;white-space:nowrap!important;
+  }
+}
