@@ -49,16 +49,17 @@ Deno.serve(async (req) => {
       return reply({ error: "Admins can manage Staff accounts only" }, 403);
     }
 
-    // Admins are restricted to users whose every assigned branch belongs to the caller.
+    // Admins may manage only Staff whose assigned branches are owned by this Admin.
     if (caller.role === "admin") {
-      const [{ data: mine, error: mineError }, { data: theirs, error: theirsError }] = await Promise.all([
-        db.from("user_branches").select("branch_id").eq("user_id", callerId),
-        db.from("user_branches").select("branch_id").eq("user_id", targetId),
-      ]);
-      if (mineError || theirsError) return reply({ error: "Could not verify branch access" }, 500);
-      const allowed = new Set((mine || []).map(x => x.branch_id));
-      if (!(theirs || []).length || (theirs || []).some(x => !allowed.has(x.branch_id))) {
-        return reply({ error: "User is outside your assigned branches" }, 403);
+      const { data: theirs, error: theirsError } = await db
+        .from("user_branches")
+        .select("branch_id,branches!inner(owner_admin_id)")
+        .eq("user_id", targetId);
+      if (theirsError) return reply({ error: "Could not verify branch ownership" }, 500);
+      if (!(theirs || []).length || (theirs || []).some((x: any) =>
+        !x.branches || x.branches.owner_admin_id !== callerId
+      )) {
+        return reply({ error: "User is outside your managed business branches" }, 403);
       }
     }
 
@@ -107,10 +108,11 @@ Deno.serve(async (req) => {
           .select("id").in("id", branchIds).eq("is_active", true);
         if (branchError || activeBranches?.length !== branchIds.length) return reply({ error: "Invalid or inactive branch" }, 400);
         if (caller.role === "admin") {
-          const { data: mine, error: mineError } = await db.from("user_branches").select("branch_id").eq("user_id", callerId);
-          if (mineError) throw mineError;
-          const allowed = new Set((mine || []).map(x => x.branch_id));
-          if (branchIds.some(id => !allowed.has(id))) return reply({ error: "Cannot assign user outside your branches" }, 403);
+          const { data: ownedBranches, error: ownedError } = await db.from("branches")
+            .select("id").in("id", branchIds).eq("owner_admin_id", callerId).eq("is_active", true);
+          if (ownedError) throw ownedError;
+          const allowed = new Set((ownedBranches || []).map(x => x.id));
+          if (branchIds.some(id => !allowed.has(id))) return reply({ error: "Cannot assign user outside your business branches" }, 403);
         }
       }
 
