@@ -73,7 +73,7 @@
   // Bilingual Dictionary (Khmer / English)
   const I18N = {
     km: {
-      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ កំណត់អត្រារៀលសម្រាប់ 1 USD", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
+      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ កំណត់អត្រារៀលសម្រាប់ 1 USD", exchange_rate_owner_notice: "Admin នីមួយៗកំណត់អត្រាប្តូរប្រាក់ដោយឡែកពីគ្នា", exchange_rate_readonly: "អត្រាប្តូរប្រាក់តាម Admin ដែលគ្រប់គ្រងគណនីនេះ", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
       email_label: "អ៊ីមែល Owner / Username បុគ្គលិក",
@@ -136,7 +136,7 @@
       staff_only_notice: "គណនី Staff អាចប្រើមុខងារលក់ (POS) និងមើលស្តុកតាមសាខាដែលបានកំណត់ប៉ុណ្ណោះ។"
     },
     en: {
-      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: Set the KHR rate for 1 USD", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
+      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: Set the KHR rate for 1 USD", exchange_rate_owner_notice: "Each Admin manages a separate exchange rate.", exchange_rate_readonly: "Exchange rate set by your managing Admin.", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
       email_label: "Owner Email / Staff Username",
@@ -1666,45 +1666,78 @@
     }
   }
 
-  // Load the shared USD/KHR exchange rate from Supabase.
+  // Each Admin owns an isolated USD/KHR rate. Staff inherit their Admin's rate.
+  async function getExchangeRateAdminId() {
+    if (profile?.role === "admin") return profile.id;
+    if (profile?.role !== "cashier") return null;
+    const { data: memberships, error: membershipError } = await cloud
+      .from("user_branches").select("branch_id").eq("user_id", profile.id);
+    if (membershipError) throw membershipError;
+    const branchIds = [...new Set((memberships || []).map(row => row.branch_id).filter(Boolean))];
+    if (!branchIds.length) return null;
+    const { data: ownedBranches, error: branchError } = await cloud
+      .from("branches").select("owner_admin_id").in("id", branchIds);
+    if (branchError) throw branchError;
+    const adminIds = [...new Set((ownedBranches || []).map(row => row.owner_admin_id).filter(Boolean))];
+    if (adminIds.length !== 1) throw new Error("Staff branches must belong to one Admin business to load its exchange rate.");
+    return adminIds[0];
+  }
+
   async function loadExchangeRate() {
-    const { data, error } = await cloud.from("app_settings").select("numeric_value").eq("setting_key", "usd_khr_rate").maybeSingle();
-    if (error) { console.warn("Exchange rate setting unavailable; using local default.", error); return; }
-    const rate = Number(data?.numeric_value);
-    if (Number.isFinite(rate) && rate > 0) exchangeRate = rate;
+    exchangeRate = 4100;
+    if (!profile || profile.role === "owner") return;
+    const adminId = await getExchangeRateAdminId();
+    if (!adminId) return;
+    const { data, error } = await cloud.from("admin_exchange_rates")
+      .select("usd_khr_rate").eq("admin_id", adminId).maybeSingle();
+    if (error) throw error;
+    const rate = Number(data?.usd_khr_rate);
+    if (Number.isFinite(rate) && rate >= 1 && rate <= 1000000) exchangeRate = rate;
   }
 
   async function saveExchangeRate() {
-    if (!isOwner()) return toast(lang === "km" ? "មានតែ Owner ប៉ុណ្ណោះអាចកែបាន" : "Only Owner can change the exchange rate");
+    if (profile?.role !== "admin") return toast(lang === "km" ? "មានតែ Admin អាចកែអត្រាប្តូរប្រាក់របស់ខ្លួនបាន" : "Only the Admin can change this business exchange rate");
     const input = $("exchangeRateInput");
     const rate = Number(input?.value);
     if (!Number.isFinite(rate) || rate < 1 || rate > 1000000) return toast(lang === "km" ? "សូមបញ្ចូលអត្រាប្តូរប្រាក់ឱ្យបានត្រឹមត្រូវ" : "Enter a valid exchange rate");
     const button = $("saveExchangeRate");
-    button.disabled = true;
+    if (button) button.disabled = true;
     try {
-      const { error } = await cloud.from("app_settings").upsert({ setting_key: "usd_khr_rate", numeric_value: rate, updated_by: profile.id, updated_at: new Date().toISOString() }, { onConflict: "setting_key" });
+      const { error } = await cloud.from("admin_exchange_rates").upsert({
+        admin_id: profile.id, usd_khr_rate: rate, updated_by: profile.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "admin_id" });
       if (error) throw error;
       exchangeRate = rate;
       render();
       toast(t("exchange_rate_saved"));
-    } catch (error) { console.error(error); toast(error.message || "Failed to save exchange rate"); }
-    finally { const current = $("saveExchangeRate"); if (current) current.disabled = false; }
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Failed to save exchange rate");
+    } finally {
+      const current = $("saveExchangeRate");
+      if (current) current.disabled = false;
+    }
   }
 
   // 10. SETTINGS PAGE
   function settingsPage(root) {
+    const canEditExchangeRate = profile?.role === "admin";
+    const canViewExchangeRate = profile?.role === "admin" || profile?.role === "cashier";
     root.innerHTML = `
       <div class="panel exchange-rate-panel">
         <div class="section-row"><div><h2>${t("exchange_rate_title")}</h2><p class="muted">${t("exchange_rate_desc")}</p></div></div>
-        <div class="exchange-rate-form">
-          <label class="field-label" for="exchangeRateInput">${t("exchange_rate_label")}</label>
-          <div class="exchange-rate-input-row">
-            <input id="exchangeRateInput" type="number" min="1" max="1000000" step="1" value="${exchangeRate}" ${isOwner() ? "" : "disabled"} />
-            ${isOwner() ? `<button type="button" class="btn primary" id="saveExchangeRate">${t("save_exchange_rate")}</button>` : ""}
+        ${canViewExchangeRate ? `
+          <div class="exchange-rate-form">
+            <label class="field-label" for="exchangeRateInput">${t("exchange_rate_label")}</label>
+            <div class="exchange-rate-input-row">
+              <input id="exchangeRateInput" type="number" min="1" max="1000000" step="1" value="${exchangeRate}" ${canEditExchangeRate ? "" : "disabled"} />
+              ${canEditExchangeRate ? `<button type="button" class="btn primary" id="saveExchangeRate">${t("save_exchange_rate")}</button>` : ""}
+            </div>
+            <p class="muted exchange-rate-example">${canEditExchangeRate ? t("exchange_rate_example") : t("exchange_rate_readonly")}</p>
+            <p class="exchange-rate-preview"><b>${money(1)}</b></p>
           </div>
-          <p class="muted exchange-rate-example">${t("exchange_rate_example")}</p>
-          <p class="exchange-rate-preview"><b>${money(1)}</b></p>
-        </div>
+        ` : `<p class="muted">${t("exchange_rate_owner_notice")}</p>`}
       </div>
       <div class="panel appearance-panel">
         <div class="section-row"><div><h2>${t("appearance")}</h2><p class="muted">${t("appearance_desc")}</p></div></div>
