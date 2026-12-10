@@ -4797,3 +4797,47 @@ html,body{
     padding:2px 3px!important;font-size:8px!important;border-radius:5px!important;
   }
 }
+
+
+/* Inventory History toolbar: compact, matched search and CSV controls. */
+#appShell .page-content .panel:has(#movementSearch) .section-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;flex-wrap:wrap!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .section-row .row-actions{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  flex-wrap:nowrap!important;min-width:0!important;
+}
+#appShell .page-content #movementSearch,
+#appShell .page-content #exportMovements{
+  box-sizing:border-box!important;height:30px!important;min-height:30px!important;
+  max-height:30px!important;margin:0!important;border-radius:7px!important;
+  padding:4px 8px!important;font-size:9px!important;line-height:1.1!important;
+}
+#appShell .page-content #movementSearch{
+  width:clamp(110px,34vw,220px)!important;min-width:0!important;
+}
+#appShell .page-content #exportMovements{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:68px!important;padding:4px 8px!important;
+  font-weight:700!important;white-space:nowrap!important;
+}
+@media(max-width:680px){
+  #appShell .page-content .panel:has(#movementSearch) .section-row{
+    gap:6px!important;
+  }
+  #appShell .page-content .panel:has(#movementSearch) .section-row .row-actions{
+    gap:4px!important;width:100%!important;
+  }
+  #appShell .page-content #movementSearch,
+  #appShell .page-content #exportMovements{
+    height:26px!important;min-height:26px!important;max-height:26px!important;
+    font-size:8px!important;padding:3px 6px!important;border-radius:6px!important;
+  }
+  #appShell .page-content #movementSearch{
+    flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  }
+  #appShell .page-content #exportMovements{
+    flex:0 0 auto!important;min-width:62px!important;
+  }
+}
