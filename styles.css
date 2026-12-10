@@ -3896,3 +3896,26 @@ html,body{
 .staff-action-popover[data-permission-portal]{width:min(320px,calc(100vw - 24px))!important;max-height:min(520px,calc(100dvh - 24px))!important;left:50%!important;transform:translateX(-50%)!important;box-sizing:border-box!important}
 .staff-action-popover[data-permission-portal] .permission-toggle{min-height:34px!important;padding:7px 9px!important;font-size:11px!important}
 @media(max-width:680px){#appShell .page-content .staff-fullwidth-panel{padding:6px!important}#appShell .page-content .staff-fullwidth-table{min-width:680px!important}}
+
+
+/* YUKK POS — compact permissions popup */
+.staff-action-popover[data-permission-portal]{
+  width:230px!important;
+  padding:6px 5px!important;
+  gap:4px!important;
+  transform:none!important;
+  border-radius:10px!important;
+}
+.staff-action-popover[data-permission-portal] .staff-permission-title{
+  font-size:11px!important;
+  padding-bottom:4px!important;
+}
+.staff-action-popover[data-permission-portal] .permission-grid{
+  gap:3px!important;
+  padding:3px 0!important;
+}
+.staff-action-popover[data-permission-portal] .permission-toggle{
+  min-height:27px!important;
+  padding:4px 5px!important;
+  font-size:10px!important;
+}
