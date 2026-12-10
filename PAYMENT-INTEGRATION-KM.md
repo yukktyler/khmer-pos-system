@@ -1,7 +1,8 @@
 # YUKK POS — ABA PayWay + Direct KHQR Setup (Khmer)
 
 ## Current integration status
-- Payment ledger migration: prepared in `supabase/migrations/20261210_v5_payment_integration_foundation.sql`.
+- Payment ledger migration: `supabase/migrations/20261210_v5_payment_integration_foundation.sql` (run by the owner).
+- Payment lifecycle migration: `supabase/migrations/20261210_v5_payment_lifecycle.sql` (adds atomic pending-sale creation, stock hold/release, verified paid transition). Run this second migration after the foundation migration.
 - ABA PayWay: not active until ABA issues a Sandbox Merchant ID and API Key.
 - Direct KHQR: not active until ABA confirms the receiving Bakong/KHQR account ID and NBC issues a Bakong Open API token.
 - The POS must never trust a QR screenshot or a browser-side "Paid" action.
@@ -30,13 +31,18 @@ Official docs:
 - NBC QR Payment Integration: https://bakong.nbc.gov.kh/download/KHQR/integration/QR%20Payment%20Integration.pdf
 
 ## Step C — Supabase
-After the SQL migration is run, the next implementation step is to deploy server-side Edge Functions for:
-- creating a pending payment intent and QR;
+After both SQL migrations are run, deploy server-side Edge Functions for:
+- creating a provider-backed payment intent and QR (the SQL RPC now creates the pending sale and holds stock atomically);
 - checking ABA PayWay status;
 - checking Bakong MD5 status;
-- applying an idempotent paid transition and linking the resulting sale.
+- applying an idempotent paid transition and linking the resulting sale;
+- expiring unpaid intents and releasing held stock through the service-role-only SQL function.
 
 Required secrets will be set in Supabase Dashboard > Edge Functions > Secrets (exact names will be supplied with the functions). Never send API tokens, Merchant API keys, service-role keys, or passwords in ChatGPT.
 
 ## Current safety boundary
 This commit only creates the protected payment ledger and setup instructions. It does not change the existing checkout RPC, create live payment QR codes, or mark sales as paid. That avoids accepting an unverified transfer while merchant credentials and the correct receiving account are still pending.
+
+
+## Payment lifecycle migration (v5.4.1)
+Run `supabase/migrations/20261210_v5_payment_lifecycle.sql` in Supabase SQL Editor after the foundation migration. It adds `pos_create_payment_intent` (authenticated, branch/permission checked, prices read from the database, KHR conversion uses the saved `usd_khr_rate`), plus service-role-only `payment_finalize_verified` and `payment_expire_and_release` functions. The intent flow creates a pending sale and holds stock for up to 10 minutes; verified payment finalizes it, while expiry voids the pending sale and restores stock. These functions are database groundwork only: no QR is issued and no provider is called until the Edge Functions and merchant credentials are configured.
