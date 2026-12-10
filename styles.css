@@ -4283,3 +4283,153 @@ html,body{
 .aba-payment-status{font-size:13px;font-weight:700;color:#059669;margin:12px 0}
 .aba-payment-note{font-size:10px;color:var(--muted);line-height:1.5;margin:10px 0 0}
 .aba-payment-deeplink{margin:0 auto 10px;max-width:290px}
+
+
+/* YUKK POS V5.5.6 — unified full-site responsive sizing
+   Keep the existing header/topbar and sidebar/menu design unchanged.
+   Apply consistent viewport sizing and responsive content layout to every page. */
+html, body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+body { overflow-x: hidden; }
+#appShell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#appShell .main-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+}
+#appShell .page-content {
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  margin-inline: auto;
+  flex: 1 0 auto;
+}
+#appShell .page-content > *,
+#appShell .page-content .panel,
+#appShell .page-content .card,
+#appShell .page-content .content-card,
+#appShell .page-content .stat-card,
+#appShell .page-content .branch-card {
+  min-width: 0;
+  max-width: 100%;
+}
+#appShell .page-content img,
+#appShell .page-content video,
+#appShell .page-content canvas {
+  max-width: 100%;
+}
+#appShell .page-content input,
+#appShell .page-content select,
+#appShell .page-content textarea {
+  max-width: 100%;
+}
+#appShell .page-content .table-wrap,
+#appShell .page-content .staff-table-scroll,
+#appShell .page-content .staff-fullwidth-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#appShell footer {
+  flex: 0 0 auto;
+  width: 100%;
+}
+@media (min-width: 681px) {
+  #appShell .page-content { padding: clamp(18px, 2.2vw, 32px); }
+}
+@media (max-width: 680px) {
+  /* Full mobile viewport sizing across every page */
+  html, body { width: 100%; overflow-x: hidden; }
+  #appShell {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  #appShell .main-area {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  /* Preserve existing topbar and menu appearance/controls */
+  #appShell .page-content {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+  }
+  #appShell .page-content > * { min-width: 0; }
+  #appShell .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #appShell .branch-cards,
+  #appShell .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #appShell .pos-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #appShell .cart-panel { position: static; }
+  #appShell .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #appShell .form-grid .span-2 { grid-column: 1 / -1; }
+  #appShell .toolbar {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  #appShell .toolbar input {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  #appShell .section-row {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #appShell .stat-card,
+  #appShell .panel,
+  #appShell .branch-card {
+    padding: 13px;
+    border-radius: 14px;
+  }
+  #appShell .data-table { min-width: 620px; }
+  #appShell .table-wrap,
+  #appShell .staff-fullwidth-wrap { width: 100%; }
+  #appShell dialog {
+    width: min(94vw, 620px);
+    max-width: 94vw;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+  #appShell footer {
+    padding: 12px 14px;
+    line-height: 1.5;
+  }
+}
+@media (max-width: 380px) {
+  #appShell .page-content { padding: 10px; }
+  #appShell .stats-grid,
+  #appShell .branch-cards,
+  #appShell .product-grid { gap: 7px; }
+  #appShell .stat-card,
+  #appShell .panel,
+  #appShell .branch-card { padding: 10px; }
+}
