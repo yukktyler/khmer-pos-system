@@ -205,7 +205,8 @@
       trend: '<path d="M3 17 9 11l4 4L21 7"/><path d="M15 7h6v6"/>',
       cart: '<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>',
       basket: '<path d="M2.5 3.5h2l2.4 12h12.2l3-9H6"/><path d="M7.5 9h13.2M8.2 12.5h11.1M11 6.5l1 9m4-9-.3 9"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
-      more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',\n      pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',\n      play: '<path d="M8 5v14l11-7-11-7Z"/>',\n      shield: '<path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
+      more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+      pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',\n      play: '<path d="M8 5v14l11-7-11-7Z"/>',\n      shield: '<path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
       box: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 13l9 5 9-5M3 8v9l9 5 9-5V8"/>',
       store: '<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
       alert: '<path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
@@ -1489,7 +1490,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.2.2 — Cloud Status</h2>
+        <h2>YUKK POS V5.2.3 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
