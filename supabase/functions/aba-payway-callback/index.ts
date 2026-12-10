@@ -8,10 +8,16 @@ Deno.serve(async(req)=>{
  if(req.method!=="POST")return new Response("Method not allowed",{status:405,headers:cors});
  try{
   const url=Deno.env.get("SUPABASE_URL")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,merchant=Deno.env.get("PAYWAY_MERCHANT_ID")!,key=Deno.env.get("PAYWAY_API_KEY")!;
-  const body=await req.json();const tranId=String(body.tran_id||"");
+  const body=await req.json();
+  let callbackParams:any={};
+  try { callbackParams=typeof body.return_params==="string"?JSON.parse(body.return_params):(body.return_params||{}); } catch { callbackParams={}; }
+  const tranId=String(callbackParams.order_reference||body.tran_id||"");
   if(!tranId||String(body.status)!=="0")return new Response("Ignored",{status:200,headers:cors});
   const admin=createClient(url,service);
-  const {data:payment,error}=await admin.from("payment_transactions").select("*").eq("provider","aba_payway").eq("order_reference",tranId).maybeSingle();
+  let lookup=admin.from("payment_transactions").select("*").eq("provider","aba_payway");
+  const {data:payment,error}=callbackParams.payment_transaction_id
+    ? await lookup.eq("id",String(callbackParams.payment_transaction_id)).maybeSingle()
+    : await lookup.eq("order_reference",tranId).maybeSingle();
   if(error||!payment)return new Response("Unknown transaction",{status:404,headers:cors});
   if(payment.status==="paid")return new Response("Already paid",{status:200,headers:cors});
   const reqTime=utcStamp();const requestHash=await hash(key,reqTime+merchant+tranId);
@@ -22,7 +28,7 @@ Deno.serve(async(req)=>{
   if(Number(data.payment_status_code)!==0&&String(data.payment_status).toUpperCase()!=="APPROVED")return new Response("Not approved",{status:200,headers:cors});
   const amount=Number(data.payment_amount??data.total_amount);const currency=String(data.payment_currency||"").toUpperCase();
   if(!Number.isFinite(amount)||Math.abs(amount-Number(payment.amount))>0.01||currency!==payment.currency)return new Response("Amount mismatch",{status:400,headers:cors});
-  const {error:finalizeError}=await admin.rpc("payment_finalize_verified",{p_payment_transaction_id:payment.id,p_provider_transaction_id:String(data.apv||body.apv||body.bank_ref||tranId),p_verified_amount:amount,p_verified_currency:currency,p_provider_bank_name:data.bank_name||body.bank_name||null,p_provider_payment_type:data.payment_type||body.payment_type||null,p_payer_account_masked:data.payer_account||body.payer_account||null});
+  const {error:finalizeError}=await admin.rpc("payment_finalize_verified",{p_payment_transaction_id:payment.id,p_provider_transaction_id:payment.order_reference,p_verified_amount:amount,p_verified_currency:currency,p_provider_bank_name:data.bank_name||body.bank_name||null,p_provider_payment_type:data.payment_type||body.payment_type||null,p_payer_account_masked:data.payer_account||body.payer_account||null});
   if(finalizeError)throw finalizeError;
   return new Response("Verified",{status:200,headers:cors});
  }catch(error){console.error("aba-payway-callback",error);return new Response("Verification error",{status:500,headers:cors});}
