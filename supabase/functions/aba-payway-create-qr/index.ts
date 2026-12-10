@@ -81,7 +81,8 @@ Deno.serve(async (req) => {
     const qrTemplate = "template3_color";
     const hashInput = [
       reqTime, merchantId, tranId, amount, "", "", "", "", "", "purchase",
-      "abapay_khqr", callbackUrl, "", currency, "", returnParams, "", String(lifetime), qrTemplate
+      "abapay_khqr", callbackUrl, "", currency, "", returnParams, "", String(lifetime), qrTemplate,
+      "", "", ""
     ].join("");
     const hash = await hmacBase64(apiKey, hashInput);
 
