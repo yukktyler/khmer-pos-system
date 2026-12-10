@@ -49,13 +49,13 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.match(html, /V5\\.5\\.7/);
+assert.ok(html.includes("V5.5.7"));
 assert.match(productTenants, /products_select_own_tenant/);
 assert.match(productTenants, /owner_admin_id is not distinct from v_tenant/);
 assert.match(productTenants, /Product tenant access denied/);
 assert.match(productTenants, /pos_create_payment_intent/);
 assert.match(productTenants, /pos_checkout/);
-assert.match(app, /const productId = saved \\|\\| payload\\.p_id/);
+assert.ok(app.includes("const productId = saved || payload.p_id"));
 assert.doesNotMatch(app, /\\.eq\\(\"sku\", payload\\.p_sku\\)/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
