@@ -676,6 +676,7 @@
       }).join("") || `<div class="empty">${t("no_data")}</div>`;
     };
 
+    if (hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
     drawProducts();
     $("posSearch").oninput = drawProducts;
 
@@ -946,6 +947,8 @@
       p_discount: discountAmount
     });
     if (error) throw error;
+    const selectedCustomer = $("posCustomer")?.value || null;
+    if (selectedCustomer && hasPermission("customers.view")) { const linked = await cloud.rpc("yukk_attach_sale_customer", { p_sale_id: data.sale_id, p_customer_id: selectedCustomer }); if (linked.error) toast("Sale completed; customer link failed: " + linked.error.message); }
 
     const invoiceNo = data?.invoice_no || "INV-" + Date.now();
     cart = [];
@@ -2026,7 +2029,7 @@
     $("branchSelect")?.closest(".branch-box")?.classList.toggle("hidden", isOwner());
     const availablePages = isOwner()
       ? ["dashboard","staff","settings"]
-      : ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings"];
+      : ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings","customers","suppliers","purchases","returns","shifts"];
     page = availablePages.find(name => hasPermission(pagePermission[name])) || "no-access";
     document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
     updatePageHeader();
