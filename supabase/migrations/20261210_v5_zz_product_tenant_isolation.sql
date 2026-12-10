@@ -6,12 +6,13 @@
 alter table public.products
   add column if not exists owner_admin_id uuid;
 
-drop table if exists pg_temp.yukk_product_tenant_map;
-create temporary table yukk_product_tenant_map (
+create table if not exists public.yukk_product_tenant_map (
   old_product_id uuid not null,
   tenant_id uuid,
   new_product_id uuid not null
 );
+truncate table public.yukk_product_tenant_map;
+revoke all on table public.yukk_product_tenant_map from public, anon, authenticated;
 
 with tenant_links as (
   select bi.product_id, b.owner_admin_id as tenant_id
@@ -35,7 +36,7 @@ with tenant_links as (
          ) as tenant_rank
   from tenant_links
 )
-insert into yukk_product_tenant_map(old_product_id,tenant_id,new_product_id)
+insert into public.yukk_product_tenant_map(old_product_id,tenant_id,new_product_id)
 select product_id,tenant_id,
        case when tenant_rank=1 then product_id else gen_random_uuid() end
 from ranked_tenants;
@@ -47,20 +48,20 @@ insert into public.products(
 )
 select m.new_product_id,m.tenant_id,p.name,p.sku,p.category,p.cost_price,
        p.selling_price,p.min_stock,p.is_active,p.created_at,p.image_path,p.image_url
-from yukk_product_tenant_map m
+from public.yukk_product_tenant_map m
 join public.products p on p.id=m.old_product_id
 where m.new_product_id<>m.old_product_id;
 
 -- Assign each original product to its retained tenant.
 update public.products p
 set owner_admin_id=m.tenant_id
-from yukk_product_tenant_map m
+from public.yukk_product_tenant_map m
 where m.old_product_id=p.id and m.new_product_id=m.old_product_id;
 
 -- Repoint operational and historical records to the matching tenant copy.
 update public.branch_inventory bi
 set product_id=m.new_product_id
-from yukk_product_tenant_map m, public.branches b
+from public.yukk_product_tenant_map m, public.branches b
 where bi.product_id=m.old_product_id
   and bi.branch_id=b.id
   and b.owner_admin_id is not distinct from m.tenant_id
@@ -68,7 +69,7 @@ where bi.product_id=m.old_product_id
 
 update public.stock_movements sm
 set product_id=m.new_product_id
-from yukk_product_tenant_map m, public.branches b
+from public.yukk_product_tenant_map m, public.branches b
 where sm.product_id=m.old_product_id
   and sm.branch_id=b.id
   and b.owner_admin_id is not distinct from m.tenant_id
@@ -76,14 +77,14 @@ where sm.product_id=m.old_product_id
 
 update public.sale_items si
 set product_id=m.new_product_id
-from yukk_product_tenant_map m, public.sales s, public.branches b
+from public.yukk_product_tenant_map m, public.sales s, public.branches b
 where si.product_id=m.old_product_id
   and si.sale_id=s.id
   and s.branch_id=b.id
   and b.owner_admin_id is not distinct from m.tenant_id
   and m.new_product_id<>m.old_product_id;
 
-drop table pg_temp.yukk_product_tenant_map;
+drop table if exists public.yukk_product_tenant_map;
 
 create index if not exists products_owner_admin_id_idx
   on public.products(owner_admin_id);
