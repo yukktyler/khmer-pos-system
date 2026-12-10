@@ -1540,6 +1540,14 @@
         <span>${esc(b.name)}</span>
       </label>
     `).join("");
+    const branchAssignment = $("sBranchCheckboxes").parentElement;
+    const updateBranchAssignment = () => {
+      const adminAutoBranch = isOwner() && $("sRole").value === "admin";
+      branchAssignment.classList.toggle("hidden", adminAutoBranch);
+      if (adminAutoBranch) $("sBranchCheckboxes").innerHTML = '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>';
+    };
+    $("sRole").onchange = updateBranchAssignment;
+    updateBranchAssignment();
     $("staffDialog").showModal();
   }
 
