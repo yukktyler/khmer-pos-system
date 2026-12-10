@@ -98,6 +98,8 @@ end $$;
 create policy products_select_own_tenant
 on public.products for select to authenticated
 using (
+  (public.has_permission('products.view') or public.has_permission('pos.use'))
+  and (
   (public.is_owner_user() and owner_admin_id is null)
   or (public.is_active_admin_user() and owner_admin_id = auth.uid())
   or (
@@ -109,6 +111,7 @@ using (
       where ub.user_id = auth.uid()
         and b.owner_admin_id is not distinct from products.owner_admin_id
     )
+  )
   )
 );
 
@@ -237,6 +240,7 @@ declare
  v_item jsonb; v_product public.products%rowtype; v_qty integer; v_branch_tenant uuid;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Unauthorized'; end if;
+ if not public.has_permission('pos.use') then raise exception 'POS permission required'; end if;
  if not public.can_access_branch(p_branch_id) then raise exception 'Branch access denied'; end if;
  select owner_admin_id into v_branch_tenant from public.branches where id=p_branch_id;
  if not found then raise exception 'Branch not found'; end if;
@@ -377,3 +381,113 @@ grant execute on function public.admin_set_product_active(uuid,boolean) to authe
 grant execute on function public.admin_set_product_image(uuid,text,text) to authenticated;
 grant execute on function public.pos_checkout(uuid,text,jsonb,numeric) to authenticated;
 grant execute on function public.pos_create_payment_intent(uuid,text,text,text,jsonb,numeric) to authenticated;
+
+
+-- Stock transfer and stock count are SECURITY DEFINER functions too; enforce
+-- the same product/branch tenant boundary at the database layer.
+create or replace function public.yukk_stock_transfer(
+  p_from_branch_id uuid, p_to_branch_id uuid, p_product_id uuid,
+  p_quantity integer, p_reference text default null
+) returns jsonb
+language plpgsql security definer set search_path=public,auth
+as $$
+declare v_from_qty integer; v_ref text;
+begin
+  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
+  if p_from_branch_id is null or p_to_branch_id is null or p_product_id is null then raise exception 'Branch and product are required'; end if;
+  if p_from_branch_id=p_to_branch_id then raise exception 'Source and destination branches must differ'; end if;
+  if p_quantity is null or p_quantity<=0 then raise exception 'Quantity must be a positive integer'; end if;
+  if not public.has_permission('inventory.transfer') then raise exception 'Stock transfer permission required'; end if;
+  if not public.product_tenant_matches_branch(p_product_id,p_from_branch_id)
+     or not public.product_tenant_matches_branch(p_product_id,p_to_branch_id) then
+    raise exception 'Product and branches must belong to the same business';
+  end if;
+  if not exists(select 1 from public.branches where id=p_from_branch_id and is_active=true)
+     or not exists(select 1 from public.branches where id=p_to_branch_id and is_active=true) then
+    raise exception 'Both branches must be active';
+  end if;
+  select quantity into v_from_qty from public.branch_inventory
+  where branch_id=p_from_branch_id and product_id=p_product_id for update;
+  if not found then v_from_qty:=0; end if;
+  if v_from_qty<p_quantity then raise exception 'Insufficient source stock'; end if;
+  update public.branch_inventory set quantity=quantity-p_quantity,updated_at=now()
+  where branch_id=p_from_branch_id and product_id=p_product_id;
+  insert into public.branch_inventory(branch_id,product_id,quantity,updated_at)
+  values(p_to_branch_id,p_product_id,p_quantity,now())
+  on conflict(branch_id,product_id) do update
+  set quantity=public.branch_inventory.quantity+excluded.quantity,updated_at=now();
+  v_ref:=coalesce(nullif(trim(p_reference),''),'Branch transfer')||' ['||gen_random_uuid()::text||']';
+  insert into public.stock_movements(branch_id,product_id,movement_type,quantity_delta,reference,created_by)
+  values
+    (p_from_branch_id,p_product_id,'transfer_out',-p_quantity,v_ref||' to '||p_to_branch_id::text,auth.uid()),
+    (p_to_branch_id,p_product_id,'transfer_in',p_quantity,v_ref||' from '||p_from_branch_id::text,auth.uid());
+  return jsonb_build_object('success',true,'quantity',p_quantity,'from_branch_id',p_from_branch_id,'to_branch_id',p_to_branch_id);
+end;
+$$;
+
+create or replace function public.yukk_stock_take(
+  p_branch_id uuid,p_product_id uuid,p_counted_quantity integer,p_note text default null
+) returns jsonb
+language plpgsql security definer set search_path=public,auth
+as $$
+declare v_current integer; v_delta integer;
+begin
+  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
+  if p_branch_id is null or p_product_id is null then raise exception 'Branch and product are required'; end if;
+  if p_counted_quantity is null or p_counted_quantity<0 then raise exception 'Counted quantity cannot be negative'; end if;
+  if not public.has_permission('inventory.adjust') then raise exception 'Stock adjustment permission required'; end if;
+  if not public.product_tenant_matches_branch(p_product_id,p_branch_id) then
+    raise exception 'Product and branch must belong to the same business';
+  end if;
+  if not exists(select 1 from public.branches where id=p_branch_id and is_active=true) then raise exception 'Branch is inactive'; end if;
+  select quantity into v_current from public.branch_inventory
+  where branch_id=p_branch_id and product_id=p_product_id for update;
+  if not found then v_current:=0; end if;
+  v_delta:=p_counted_quantity-v_current;
+  insert into public.branch_inventory(branch_id,product_id,quantity,updated_at)
+  values(p_branch_id,p_product_id,p_counted_quantity,now())
+  on conflict(branch_id,product_id) do update set quantity=excluded.quantity,updated_at=now();
+  if v_delta<>0 then
+    insert into public.stock_movements(branch_id,product_id,movement_type,quantity_delta,reference,created_by)
+    values(p_branch_id,p_product_id,'stock_take',v_delta,coalesce(nullif(trim(p_note),''),'Stock take'),auth.uid());
+  end if;
+  return jsonb_build_object('success',true,'previous_quantity',v_current,'counted_quantity',p_counted_quantity,'delta',v_delta);
+end;
+$$;
+
+-- Product-image writes must also prove that the first storage path segment
+-- is a product UUID owned by the caller's business.
+drop policy if exists "YUKK product images permission insert" on storage.objects;
+create policy "YUKK product images permission insert" on storage.objects for insert to authenticated
+with check (
+  bucket_id='product-images'
+  and public.has_permission('products.manage')
+  and case when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then public.can_manage_product_tenant(split_part(name,'/',1)::uuid) else false end
+);
+drop policy if exists "YUKK product images permission update" on storage.objects;
+create policy "YUKK product images permission update" on storage.objects for update to authenticated
+using (
+  bucket_id='product-images'
+  and case when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then public.can_manage_product_tenant(split_part(name,'/',1)::uuid) else false end
+)
+with check (
+  bucket_id='product-images'
+  and public.has_permission('products.manage')
+  and case when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then public.can_manage_product_tenant(split_part(name,'/',1)::uuid) else false end
+);
+drop policy if exists "YUKK product images permission delete" on storage.objects;
+create policy "YUKK product images permission delete" on storage.objects for delete to authenticated
+using (
+  bucket_id='product-images'
+  and public.has_permission('products.manage')
+  and case when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then public.can_manage_product_tenant(split_part(name,'/',1)::uuid) else false end
+);
+
+revoke all on function public.yukk_stock_transfer(uuid,uuid,uuid,integer,text) from public;
+revoke all on function public.yukk_stock_take(uuid,uuid,integer,text) from public;
+grant execute on function public.yukk_stock_transfer(uuid,uuid,uuid,integer,text) to authenticated;
+grant execute on function public.yukk_stock_take(uuid,uuid,integer,text) to authenticated;
