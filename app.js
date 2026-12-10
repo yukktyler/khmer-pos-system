@@ -1406,17 +1406,14 @@
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
                     <td>${esc(assignedNames)}</td>
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
-                    <td>
-                      ${u.role === "owner" ? "—" : `<details class="staff-action-menu">
-                        <summary aria-label="Staff actions" title="Staff actions">${svgIcon("more")}<span>Action</span></summary>
-                        <div class="staff-action-popover">
-                          <button type="button" class="mini" data-user-edit="${u.id}">${lang === "km" ? "កែប្រែ" : "Edit"}</button>
-                          <button type="button" class="mini" data-user-toggle="${u.id}" data-active="${u.is_active}">${u.is_active ? (lang === "km" ? "បិទគណនី" : "Deactivate") : (lang === "km" ? "បើកគណនី" : "Activate")}</button>
-                          <button type="button" class="mini" data-user-reset="${u.id}">${lang === "km" ? "ប្តូរពាក្យសម្ងាត់" : "Reset PW"}</button>
-                          <button type="button" class="mini danger" data-user-delete="${u.id}">${lang === "km" ? "លុបគណនី" : "Delete"}</button>
-                          ${!isAdminOrOwner() ? "" : `<details class="permission-panel"><summary>${svgIcon("shield")}<span>Permissions</span></summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details>`}
-                        </div>
-                      </details>`}
+                    <td class="staff-actions-cell">
+                      ${u.role === "owner" ? "—" : `<div class="staff-action-row" role="group" aria-label="Staff actions">
+                        <button type="button" class="staff-action-btn" data-user-edit="${u.id}" aria-label="Edit staff" title="Edit">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>'}</button>
+                        <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
+                        <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
+                        <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
+                      </div>`}
+                      ${u.role === "owner" || !isAdminOrOwner() ? "" : `<details class="permission-panel"><summary>${svgIcon("shield")}<span>Permissions</span></summary><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></details>`}
                     </td>
                   </tr>
                 `;
