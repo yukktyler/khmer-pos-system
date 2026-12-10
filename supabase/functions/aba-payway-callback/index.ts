@@ -8,6 +8,8 @@ Deno.serve(async(req)=>{
  if(req.method!=="POST")return new Response("Method not allowed",{status:405,headers:cors});
  try{
   const url=Deno.env.get("SUPABASE_URL")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,merchant=Deno.env.get("PAYWAY_MERCHANT_ID")!,key=Deno.env.get("PAYWAY_API_KEY")!;
+  const callbackToken=Deno.env.get("PAYWAY_CALLBACK_TOKEN")!;
+  if(!callbackToken || new URL(req.url).searchParams.get("token")!==callbackToken) return new Response("Unauthorized",{status:401,headers:cors});
   const body=await req.json();
   let callbackParams:any={};
   try { callbackParams=typeof body.return_params==="string"?JSON.parse(body.return_params):(body.return_params||{}); } catch { callbackParams={}; }
