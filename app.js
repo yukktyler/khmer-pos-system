@@ -1448,7 +1448,7 @@
           if (otherMenu) otherMenu.style.setProperty("display", "none", "important");
         });
         if (!opening) return;
-        if (!menu.isConnected) document.body.appendChild(menu);
+        if (menu.parentElement !== document.body) document.body.appendChild(menu);
         menu.dataset.permissionPortal = "true";
         const rect = trigger.getBoundingClientRect();
         const width = Math.min(320, window.innerWidth - 24);
