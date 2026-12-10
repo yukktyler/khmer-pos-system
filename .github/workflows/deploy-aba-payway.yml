@@ -2,6 +2,12 @@ name: Deploy ABA PayWay Edge Functions
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/deploy-aba-payway.yml"
+      - "supabase/functions/aba-payway-create-qr/**"
+      - "supabase/functions/aba-payway-check/**"
+      - "supabase/functions/aba-payway-callback/**"
 
 permissions:
   contents: read
@@ -17,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Supabase CLI from npm
+      - name: Install Supabase CLI
         run: |
           npm install --global supabase@latest
           supabase --version
