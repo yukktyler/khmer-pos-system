@@ -4147,3 +4147,35 @@ html,body{
 #appShell .page-content .staff-fullwidth-table{
   height:auto!important;
 }
+
+
+/* Tighten Staff & Role row spacing */
+#appShell .page-content .staff-fullwidth-table tbody tr{
+  height:40px!important;
+  min-height:0!important;
+}
+#appShell .page-content .staff-fullwidth-table tbody td{
+  height:40px!important;
+  padding:6px 10px!important;
+  line-height:1.2!important;
+  vertical-align:middle!important;
+}
+#appShell .page-content .staff-fullwidth-table tbody td:first-child b{
+  line-height:1.2!important;
+}
+#appShell .page-content .staff-fullwidth-table .staff-actions-cell{
+  padding-top:5px!important;
+  padding-bottom:5px!important;
+}
+#appShell .page-content .staff-fullwidth-table .staff-action-row{
+  gap:4px!important;
+}
+@media(max-width:680px){
+  #appShell .page-content .staff-fullwidth-table tbody tr,
+  #appShell .page-content .staff-fullwidth-table tbody td{
+    height:38px!important;
+  }
+  #appShell .page-content .staff-fullwidth-table tbody td{
+    padding:5px 9px!important;
+  }
+}
