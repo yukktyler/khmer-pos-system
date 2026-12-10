@@ -1176,45 +1176,104 @@
     $("receiptDialog").showModal();
   }
 
-  // 7. REPORTS PAGE (With Profit Calculation & Print)
+  // 7. REPORTS PAGE — sales, other income, expenses and cash/bank ledger
   function reportsPage(root) {
-    const rows = sales.filter(s => s.branch_id === currentBranch && s.payment_status !== "void");
-    const revenue = rows.filter(s => s.payment_status === "paid").reduce((a, s) => a + Number(s.total), 0);
-    const branchSaleIds = new Set(rows.map(s => s.id));
-    const items = saleItems.filter(i => branchSaleIds.has(i.sale_id));
-    const totalCost = items.reduce((a, i) => a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0);
-    const grossProfit = revenue - totalCost;
+    const canManageFinance = hasPermission("finance.manage");
+    let fromDate = "";
+    let toDate = "";
+    const toUSD = e => Number(e.amount || 0) / (e.currency === "KHR" ? exchangeRate : 1);
+    const originalAmount = e => e.currency === "KHR"
+      ? "៛" + Math.round(Number(e.amount || 0)).toLocaleString("en-US")
+      : "$" + Number(e.amount || 0).toFixed(2);
+    const label = (km, en) => lang === "km" ? km : en;
 
-    root.innerHTML = `
-      <div class="report-filter-toolbar"><label class="report-date-field">From<input type="date" id="reportFrom"></label><label class="report-date-field">To<input type="date" id="reportTo"></label><button class="btn outline report-export-btn" id="exportReport">Export CSV</button></div>
-      <div class="section-row">
-        <h2>${t("nav_reports")} — ${esc(branchName())}</h2>
-        <button class="btn outline" id="printReport">🖨 ${lang === "km" ? "បោះពុម្ពរបាយការណ៍" : "Print Report"}</button>
-      </div>
-      <div class="stats-grid">
-        ${stat(lang === "km" ? "ចំណូលលក់សរុប" : "Total Revenue", money(revenue), currencySymbol(), `${rows.length} invoices`)}
-        ${hasPermission("finance.view") ? stat(lang === "km" ? "ថ្លៃដើមទំនិញសរុប" : "Total COGS", money(totalCost), "box", "Product cost") : ""}
-        ${hasPermission("finance.view") ? stat(lang === "km" ? "ប្រាក់ចំណេញដុល" : "Gross Profit", money(grossProfit), "trend", "Revenue − Cost") : ""}
-      </div>
-      <div class="panel">
-        <h2>${lang === "km" ? "សង្ខេបការលក់តាមវិធីទូទាត់" : "Sales by Payment Method"}</h2>
-        ${paymentBreakdownTable(rows)}
-      </div>
-      <div class="panel" style="margin-top:18px"><h2>${lang === "km" ? "ទំនិញលក់ដាច់" : "Best Selling Products"}</h2>${bestSellerTable(items)}</div>
-    `;
-    $("reportFrom").onchange = $("reportTo").onchange = () => {
-      const from = $("reportFrom").value; const to = $("reportTo").value;
-      const filtered = rows.filter(s => (!from || s.created_at.slice(0,10) >= from) && (!to || s.created_at.slice(0,10) <= to));
-      const revenueNow = filtered.filter(s => s.payment_status === "paid").reduce((a,s) => a + Number(s.total || 0), 0);
-      const idsNow = new Set(filtered.map(s => s.id));
-      const costNow = saleItems.filter(i => idsNow.has(i.sale_id)).reduce((a,i) => a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0);
-      const cards = root.querySelectorAll(".stats-grid .stat-card, .stats-grid .stat");
-      if (cards[0]) cards[0].querySelector(".stat-value")?.replaceChildren(document.createTextNode(money(revenueNow)));
-      if (cards[1]) cards[1].querySelector(".stat-value")?.replaceChildren(document.createTextNode(money(costNow)));
-      if (cards[2]) cards[2].querySelector(".stat-value")?.replaceChildren(document.createTextNode(money(revenueNow-costNow)));
-    };
-    $("printReport").onclick = () => window.print();
-    $("exportReport").onclick = () => exportCsv("yukk-report.csv", [["Invoice","Date","Payment","Status","Total"], ...rows.map(s => [s.invoice_no,s.created_at,s.payment_method,s.payment_status,s.total])]);
+    function draw() {
+      const salesRows = sales.filter(s => s.branch_id === currentBranch && s.payment_status !== "void"
+        && (!fromDate || s.created_at.slice(0,10) >= fromDate)
+        && (!toDate || s.created_at.slice(0,10) <= toDate));
+      const paidSales = salesRows.filter(s => s.payment_status === "paid");
+      const salesRevenue = paidSales.reduce((a,s) => a + Number(s.total || 0), 0);
+      const ids = new Set(salesRows.map(s => s.id));
+      const items = saleItems.filter(i => ids.has(i.sale_id));
+      const totalCost = items.reduce((a,i) => a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0);
+      const entries = expenseRecords.filter(e => e.branch_id === currentBranch
+        && (!fromDate || e.created_at.slice(0,10) >= fromDate)
+        && (!toDate || e.created_at.slice(0,10) <= toDate));
+      const otherIncome = entries.filter(e => e.entry_type === "income").reduce((a,e) => a + toUSD(e), 0);
+      const expenses = entries.filter(e => e.entry_type === "expense").reduce((a,e) => a + toUSD(e), 0);
+      const net = salesRevenue + otherIncome - totalCost - expenses;
+
+      let html = '<div class="report-filter-toolbar">' +
+        '<label class="report-date-field">' + label("ចាប់ពី","From") + '<input type="date" id="reportFrom" value="' + fromDate + '"></label>' +
+        '<label class="report-date-field">' + label("ដល់","To") + '<input type="date" id="reportTo" value="' + toDate + '"></label>' +
+        '<button class="btn outline report-export-btn" id="exportReport">Export CSV</button></div>' +
+        '<div class="section-row"><h2>' + t("nav_reports") + ' — ' + esc(branchName()) + '</h2>' +
+        '<button class="btn outline" id="printReport">🖨 ' + label("បោះពុម្ពរបាយការណ៍","Print Report") + '</button></div>' +
+        '<div class="stats-grid">' +
+        stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.length + " invoices") +
+        stat(label("ចំណូលផ្សេងៗ","Other Income"),money(otherIncome),"trend",label("ចំណូលកត់ត្រា","Recorded income")) +
+        stat(label("ចំណាយសរុប","Total Expenses"),money(expenses),"box",label("ចំណាយកត់ត្រា","Recorded expenses")) +
+        stat(label("ថ្លៃដើមទំនិញ","Product Cost"),money(totalCost),"box","COGS") +
+        stat(label("លទ្ធផលសុទ្ធ","Net Result"),money(net),"trend",label("លក់ + ចំណូល − ថ្លៃដើម − ចំណាយ","Sales + income − cost − expenses")) +
+        '</div>';
+
+      if (canManageFinance) {
+        html += '<div class="panel finance-entry-panel"><h2>' + label("កត់ត្រាចំណូល / ចំណាយ","Record Income / Expense") + '</h2>' +
+          '<form id="financeEntryForm" class="finance-entry-form">' +
+          '<label class="field-label">' + label("ប្រភេទ","Type") + '<select id="financeType" required><option value="income">' + label("ចំណូល","Income") + '</option><option value="expense">' + label("ចំណាយ","Expense") + '</option></select></label>' +
+          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<input id="financeCategory" maxlength="80" required placeholder="' + label("ឧ. លក់ផ្សេងៗ / ថ្លៃភ្លើង","e.g. Other income / Electricity") + '"></label>' +
+          '<label class="field-label">' + label("ចំនួនទឹកប្រាក់","Amount") + '<input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>' +
+          '<label class="field-label">' + label("រូបិយប័ណ្ណ","Currency") + '<select id="financeCurrency"><option value="USD">$ USD</option><option value="KHR">៛ KHR</option></select></label>' +
+          '<label class="field-label">' + label("វិធីទូទាត់","Payment Method") + '<select id="financeMethod"><option value="cash">' + label("សាច់ប្រាក់ Cash","Cash") + '</option><option value="bank">Bank</option></select></label>' +
+          '<label class="field-label">' + label("កំណត់ចំណាំ","Description") + '<input id="financeDescription" maxlength="240" placeholder="' + label("មិនចាំបាច់","Optional") + '"></label>' +
+          '<button class="btn primary full" type="submit">' + label("រក្សាទុក","Save Record") + '</button></form></div>';
+      }
+
+      html += '<div class="panel"><h2>' + label("ប្រតិបត្តិការចំណូល និងចំណាយ","Income & Expense Ledger") + '</h2>' +
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>' + label("កាលបរិច្ឆេទ","Date") + '</th><th>' + label("ប្រភេទ","Type") + '</th><th>' + label("ប្រភេទរង","Category") + '</th><th>' + label("វិធីទូទាត់","Method") + '</th><th>' + label("ទឹកប្រាក់","Amount") + '</th><th>' + label("កំណត់ចំណាំ","Description") + '</th></tr></thead><tbody>' +
+        (entries.map(e => '<tr><td>' + new Date(e.created_at).toLocaleString() + '</td><td><b>' + (e.entry_type === "income" ? label("ចំណូល","Income") : label("ចំណាយ","Expense")) + '</b></td><td>' + esc(e.category) + '</td><td>' + (e.payment_method === "bank" ? "Bank" : "Cash") + ' · ' + e.currency + '</td><td><b>' + originalAmount(e) + '</b></td><td>' + esc(e.description || "") + '</td></tr>').join("") ||
+          '<tr><td colspan="6" class="empty">' + t("no_data") + '</td></tr>') + '</tbody></table></div></div>' +
+        '<div class="panel"><h2>' + label("សង្ខេបការលក់តាមវិធីទូទាត់","Sales by Payment Method") + '</h2>' + paymentBreakdownTable(salesRows) + '</div>' +
+        '<div class="panel" style="margin-top:18px"><h2>' + label("ទំនិញលក់ដាច់","Best Selling Products") + '</h2>' + bestSellerTable(items) + '</div>';
+
+      root.innerHTML = html;
+      $("reportFrom").onchange = () => { fromDate = $("reportFrom").value; draw(); };
+      $("reportTo").onchange = () => { toDate = $("reportTo").value; draw(); };
+      $("printReport").onclick = () => window.print();
+      $("exportReport").onclick = () => exportCsv("yukk-report.csv", [
+        ["Type","Date","Category","Payment Method","Currency","Amount","Description"],
+        ...entries.map(e => [e.entry_type,e.created_at,e.category,e.payment_method,e.currency,e.amount,e.description || ""]),
+        ...salesRows.map(s => ["sale",s.created_at,"Sales",s.payment_method,"USD",s.total,s.invoice_no])
+      ]);
+
+      const form = $("financeEntryForm");
+      if (form) form.onsubmit = async event => {
+        event.preventDefault();
+        const amount = Number($("financeAmount").value);
+        if (!Number.isFinite(amount) || amount <= 0) return toast(label("សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ","Enter a valid amount"));
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+          const type = $("financeType").value;
+          const currency = $("financeCurrency").value;
+          const method = $("financeMethod").value;
+          const { error } = await cloud.from("expense_records").insert({
+            branch_id: currentBranch, entry_type: type, category: $("financeCategory").value.trim(),
+            description: $("financeDescription").value.trim() || null, amount, currency,
+            payment_method: method, created_by: profile.id
+          });
+          if (error) throw error;
+          await logActivity("finance_record_created","finance_record",{entry_type:type,amount,currency,payment_method:method,branch_id:currentBranch});
+          await refresh();
+          toast(label("បានរក្សាទុកជោគជ័យ","Record saved successfully"));
+        } catch (error) {
+          console.error(error);
+          toast(error.message || label("រក្សាទុកមិនបាន","Could not save record"));
+          button.disabled = false;
+        }
+      };
+    }
+    draw();
   }
 
   function bestSellerTable(items) {
