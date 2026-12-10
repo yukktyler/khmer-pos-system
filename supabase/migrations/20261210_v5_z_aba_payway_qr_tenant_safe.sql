@@ -120,6 +120,13 @@ begin
     else round(v_total, 2)
   end;
 
+  if v_currency = 'KHR' and v_payment_amount < 100 then
+    raise exception 'ABA PayWay minimum amount is 100 KHR';
+  end if;
+  if v_currency = 'USD' and v_payment_amount < 0.01 then
+    raise exception 'ABA PayWay minimum amount is 0.01 USD';
+  end if;
+
   v_invoice := 'INV-' || to_char(now(),'YYYYMMDD-HH24MISS') || '-' ||
     upper(substr(gen_random_uuid()::text,1,6));
 
