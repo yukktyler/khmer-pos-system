@@ -11,6 +11,7 @@ const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
 const permissions = read('permissions-v2-security.sql');
 const hardening = read('permissions-v3-hardening.sql');
 const exchangeRates = read('supabase/migrations/20261210_v5_admin_exchange_rate_isolation.sql');
+const productTenants = read('supabase/migrations/20261210_v5_5_7_product_tenant_isolation.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -48,6 +49,14 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
+assert.match(html, /V5\\.5\\.7/);
+assert.match(productTenants, /products_select_own_tenant/);
+assert.match(productTenants, /owner_admin_id is not distinct from v_tenant/);
+assert.match(productTenants, /Product tenant access denied/);
+assert.match(productTenants, /pos_create_payment_intent/);
+assert.match(productTenants, /pos_checkout/);
+assert.match(app, /const productId = saved \\|\\| payload\\.p_id/);
+assert.doesNotMatch(app, /\\.eq\\(\"sku\", payload\\.p_sku\\)/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
