@@ -3942,3 +3942,20 @@ html,body{
   padding-right:4px!important;
   gap:6px!important;
 }
+
+
+/* YUKK POS — Staff & Role outer table fills available height */
+#appShell .page-content .staff-fullwidth-panel{
+  height:100%!important;
+  min-height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+#appShell .page-content .staff-fullwidth-wrap{
+  height:100%!important;
+  min-height:100%!important;
+  flex:1 1 auto!important;
+}
+#appShell .page-content .staff-fullwidth-table{
+  height:100%!important;
+}
