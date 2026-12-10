@@ -4179,3 +4179,95 @@ html,body{
     padding:5px 9px!important;
   }
 }
+
+
+/* Staff & Role — dark theme overrides (must follow the light table styles) */
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-panel{
+  background:#111c2b!important;
+  border-color:#29394f!important;
+  color:#e7eef8!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-wrap{
+  background:#111c2b!important;
+  border-color:#29394f!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table{
+  background:#111c2b!important;
+  color:#e7eef8!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table thead th{
+  background:#1a293d!important;
+  color:#cbd8e8!important;
+  border-bottom-color:#29394f!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table tbody tr,
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table tbody tr:hover{
+  background:#111c2b!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table tbody tr:hover td{
+  background:#1a293d!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table tbody td{
+  background:transparent!important;
+  color:#d4deeb!important;
+  border-bottom-color:#29394f!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table td:first-child b{
+  color:#f1f5fb!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table td code{
+  background:#0b1524!important;
+  border-color:#35465e!important;
+  color:#cbd8e8!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .pill{
+  color:#e7eef8!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .pill.role-owner{
+  background:#35265a!important;color:#d8c7ff!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .pill.role-admin{
+  background:#12334a!important;color:#9bdcff!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .pill.role-staff{
+  background:#263449!important;color:#d2deed!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .pill.out{
+  background:#48232c!important;color:#fecdd3!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .staff-action-row .staff-action-btn{
+  background:#1a2940!important;
+  color:#dbe7f5!important;
+  border-color:#3a4b63!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .staff-action-row .staff-action-btn.is-warning{
+  background:#3b301b!important;color:#fcd38d!important;border-color:#705323!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .staff-action-row .staff-action-btn.is-success{
+  background:#12372e!important;color:#6ee7b7!important;border-color:#245b49!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .staff-action-row .staff-action-btn.is-danger{
+  background:#3b2027!important;color:#fda4af!important;border-color:#63313b!important;
+}
+:root[data-theme="dark"] .staff-action-popover[data-permission-portal]{
+  background:#111c2b!important;
+  color:#e7eef8!important;
+  border-color:#35465e!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.55)!important;
+}
+:root[data-theme="dark"] .staff-action-popover[data-permission-portal] .staff-permission-title{
+  color:#f1f5fb!important;
+  border-bottom-color:#35465e!important;
+}
+:root[data-theme="dark"] .staff-action-popover[data-permission-portal] .permission-toggle{
+  background:#172438!important;
+  color:#dbe7f5!important;
+  border-color:#35465e!important;
+}
+:root[data-theme="dark"] .staff-action-popover[data-permission-portal] .permission-toggle input{
+  color-scheme:dark!important;
+  accent-color:#10b981!important;
+}
+:root[data-theme="dark"] #appShell .page-content .staff-fullwidth-table .empty{
+  color:#94a3b8!important;
+}
