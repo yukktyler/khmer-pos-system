@@ -3575,3 +3575,11 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
     font-size:11px!important;
   }
 }
+
+
+/* YUKK POS v5.3.2 — switch desktop product grid when Current Order opens */
+@media(min-width:961px){
+  .pos-layout.current-order-open #posProducts.product-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+}
