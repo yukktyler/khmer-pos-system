@@ -4490,3 +4490,62 @@ html,body{
     min-width:max-content!important;white-space:nowrap!important;
   }
 }
+
+/* Staff & Role compact table only — fit the phone width without changing other UI. */
+@media(max-width:680px){
+  #appShell .page-content .staff-fullwidth-panel{padding:4px!important}
+  #appShell .page-content .table-wrap.staff-fullwidth-wrap{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    overflow-x:hidden!important;overflow-y:visible!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table{
+    display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    table-layout:fixed!important;border-collapse:collapse!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th,
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    box-sizing:border-box!important;min-width:0!important;max-width:none!important;
+    padding:4px 2px!important;font-size:7px!important;line-height:1.15!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th{
+    font-size:6px!important;letter-spacing:-.04em!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th:nth-child(1),
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(1){width:16%!important}
+  #appShell .page-content table.data-table.staff-fullwidth-table th:nth-child(2),
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(2){width:14%!important}
+  #appShell .page-content table.data-table.staff-fullwidth-table th:nth-child(3),
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(3){width:10%!important}
+  #appShell .page-content table.data-table.staff-fullwidth-table th:nth-child(4),
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(4){width:20%!important}
+  #appShell .page-content table.data-table.staff-fullwidth-table th:nth-child(5),
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(5){width:12%!important}
+  #appShell .page-content table.data-table.staff-fullwidth-table th:nth-child(6),
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(6){width:28%!important}
+  #appShell .page-content table.data-table.staff-fullwidth-table td:first-child b,
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(2) code{
+    display:block!important;max-width:100%!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;font-size:7px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-actions-cell{
+    width:28%!important;padding:2px 0!important;white-space:nowrap!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-action-row{
+    display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;
+    align-items:center!important;gap:1px!important;white-space:nowrap!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-action-row .staff-action-btn{
+    box-sizing:border-box!important;flex:0 0 15px!important;width:15px!important;
+    min-width:15px!important;max-width:15px!important;height:15px!important;
+    min-height:15px!important;max-height:15px!important;padding:1px!important;border-radius:3px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .staff-action-row .staff-action-btn svg{
+    width:9px!important;height:9px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .pill{
+    display:inline-block!important;max-width:100%!important;padding:1px 2px!important;
+    font-size:6px!important;line-height:1.1!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+}
