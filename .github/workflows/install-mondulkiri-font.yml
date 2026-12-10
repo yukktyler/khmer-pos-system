@@ -45,3 +45,5 @@ jobs:
           fi
           git commit -m "assets: add Khmer Mondulkiri regular and bold fonts"
           git push
+
+# Trigger workflow after adding the installer.
