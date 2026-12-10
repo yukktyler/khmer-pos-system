@@ -37,6 +37,8 @@
   let userPermissionRows = [];
   let myPermissionRows = [];
   const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","View Finance"],["finance.manage","Record Income / Expenses"]];
+  const STAFF_PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["sales.view","Sales History"],["reports.view","Reports"]];
+  const OWNER_PAGES = new Set(["dashboard","staff","settings"]);
   function hasPermission(key) { if (isOwner()) return true; const row=myPermissionRows.find(x=>x.permission_key===key); return row?.enabled === true; }
   let currentBranch = null;
   let cart = [];
@@ -523,6 +525,7 @@
   }
 
   function setPage(next) {
+    if (isOwner() && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
     if (pagePermission[next] && !hasPermission(pagePermission[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
     page = next;
@@ -546,6 +549,7 @@
       settings: settingsPage
     };
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
+    if (isOwner() && !OWNER_PAGES.has(page)) { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។" : "Owner cannot view or use Admin business or branch data."}</div>`; return; }
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
@@ -553,6 +557,13 @@
 
   // 1. DASHBOARD PAGE
   function dashboardPage(root) {
+    if (isOwner()) {
+      const admins = staffList.filter(user => user.role === "admin");
+      const staff = staffList.filter(user => user.role === "cashier");
+      root.innerHTML = `<div class="stats-grid">${stat(lang === "km" ? "ចំនួន Admin" : "Admin Accounts", admins.length, "users", "Business accounts")}${stat(lang === "km" ? "Admin សកម្ម" : "Active Admins", admins.filter(user => user.is_active).length, "shield", "Currently active")}${stat(lang === "km" ? "គណនី Staff" : "Staff Accounts", staff.length, "users", "Branch details hidden")}</div><div class="panel"><h2>${lang === "km" ? "ការគ្រប់គ្រងប្រព័ន្ធ" : "System Administration"}</h2><p class="muted">${lang === "km" ? "Owner អាចគ្រប់គ្រងគណនី និង Permission របស់ Admin/Staff។ ព័ត៌មាន Branch និងប្រតិបត្តិការរបស់ Admin ត្រូវបានលាក់ដាច់ដោយឡែក។" : "Manage Admin/Staff accounts and permissions. Admin branch and transaction data remain isolated."}</p><button class="btn primary" id="ownerOpenStaff">${lang === "km" ? "គ្រប់គ្រង Admin & Staff" : "Manage Admin & Staff"}</button></div>`;
+      $("ownerOpenStaff").onclick = () => setPage("staff");
+      return;
+    }
     const inv = branchInventory();
     const daySales = sales.filter(s => s.branch_id === currentBranch && s.created_at.slice(0, 10) === today() && s.payment_status !== "void");
     const revenue = daySales.reduce((a, s) => a + Number(s.total), 0);
@@ -1532,7 +1543,8 @@
                 const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
                 const assignedNames = u.role === "owner"
                   ? (lang === "km" ? "គ្រប់សាខាទាំងអស់ (All Branches)" : "All Branches")
-                  : (assignedIds.map(id => branchName(id)).join(", ") || "—");
+                  : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
+                const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
                   <tr>
                     <td><b>${esc(u.full_name || "User")}</b></td>
@@ -1546,7 +1558,7 @@
                         <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
                         <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
                         <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
-                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${PERMISSIONS.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
+                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const on=row ? row.enabled : false; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
                       </div>`}
                     </td>
                   </tr>
@@ -1635,6 +1647,7 @@
       if (!user) return;
       const fullName = prompt("Full name:", user.full_name || ""); if (fullName === null) return;
       const username = prompt("Username:", user.username || ""); if (username === null) return;
+      if (isOwner()) { try { await manageUser({ action: "update", user_id: user.id, full_name: fullName, username }); } catch (error) { fail(error); } return; }
       const currentIds = staffBranchMap.filter(x => x.user_id === user.id).map(x => x.branch_id);
       const currentNames = currentIds.map(id => branches.find(b => b.id === id)?.name).filter(Boolean).join(", ");
       const branchText = prompt("Assigned branch names, separated by commas:", currentNames);
@@ -1939,11 +1952,12 @@
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage" };
     document.querySelectorAll(".nav-link").forEach(el => {
       const key = pagePermission[el.dataset.page];
-      const ownerBlockedBranchPage = isOwner() && el.dataset.page === "branches";
-      el.classList.toggle("hidden", ownerBlockedBranchPage || (!!key && !hasPermission(key)));
+      const ownerBlockedPage = isOwner() && !OWNER_PAGES.has(el.dataset.page);
+      el.classList.toggle("hidden", ownerBlockedPage || (!!key && !hasPermission(key)));
     });
+    $("branchSelect")?.closest(".branch-box")?.classList.toggle("hidden", isOwner());
     const availablePages = isOwner()
-      ? ["dashboard","pos","products","inventory","sales","reports","staff","settings"]
+      ? ["dashboard","staff","settings"]
       : ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings"];
     page = availablePages.find(name => hasPermission(pagePermission[name])) || "no-access";
     document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
