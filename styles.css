@@ -3922,6 +3922,7 @@ html,body{
 
 
 /* YUKK POS — permissions popup compact horizontal spacing */
+.staff-action-popover[data-permission-portal]{transform:none!important;}
 .staff-action-popover[data-permission-portal]{
   width:220px!important;
   padding:6px 3px!important;
