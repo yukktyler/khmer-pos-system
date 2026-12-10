@@ -4420,3 +4420,34 @@ html,body{
   }
   #appShell .page-content .staff-fullwidth-table .staff-action-row .staff-action-btn svg{width:8px!important;height:8px!important}
 }
+
+/* Staff & Role: keep every table label and value on a single horizontal line. */
+@media(max-width:680px){
+  #appShell .page-content table.data-table.staff-fullwidth-table th,
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th{
+    font-size:6.2px!important;letter-spacing:-.055em!important;
+    text-overflow:clip!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    font-size:7px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table td:first-child b,
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(2) code{
+    display:block!important;max-width:100%!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table td:nth-child(4){
+    white-space:nowrap!important;text-overflow:ellipsis!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table .pill{
+    white-space:nowrap!important;max-width:100%!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+}
