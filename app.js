@@ -1027,7 +1027,7 @@
                   </div>
                 </td>` : ""}
               </tr>
-            `).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+            `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
           </tbody>
         </table>
       </div>
