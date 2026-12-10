@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  let createdIntentId: string | null = null;
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -65,6 +66,7 @@ Deno.serve(async (req) => {
       p_discount: discount,
     });
     if (intentError) return json({ error: intentError.message }, 400);
+    createdIntentId = String(intent.payment_transaction_id);
 
     const tranId = String(intent.order_reference || "");
     if (tranId.length > 20) throw new Error("Invalid PayWay transaction reference");
@@ -101,7 +103,10 @@ Deno.serve(async (req) => {
     const paywayData = await paywayResponse.json().catch(() => ({}));
     if (!paywayResponse.ok || String(paywayData?.status?.code) !== "0") {
       const admin = createClient(supabaseUrl, serviceKey);
+      await admin.from("payment_transactions").update({ expires_at: new Date().toISOString() })
+        .eq("id", intent.payment_transaction_id).eq("status", "pending");
       await admin.rpc("payment_expire_and_release", { p_payment_transaction_id: intent.payment_transaction_id });
+      createdIntentId = null;
       return json({ error: paywayData?.status?.message || "ABA PayWay could not create the QR.", details: paywayData }, 502);
     }
 
@@ -139,6 +144,18 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     console.error("aba-payway-create-qr", error);
+    if (createdIntentId) {
+      try {
+        const url = Deno.env.get("SUPABASE_URL")!;
+        const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const admin = createClient(url, service);
+        await admin.from("payment_transactions").update({ expires_at: new Date().toISOString() })
+          .eq("id", createdIntentId).eq("status", "pending");
+        await admin.rpc("payment_expire_and_release", { p_payment_transaction_id: createdIntentId });
+      } catch (releaseError) {
+        console.error("Unable to release failed ABA payment hold", releaseError);
+      }
+    }
     return json({ error: error instanceof Error ? error.message : "Unexpected payment error" }, 500);
   }
 });
