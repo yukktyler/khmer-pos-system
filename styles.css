@@ -4104,3 +4104,30 @@ html,body{
   #appShell .page-content .staff-fullwidth-table thead th{height:42px!important;padding:10px 11px!important}
   #appShell .page-content .staff-fullwidth-table tbody td{padding:10px 11px!important}
 }
+
+
+/* Restore original Staff & Role outer panel/container; keep the refreshed table rows */
+#appShell .page-content .staff-fullwidth-panel{
+  height:100%!important;
+  min-height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  padding:8px!important;
+  overflow:visible!important;
+}
+#appShell .page-content .staff-fullwidth-wrap{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:100%!important;
+  min-height:100%!important;
+  flex:1 1 auto!important;
+  overflow:auto!important;
+  border:1px solid #e8edf3!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.65)!important;
+}
+@media(max-width:680px){
+  #appShell .page-content .staff-fullwidth-panel{padding:6px!important}
+}
