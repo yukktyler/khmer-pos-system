@@ -37,12 +37,12 @@ $$;
 
 create or replace function public.is_active_admin_user()
 returns boolean language sql stable security definer set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.profiles
     where id = auth.uid() and role = 'admin' and is_active = true
   );
-$;
+$$;
 
 create or replace function public.admin_can_view_staff(p_user_id uuid)
 returns boolean language sql stable security definer set search_path = public
@@ -63,12 +63,12 @@ $$;
 
 create or replace function public.is_active_cashier_user()
 returns boolean language sql stable security definer set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.profiles
     where id = auth.uid() and role = 'cashier' and is_active = true
   );
-$;
+$$;
 
 create or replace function public.can_access_branch(p_branch uuid)
 returns boolean language sql stable security definer set search_path = public
