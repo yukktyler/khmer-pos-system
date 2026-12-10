@@ -174,7 +174,7 @@ create or replace function public.yukk_receive_purchase(
 ) returns jsonb language plpgsql security definer set search_path=public
 as $$
 declare v_tenant uuid; v_item jsonb; v_product public.products%rowtype;
- v_purchase uuid; v_qty integer; v_cost numeric; v_total numeric:=0;
+ v_purchase uuid; v_purchase_ref text; v_qty integer; v_cost numeric; v_total numeric:=0;
 begin
  if auth.uid() is null or not public.is_active_user() then raise exception 'Active account required'; end if;
  if not public.has_permission('purchases.manage') then raise exception 'Purchase permission required'; end if;
@@ -189,8 +189,9 @@ begin
   if v_qty<=0 or v_cost<0 then raise exception 'Invalid purchase quantity or cost'; end if;
   v_total:=v_total+v_qty*v_cost;
  end loop;
+ v_purchase_ref:=coalesce(nullif(trim(p_reference_no),''),'PO-'||upper(substr(gen_random_uuid()::text,1,8)));
  insert into public.purchase_orders(branch_id,supplier_id,reference_no,note,subtotal,created_by)
- values(p_branch_id,p_supplier_id,coalesce(nullif(trim(p_reference_no),''),'PO-'||upper(substr(gen_random_uuid()::text,1,8))),p_note,v_total,auth.uid())
+ values(p_branch_id,p_supplier_id,v_purchase_ref,p_note,v_total,auth.uid())
  returning id into v_purchase;
  for v_item in select value from jsonb_array_elements(p_items) loop
   v_qty:=(v_item->>'quantity')::integer; v_cost:=(v_item->>'unit_cost')::numeric;
@@ -202,7 +203,7 @@ begin
   on conflict(branch_id,product_id) do update set quantity=public.branch_inventory.quantity+excluded.quantity,updated_at=now();
   update public.products set cost_price=v_cost where id=v_product.id and owner_admin_id is not distinct from v_tenant;
   insert into public.stock_movements(branch_id,product_id,movement_type,quantity_delta,reference,created_by)
-  values(p_branch_id,v_product.id,'purchase_receive',v_qty,'Purchase '||p_reference_no,auth.uid());
+  values(p_branch_id,v_product.id,'purchase_receive',v_qty,'Purchase '||v_purchase_ref,auth.uid());
  end loop;
  return jsonb_build_object('success',true,'purchase_id',v_purchase,'total',v_total);
 end;
