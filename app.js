@@ -1322,19 +1322,23 @@
 
   // 8. BRANCHES PAGE
   function branchesPage(root) {
+    const canManageBranches = isOwner() || profile?.role === "admin";
     const visible = isOwner() ? allBranches : branches;
     root.innerHTML = `
-      <div class="section-row"><div><h2>${t("nav_branches")}</h2><p class="muted">${isOwner() ? "Manage active and inactive branches" : "Your assigned branches"}</p></div>${isOwner() ? `<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}</div>
+      <div class="section-row">
+        <div><h2>${t("nav_branches")}</h2><p class="muted">${canManageBranches ? "Manage your business branches" : "Your assigned branches"}</p></div>
+        ${canManageBranches ? `<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}
+      </div>
       <div class="branch-cards">
         ${visible.map(b => `
           <div class="branch-card">
             <span class="pill ${b.is_active ? "" : "out"}">${b.is_active ? "Active" : "Inactive"}</span>
             <h3>${esc(b.name)}</h3>
             <p>${esc(b.address || "Cambodia")} ${b.phone ? "· " + esc(b.phone) : ""}</p>
-            ${(b.is_active || isOwner()) ? `<div class="row-actions branch-actions">
+            <div class="row-actions branch-actions">
               ${b.is_active ? `<button class="btn ghost" data-open="${b.id}">${lang === "km" ? "បើកសាខានេះ" : "Switch to Branch"}</button>` : ""}
-              ${isOwner() ? `<button class="mini" data-branch-edit="${b.id}">Edit</button><button class="mini" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? "Deactivate" : "Activate"}</button>` : ""}
-            </div>` : ""}
+              ${canManageBranches ? `<button class="mini" data-branch-edit="${b.id}">Edit</button><button class="mini" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? "Deactivate" : "Activate"}</button>` : ""}
+            </div>
           </div>
         `).join("") || `<div class="empty">${t("no_data")}</div>`}
       </div>
@@ -1344,12 +1348,14 @@
       currentBranch = b.dataset.open;
       refresh().then(() => setPage("dashboard")).catch(fail);
     });
-    if (isOwner()) {
+    if (canManageBranches) {
       $("addBranch").onclick = async () => {
         const name = prompt("Branch name:"); if (!name?.trim()) return;
         const address = prompt("Address (optional):") || "";
         const phone = prompt("Phone (optional):") || "";
-        const { error } = await cloud.from("branches").insert({ name: name.trim(), address, phone, is_active: true });
+        const branchPayload = { name: name.trim(), address, phone, is_active: true };
+        if (!isOwner()) branchPayload.owner_admin_id = profile.id;
+        const { error } = await cloud.from("branches").insert(branchPayload);
         if (error) return fail(error);
         await logActivity("branch_created", "branch", { name: name.trim() });
         await refresh(); toast("Branch created");
@@ -1543,7 +1549,8 @@
     const msg = $("staffFormMsg");
     msg.textContent = "";
     const selectedBranches = Array.from(document.querySelectorAll('input[name="staffBranches"]:checked')).map(cb => cb.value);
-    if (!selectedBranches.length) {
+    const creatingAdmin = isOwner() && $("sRole").value === "admin";
+    if (!creatingAdmin && !selectedBranches.length) {
       msg.textContent = lang === "km" ? "សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ សាខា!" : "Please select at least one branch.";
       return;
     }
@@ -1557,7 +1564,7 @@
         password: $("sPassword").value,
         full_name: $("sFullName").value.trim(),
         role: $("sRole").value,
-        branch_ids: selectedBranches
+        branch_ids: creatingAdmin ? [] : selectedBranches
       };
 
       // Invoke deployed Supabase Edge Function (create-user)
@@ -1568,7 +1575,7 @@
       if (data?.error) throw new Error(data.error);
 
       $("staffDialog").close();
-      await logActivity("user_created", "user", { username: payload.username, role: payload.role, branch_ids: selectedBranches });
+      await logActivity("user_created", "user", { username: payload.username, role: payload.role, branch_ids: data?.user?.branch_ids || selectedBranches });
       await loadStaffData();
       render();
       toast(lang === "km" ? "បង្កើតគណនីបុគ្គលិកជោគជ័យ!" : "User account created!");
@@ -1630,7 +1637,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.5.0 — Cloud Status</h2>
+        <h2>YUKK POS V5.5.1 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
