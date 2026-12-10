@@ -1534,17 +1534,20 @@
       ? `<option value="staff">Staff (POS & Sales)</option><option value="admin">Admin (Inventory, Products & Staff)</option>`
       : `<option value="staff">Staff (POS & Sales)</option>`;
 
-    $("sBranchCheckboxes").innerHTML = branches.map(b => `
+    const branchOptions = branches.map(b => `
       <label class="check-item">
         <input type="checkbox" name="staffBranches" value="${b.id}" ${b.id === currentBranch ? "checked" : ""}>
         <span>${esc(b.name)}</span>
       </label>
     `).join("");
+    $("sBranchCheckboxes").innerHTML = branchOptions;
     const branchAssignment = $("sBranchCheckboxes").parentElement;
     const updateBranchAssignment = () => {
       const adminAutoBranch = isOwner() && $("sRole").value === "admin";
       branchAssignment.classList.toggle("hidden", adminAutoBranch);
-      if (adminAutoBranch) $("sBranchCheckboxes").innerHTML = '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>';
+      $("sBranchCheckboxes").innerHTML = adminAutoBranch
+        ? '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>'
+        : branchOptions;
     };
     $("sRole").onchange = updateBranchAssignment;
     updateBranchAssignment();
