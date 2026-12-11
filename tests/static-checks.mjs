@@ -82,7 +82,7 @@ assert.match(operations, /create table if not exists public.suppliers/);
 assert.match(operations, /create table if not exists public.purchase_orders/);
 assert.match(operations, /create table if not exists public.sale_returns/);
 assert.match(operations, /create table if not exists public.cashier_shifts/);
-assert.match(operations, /public.can_access_branch\(branch_id\)/);
+assert.match(operations, /public.can_access_branch\(b\.id\)/);
 assert.match(operations, /owner_admin_id is not distinct from v_tenant/);
 assert.match(html, /data-page="customers"/);
 assert.match(html, /data-page="purchases"/);
