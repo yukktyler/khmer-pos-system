@@ -7313,3 +7313,66 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 }
 
 /* Current Order: show three product rows, then scroll within the item list */
+
+
+/* Low Stock Alerts mobile layout: match Staff & Roles horizontal table */
+@media(max-width:680px){
+  #appShell .page-content .low-stock-table-wrap,
+  #appShell .page-content .low-stock-fullscreen-table .table-wrap{
+    display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+    border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #appShell .page-content table.data-table.low-stock-table,
+  #appShell .page-content .low-stock-fullscreen-table table.data-table.low-stock-table{
+    display:table!important;visibility:visible!important;position:static!important;
+    width:100%!important;min-width:100%!important;max-width:none!important;table-layout:fixed!important;
+    border-collapse:collapse!important;border-spacing:0!important;margin:0!important;
+  }
+  #appShell .page-content .low-stock-table thead{
+    display:table-header-group!important;position:static!important;visibility:visible!important;
+    width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;
+    clip:auto!important;white-space:normal!important;
+  }
+  #appShell .page-content .low-stock-table tbody{display:table-row-group!important;width:auto!important}
+  #appShell .page-content .low-stock-table tbody tr{
+    display:table-row!important;height:44px!important;min-width:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  }
+  #appShell .page-content .low-stock-table thead th,
+  #appShell .page-content .low-stock-table tbody td{
+    display:table-cell!important;box-sizing:border-box!important;min-width:0!important;
+    padding:8px 5px!important;border:0!important;border-bottom:1px solid var(--line)!important;
+    vertical-align:middle!important;text-align:left!important;line-height:1.25!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    overflow-wrap:normal!important;word-break:normal!important;
+  }
+  #appShell .page-content .low-stock-table thead th{
+    height:38px!important;background:var(--surface-2,#202b3b)!important;color:var(--muted)!important;
+    font-size:7px!important;font-weight:800!important;letter-spacing:.015em!important;
+  }
+  #appShell .page-content .low-stock-table tbody td{
+    height:44px!important;color:var(--ink)!important;font-size:9px!important;
+  }
+  #appShell .page-content .low-stock-table tbody td::before{content:none!important;display:none!important}
+  #appShell .page-content .low-stock-table th:nth-child(1),
+  #appShell .page-content .low-stock-table td:nth-child(1){width:29%!important}
+  #appShell .page-content .low-stock-table th:nth-child(2),
+  #appShell .page-content .low-stock-table td:nth-child(2){display:table-cell!important;width:29%!important}
+  #appShell .page-content .low-stock-table th:nth-child(3),
+  #appShell .page-content .low-stock-table td:nth-child(3){width:12%!important;text-align:center!important}
+  #appShell .page-content .low-stock-table th:nth-child(4),
+  #appShell .page-content .low-stock-table td:nth-child(4){width:12%!important;text-align:center!important}
+  #appShell .page-content .low-stock-table th:nth-child(5),
+  #appShell .page-content .low-stock-table td:nth-child(5){width:18%!important;text-align:center!important}
+  #appShell .page-content .low-stock-table td:first-child b{font-size:9px!important}
+  #appShell .page-content .low-stock-table .pill{
+    display:inline-flex!important;min-width:0!important;min-height:19px!important;
+    padding:3px 5px!important;font-size:7px!important;white-space:nowrap!important;
+  }
+  #appShell .page-content .low-stock-table tbody tr:last-child td{border-bottom:0!important}
+  #appShell .page-content .low-stock-table tbody td[colspan]{
+    display:table-cell!important;text-align:center!important;padding:14px 5px!important;
+  }
+}
