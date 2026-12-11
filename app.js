@@ -2268,15 +2268,36 @@
     $("closeReceipt").onclick = $("closeReceiptBtn").onclick = () => $("receiptDialog").close();
     $("printReceiptBtn").onclick = () => window.print();
 
-    // Restore the persisted Supabase session on every page load.
-    // If the access token has expired, refresh it using the saved refresh token
-    // before deciding that the user must sign in again.
+    // Restore the persisted Supabase session after the client has emitted
+    // INITIAL_SESSION. This avoids racing the auth storage initialization on reload.
     let session = null;
+    let authSubscription = null;
     try {
-      const { data, error } = await cloud.auth.getSession();
-      if (error) throw error;
-      session = data?.session || null;
+      const initialSessionPromise = new Promise(resolve => {
+        const listener = cloud.auth.onAuthStateChange((event, authSession) => {
+          if (event === "INITIAL_SESSION") resolve(authSession || null);
+        });
+        authSubscription = listener?.data?.subscription || null;
+      });
+      const initialSession = await Promise.race([
+        initialSessionPromise,
+        new Promise(resolve => setTimeout(() => resolve(undefined), 5000))
+      ]);
+      authSubscription?.unsubscribe();
 
+      if (initialSession !== undefined) {
+        session = initialSession;
+      } else {
+        const { data, error } = await cloud.auth.getSession();
+        if (error) throw error;
+        session = data?.session || null;
+      }
+
+      if (!session) {
+        const { data, error } = await cloud.auth.getSession();
+        if (error) throw error;
+        session = data?.session || null;
+      }
       if (!session) {
         const refreshed = await cloud.auth.refreshSession();
         if (!refreshed.error) session = refreshed.data?.session || null;
@@ -2284,12 +2305,17 @@
 
       if (session?.user) {
         await showApp(session.user);
+      } else {
+        $("loginMessage").textContent = lang === "km"
+          ? "រកមិនឃើញ Session ដែលបានរក្សាទុកទេ។ សូម Login ម្តងទៀត ហើយសាក Refresh។"
+          : "No saved login session was found. Please sign in again and retry refresh.";
       }
     } catch (e) {
+      authSubscription?.unsubscribe();
       console.error("YUKK POS session restore failed:", e);
       $("loginMessage").textContent = (lang === "km"
-        ? "មិនអាចស្ដារ Session បានទេ៖ "
-        : "Could not restore your session: ") + (e?.message || "Unknown error");
+        ? "ស្ដារ Login មិនបានទេ៖ "
+        : "Could not restore login: ") + (e?.message || "Unknown error");
     }
   }
 
