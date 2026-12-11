@@ -303,6 +303,109 @@
     return I18N[lang]?.[key] || I18N.en[key] || key;
   }
 
+  // Translate remaining literal UI copy in both directions. User-entered names,
+  // product names, categories, and account names are intentionally preserved.
+  const UI_TEXT_PAIRS = [
+    ["Dashboard","ផ្ទាំងគ្រប់គ្រង"],["Products","មុខទំនិញ"],["Inventory","ស្តុក"],["Sales History","ប្រវត្តិលក់"],
+    ["Reports","របាយការណ៍"],["Branches","សាខា"],["Staff & Roles","បុគ្គលិក និងសិទ្ធិ"],["Settings","ការកំណត់"],
+    ["Customers","អតិថិជន"],["Suppliers","អ្នកផ្គត់ផ្គង់"],["Purchases","ការទិញចូល"],["Sales Returns","ការបង្វិលទំនិញ"],["Cashier Shifts","វេនអ្នកគិតលុយ"],
+    ["Search","ស្វែងរក"],["Search product or barcode...","ស្វែងរកមុខទំនិញ ឬបាកូដ..."],["Search product / SKU","ស្វែងរកមុខទំនិញ / SKU"],
+    ["Search customer name / phone","ស្វែងរកឈ្មោះអតិថិជន / លេខទូរស័ព្ទ"],["Search supplier name / phone","ស្វែងរកឈ្មោះអ្នកផ្គត់ផ្គង់ / លេខទូរស័ព្ទ"],
+    ["Search invoice number...","ស្វែងរកលេខវិក្កយបត្រ..."],["Filter movement history","ស្វែងរកប្រវត្តិចលនាស្តុក"],["Search admin name or username...","ស្វែងរកឈ្មោះ Admin ឬ Username..."],
+    ["Export CSV","នាំចេញ CSV"],["Import CSV","នាំចូល CSV"],["Categories","ប្រភេទទំនិញ"],["Add Product","បន្ថែមទំនិញ"],["Add Customer","បន្ថែមអតិថិជន"],
+    ["Add Supplier","បន្ថែមអ្នកផ្គត់ផ្គង់"],["Add Branch","បន្ថែមសាខា"],["Edit","កែប្រែ"],["Delete","លុប"],["Save","រក្សាទុក"],["Cancel","បោះបង់"],
+    ["Close","បិទ"],["Refresh","ផ្ទុកឡើងវិញ"],["Loading...","កំពុងដំណើរការ..."],["Loading customers…","កំពុងទាញយកទិន្នន័យអតិថិជន…"],
+    ["Loading suppliers…","កំពុងទាញយកទិន្នន័យអ្នកផ្គត់ផ្គង់…"],["Loading activity log…","កំពុងទាញយកប្រវត្តិសកម្មភាព…"],
+    ["No records found","មិនមានទិន្នន័យទេ"],["No customers yet","មិនទាន់មានអតិថិជនទេ"],["No suppliers yet","មិនទាន់មានអ្នកផ្គត់ផ្គង់ទេ"],
+    ["No purchase records","មិនមានប្រវត្តិទិញចូលទេ"],["No returns yet","មិនទាន់មានប្រវត្តិបង្វិលទំនិញទេ"],["No shifts yet","មិនទាន់មានប្រវត្តិវេនទេ"],
+    ["Name","ឈ្មោះ"],["Phone","លេខទូរស័ព្ទ"],["Email","អ៊ីមែល"],["Address","អាសយដ្ឋាន"],["Action","សកម្មភាព"],["Actions","សកម្មភាព"],
+    ["Product Name","ឈ្មោះទំនិញ"],["Barcode / SKU","បាកូដ / SKU"],["Category","ប្រភេទ"],["Stock","ស្តុក"],["Min","អប្បបរមា"],
+    ["Status","ស្ថានភាព"],["Active","សកម្ម"],["Inactive","អសកម្ម"],["Available","មាន"],["Out of Stock","អស់ស្តុក"],["Low Stock","ស្តុកជិតអស់"],
+    ["FULL NAME","ឈ្មោះពេញ"],["USERNAME","ឈ្មោះអ្នកប្រើប្រាស់"],["ROLE","តួនាទី"],["ASSIGNED BRANCHES","សាខាដែលបានកំណត់"],
+    ["STATUS","ស្ថានភាព"],["ACTIONS","សកម្មភាព"],["All Branches","គ្រប់សាខាទាំងអស់"],["Your assigned branches","សាខាដែលបានកំណត់ឱ្យអ្នក"],
+    ["Manage your business branches","គ្រប់គ្រងសាខាអាជីវកម្មរបស់អ្នក"],["Switch to Branch","ប្តូរទៅសាខានេះ"],["Deactivate","បិទដំណើរការ"],
+    ["Activate","បើកដំណើរការ"],["Current Order","ការបញ្ជាទិញបច្ចុប្បន្ន"],["Show Current Order","បង្ហាញការបញ្ជាទិញ"],
+    ["Hide Current Order","លាក់ការបញ្ជាទិញ"],["Hold order","រក្សាទុកការបញ្ជាទិញ"],["Resume order","បន្តការបញ្ជាទិញ"],
+    ["Decrease quantity","បន្ថយចំនួន"],["Increase quantity","បង្កើនចំនួន"],["Quantity","ចំនួន"],["Remove item","ដកទំនិញចេញ"],
+    ["Customer (optional)","អតិថិជន (មិនចាំបាច់)"],["Walk-in Customer","អតិថិជនមកទិញផ្ទាល់"],["Payment Method","វិធីសាស្ត្រទូទាត់"],
+    ["Cash","សាច់ប្រាក់"],["Bank Transfer","ផ្ទេរប្រាក់តាមធនាគារ"],["Card","កាត"],["Stock Quantity","ចំនួនស្តុក"],
+    ["Minimum Stock","ស្តុកអប្បបរមា"],["Target Branch","សាខាគោលដៅ"],["Inventory History","ប្រវត្តិស្តុក"],
+    ["Reference","លេខយោង"],["Supplier","អ្នកផ្គត់ផ្គង់"],["Date","កាលបរិច្ឆេទ"],["Total","សរុប"],["Refund","ប្រាក់សងវិញ"],
+    ["Reason","មូលហេតុ"],["Cashier","អ្នកគិតលុយ"],["Opened","ពេលបើក"],["Closed","ពេលបិទ"],["Opening","សមតុល្យដើម"],
+    ["Expected","ចំនួនរំពឹងទុក"],["Closing","សមតុល្យចុងក្រោយ"],["Variance","ខុសគ្នា"],["Activity Log","ប្រវត្តិសកម្មភាព"],
+    ["Choose appearance","ជ្រើសរើសរូបរាង"],["Light","ភ្លឺ"],["Dark","ងងឹត"],["System","តាមប្រព័ន្ធ"],
+    ["Select an active branch first.","សូមជ្រើសរើសសាខាដែលកំពុងដំណើរការជាមុនសិន។"],
+    ["Admin or Owner access required.","ត្រូវការសិទ្ធិ Admin ឬ Owner។"],["Create products first","សូមបង្កើតមុខទំនិញជាមុនសិន"],
+    ["Product not found","រកមិនឃើញមុខទំនិញទេ"],["Invalid quantity","ចំនួនមិនត្រឹមត្រូវ"],["Invalid quantity / insufficient stock","ចំនួនមិនត្រឹមត្រូវ ឬស្តុកមិនគ្រប់គ្រាន់"],
+    ["Enter a valid whole number","សូមបញ្ចូលចំនួនគត់ឱ្យបានត្រឹមត្រូវ"],["No eligible paid sales","មិនមានការលក់ដែលអាចបង្វិលទំនិញបានទេ"],
+    ["Invoice not found","រកមិនឃើញលេខវិក្កយបត្រទេ"],["Sale processed successfully","ដំណើរការការលក់បានជោគជ័យ"],
+    ["Stock received successfully","ទទួលស្តុកបានជោគជ័យ"],["Customer saved","បានរក្សាទុកអតិថិជន"],["Supplier saved","បានរក្សាទុកអ្នកផ្គត់ផ្គង់"],
+    ["Branch created","បានបង្កើតសាខា"],["Branch updated","បានកែប្រែសាខា"],["Branch activated","បានបើកដំណើរការសាខា"],
+    ["Branch deactivated","បានបិទដំណើរការសាខា"],["Username copied","បានចម្លង Username"],["Copy is not supported by this browser","កម្មវិធីរុករកនេះមិនគាំទ្រការចម្លងទេ"],
+    ["Allow pop-ups to print barcode labels","សូមអនុញ្ញាត Pop-up ដើម្បីបោះពុម្ពស្លាកបាកូដ"],
+    ["Please choose an image file","សូមជ្រើសរើសឯកសាររូបភាព"],["Image must be 8 MB or smaller","ទំហំរូបភាពត្រូវតែតិចជាង ឬស្មើ 8 MB"],
+    ["Could not process image","មិនអាចដំណើរការរូបភាពបានទេ"],["Failed to save exchange rate","មិនអាចរក្សាទុកអត្រាប្តូរប្រាក់បានទេ"],
+    ["Account is inactive. Contact Owner.","គណនីនេះត្រូវបានបិទដំណើរការ។ សូមទាក់ទង Owner។"],
+    ["Please select at least one branch.","សូមជ្រើសរើសយ៉ាងហោចណាស់មួយសាខា។"],["Creating...","កំពុងបង្កើត..."],
+    ["User account created!","បានបង្កើតគណនីជោគជ័យ!"],["Failed to create account","មិនអាចបង្កើតគណនីបានទេ"],
+    ["User updated","បានកែប្រែគណនី"],["Only the Admin can change this business exchange rate","មានតែ Admin ប៉ុណ្ណោះដែលអាចកែប្រែអត្រាប្តូរប្រាក់នេះបាន"],
+    ["Enter a valid exchange rate","សូមបញ្ចូលអត្រាប្តូរប្រាក់ឱ្យបានត្រឹមត្រូវ"],
+    ["Refresh activity","ផ្ទុកប្រវត្តិសកម្មភាពឡើងវិញ"],["Connected to Supabase Cloud","បានភ្ជាប់ទៅ Supabase Cloud"],
+    ["Cloud Status","ស្ថានភាព Cloud"],["Security Active","សុវត្ថិភាពកំពុងដំណើរការ"],["Loading cloud data...","កំពុងទាញយកទិន្នន័យពី Cloud..."]
+  ];
+  const UI_TRANSLATION_MAP = {
+    km: new Map(UI_TEXT_PAIRS.map(([en, km]) => [en, km])),
+    en: new Map(UI_TEXT_PAIRS.map(([en, km]) => [km, en]))
+  };
+  const UI_DATA_EXCLUSIONS = ".pos-product-card, .product-category-heading, .pos-category-heading, .staff-fullwidth-table tbody td:first-child, .branch-card h3, [data-preserve-translation]";
+  function applyUiTranslations(root = document) {
+    const dictionary = UI_TRANSLATION_MAP[lang] || UI_TRANSLATION_MAP.km;
+    const isExcluded = node => !!node?.parentElement?.closest?.(UI_DATA_EXCLUSIONS);
+    const translateValue = value => {
+      const trimmed = String(value ?? "").trim();
+      if (!trimmed) return value;
+      const prefix = String(value).slice(0, String(value).indexOf(trimmed));
+      const suffix = String(value).slice(String(value).indexOf(trimmed) + trimmed.length);
+      const translated = dictionary.get(trimmed);
+      return translated ? prefix + translated + suffix : value;
+    };
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      if (isExcluded(node)) return;
+      const translated = translateValue(node.nodeValue);
+      if (translated !== node.nodeValue) node.nodeValue = translated;
+    });
+    const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll("*")] : [...root.querySelectorAll("*")];
+    elements.forEach(el => {
+      if (el.closest?.(UI_DATA_EXCLUSIONS)) return;
+      ["placeholder", "title", "aria-label", "alt"].forEach(attr => {
+        if (!el.hasAttribute(attr)) return;
+        const current = el.getAttribute(attr);
+        const translated = translateValue(current);
+        if (translated !== current) el.setAttribute(attr, translated);
+      });
+    });
+  }
+  const uiTranslationObserver = new MutationObserver(records => {
+    records.forEach(record => {
+      record.addedNodes.forEach(node => {
+        if (node.nodeType === 1) applyUiTranslations(node);
+        else if (node.nodeType === 3 && !node.parentElement?.closest?.(UI_DATA_EXCLUSIONS)) {
+          const dictionary = UI_TRANSLATION_MAP[lang] || UI_TRANSLATION_MAP.km;
+          const current = node.nodeValue.trim();
+          if (dictionary.has(current)) node.nodeValue = node.nodeValue.replace(current, dictionary.get(current));
+        }
+      });
+      if (record.type === "attributes" && record.target?.nodeType === 1) applyUiTranslations(record.target);
+    });
+  });
+  uiTranslationObserver.observe(document.documentElement, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt"]
+  });
+
+
   function applyCurrency() {
     document.querySelectorAll("[data-currency]").forEach(button => {
       const selected = button.dataset.currency === displayCurrency;
@@ -324,6 +427,7 @@
 
   function applyLanguage(newLang) {
     lang = newLang;
+    document.documentElement.lang = lang;
     localStorage.setItem("yukk_pos_lang", lang);
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
@@ -333,6 +437,8 @@
       btn.classList.toggle("active", btn.dataset.lang === lang);
     });
     applyCurrency();
+    document.documentElement.lang = lang;
+    applyUiTranslations(document);
     if (profile) {
       updatePageHeader();
       render();
@@ -639,6 +745,7 @@
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
+    applyUiTranslations(root);
   }
 
   // 1. DASHBOARD PAGE
