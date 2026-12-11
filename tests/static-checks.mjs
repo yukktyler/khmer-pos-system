@@ -15,6 +15,7 @@ const productTenants = read('supabase/migrations/20261210_v5_zz_product_tenant_i
 const operations = read('supabase/migrations/20261210_v5_6_0_operations_suite.sql');
 const stockHistory = read('supabase/migrations/20261211_v5_8_64_preserve_stock_movement_history.sql');
 const financePaymentIsolation = read('supabase/migrations/20261211_v5_8_65_finance_payment_tenant_isolation.sql');
+const activityLogIsolation = read('supabase/migrations/20261211_v5_8_66_activity_log_tenant_isolation.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -99,6 +100,16 @@ assert.ok(financePaymentIsolation.includes("public.has_permission('pos.use')"));
 assert.ok(financePaymentIsolation.includes("public.yukk_can_operate_branch(branch_id)"));
 assert.ok(financePaymentIsolation.includes("public.has_permission('finance.manage')"));
 assert.ok(financePaymentIsolation.includes("created_by = auth.uid()"));
+
+assert.match(activityLogIsolation, /activity_logs_select_tenant_scope/i);
+assert.match(activityLogIsolation, /public\.admin_can_view_staff\(user_id\)/i);
+assert.match(activityLogIsolation, /user_id = auth\.uid\(\)/i);
+assert.match(activityLogIsolation, /product_deleted/i);
+assert.match(activityLogIsolation, /product_deactivated/i);
+assert.match(activityLogIsolation, /'branch_ids'/i);
+assert.match(activityLogIsolation, /'owner_admin_id'/i);
+assert.match(activityLogIsolation, /yukk_get_activity_logs/i);
+assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
 console.log('YUKK POS static checks passed');
