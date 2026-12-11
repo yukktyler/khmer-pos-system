@@ -829,6 +829,7 @@ dialog select,dialog textarea,
 }
 
 
+/* Current Order: show three product rows, then scroll within the item list. */
 /* Preserve Current Order product thumbnails and bounded scrolling. */
 #cartLines{
   max-height:228px!important;
