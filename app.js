@@ -1663,13 +1663,870 @@
     const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * Number(x.products?.cost_price || 0), 0);
     root.insertAdjacentHTML("beforeend", `
       ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">${currencySymbol()}</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
+      <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Reference</th></tr></thead><tbody>
+          ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+        </tbody></table></div>
+      </div>`);
+    $("exportMovements").onclick = () => exportCsv("yukk-stock-movements.csv", [["Date","Product","Movement","Quantity Delta","Reference"], ...history.map(m => [m.created_at, products.find(p => p.id === m.product_id)?.name, m.movement_type, m.quantity_delta, m.reference])]);
+    $("movementSearch").oninput = () => { const term = $("movementSearch").value.toLowerCase(); root.querySelectorAll(".panel:last-child tbody tr").forEach(tr => tr.hidden = !tr.textContent.toLowerCase().includes(term)); };
+  }
+
+  // 6. SALES HISTORY & PRINTABLE RECEIPT
+  function salesPage(root) {
+    const rows = sales.filter(s => s.branch_id === currentBranch);
+    root.innerHTML = `
+      <div class="toolbar">
+        <input id="salesSearch" placeholder="${lang === "km" ? "ស្វែងរកលេខវិក្កយបត្រ..." : "Search invoice number..."}">
+        <button class="btn outline" id="exportSales">Export CSV</button>
+      </div>
+      <div id="salesRows"></div>
+    `;
+    const draw = () => {
+      const q = $("salesSearch").value.toLowerCase();
+      const list = rows.filter(s => s.invoice_no.toLowerCase().includes(q));
+      $("salesRows").innerHTML = `
+        <div class="table-wrap staff-table-scroll">
+          <table class="data-table">
+            <thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th><th>RECEIPT</th>${profile?.role === "admin" ? "<th>ACTION</th>" : ""}</tr></thead>
+            <tbody>
+              ${list.map(s => `
+                <tr>
+                  <td><b>${esc(s.invoice_no)}</b></td>
+                  <td>${new Date(s.created_at).toLocaleString()}</td>
+                  <td>${esc(s.payment_method)}</td>
+                  <td><span class="pill ${s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status)}</span></td>
+                  <td><b>${formatMoney(s.total, s.currency || "USD")}</b></td>
+                  <td><button class="mini" data-print-sale="${s.id}">🖨 Print</button></td>
+                  ${profile?.role === "admin" ? `<td>${s.payment_status !== "void" ? `<button class="mini danger" data-void-sale="${s.id}">${lang === "km" ? "បោះបង់" : "Void"}</button>` : `<span class="muted">—</span>`}</td>` : ""}
+                </tr>
+              `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+      $("salesRows").querySelectorAll("[data-void-sale]").forEach(btn => {
+        btn.onclick = async () => {
+          const sale = rows.find(x => x.id === btn.dataset.voidSale);
+          if (!sale || profile?.role !== "admin" || sale.payment_status === "void") return;
+          const warning = lang === "km"
+            ? `តើអ្នកប្រាកដថាចង់បោះបង់ Order ${sale.invoice_no} មែនទេ? ស្តុកនឹងត្រឡប់ទៅវិញ។ ប្រសិនបើបានទទួលប្រាក់រួច ត្រូវសងប្រាក់អតិថិជនដោយដៃ។`
+            : `Void order ${sale.invoice_no}? Stock will be restored. If money was already collected, refund the customer manually.`;
+          if (!confirm(warning)) return;
+          const reason = prompt(lang === "km" ? "មូលហេតុនៃការបោះបង់ Order:" : "Reason for voiding this order:");
+          if (reason === null || !reason.trim()) return toast(lang === "km" ? "សូមបញ្ចូលមូលហេតុ" : "A reason is required");
+          btn.disabled = true;
+          try {
+            const { error } = await cloud.rpc("yukk_admin_void_sale", { p_sale_id: sale.id, p_reason: reason.trim() });
+            if (error) throw error;
+            toast(lang === "km" ? "បានបោះបង់ Order និងស្តារស្តុកវិញរួចរាល់" : "Order voided and stock restored");
+            await refresh();
+            setPage("sales");
+          } catch (err) { fail(err); btn.disabled = false; }
+        };
+      });
+      $("salesRows").querySelectorAll("[data-print-sale]").forEach(btn => {
+
+        btn.onclick = () => {
+          const sale = sales.find(x => x.id === btn.dataset.printSale);
+          if (!sale) return;
+          const items = saleItems.filter(i => i.sale_id === sale.id).map(i => ({
+            name: i.product_name,
+            quantity: i.quantity,
+            price: Number(i.unit_price)
+          }));
+          openReceiptModal({
+            invoice_no: sale.invoice_no,
+            date: new Date(sale.created_at).toLocaleString(),
+            branch: branchName(sale.branch_id),
+            cashier: profile.full_name,
+            method: sale.payment_method,
+            payment_status: sale.payment_status,
+            items,
+            subtotal: Number(sale.subtotal || sale.total),
+            discount: Number(sale.discount || 0),
+            total: Number(sale.total),
+            currency: sale.currency || "USD"
+          });
+        };
+      });
+    };
+    draw();
+    $("salesSearch").oninput = draw;
+    $("exportSales").onclick = () => exportCsv("yukk-sales.csv", [["Invoice","Date","Branch","Payment","Status","Subtotal","Discount","Total"], ...rows.map(s => [s.invoice_no,s.created_at,branchName(s.branch_id),s.payment_method,s.payment_status,s.subtotal,s.discount,s.total])]);
+  }
+
+  function openReceiptModal(receipt) {
+    $("receiptPrintArea").innerHTML = `
+      <div class="receipt-header">
+        <h3>YUKK POS</h3>
+        <div>${esc(receipt.branch)}</div>
+      </div>
+      <div class="receipt-meta">
+        <div>Invoice: <b>${esc(receipt.invoice_no)}</b></div>
+        <div>Date: ${esc(receipt.date)}</div>
+        <div>Staff: ${esc(receipt.cashier)}</div>
+        <div>Payment: ${esc(receipt.method.toUpperCase())}</div>
+        <div>Status: <b>${esc((receipt.payment_status || "unknown").toUpperCase())}</b></div>
+      </div>
+      <table class="receipt-table">
+        <thead><tr><th>Item</th><th>Qty</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>
+          ${receipt.items.map(i => `<tr><td>${esc(i.name)}</td><td>x${i.quantity}</td><td style="text-align:right">${formatMoney(i.price * i.quantity, receipt.currency || "USD")}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="receipt-totals">
+        <div><span>Subtotal:</span><span>${formatMoney(receipt.subtotal, receipt.currency || "USD")}</span></div>
+        ${receipt.discount > 0 ? `<div><span>Discount:</span><span>-${formatMoney(receipt.discount, receipt.currency || "USD")}</span></div>` : ""}
+        <div style="font-weight:bold;font-size:15px"><span>TOTAL:</span><span>${formatMoney(receipt.total, receipt.currency || "USD")}</span></div>
+      </div>
+      <div class="receipt-footer">
+        អរគុណសម្រាប់ការគាំទ្រ!<br>Thank you for your business!
+      </div>
+    `;
+    $("receiptDialog").showModal();
+  }
+
+  // 7. REPORTS PAGE — sales, other income, expenses and cash/bank ledger
+  function reportsPage(root) {
+    const canManageFinance = hasPermission("finance.manage");
+    let fromDate = "";
+    let toDate = "";
+    const toUSD = e => Number(e.amount || 0);
+    const originalAmount = e => e.currency === "KHR"
+      ? "៛" + Math.round(Number(e.amount || 0)).toLocaleString("en-US")
+      : "$" + Number(e.amount || 0).toFixed(2);
+    const label = (km, en) => lang === "km" ? km : en;
+
+    function draw() {
+      const salesRows = sales.filter(s => s.branch_id === currentBranch && s.payment_status !== "void"
+        && (!fromDate || s.created_at.slice(0,10) >= fromDate)
+        && (!toDate || s.created_at.slice(0,10) <= toDate));
+      const paidSales = salesRows.filter(s => s.payment_status === "paid");
+      const salesRevenue = paidSales.filter(s => (s.currency || "USD") === displayCurrency).reduce((a,s) => a + Number(s.total || 0), 0);
+      const ids = new Set(salesRows.map(s => s.id));
+      const items = saleItems.filter(i => ids.has(i.sale_id) && (salesRows.find(s => s.id === i.sale_id)?.currency || "USD") === displayCurrency);
+      const totalCost = items.reduce((a,i) => a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0);
+      const entries = expenseRecords.filter(e => e.branch_id === currentBranch
+        && (!fromDate || e.created_at.slice(0,10) >= fromDate)
+        && (!toDate || e.created_at.slice(0,10) <= toDate));
+      const otherIncome = entries.filter(e => e.entry_type === "income" && e.currency === displayCurrency).reduce((a,e) => a + toUSD(e), 0);
+      const expenses = entries.filter(e => e.entry_type === "expense" && e.currency === displayCurrency).reduce((a,e) => a + toUSD(e), 0);
+      const net = salesRevenue + otherIncome - totalCost - expenses;
+      const paymentSummary = [["cash","USD"],["cash","KHR"],["bank","USD"],["bank","KHR"]].map(([method,currency]) => {
+        const group = entries.filter(e => e.payment_method === method && e.currency === currency);
+        const income = group.filter(e => e.entry_type === "income").reduce((a,e) => a + Number(e.amount || 0),0);
+        const expense = group.filter(e => e.entry_type === "expense").reduce((a,e) => a + Number(e.amount || 0),0);
+        const format = value => currency === "KHR" ? "៛" + Math.round(value).toLocaleString("en-US") : "$" + value.toFixed(2);
+        return '<tr><td><b>' + (method === "bank" ? "Bank" : "Cash") + ' · ' + currency + '</b></td><td>' + format(income) + '</td><td>' + format(expense) + '</td><td><b>' + format(income-expense) + '</b></td></tr>';
+      }).join("");
+
+      let html = '<div class="report-filter-toolbar">' +
+        '<label class="report-date-field">' + label("ចាប់ពី","From") + '<input type="date" id="reportFrom" value="' + fromDate + '"></label>' +
+        '<label class="report-date-field">' + label("ដល់","To") + '<input type="date" id="reportTo" value="' + toDate + '"></label>' +
+        '<button class="btn outline report-export-btn" id="exportReport">Export CSV</button></div>' +
+        '<div class="section-row"><h2>' + t("nav_reports") + ' — ' + esc(branchName()) + '</h2>' +
+        '<button class="btn outline" id="printReport">🖨 ' + label("បោះពុម្ពរបាយការណ៍","Print Report") + '</button></div>' +
+        '<div class="stats-grid">' +
+        stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.filter(s => (s.currency || "USD") === displayCurrency).length + " invoices") +
+        stat(label("ចំណូលផ្សេងៗ","Other Income"),money(otherIncome),"trend",label("ចំណូលកត់ត្រា","Recorded income")) +
+        stat(label("ចំណាយសរុប","Total Expenses"),money(expenses),"box",label("ចំណាយកត់ត្រា","Recorded expenses")) +
+        stat(label("ថ្លៃដើមទំនិញ","Product Cost"),money(totalCost),"box","COGS") +
+        stat(label("លទ្ធផលសុទ្ធ","Net Result"),money(net),"trend",label("លក់ + ចំណូល − ថ្លៃដើម − ចំណាយ","Sales + income − cost − expenses")) +
+        '</div>';
+
+      if (canManageFinance) {
+        html += '<div class="panel finance-entry-panel"><h2>' + label("កត់ត្រាចំណូល / ចំណាយ","Record Income / Expense") + '</h2>' +
+          '<form id="financeEntryForm" class="finance-entry-form">' +
+          '<label class="field-label">' + label("ប្រភេទ","Type") + '<select id="financeType" required><option value="income">' + label("ចំណូល","Income") + '</option><option value="expense">' + label("ចំណាយ","Expense") + '</option></select></label>' +
+          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="finance-category-control"><input id="financeCategoryInput" type="text" list="financeCategoryOptions" placeholder="' + label("បញ្ចូលឈ្មោះ Category","Enter category name") + '" autocomplete="off"><button type="button" class="finance-category-save" id="addFinanceCategory" title="' + label("រក្សាទុក Category","Save category") + '" aria-label="Save category">' + svgIcon("save") + '</button></div><datalist id="financeCategoryOptions"></datalist><select id="financeCategory" required aria-label="Finance category" class="finance-category-hidden"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set((financeCategoryTableReady ? financeCategories.filter(c => c.branch_id === currentBranch).map(c => c.name) : expenseRecords.filter(e => e.branch_id === currentBranch).map(e => e.category)).map(c => String(c || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><div id="financeCategoryList" class="finance-category-list"></div></label>' +
+          '<label class="field-label">' + label("ចំនួនទឹកប្រាក់","Amount") + '<input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>' +
+          '<label class="field-label">' + label("រូបិយប័ណ្ណ","Currency") + '<select id="financeCurrency"><option value="USD">$ USD</option><option value="KHR">៛ KHR</option></select></label>' +
+          '<label class="field-label">' + label("វិធីទូទាត់","Payment Method") + '<select id="financeMethod"><option value="cash">' + label("សាច់ប្រាក់ Cash","Cash") + '</option><option value="bank">Bank</option></select></label>' +
+          '<label class="field-label">' + label("កំណត់ចំណាំ","Description") + '<input id="financeDescription" maxlength="240" placeholder="' + label("មិនចាំបាច់","Optional") + '"></label>' +
+          '<button class="btn primary full" type="submit">' + label("រក្សាទុក","Save Record") + '</button></form></div>';
+      }
+
+      html += '<div class="panel"><h2>' + label("ប្រតិបត្តិការចំណូល និងចំណាយ","Income & Expense Ledger") + '</h2>' +
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>' + label("កាលបរិច្ឆេទ","Date") + '</th><th>' + label("ប្រភេទ","Type") + '</th><th>' + label("ប្រភេទរង","Category") + '</th><th>' + label("វិធីទូទាត់","Method") + '</th><th>' + label("ទឹកប្រាក់","Amount") + '</th><th>' + label("កំណត់ចំណាំ","Description") + '</th></tr></thead><tbody>' +
+        (entries.map(e => '<tr><td>' + new Date(e.created_at).toLocaleString() + '</td><td><b>' + (e.entry_type === "income" ? label("ចំណូល","Income") : label("ចំណាយ","Expense")) + '</b></td><td>' + esc(e.category) + '</td><td>' + (e.payment_method === "bank" ? "Bank" : "Cash") + ' · ' + e.currency + '</td><td><b>' + originalAmount(e) + '</b></td><td>' + esc(e.description || "") + '</td></tr>').join("") ||
+          '<tr><td colspan="6" class="empty">' + t("no_data") + '</td></tr>') + '</tbody></table></div></div>' +
+        '<div class="panel"><h2>' + label("សង្ខេប Cash / Bank តាមរូបិយប័ណ្ណ","Cash / Bank by Currency") + '</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>Account</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead><tbody>' + paymentSummary + '</tbody></table></div></div>' +
+        '<div class="panel"><h2>' + label("សង្ខេបការលក់តាមវិធីទូទាត់","Sales by Payment Method") + '</h2>' + paymentBreakdownTable(salesRows) + '</div>' +
+        '<div class="panel" style="margin-top:18px"><h2>' + label("ទំនិញលក់ដាច់","Best Selling Products") + '</h2>' + bestSellerTable(items) + '</div>';
+
+      root.innerHTML = html;
+      $("reportFrom").onchange = () => { fromDate = $("reportFrom").value; draw(); };
+      $("reportTo").onchange = () => { toDate = $("reportTo").value; draw(); };
+      $("printReport").onclick = () => window.print();
+      $("exportReport").onclick = () => exportCsv("yukk-report.csv", [
+        ["Type","Date","Category","Payment Method","Currency","Amount","Description"],
+        ...entries.map(e => [e.entry_type,e.created_at,e.category,e.payment_method,e.currency,e.amount,e.description || ""]),
+        ...salesRows.map(s => ["sale",s.created_at,"Sales",s.payment_method,s.currency || "USD",s.total,s.invoice_no])
+      ]);
+
+      const financeCategory = $("financeCategory");
+      const financeCategoryInput = $("financeCategoryInput");
+      const financeCategoryList = $("financeCategoryList");
+      if (financeCategory && financeCategoryInput && financeCategoryList) {
+        const syncFinanceCategoryUi = () => {
+          const names = [...financeCategory.options].map(option => option.value).filter(Boolean).sort((x,y)=>x.localeCompare(y));
+          $("financeCategoryOptions").innerHTML = names.map(name => '<option value="' + esc(name) + '"></option>').join("");
+          financeCategoryList.innerHTML = names.length ? names.map(name => '<div class="finance-category-item"><button type="button" class="finance-category-pick" data-finance-category="' + esc(name) + '">' + esc(name) + '</button><button type="button" class="finance-category-delete" data-finance-delete-category="' + esc(name) + '" aria-label="' + label("លុប","Delete") + ' ' + esc(name) + '" title="' + label("លុប Category","Delete category") + '">' + svgIcon("trash") + '</button></div>').join("") : '<div class="finance-category-empty">' + label("មិនទាន់មាន Category","No categories yet") + '</div>';
+        };
+        syncFinanceCategoryUi();
+        financeCategoryInput.oninput = () => {
+          const match = [...financeCategory.options].find(option => option.value.toLowerCase() === financeCategoryInput.value.trim().toLowerCase());
+          if (match) financeCategory.value = match.value;
+        };
+        $("addFinanceCategory").onclick = async () => {
+          const name = financeCategoryInput.value.trim();
+          if (!name) return toast(label("សូមបញ្ចូលឈ្មោះ Category","Enter a category name"));
+          const existing = [...financeCategory.options].find(option => option.value.toLowerCase() === name.toLowerCase());
+          if (existing) { financeCategory.value = existing.value; financeCategoryInput.value = existing.value; return; }
+          if (!financeCategoryTableReady) return toast(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
+          const button = $("addFinanceCategory"); button.disabled = true;
+          try {
+            const { data, error } = await cloud.from("finance_categories").insert({ branch_id: currentBranch, name, created_by: profile.id }).select("id,branch_id,name").single();
+            if (error) throw error;
+            financeCategories.push(data);
+            financeCategory.add(new Option(data.name, data.name));
+            financeCategory.value = data.name; financeCategoryInput.value = data.name;
+            syncFinanceCategoryUi();
+          } catch (error) { fail(error); }
+          finally { button.disabled = false; }
+        };
+        financeCategoryList.onclick = async event => {
+          const pick = event.target.closest("[data-finance-category]");
+          if (pick) { financeCategory.value = pick.dataset.financeCategory; financeCategoryInput.value = pick.dataset.financeCategory; return; }
+          const remove = event.target.closest("[data-finance-delete-category]");
+          if (!remove) return;
+          const oldName = remove.dataset.financeDeleteCategory;
+          if (oldName === "Other") return toast(label("មិនអាចលុប Other បានទេ","The Other category cannot be deleted"));
+          if (!confirm(label("លុប Category ", "Delete category ") + oldName + label("? កំណត់ត្រាចាស់នឹងផ្លាស់ទៅ Other ដោយរក្សាចំនួនទឹកប្រាក់ដដែល។", "? Existing records will be moved to Other; amounts will be preserved."))) return;
+          remove.disabled = true;
+          try {
+            if (!financeCategoryTableReady) throw new Error(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
+            const { error } = await cloud.from("finance_categories").delete().eq("branch_id", currentBranch).eq("name", oldName);
+            if (error) throw error;
+            financeCategories = financeCategories.filter(category => !(category.branch_id === currentBranch && category.name === oldName));
+            financeCategory.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
+            if (financeCategory.value === oldName) { financeCategory.value = ""; financeCategoryInput.value = ""; }
+            syncFinanceCategoryUi();
+            toast(label("បានលុប Category ហើយ","Category deleted. Existing ledger records are preserved."));
+          } catch (error) { fail(error); remove.disabled = false; }
+        };
+      }
+      const currencyInput = $("financeCurrency");
+      const amountInput = $("financeAmount");
+      if (currencyInput && amountInput) currencyInput.onchange = () => { amountInput.step = currencyInput.value === "KHR" ? "1" : "0.01"; };
+      const form = $("financeEntryForm");
+      if (form) form.onsubmit = async event => {
+        event.preventDefault();
+        const categoryText = $("financeCategoryInput")?.value.trim() || "";
+        const categoryMatch = [...$("financeCategory").options].find(option => option.value.toLowerCase() === categoryText.toLowerCase());
+        if (categoryMatch) $("financeCategory").value = categoryMatch.value;
+        const amount = Number($("financeAmount").value);
+        if (!Number.isFinite(amount) || amount <= 0) return toast(label("សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ","Enter a valid amount"));
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+          const type = $("financeType").value;
+          if (!$("financeCategory").value.trim()) throw new Error(label("សូមជ្រើស Category","Please select a category"));
+          const currency = $("financeCurrency").value;
+          const method = $("financeMethod").value;
+          const { error } = await cloud.from("expense_records").insert({
+            branch_id: currentBranch, entry_type: type, category: $("financeCategory").value.trim(),
+            description: $("financeDescription").value.trim() || null, amount, currency,
+            payment_method: method, created_by: profile.id
+          });
+          if (error) throw error;
+          await logActivity("finance_record_created","finance_record",{entry_type:type,amount,currency,payment_method:method,branch_id:currentBranch});
+          await refresh();
+          toast(label("បានរក្សាទុកជោគជ័យ","Record saved successfully"));
+        } catch (error) {
+          console.error(error);
+          toast(error.message || label("រក្សាទុកមិនបាន","Could not save record"));
+          button.disabled = false;
+        }
+      };
+    }
+    draw();
+  }
+
+  function bestSellerTable(items) {
+    const totals = new Map();
+    items.forEach(i => { const key = i.product_name || "Unknown"; totals.set(key, (totals.get(key) || 0) + Number(i.quantity || 0)); });
+    const sorted = [...totals.entries()].sort((a,b) => b[1]-a[1]).slice(0,10);
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Product</th><th>Units Sold</th></tr></thead><tbody>${sorted.map(([name,qty]) => `<tr><td>${esc(name)}</td><td><b>${qty}</b></td></tr>`).join("") || `<tr><td colspan="2" class="empty">${t("no_data")}</td></tr>`}</tbody></table></div>`;
+  }
+
+  function paymentBreakdownTable(rows) {
+    const map = {};
+    rows.forEach(s => {
+      const m = s.payment_method || "other";
+      if (!map[m]) map[m] = { count: 0, sum: 0 };
+      map[m].count++;
+      map[m].sum += Number(s.total);
+    });
+    const entries = Object.entries(map);
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PAYMENT METHOD</th><th>TRANSACTIONS</th><th>TOTAL AMOUNT</th></tr></thead><tbody>${
+      entries.map(([m, v]) => `<tr><td><b>${esc(m.toUpperCase())}</b></td><td>${v.count}</td><td><b>${money(v.sum)}</b></td></tr>`).join("") ||
+      `<tr><td colspan="3" class="empty">${t("no_data")}</td></tr>`
+    }</tbody></table></div>`;
+  }
+
+  // 8. BRANCHES PAGE
+
+  // Business operations pages — all records are branch-scoped and protected by RLS/RPC.
+  async function customersPage(root) {
+    if (!currentBranch) { root.innerHTML = '<div class="notice">Select an active branch first.</div>'; return; }
+    root.innerHTML = '<div class="panel">Loading customers…</div>';
+    const {data,error}=await cloud.from("customers").select("*").eq("branch_id",currentBranch).order("created_at",{ascending:false});
+    if(error){root.innerHTML='<div class="notice">Customer module migration is required.</div>';return;}
+    customerRows=data||[];
+    root.innerHTML=`<div class="toolbar"><input id="customerSearch" placeholder="Search customer name / phone">${hasPermission("customers.manage") ? '<button class="btn primary" id="addCustomer">+ Add Customer</button>' : ""}<button class="btn outline" id="exportCustomers">Export CSV</button></div><div id="customerTable"></div>`;
+    const draw=()=>{const q=$("customerSearch").value.toLowerCase();const rows=customerRows.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q));$("customerTable").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.phone||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.address||"—")}</td><td>${hasPermission("customers.manage") ? '<button class="mini" data-edit-contact="${x.id}">Edit</button>' : "—"}</td></tr>`).join("")||'<tr><td colspan="5">No customers yet</td></tr>'}</tbody></table></div>`;};
+    const edit=async row=>{const name=prompt("Customer name:",row?.name||"");if(name===null)return;const phone=prompt("Phone:",row?.phone||"")??"";const email=prompt("Email:",row?.email||"")??"";const address=prompt("Address:",row?.address||"")??"";const note=prompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"customer",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Customer saved");customersPage(root);};
+    $("addCustomer")?.addEventListener("click",()=>edit(null));$("customerSearch").oninput=draw;$("exportCustomers").onclick=()=>exportCsv("customers.csv",[["Name","Phone","Email","Address"],...customerRows.map(x=>[x.name,x.phone,x.email,x.address])]);$("customerTable").onclick=e=>{const id=e.target.closest("[data-edit-contact]")?.dataset.editContact;if(id)edit(customerRows.find(x=>x.id===id));};draw();
+  }
+
+  async function suppliersPage(root) {
+    if (!currentBranch) { root.innerHTML = '<div class="notice">Select an active branch first.</div>'; return; }
+    root.innerHTML='<div class="panel">Loading suppliers…</div>';
+    const {data,error}=await cloud.from("suppliers").select("*").eq("branch_id",currentBranch).order("created_at",{ascending:false});
+    if(error){root.innerHTML='<div class="notice">Supplier module migration is required.</div>';return;}
+    supplierRows=data||[];
+    root.innerHTML=`<div class="toolbar"><input id="supplierSearch" placeholder="Search supplier name / phone">${hasPermission("suppliers.manage") ? '<button class="btn primary" id="addSupplier">+ Add Supplier</button>' : ""}<button class="btn outline" id="exportSuppliers">Export CSV</button></div><div id="supplierTable"></div>`;
+    const draw=()=>{const q=$("supplierSearch").value.toLowerCase();const rows=supplierRows.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q));$("supplierTable").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Supplier</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.phone||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.address||"—")}</td><td>${hasPermission("suppliers.manage") ? '<button class="mini" data-edit-supplier="${x.id}">Edit</button>' : "—"}</td></tr>`).join("")||'<tr><td colspan="5">No suppliers yet</td></tr>'}</tbody></table></div>`;};
+    const edit=async row=>{const name=prompt("Supplier name:",row?.name||"");if(name===null)return;const phone=prompt("Phone:",row?.phone||"")??"";const email=prompt("Email:",row?.email||"")??"";const address=prompt("Address:",row?.address||"")??"";const note=prompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"supplier",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Supplier saved");suppliersPage(root);};
+    $("addSupplier")?.addEventListener("click",()=>edit(null));$("supplierSearch").oninput=draw;$("exportSuppliers").onclick=()=>exportCsv("suppliers.csv",[["Name","Phone","Email","Address"],...supplierRows.map(x=>[x.name,x.phone,x.email,x.address])]);$("supplierTable").onclick=e=>{const id=e.target.closest("[data-edit-supplier]")?.dataset.editSupplier;if(id)edit(supplierRows.find(x=>x.id===id));};draw();
+  }
+
+  async function purchasesPage(root) {
+    if(!currentBranch){root.innerHTML='<div class="notice">Select an active branch first.</div>';return;}
+    const [{data:rows,error},{data:suppliers}]=await Promise.all([cloud.from("purchase_orders").select("id,reference_no,status,subtotal,note,created_at,suppliers(name)").eq("branch_id",currentBranch).order("created_at",{ascending:false}).limit(300),cloud.from("suppliers").select("id,name").eq("branch_id",currentBranch).order("name")]);
+    if(error){root.innerHTML='<div class="notice">Purchase module migration is required.</div>';return;}purchaseRows=rows||[];
+    root.innerHTML=`<div class="toolbar">${hasPermission("purchases.manage") ? '<button class="btn primary" id="newPurchase">+ Receive Stock / New Purchase</button>' : ""}<button class="btn outline" id="exportPurchases">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Supplier</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>${purchaseRows.map(x=>`<tr><td><b>${esc(x.reference_no)}</b></td><td>${esc(x.suppliers?.name||"—")}</td><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.status)}</td><td>${money(x.subtotal)}</td></tr>`).join("")||'<tr><td colspan="5">No purchase records</td></tr>'}</tbody></table></div>`;
+    $("exportPurchases").onclick=()=>exportCsv("purchases.csv",[["Reference","Supplier","Date","Status","Total"],...purchaseRows.map(x=>[x.reference_no,x.suppliers?.name,x.created_at,x.status,x.subtotal])]);
+    $("newPurchase")?.addEventListener("click",async()=>{const available=activeProducts();if(!available.length)return toast("Create products first");const productId=prompt("Enter product SKU or exact product name:\n"+available.map(p=>p.sku+" — "+p.name).join("\n"));if(!productId)return;const p=available.find(x=>x.sku.toLowerCase()===productId.toLowerCase()||x.name.toLowerCase()===productId.toLowerCase());if(!p)return toast("Product not found");const quantity=Number(prompt("Receive quantity:", "1"));if(!Number.isInteger(quantity)||quantity<=0)return toast("Invalid quantity");const cost=Number(prompt("Unit cost (USD):",String(p.cost_price||0)));if(!Number.isFinite(cost)||cost<0)return toast("Invalid cost");const supplierName=prompt("Supplier name (optional):\n"+(suppliers||[]).map(s=>s.name).join("\n"));const supplierMatch=(suppliers||[]).find(s=>s.name.toLowerCase()===String(supplierName||"").toLowerCase());if(supplierName&&supplierName.trim()&&!supplierMatch)return toast("Supplier not found");const supplierId=supplierMatch?.id||null;const ref=prompt("Reference number (optional):","")??"";const note=prompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_receive_purchase",{p_branch_id:currentBranch,p_supplier_id:supplierId||null,p_reference_no:ref,p_note:note,p_items:[{product_id:p.id,quantity,unit_cost:cost}]});if(error)return fail(error);toast("Stock received successfully");await refresh();setPage("purchases");});
+  }
+
+  async function returnsPage(root) {
+    if(!currentBranch){root.innerHTML='<div class="notice">Select an active branch first.</div>';return;}
+    const {data:rows,error}=await cloud.from("sale_returns").select("id,reference_no,sale_id,reason,refund_method,total,created_at").eq("branch_id",currentBranch).order("created_at",{ascending:false}).limit(300);
+    if(error){root.innerHTML='<div class="notice">Return module migration is required.</div>';return;}returnRows=rows||[];
+    const eligible=sales.filter(s=>s.branch_id===currentBranch&&["paid","refunded"].includes(s.payment_status));
+    root.innerHTML=`<div class="toolbar">${hasPermission("returns.manage") ? '<button class="btn primary" id="newReturn">+ Process Return / Refund</button>' : ""}<button class="btn outline" id="exportReturns">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Return Ref</th><th>Sale ID</th><th>Date</th><th>Method</th><th>Refund</th><th>Reason</th></tr></thead><tbody>${returnRows.map(x=>`<tr><td><b>${esc(x.reference_no)}</b></td><td>${esc(x.sale_id.slice(0,8))}</td><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.refund_method)}</td><td>${money(x.total)}</td><td>${esc(x.reason||"—")}</td></tr>`).join("")||'<tr><td colspan="6">No returns yet</td></tr>'}</tbody></table></div>`;
+    $("exportReturns").onclick=()=>exportCsv("returns.csv",[["Reference","Sale ID","Date","Method","Refund","Reason"],...returnRows.map(x=>[x.reference_no,x.sale_id,x.created_at,x.refund_method,x.total,x.reason])]);
+    $("newReturn")?.addEventListener("click",async()=>{if(!eligible.length)return toast("No eligible paid sales");const saleKey=prompt("Enter invoice number:\n"+eligible.map(s=>s.invoice_no).join("\n"));if(!saleKey)return;const sale=eligible.find(s=>s.invoice_no.toLowerCase()===saleKey.toLowerCase());if(!sale)return toast("Invoice not found");const lines=saleItems.filter(x=>x.sale_id===sale.id);const items=[];for(const line of lines){const already=returnRows.filter(r=>r.sale_id===sale.id);const qty=Number(prompt("Return quantity for "+line.product_name+" (sold "+line.quantity+") — enter 0 to skip","0"));if(!Number.isInteger(qty)||qty<0||qty>line.quantity)return toast("Invalid return quantity");if(qty)items.push({sale_item_id:line.id,quantity:qty});}if(!items.length)return toast("No return quantity entered");const reason=prompt("Return reason:","")??"";const method=prompt("Refund method (cash / bank transfer):","cash")||"cash";const {error}=await cloud.rpc("yukk_create_sale_return",{p_branch_id:currentBranch,p_sale_id:sale.id,p_reason:reason,p_refund_method:method,p_items:items});if(error)return fail(error);toast("Return processed and stock restored");await refresh();setPage("returns");});
+  }
+
+  async function shiftsPage(root) {
+    if(!currentBranch){root.innerHTML='<div class="notice">Select an active branch first.</div>';return;}
+    const {data,error}=await cloud.from("cashier_shifts").select("id,cashier_id,opening_cash,closing_cash,expected_cash,variance,status,note,opened_at,closed_at,profiles(full_name)").eq("branch_id",currentBranch).order("opened_at",{ascending:false}).limit(300);
+    if(error){root.innerHTML='<div class="notice">Cashier shift module migration is required or shift permission is disabled.</div>';return;}shiftRows=data||[];
+    const mine=shiftRows.find(x=>x.cashier_id===profile.id&&x.status==="open");
+    root.innerHTML=`<div class="toolbar">${hasPermission("shifts.manage") ? (mine?`<button class="btn primary" id="closeShift">Close Current Shift</button>`:`<button class="btn primary" id="openShift">Open Cashier Shift</button>`) : ""}<button class="btn outline" id="exportShifts">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cashier</th><th>Opened</th><th>Closed</th><th>Opening</th><th>Expected</th><th>Closing</th><th>Variance</th><th>Status</th></tr></thead><tbody>${shiftRows.map(x=>`<tr><td>${esc(x.profiles?.full_name||x.cashier_id.slice(0,8))}</td><td>${new Date(x.opened_at).toLocaleString()}</td><td>${x.closed_at?new Date(x.closed_at).toLocaleString():"—"}</td><td>${money(x.opening_cash)}</td><td>${x.expected_cash==null?"—":money(x.expected_cash)}</td><td>${x.closing_cash==null?"—":money(x.closing_cash)}</td><td>${x.variance==null?"—":money(x.variance)}</td><td><span class="pill ${x.status==="open"?"low":""}">${esc(x.status)}</span></td></tr>`).join("")||'<tr><td colspan="8">No shifts yet</td></tr>'}</tbody></table></div>`;
+    $("exportShifts").onclick=()=>exportCsv("cashier-shifts.csv",[["Cashier","Opened","Closed","Opening","Expected","Closing","Variance","Status"],...shiftRows.map(x=>[x.profiles?.full_name,x.opened_at,x.closed_at,x.opening_cash,x.expected_cash,x.closing_cash,x.variance,x.status])]);
+    $("openShift")?.addEventListener("click",async()=>{const opening=Number(prompt("Opening cash (USD):","0"));if(!Number.isFinite(opening)||opening<0)return toast("Invalid opening cash");const note=prompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_open_cashier_shift",{p_branch_id:currentBranch,p_opening_cash:opening,p_note:note});if(error)return fail(error);await shiftsPage(root);});
+    $("closeShift")?.addEventListener("click",async()=>{const closing=Number(prompt("Counted closing cash (USD):","0"));if(!Number.isFinite(closing)||closing<0)return toast("Invalid closing cash");const {data,error}=await cloud.rpc("yukk_close_cashier_shift",{p_shift_id:mine.id,p_closing_cash:closing,p_note:null});if(error)return fail(error);toast("Shift closed. Expected: "+money(data.expected_cash)+" | Variance: "+money(data.variance));await shiftsPage(root);});
+  }
+
+  function branchesPage(root) {
+    const canManageBranches = profile?.role === "admin";
+    const visible = branches;
+    if (isOwner()) {
+      root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនមានសិទ្ធិមើល ឬគ្រប់គ្រង Branch របស់ Admin ទេ។" : "Owner cannot view or manage Admin branches."}</div>`;
+      return;
+    }
+    root.innerHTML = `
+      <div class="section-row">
+        <div><h2>${t("nav_branches")}</h2><p class="muted">${canManageBranches ? "Manage your business branches" : "Your assigned branches"}</p></div>
+        ${canManageBranches ? `<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}
+      </div>
+      <div class="branch-cards">
+        ${visible.map(b => `
+          <div class="branch-card">
+            <span class="pill ${b.is_active ? "" : "out"}">${b.is_active ? "Active" : "Inactive"}</span>
+            <h3>${esc(b.name)}</h3>
+            <p>${esc(b.address || "Cambodia")} ${b.phone ? "· " + esc(b.phone) : ""}</p>
+            <div class="row-actions branch-actions">
+              ${b.is_active ? `<button class="btn ghost" data-open="${b.id}">${lang === "km" ? "បើកសាខានេះ" : "Switch to Branch"}</button>` : ""}
+              ${canManageBranches ? `<button class="mini" data-branch-edit="${b.id}">Edit</button><button class="mini" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? "Deactivate" : "Activate"}</button>` : ""}
+            </div>
+          </div>
+        `).join("") || `<div class="empty">${t("no_data")}</div>`}
+      </div>
+    `;
+    root.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
+      $("branchSelect").value = b.dataset.open;
+      currentBranch = b.dataset.open;
+      refresh().then(() => setPage("dashboard")).catch(fail);
+    });
+    if (canManageBranches) {
+      $("addBranch").onclick = async () => {
+        const name = prompt("Branch name:"); if (!name?.trim()) return;
+        const address = prompt("Address (optional):") || "";
+        const phone = prompt("Phone (optional):") || "";
+        const branchPayload = { name: name.trim(), address, phone, is_active: true, owner_admin_id: profile.id };
+        const { error } = await cloud.from("branches").insert(branchPayload);
+        if (error) return fail(error);
+        await logActivity("branch_created", "branch", { name: name.trim() });
+        await refresh(); toast("Branch created");
+      };
+      root.querySelectorAll("[data-branch-edit]").forEach(btn => btn.onclick = async () => {
+        const branch = allBranches.find(x => x.id === btn.dataset.branchEdit); if (!branch) return;
+        const name = prompt("Branch name:", branch.name); if (name === null || !name.trim()) return;
+        const address = prompt("Address:", branch.address || ""); if (address === null) return;
+        const phone = prompt("Phone:", branch.phone || ""); if (phone === null) return;
+        const { error } = await cloud.from("branches").update({ name: name.trim(), address, phone }).eq("id", branch.id);
+        if (error) return fail(error);
+        await logActivity("branch_updated", "branch", { branch_id: branch.id, name: name.trim() });
+        await refresh(); render(); toast("Branch updated");
+      });
+      root.querySelectorAll("[data-branch-toggle]").forEach(btn => btn.onclick = async () => {
+        const active = btn.dataset.active !== "true";
+        if (!confirm(active ? "Activate this branch?" : "Deactivate this branch?")) return;
+        const { error } = await cloud.from("branches").update({ is_active: active }).eq("id", btn.dataset.branchToggle);
+        if (error) return fail(error);
+        await logActivity(active ? "branch_activated" : "branch_deactivated", "branch", { branch_id: btn.dataset.branchToggle });
+        await refresh(); render(); toast(active ? "Branch activated" : "Branch deactivated");
+      });
+    }
+  }
+
+  // 9. STAFF & ROLE MANAGEMENT (Connected to Edge Function)
+  function staffPage(root) {
+    if (!isAdminOrOwner()) {
+      root.innerHTML = `<div class="notice">Admin or Owner access required.</div>`;
+      return;
+    }
+    root.innerHTML = `
+      <div class="section-row">
+        <div>
+          <h2>${t("nav_staff")}</h2>
+          <p class="muted">${lang === "km" ? "គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា" : "Manage Owner, Admin & Staff accounts and branch access"}</p>
+        </div>
+        <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
+      </div>
+      <div class="panel staff-fullwidth-panel">
+        <div class="toolbar staff-search-toolbar">
+          <label class="staff-search-field">
+            ${svgIcon("search")}
+            <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="${lang === "km" ? "ស្វែងរកឈ្មោះបុគ្គលិក ឬ Username" : "Search staff by name or username"}">
+          </label>
+          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" data-no-auto-icon aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}"><span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
+        </div>
+        <div class="table-wrap staff-fullwidth-wrap">
+          <table class="data-table staff-fullwidth-table">
+            <thead><tr><th>FULL NAME</th><th>USERNAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+            <tbody>
+              ${staffList.map(u => {
+                const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
+                const assignedNames = u.role === "owner"
+                  ? (lang === "km" ? "គ្រប់សាខាទាំងអស់ (All Branches)" : "All Branches")
+                  : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
+                const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
+                return `
+                  <tr data-staff-search="${esc([u.full_name || "", u.username || "", u.role || ""].join(" ").toLowerCase())}">
+                    <td><b>${esc(u.full_name || "User")}</b></td>
+                    <td>${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
+                    <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
+                    <td>${esc(assignedNames)}</td>
+                    <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
+                    <td class="staff-actions-cell">
+                      ${u.role === "owner" ? "—" : `<div class="staff-action-row" role="group" aria-label="Staff actions">
+                        <button type="button" class="staff-action-btn" data-user-edit="${u.id}" aria-label="Edit staff" title="Edit">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>'}</button>
+                        <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
+                        <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
+                        <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
+                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const defaultOn = u.role === "admin" ? key !== "finance.manage" : ["dashboard.view","pos.use","products.view","inventory.view"].includes(key); const on=row ? row.enabled : defaultOn; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
+                      </div>`}
+                    </td>
+                  </tr>
+                `;
+              }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    $("openAddStaff").onclick = openStaffModal;
+    const staffSearch = $("staffSearch");
+    const clearStaffSearch = $("clearStaffSearch");
+    const filterStaffRows = () => {
+      const query = (staffSearch?.value || "").trim().toLocaleLowerCase();
+      root.querySelectorAll("tr[data-staff-search]").forEach(row => {
+        row.hidden = query !== "" && !row.dataset.staffSearch.includes(query);
+      });
+      if (clearStaffSearch) clearStaffSearch.hidden = !query;
+    };
+    staffSearch?.addEventListener("input", filterStaffRows);
+    clearStaffSearch?.addEventListener("click", () => {
+      if (!staffSearch) return;
+      staffSearch.value = "";
+      filterStaffRows();
+      staffSearch.focus();
+    });
+    filterStaffRows();
+    root.querySelectorAll("[data-copy-username]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const username = button.dataset.copyUsername || "";
+        if (!username) return;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(username);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = username;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const copied = document.execCommand("copy");
+            temp.remove();
+            if (!copied) throw new Error("Copy is not supported by this browser");
+          }
+          toast(lang === "km" ? "បាន Copy Username ហើយ" : "Username copied");
+        } catch (error) {
+          fail(error);
+        }
+      });
+    });
+    // Permissions popup: stable body portal, anchored directly below its trigger.
+    document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
+    const closePermissionMenus = () => {
+      document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
+        button.setAttribute("aria-expanded", "false");
+        if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
+      });
+    };
+    const positionPermissionMenu = (trigger, menu) => {
+      if (!trigger.isConnected || !menu.isConnected) return;
+      const rect = trigger.getBoundingClientRect();
+      const gap = 5;
+      const margin = 8;
+      const width = Math.min(220, Math.max(180, window.innerWidth - margin * 2));
+      // Center the popup directly under the Permissions SVG button.
+      const centeredLeft = rect.left + (rect.width / 2) - (width / 2);
+      const left = Math.max(margin, Math.min(centeredLeft, window.innerWidth - width - margin));
+      const roomBelow = window.innerHeight - rect.bottom - gap - margin;
+      const maxHeight = Math.min(460, Math.max(120, roomBelow));
+      menu.style.setProperty("left", left + "px", "important");
+      menu.style.setProperty("top", (rect.bottom + gap) + "px", "important");
+      menu.style.setProperty("width", width + "px", "important");
+      menu.style.setProperty("max-height", maxHeight + "px", "important");
+    };
+    root.querySelectorAll(".staff-permission-menu").forEach(container => {
+      const trigger = container.querySelector(".staff-permission-trigger");
+      const menu = container.querySelector(".staff-action-popover");
+      if (!trigger || !menu) return;
+      trigger._permissionMenu = menu;
+      menu.style.setProperty("display", "none", "important");
+      trigger.onclick = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const wasOpen = trigger.getAttribute("aria-expanded") === "true";
+        closePermissionMenus();
+        if (wasOpen) return;
+        if (menu.parentNode !== document.body) document.body.appendChild(menu);
+        menu.dataset.permissionPortal = "true";
+        menu.style.setProperty("position", "fixed", "important");
+        menu.style.setProperty("inset", "auto", "important");
+        menu.style.setProperty("right", "auto", "important");
+        menu.style.setProperty("bottom", "auto", "important");
+        menu.style.setProperty("z-index", "2147483647", "important");
+        menu.style.setProperty("display", "flex", "important");
+        menu.style.setProperty("visibility", "visible", "important");
+        menu.style.setProperty("opacity", "1", "important");
+        menu.style.setProperty("box-sizing", "border-box", "important");
+        positionPermissionMenu(trigger, menu);
+        trigger.setAttribute("aria-expanded", "true");
+      };
+      menu.onclick = event => event.stopPropagation();
+    });
+    if (!document._yukkPermissionOutsideBound) {
+      document._yukkPermissionOutsideBound = true;
+      document.addEventListener("click", event => {
+        const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+        if (target?.closest?.(".staff-action-popover[data-permission-portal]")) return;
+        if (target?.closest?.(".staff-permission-trigger")) return;
+        closePermissionMenus();
+      });
+    }
+    if (!window._yukkPermissionPositionBound) {
+      window._yukkPermissionPositionBound = true;
+      const repositionOpenPermissionMenus = () => {
+        document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
+          if (button._permissionMenu) positionPermissionMenu(button, button._permissionMenu);
+        });
+      };
+      window.addEventListener("resize", repositionOpenPermissionMenus);
+      window.addEventListener("scroll", repositionOpenPermissionMenus, true);
+    }
+    document.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
+    root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
+      const user = staffList.find(x => x.id === btn.dataset.userEdit);
+      if (!user) return;
+      const fullName = prompt("Full name:", user.full_name || ""); if (fullName === null) return;
+      const username = prompt("Username:", user.username || ""); if (username === null) return;
+      if (isOwner()) { try { await manageUser({ action: "update", user_id: user.id, full_name: fullName, username }); } catch (error) { fail(error); } return; }
+      const currentIds = staffBranchMap.filter(x => x.user_id === user.id).map(x => x.branch_id);
+      const currentNames = currentIds.map(id => branches.find(b => b.id === id)?.name).filter(Boolean).join(", ");
+      const branchText = prompt("Assigned branch names, separated by commas:", currentNames);
+      if (branchText === null) return;
+      const wantedNames = branchText.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+      const branchIds = branches.filter(b => wantedNames.includes(b.name.toLowerCase())).map(b => b.id);
+      if (!branchIds.length) return toast("Select at least one valid branch name");
+      try { await manageUser({ action: "update", user_id: user.id, full_name: fullName, username, branch_ids: branchIds }); }
+      catch (error) { fail(error); }
+    });
+    root.querySelectorAll("[data-user-toggle]").forEach(btn => btn.onclick = async () => {
+      const next = btn.dataset.active !== "true";
+      if (!confirm(next ? "Activate this account?" : "Deactivate this account?")) return;
+      await manageUser({ action: "set_active", user_id: btn.dataset.userToggle, is_active: next });
+    });
+    root.querySelectorAll("[data-user-delete]").forEach(btn => btn.onclick = async () => {
+      if (!confirm("Delete this user permanently? This cannot be undone.")) return;
+      btn.disabled = true;
+      try {
+        await manageUser({ action: "delete", user_id: btn.dataset.userDelete });
+      } catch (err) {
+        console.error("User deletion failed:", err);
+        toast(err.message || "Could not delete user");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    root.querySelectorAll("[data-user-reset]").forEach(btn => btn.onclick = async () => {
+      const pw = prompt("Enter new password (minimum 8 characters):");
+      if (pw === null) return;
+      if (pw.length < 8) return toast("Password must be at least 8 characters");
+      await manageUser({ action: "reset_password", user_id: btn.dataset.userReset, password: pw });
+    });
+  }
+
+  // Always attach the signed-in user's current access token to protected Edge Function calls.
+  async function invokeAuthenticatedFunction(functionName, payload) {
+    if (!cloud?.auth || !cloud?.functions) throw new Error("Supabase client is not ready. Please reload and sign in again.");
+
+    let { data: sessionData, error: sessionError } = await cloud.auth.getSession();
+    if (sessionError) throw new Error("Could not read login session: " + sessionError.message);
+
+    let session = sessionData?.session;
+    const expiresSoon = session?.expires_at && session.expires_at <= Math.floor(Date.now() / 1000) + 60;
+    if (!session?.access_token || expiresSoon) {
+      const refreshed = await cloud.auth.refreshSession();
+      if (refreshed.error || !refreshed.data?.session?.access_token) {
+        throw new Error("Login session expired. Please sign out and sign in again.");
+      }
+      session = refreshed.data.session;
+    }
+
+    return await cloud.functions.invoke(functionName, {
+      body: payload,
+      headers: { Authorization: "Bearer " + session.access_token }
+    });
+  }
+
+  async function edgeFunctionErrorMessage(error) {
+    if (!error) return "Edge Function failed";
+    const context = error.context;
+    if (context && typeof context.clone === "function") {
+      try {
+        const response = context.clone();
+        const body = await response.json();
+        return body?.error || body?.message || error.message || "Edge Function failed";
+      } catch (_) {
+        try {
+          const response = context.clone();
+          const bodyText = await response.text();
+          if (bodyText) return bodyText.slice(0, 500);
+        } catch (_) {}
+      }
+    }
+    return error.message || "Edge Function failed";
+  }
+
+  async function manageUser(payload) {
+    const { data, error } = await invokeAuthenticatedFunction("manage-user", payload);
+    if (error || data?.error) throw new Error(data?.error || await edgeFunctionErrorMessage(error));
+    await logActivity(`user_${payload.action}`, "user", { target_user_id: payload.user_id });
+    await loadStaffData(); render();
+    toast(data?.message || "User updated");
+  }
+
+  function openStaffModal() {
+    $("staffForm").reset();
+    $("staffFormMsg").textContent = "";
+    // Only Owner can create Admin accounts; Admin can create Staff accounts
+    $("sRole").innerHTML = isOwner()
+      ? `<option value="admin">Admin (Separate Business & Main Branch)</option>`
+      : `<option value="staff">Staff (POS & Sales)</option>`;
+
+    const branchOptions = branches.map(b => `
+      <label class="check-item">
+        <input type="checkbox" name="staffBranches" value="${b.id}" ${b.id === currentBranch ? "checked" : ""}>
+        <span>${esc(b.name)}</span>
+      </label>
+    `).join("");
+    $("sBranchCheckboxes").innerHTML = branchOptions;
+    const branchAssignment = $("sBranchCheckboxes").parentElement;
+    const updateBranchAssignment = () => {
+      const adminAutoBranch = isOwner() && $("sRole").value === "admin";
+      branchAssignment.classList.toggle("hidden", adminAutoBranch);
+      $("sBranchCheckboxes").innerHTML = adminAutoBranch
+        ? '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>'
+        : branchOptions;
+    };
+    $("sRole").onchange = updateBranchAssignment;
+    updateBranchAssignment();
+    $("staffDialog").showModal();
+  }
+
+  async function createStaffAccount(e) {
+    e.preventDefault();
+    const btn = $("saveStaffBtn");
+    const msg = $("staffFormMsg");
+    msg.textContent = "";
+    const selectedBranches = Array.from(document.querySelectorAll('input[name="staffBranches"]:checked')).map(cb => cb.value);
+    const creatingAdmin = isOwner() && $("sRole").value === "admin";
+    if (!creatingAdmin && !selectedBranches.length) {
+      msg.textContent = lang === "km" ? "សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ សាខា!" : "Please select at least one branch.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = lang === "km" ? "កំពុងបង្កើត..." : "Creating...";
+
+    try {
+      const payload = {
+        username: $("sUsername").value.trim().toLowerCase(),
+        password: $("sPassword").value,
+        full_name: $("sFullName").value.trim(),
+        role: $("sRole").value,
+        branch_ids: creatingAdmin ? [] : selectedBranches
+      };
+
+      // Invoke deployed Supabase Edge Function (create-user)
+      const fnName = cfg.createUserEdgeFunction || "create-user";
+      const { data, error } = await invokeAuthenticatedFunction(fnName, payload);
+
+      if (error) throw new Error(await edgeFunctionErrorMessage(error));
+      if (data?.error) throw new Error(data.error);
+
+      $("staffDialog").close();
+      await logActivity("user_created", "user", { username: payload.username, role: payload.role, branch_ids: data?.user?.branch_ids || selectedBranches });
+      await loadStaffData();
+      render();
+      toast(lang === "km" ? "បង្កើតគណនីបុគ្គលិកជោគជ័យ!" : "User account created!");
+    } catch (err) {
+      console.error(err);
+      msg.textContent = err.message || "Failed to create account";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("create_account_btn");
+    }
+  }
+
+  // Each Admin owns an isolated USD/KHR rate. Staff inherit their Admin's rate.
+  async function getExchangeRateAdminId() {
+    if (profile?.role === "admin") return profile.id;
+    if (profile?.role !== "cashier") return null;
+    const { data: memberships, error: membershipError } = await cloud
+      .from("user_branches").select("branch_id").eq("user_id", profile.id);
+    if (membershipError) throw membershipError;
+    const branchIds = [...new Set((memberships || []).map(row => row.branch_id).filter(Boolean))];
+    if (!branchIds.length) return null;
+    const { data: ownedBranches, error: branchError } = await cloud
+      .from("branches").select("owner_admin_id").in("id", branchIds);
+    if (branchError) throw branchError;
+    const adminIds = [...new Set((ownedBranches || []).map(row => row.owner_admin_id).filter(Boolean))];
+    if (adminIds.length !== 1) throw new Error("Staff branches must belong to one Admin business to load its exchange rate.");
+    return adminIds[0];
+  }
+
+  async function loadExchangeRate() {
+    exchangeRate = 4100;
+    if (!profile || profile.role === "owner") return;
+    const adminId = await getExchangeRateAdminId();
+    if (!adminId) return;
+    const { data, error } = await cloud.from("admin_exchange_rates")
+      .select("usd_khr_rate").eq("admin_id", adminId).maybeSingle();
+    if (error) throw error;
+    const rate = Number(data?.usd_khr_rate);
+    if (Number.isFinite(rate) && rate >= 1 && rate <= 1000000) exchangeRate = rate;
+  }
+
+  async function saveExchangeRate() {
+    if (profile?.role !== "admin") return toast(lang === "km" ? "មានតែ Admin អាចកែអត្រាប្តូរប្រាក់របស់ខ្លួនបាន" : "Only the Admin can change this business exchange rate");
+    const input = $("exchangeRateInput");
+    const rate = Number(input?.value);
+    if (!Number.isFinite(rate) || rate < 1 || rate > 1000000) return toast(lang === "km" ? "សូមបញ្ចូលអត្រាប្តូរប្រាក់ឱ្យបានត្រឹមត្រូវ" : "Enter a valid exchange rate");
+    const button = $("saveExchangeRate");
+    if (button) button.disabled = true;
+    try {
+      const { error } = await cloud.from("admin_exchange_rates").upsert({
+        admin_id: profile.id, usd_khr_rate: rate, updated_by: profile.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "admin_id" });
+      if (error) throw error;
+      exchangeRate = rate;
+      render();
+      toast(t("exchange_rate_saved"));
+    } catch (error) {
+      console.error(error);
+      toast(error.message || "Failed to save exchange rate");
+    } finally {
+      const current = $("saveExchangeRate");
+      if (current) current.disabled = false;
+    }
+  }
+
+  // 10. SETTINGS PAGE
+  function settingsPage(root) {
+    const canEditExchangeRate = profile?.role === "admin";
+    const canViewExchangeRate = profile?.role === "admin" || profile?.role === "cashier";
+    root.innerHTML = `
+      <div class="panel exchange-rate-panel">
+        <div class="section-row"><div><h2>${t("exchange_rate_title")}</h2><p class="muted">${t("exchange_rate_desc")}</p></div></div>
+        ${canViewExchangeRate ? `
+          <div class="exchange-rate-form">
+            <label class="field-label" for="exchangeRateInput">${t("exchange_rate_label")}</label>
+            <div class="exchange-rate-input-row">
+              <input id="exchangeRateInput" type="number" min="1" max="1000000" step="1" value="${exchangeRate}" ${canEditExchangeRate ? "" : "disabled"} />
+              ${canEditExchangeRate ? `<button type="button" class="btn primary" id="saveExchangeRate">${t("save_exchange_rate")}</button>` : ""}
+            </div>
+            <p class="muted exchange-rate-example">${canEditExchangeRate ? t("exchange_rate_example") : t("exchange_rate_readonly")}</p>
+            <p class="exchange-rate-preview"><b>${money(1)}</b></p>
+          </div>
+        ` : `<p class="muted">${t("exchange_rate_owner_notice")}</p>`}
+      </div>
+      <div class="panel appearance-panel">
+        <div class="section-row"><div><h2>${t("appearance")}</h2><p class="muted">${t("appearance_desc")}</p></div></div>
+        <div class="theme-switcher" role="group" aria-label="Choose appearance">
+          <button type="button" class="theme-option" data-theme-value="light"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>${t("theme_light")}</span></button>
+          <button type="button" class="theme-option" data-theme-value="dark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg><span>${t("theme_dark")}</span></button>
+          <button type="button" class="theme-option" data-theme-value="system"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>${t("theme_system")}</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>YUKK POS V5.6.0 — Cloud Status</h2>
+        <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
+        <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
+        <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
+        <div class="notice">
+          Security Active: Role-Based Access Control (Owner / Admin / Staff), Branch Isolation (RLS), Protected RPCs, and Edge Function User Provisioning.
+        </div>
+      </div>
       <section class="activity-dashboard" aria-labelledby="activityHeading">
         <div class="activity-heading"><div><p class="activity-eyebrow">SYSTEM MONITOR</p><h2 id="activityHeading">Activity Logs</h2><p class="muted">Track important actions across your business.</p></div><button type="button" class="btn outline" id="refreshActivity">↻ Refresh</button></div>
         <div class="activity-stats" id="activityStats"><article class="activity-stat"><span>Total activities</span><strong>—</strong></article><article class="activity-stat"><span>POS checkouts</span><strong>—</strong></article><article class="activity-stat"><span>Today</span><strong>—</strong></article></div>
         <div class="activity-toolbar"><label class="activity-search"><span>⌕</span><input id="activitySearch" type="search" placeholder="Search user, invoice, action..." autocomplete="off"></label><select id="activityActionFilter" aria-label="Filter by action"><option value="">All actions</option></select><select id="activityBranchFilter" aria-label="Filter by branch"><option value="">All branches</option></select><input id="activityDateFilter" type="date" aria-label="Filter by date"></div>
         <div class="activity-results-line"><span id="activityResultCount">Loading activities…</span><span>Latest 100 records</span></div>
         <div id="activityLogs" class="activity-content" aria-live="polite"><div class="activity-loading">Loading activity history…</div></div><div id="activityPagination" class="activity-pagination"></div>
-      </section>`;
+      </section>    `;
     let activityRows = [];
     let activityPage = 1;
     const pageSize = 10;
