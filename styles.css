@@ -6176,3 +6176,7 @@ button:has(> svg:only-child) { justify-content:center; }
     height:23px!important;min-height:23px!important;font-size:10px!important;padding:0 3px!important;
   }
 }
+
+/* V5.8.47 — visually distinguish deactivated products. */
+.product-management-row-inactive{opacity:.62;filter:saturate(.65)}
+.product-management-row-inactive .product-management-info b::after{content:" · INACTIVE";font-size:.72em;color:var(--muted,#64748b);font-weight:600}
