@@ -21,6 +21,7 @@ Deno.serve(async(req)=>{
     ? await lookup.eq("id",String(callbackParams.payment_transaction_id)).maybeSingle()
     : await lookup.eq("order_reference",tranId).maybeSingle();
   if(error||!payment)return new Response("Unknown transaction",{status:404,headers:cors});
+  if(String(payment.order_reference)!==tranId) return new Response("Transaction reference mismatch",{status:400,headers:cors});
   if(payment.status==="paid")return new Response("Already paid",{status:200,headers:cors});
   const reqTime=utcStamp();const requestHash=await hash(key,reqTime+merchant+tranId);
   const check=await fetch("https://checkout-sandbox.payway.com.kh/api/payment-gateway/v1/payments/check-transaction-2",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({req_time:reqTime,merchant_id:merchant,tran_id:tranId,hash:requestHash})});
