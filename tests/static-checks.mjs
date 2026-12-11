@@ -133,7 +133,7 @@ assert.ok(read('styles.css').includes('#pageContent[data-page="products"] .produ
 assert.ok(read('styles.css').includes('grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;'));
 assert.ok(read('styles.css').includes('object-fit:contain!important'));
 
-assert.ok(html.includes("V5.8.83"));
+assert.ok(html.includes("V5.8.84"));
 assert.ok(read('styles.css').includes('YUKK POS V5.8.83 — Unified full-system UX/UI design system.'));
 assert.ok(read('styles.css').includes('--yukk-control-height:40px'));
 assert.ok(read('styles.css').includes('table-layout:fixed!important'));
