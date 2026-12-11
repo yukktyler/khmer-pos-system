@@ -123,7 +123,7 @@ assert.match(app, /low-stock-table/);
 assert.match(read('styles.css'), /#appShell #mainNav \.nav-link/);
 assert.match(read('styles.css'), /#appShell\.staff-account #mainNav \.nav-link/);
 assert.match(read('styles.css'), /low-stock-table\{width:100%/);
-assert.ok(read('styles.css').includes('YUKK POS V5.8.82 — Low Stock Alert follows the Staff & Roles table standard.'));
+assert.ok(read('styles.css').includes('YUKK POS V5.8.81 — Low Stock Alert follows the Staff & Roles table standard.'));
 assert.ok(read('styles.css').includes('table.data-table.low-stock-table'));
 assert.ok(read('styles.css').includes('low-stock-table th:nth-child(1)'));
 assert.ok(read('styles.css').includes('overflow-x:hidden!important'));
