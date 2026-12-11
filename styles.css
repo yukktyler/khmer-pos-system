@@ -6314,22 +6314,7 @@ button:has(> svg:only-child) { justify-content:center; }
 }
 
 
-/* V5.8.53 — compact Staff navigation and three-row Current Order viewport */
-#appShell.staff-account #mainNav{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:2px!important;
-  padding-top:3px!important;
-  padding-bottom:10px!important;
-}
-#appShell.staff-account #mainNav .nav-link{
-  flex:0 0 auto!important;
-  min-height:37px!important;
-  height:37px!important;
-  margin:0!important;
-  padding:7px 11px!important;
-  border-radius:10px!important;
-}
+/* V5.8.55 — Staff and Admin share the exact same main-menu spacing and sizing. */
 #cartLines{
   max-height:270px!important;
   overflow-y:auto!important;
@@ -6342,9 +6327,6 @@ button:has(> svg:only-child) { justify-content:center; }
 #cartLines::-webkit-scrollbar{width:5px}
 #cartLines::-webkit-scrollbar-thumb{background:rgba(120,135,155,.38);border-radius:8px}
 @media(max-width:680px){
-  #appShell.staff-account #mainNav .nav-link{
-    min-height:35px!important;height:35px!important;padding:6px 10px!important;
-  }
   #cartLines{max-height:270px!important}
 }
 
