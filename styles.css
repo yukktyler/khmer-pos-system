@@ -7756,3 +7756,89 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   background:linear-gradient(145deg,rgba(6,95,70,.55),rgba(5,72,55,.38))!important;
   border-color:rgba(52,211,153,.28)!important;color:#6ee7bd!important;
 }
+
+
+/* Inventory Value + Inventory History — invoice-table mint header reference. */
+#appShell .page-content .stat-card:has(.stat-top span:first-child),
+#appShell .page-content .panel:has(#movementSearch){
+  border:1px solid #dce9e6!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(241,249,247,.88))!important;
+  box-shadow:0 8px 24px rgba(45,75,83,.07),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  overflow:hidden!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .section-row{
+  padding:14px 16px!important;
+  border-bottom:1px solid #dce9e6!important;
+  background:rgba(234,246,242,.72)!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .section-row h2{
+  color:#718096!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .table-wrap{
+  border:0!important;
+  border-radius:0 0 16px 16px!important;
+  background:rgba(255,255,255,.72)!important;
+  box-shadow:none!important;
+}
+#appShell .page-content .panel:has(#movementSearch) table.data-table{
+  background:transparent!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table thead th{
+  color:#718096!important;
+  background:#EAF6F2!important;
+  border-bottom:1px solid #dce9e6!important;
+  font-weight:750!important;
+  letter-spacing:.055em!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table tbody tr{
+  background:rgba(255,255,255,.82)!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table tbody tr:hover{
+  background:#f3faf8!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table tbody td{
+  border-bottom:1px solid #edf2f1!important;
+}
+#appShell .page-content .panel:has(#movementSearch) #movementSearch,
+#appShell .page-content .panel:has(#movementSearch) #exportMovements{
+  border-radius:9px!important;
+}
+#appShell .page-content .stat-card:has(.stat-top span:first-child){
+  border-color:#dce9e6!important;
+}
+#appShell .page-content .stat-card:has(.stat-top span:first-child) .stat-top{
+  color:#718096!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch){
+  border-color:rgba(186,220,211,.22)!important;
+  background:linear-gradient(145deg,rgba(30,48,51,.96),rgba(22,37,42,.94))!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .section-row{
+  background:rgba(234,246,242,.10)!important;
+  border-color:rgba(186,220,211,.18)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .section-row h2{
+  color:#d8e7e3!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .table-wrap{
+  background:rgba(14,25,29,.24)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table thead th{
+  color:#64748b!important;
+  background:#EAF6F2!important;
+  border-color:rgba(186,220,211,.24)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table tbody tr,
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table tbody tr:hover{
+  background:rgba(255,255,255,.035)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table tbody td{
+  border-color:rgba(186,220,211,.12)!important;
+  color:#e2e8f0!important;
+}
+:root[data-theme="dark"] #appShell .page-content .stat-card:has(.stat-top span:first-child){
+  border-color:rgba(186,220,211,.22)!important;
+}
