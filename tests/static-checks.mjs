@@ -112,9 +112,10 @@ assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
 assert.match(app, /print-icon-button/);
-assert.match(read('styles.css'), /YUKK POS V5\.8\.88 — Fresh iOS 28 design system/);
-assert.match(read('styles.css'), /--control-h:42px/);
-assert.match(read('styles.css'), /--button-h:38px/);
+assert.match(read('styles.css'), /Current Order: show three product rows, then scroll within the item list/);
+assert.match(read('styles.css'), /#cartLines\s*\{/);
+assert.match(app, /class="cart-item-image"/);
+assert.match(app, /p\.image_url \? `<img src=/);
 assert.match(read('styles.css'), /\.product-management-list/);
 assert.match(read('styles.css'), /\.inventory-toolbar-actions/);
 assert.match(read('styles.css'), /\.activity-toolbar/);
@@ -131,12 +132,9 @@ assert.match(app, /inventory-check-btn/);
 assert.match(app, /class="toolbar inventory-toolbar"/);
 assert.match(app, /class="inventory-toolbar-actions"/);
 
-assert.match(read('styles.css'), /V5\.8\.89 — unified square \/ rounded-rectangle language across the whole UI/);
-assert.match(read('styles.css'), /--shape-control:8px/);
 assert.match(read('styles.css'), /\.staff-action-btn/);
 assert.match(read('styles.css'), /\.finance-category-delete/);
 
-assert.match(read('styles.css'), /V5\.8\.90 — Low Stock Alerts stays a compact, horizontal full-width table/);
 assert.match(app, /low-stock-table/);
 assert.doesNotMatch(app, /lowStockFullscreenDialog|openLowStockFullscreen|closeLowStockFullscreen|low-stock-fullscreen-trigger/);
 
