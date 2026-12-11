@@ -153,8 +153,8 @@ assert.ok(read('styles.css').includes('YUKK POS V5.8.86 — Inventory search on 
 assert.ok(read('styles.css').includes('grid-template-columns:repeat(var(--inventory-action-count,1),minmax(0,1fr))'));
 
 assert.ok(html.includes("V5.8.86"));
-assert.ok(app.includes('search: '<circle cx="10.8"'));
-assert.ok(app.includes('print: '<path d="M7 8V3h10v5'));
+assert.ok(app.includes(`search: '<circle cx="10.8"`));
+assert.ok(app.includes(`print: '<path d="M7 8V3h10v5`));
 assert.ok(!app.includes('🖨 Print'));
 assert.ok(!app.includes('>⌕</span>'));
 assert.ok(read('styles.css').includes('YUKK POS V5.8.86 — iOS 28-inspired universal controls, accessible touch sizing.'));
