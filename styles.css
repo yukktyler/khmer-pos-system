@@ -7673,3 +7673,86 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   }
   #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{gap:2px!important}
 }
+
+
+/* Inventory page — cohesive Liquid Glass surface system. */
+#pageContent[data-page="inventory"]{
+  --inv-glass-border:rgba(255,255,255,.72);
+  --inv-glass-bg:linear-gradient(145deg,rgba(255,255,255,.76),rgba(239,246,253,.48));
+  --inv-glass-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 10px 26px rgba(38,58,84,.08);
+}
+#pageContent[data-page="inventory"] .notice{
+  border:1px solid rgba(190,205,222,.55)!important;border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(239,246,253,.42))!important;
+  color:#52647b!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 16px rgba(38,58,84,.055)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(165%)!important;backdrop-filter:blur(18px) saturate(165%)!important;
+}
+#pageContent[data-page="inventory"] .table-wrap{
+  border:1px solid var(--inv-glass-border)!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(242,247,252,.56))!important;
+  box-shadow:var(--inv-glass-shadow)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(175%)!important;backdrop-filter:blur(22px) saturate(175%)!important;
+}
+#pageContent[data-page="inventory"] table.data-table{
+  background:transparent!important;color:#34445b!important;
+}
+#pageContent[data-page="inventory"] .data-table thead th{
+  background:rgba(226,235,245,.62)!important;color:#64748b!important;
+  border-bottom:1px solid rgba(190,205,222,.52)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78)!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+#pageContent[data-page="inventory"] .data-table tbody tr,
+#pageContent[data-page="inventory"] .data-table tbody tr:hover{
+  background:rgba(255,255,255,.20)!important;
+}
+#pageContent[data-page="inventory"] .data-table tbody td{
+  color:#40516a!important;border-bottom:1px solid rgba(203,215,228,.48)!important;
+}
+#pageContent[data-page="inventory"] .data-table tbody tr:hover td{
+  background:rgba(255,255,255,.42)!important;
+}
+#pageContent[data-page="inventory"] .data-table td:first-child b{color:#24364d!important}
+#pageContent[data-page="inventory"] .data-table td code{
+  background:rgba(224,234,245,.52)!important;border:1px solid rgba(190,205,222,.55)!important;
+  color:#53657c!important;border-radius:7px!important;
+}
+#pageContent[data-page="inventory"] .data-table .quick-adjust-input{
+  border:1px solid rgba(178,195,215,.7)!important;border-radius:9px!important;
+  background:rgba(255,255,255,.68)!important;color:#33445b!important;
+  box-shadow:inset 0 1px 2px rgba(45,65,90,.05),0 2px 5px rgba(45,65,90,.04)!important;
+}
+#pageContent[data-page="inventory"] .data-table .quick-adjust-save{
+  border:1px solid rgba(16,160,119,.28)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,rgba(224,255,244,.92),rgba(197,244,226,.68))!important;
+  color:#087b5c!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 8px rgba(16,140,100,.10)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .notice{
+  background:linear-gradient(145deg,rgba(43,58,79,.78),rgba(28,41,60,.62))!important;
+  border-color:rgba(148,163,184,.22)!important;color:#b9c7d8!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .table-wrap{
+  background:linear-gradient(145deg,rgba(38,52,72,.78),rgba(22,34,52,.62))!important;
+  border-color:rgba(148,163,184,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.20)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table thead th{
+  background:rgba(67,83,105,.48)!important;color:#c0cede!important;border-color:rgba(148,163,184,.2)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table tbody tr,
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table tbody tr:hover,
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table tbody td{
+  background:transparent!important;color:#d5deea!important;border-color:rgba(148,163,184,.16)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table td:first-child b{color:#f1f5f9!important}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table td code{
+  background:rgba(67,83,105,.42)!important;border-color:rgba(148,163,184,.22)!important;color:#c3d0df!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table .quick-adjust-input{
+  background:rgba(30,43,62,.78)!important;border-color:rgba(148,163,184,.3)!important;color:#e2eaf4!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table .quick-adjust-save{
+  background:linear-gradient(145deg,rgba(6,95,70,.55),rgba(5,72,55,.38))!important;
+  border-color:rgba(52,211,153,.28)!important;color:#6ee7bd!important;
+}
