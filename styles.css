@@ -7040,3 +7040,5 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   }
   #cartLines .cart-item-image{width:36px!important;height:36px!important;border-radius:8px!important}
 }
+
+/* Current Order: show three product rows, then scroll within the item list */
