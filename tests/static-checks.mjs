@@ -116,5 +116,5 @@ console.log('YUKK POS static checks passed');
 
 assert.match(app, /lowStockFullscreenDialog/);
 assert.match(app, /openLowStockFullscreen/);
-assert.match(app, /button\\[id\\*='print' i\\]/);
+assert.ok(app.includes("button[id*='print' i]"));
 assert.match(read('styles.css'), /low-stock-fullscreen-dialog/);
