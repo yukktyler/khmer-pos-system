@@ -12,13 +12,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/yukk-pos-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/yukk-pos-icon-180.png">
-  <title>YUKK POS SYSTEM V5.8.13</title>
+  <title>YUKK POS SYSTEM V5.8.14</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261211-v5813-compact-category">
+  <link rel="stylesheet" href="styles.css?v=20261211-v5814-type-category-save">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -199,9 +199,10 @@
       <label>
         <span data-i18n="prod_cat">ប្រភេទ / Category</span>
         <div class="product-category-control">
-          <select id="pCategory" required aria-label="Product category"></select>
-          <button type="button" class="category-picker-trigger" id="productCategoryTrigger" aria-haspopup="true" aria-expanded="false"><span id="productCategoryCurrent">General</span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
-          <button type="button" class="mini add-category-btn" id="addProductCategory" title="Add category"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="add_category">Add</span></button>
+          <input id="pCategoryInput" type="text" list="productCategoryOptions" required placeholder="Type category name" aria-label="Product category">
+          <datalist id="productCategoryOptions"></datalist>
+          <select id="pCategory" required aria-label="Product category" class="hidden"></select>
+          <button type="button" class="category-picker-trigger" id="productCategoryTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Show category list"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
           <div class="category-permission-popover" id="productCategoryPopover" style="display:none" role="listbox" aria-label="Product categories"></div>
         </div>
       </label>
