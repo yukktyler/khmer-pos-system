@@ -5090,3 +5090,38 @@ body{overflow-x:hidden!important}
   }
   #appShell .page-content{width:100%!important;padding-inline:10px!important}
 }
+
+
+/* V5.8 — consistent compact KHR price and comfortable table cell spacing */
+#appShell .page-content .dual-price{
+  gap:2px!important;
+  line-height:1.2!important;
+}
+#appShell .page-content .dual-price b,
+#appShell .page-content .dual-price small{
+  font-size:10px!important;
+  line-height:1.2!important;
+  font-weight:600!important;
+}
+#appShell .page-content table{
+  border-collapse:separate!important;
+  border-spacing:0!important;
+}
+#appShell .page-content table th,
+#appShell .page-content table td{
+  box-sizing:border-box!important;
+  padding:9px 12px!important;
+  line-height:1.4!important;
+  vertical-align:middle!important;
+}
+@media(max-width:680px){
+  #appShell .page-content .dual-price b,
+  #appShell .page-content .dual-price small{
+    font-size:9px!important;
+  }
+  #appShell .page-content table th,
+  #appShell .page-content table td{
+    padding:7px 9px!important;
+    line-height:1.35!important;
+  }
+}
