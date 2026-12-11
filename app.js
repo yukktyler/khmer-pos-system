@@ -801,6 +801,18 @@
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
+    // Add semantic labels to every data table so mobile layouts can render each row as a readable card.
+    root.querySelectorAll(".data-table").forEach(table => {
+      const headerRow = table.tHead?.rows?.[table.tHead.rows.length - 1];
+      const labels = Array.from(headerRow?.cells || []).map(cell => cell.textContent.replace(/\\s+/g, " ").trim());
+      Array.from(table.tBodies || []).forEach(body => Array.from(body.rows).forEach(row => {
+        Array.from(row.cells).forEach((cell, index) => {
+          if (cell.tagName === "TD" && !cell.hasAttribute("colspan") && !cell.dataset.label) {
+            cell.dataset.label = labels[index] || "";
+          }
+        });
+      }));
+    });
     applyUiTranslations(root);
   }
 
@@ -2537,7 +2549,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.6.0 — Cloud Status</h2>
+        <h2>YUKK POS V5.8.70 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
