@@ -53,7 +53,7 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.ok(html.includes("V5.8.89"));
+assert.ok(html.includes("V5.8.90"));
 const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_boundaries.sql");
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
@@ -134,7 +134,7 @@ assert.match(app, /const actionIcons =/);
 assert.match(app, /inventory-check-btn/);
 assert.match(app, /class="toolbar inventory-toolbar"/);
 assert.match(app, /class="inventory-toolbar-actions"/);
-assert.ok(html.includes("V5.8.89"));
+assert.ok(html.includes("V5.8.90"));
 assert.ok(html.includes("20261211-v5889-unified-rounded-rectangles"));
 
 assert.match(read('styles.css'), /V5\.8\.89 — unified square \/ rounded-rectangle language across the whole UI/);
@@ -142,3 +142,8 @@ assert.match(read('styles.css'), /--shape-control:8px/);
 assert.match(read('styles.css'), /\.staff-action-btn/);
 assert.match(read('styles.css'), /\.finance-category-delete/);
 assert.match(html, /20261211-v5889-unified-rounded-rectangles/);
+
+assert.match(read('styles.css'), /V5\.8\.90 — Low Stock Alerts stays a compact, horizontal full-width table/);
+assert.match(app, /low-stock-table/);
+assert.doesNotMatch(app, /lowStockFullscreenDialog|openLowStockFullscreen|closeLowStockFullscreen|low-stock-fullscreen-trigger/);
+assert.match(html, /20261211-v5890-low-stock-horizontal/);
