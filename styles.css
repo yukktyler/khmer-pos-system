@@ -7592,3 +7592,84 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="inventory"] .data-table .quick-adjust-input{width:34px!important;height:23px!important;min-height:23px!important;padding:2px!important;font-size:8px!important}
   #pageContent[data-page="inventory"] .data-table .quick-adjust-save{min-width:28px!important;height:23px!important;min-height:23px!important;padding:2px 3px!important;font-size:7px!important}
 }
+
+
+/* Inventory toolbar — Liquid Glass controls, preserving compact equal-width row. */
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:center!important;gap:7px!important;
+  width:100%!important;padding:7px!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(238,245,252,.48))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 22px rgba(31,55,85,.09),0 1px 3px rgba(31,55,85,.06)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+  backdrop-filter:blur(22px) saturate(175%)!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:34px!important;min-height:34px!important;margin:0!important;padding:4px 7px!important;
+  border:1px solid rgba(190,205,222,.72)!important;border-radius:11px!important;
+  background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(244,248,252,.62))!important;
+  color:#34445b!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 2px 5px rgba(39,61,88,.07)!important;
+  font-size:9px!important;font-weight:700!important;line-height:1.1!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  -webkit-backdrop-filter:blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{
+  text-align:left!important;font-weight:500!important;color:#52647b!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch::placeholder{
+  color:#8795a8!important;opacity:1!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions{
+  display:contents!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  cursor:pointer!important;transition:transform .16s ease,box-shadow .16s ease,background .16s ease!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button:active{
+  transform:scale(.97)!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar .inventory-check-btn .ui-icon{
+  flex:0 0 12px!important;width:12px!important;height:12px!important;min-width:12px!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar #exportInventory{
+  border-color:rgba(16,160,119,.30)!important;color:#078765!important;
+  background:linear-gradient(145deg,rgba(235,255,248,.92),rgba(215,247,236,.64))!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+  border-color:rgba(148,163,184,.22)!important;
+  background:linear-gradient(145deg,rgba(35,49,69,.78),rgba(20,31,48,.58))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 22px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+  color:#e2eaf4!important;border-color:rgba(148,163,184,.27)!important;
+  background:linear-gradient(155deg,rgba(55,70,91,.76),rgba(35,49,69,.66))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 5px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch::placeholder{
+  color:#a7b5c8!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .toolbar.inventory-toolbar #exportInventory{
+  color:#6ee7bd!important;border-color:rgba(52,211,153,.28)!important;
+  background:linear-gradient(145deg,rgba(6,95,70,.42),rgba(5,72,55,.30))!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
+    padding:5px!important;border-radius:14px!important;margin-bottom:9px!important;
+  }
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+    height:31px!important;min-height:31px!important;padding:3px 4px!important;
+    border-radius:9px!important;font-size:8px!important;letter-spacing:-.15px!important;
+  }
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{gap:2px!important}
+}
