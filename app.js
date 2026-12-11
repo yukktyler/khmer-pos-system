@@ -742,10 +742,14 @@
 
   function render() {
     const currencyToggle = $("currencyToggle");
+    const currencyHome = document.querySelector(".top-actions");
+    if (currencyToggle && page !== "pos" && currencyHome && currencyToggle.parentElement !== currencyHome) {
+      currencyHome.insertBefore(currencyToggle, currencyHome.firstChild);
+    }
     if (currencyToggle) {
-      const currencyPages = new Set(["pos", "inventory", "reports", "purchases", "returns", "shifts"]);
+      const currencyPages = new Set(["inventory", "reports", "purchases", "returns", "shifts"]);
       const dashboardHasMoney = page === "dashboard" && !isOwner();
-      currencyToggle.hidden = !currencyPages.has(page) && !dashboardHasMoney;
+      currencyToggle.hidden = page === "pos" || (!currencyPages.has(page) && !dashboardHasMoney);
     }
     const root = $("pageContent");
     const pages = {
@@ -865,6 +869,15 @@
         </div>
       </div>
     `;
+
+    // Keep the currency switch beside Hold / Resume / Clear on the Current Order page.
+    const posCurrencyToggle = $("currencyToggle");
+    const posOrderActions = root.querySelector(".pos-order-header .row-actions");
+    if (posCurrencyToggle && posOrderActions) {
+      posOrderActions.appendChild(posCurrencyToggle);
+      posCurrencyToggle.hidden = false;
+      applyCurrency();
+    }
 
     const posCategoryName = p => {
       const name = String(p.category || "").trim();
