@@ -832,10 +832,9 @@
               <span>${lang === "km" ? "ចំនួនក្នុងមួយជួរ" : "Cards per row"}</span>
               <select id="posColumns" aria-label="${lang === "km" ? "ចំនួន Product ក្នុងមួយជួរ" : "Products per row"}">${[7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n}</option>`).join("")}</select>
             </label>
-            <button type="button" class="pos-cart-toggle" id="toggleCurrentOrder" aria-label="Show Current Order" aria-expanded="false" title="Current Order">
+            <button type="button" class="pos-cart-toggle" id="toggleCurrentOrder" aria-label="${lang === "km" ? "កន្ត្រក" : "Current Order"}" aria-expanded="false" title="${lang === "km" ? "កន្ត្រក" : "Current Order"}">
               ${svgIcon("basket")}
               <span class="pos-cart-count" id="posCartCount">0</span>
-              <span class="pos-cart-caption">${lang === "km" ? "កន្ត្រក" : "Current Order"}</span>
             </button>
           </div>
           <div id="posProducts" class="pos-category-list"></div>
