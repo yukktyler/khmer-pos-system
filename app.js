@@ -1107,8 +1107,22 @@
     $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product") : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
     $("pName").value = p?.name || "";
     $("pSku").value = p?.sku || "";
-    $("pCategory").value = p?.category || "General";
-    $("productCategories").innerHTML = [...new Set(products.map(x => x.category).filter(Boolean))].sort().map(x => `<option value="${esc(x)}"></option>`).join("");
+    const categorySelect = $("pCategory");
+    const categoryNames = [...new Set(products.map(x => String(x.category || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    const selectedCategory = String(p?.category || "General").trim();
+    if (selectedCategory && !categoryNames.includes(selectedCategory)) categoryNames.unshift(selectedCategory);
+    if (!categoryNames.includes("General")) categoryNames.unshift("General");
+    categorySelect.innerHTML = categoryNames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+    categorySelect.value = selectedCategory;
+    $("addProductCategory").onclick = () => {
+      const entered = prompt(lang === "km" ? "បញ្ចូលឈ្មោះ Category ថ្មី៖" : "Enter a new category name:");
+      const name = String(entered || "").trim();
+      if (!name) return;
+      const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === name.toLowerCase());
+      if (existing) { categorySelect.value = existing.value; return; }
+      categorySelect.add(new Option(name, name));
+      categorySelect.value = name;
+    };
     $("pCostUsd").value = Number(hasPermission("finance.view") ? (p?.cost_price_usd ?? p?.cost_price ?? 0) : 0).toFixed(2);
     $("pCostKhr").value = String(Math.round(hasPermission("finance.view") ? (p?.cost_price_khr ?? 0) : 0));
     $("pCostUsd").disabled = !hasPermission("finance.view");
