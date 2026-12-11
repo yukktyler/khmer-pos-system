@@ -1017,7 +1017,7 @@
                       <small>Barcode / SKU: ${esc(product.sku || "—")}</small>
                     </span>
                     <div class="pos-product-meta">
-                      <strong class="pos-product-price">${money(priceOf(product))}</strong>
+                      <strong class="pos-product-price">${product.selling_price_khr != null ? dualPrice(product.selling_price_usd ?? product.selling_price, product.selling_price_khr) : money(priceOf(product))}</strong>
                       <span class="pos-stock-line"><small>Stock</small><span class="pill ${stock <= 0 ? "out" : stock <= product.min_stock ? "low" : ""}">${stock}</span></span>
                     </div>
                     <button type="button" class="btn primary pos-add-cart" data-add="${product.id}" ${stock <= 0 ? "disabled" : ""}>${lang === "km" ? "បន្ថែមទៅកន្ត្រក" : "Add Cart"}</button>
