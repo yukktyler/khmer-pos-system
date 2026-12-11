@@ -8441,3 +8441,28 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 @media(max-width:680px){#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{gap:4px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > *{height:31px!important;min-height:31px!important;padding:3px 4px!important;border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:22px!important}}
 
 #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions{display:contents!important}
+
+
+/* Give search fields more room while keeping action buttons equal-width. */
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{
+  width:100%!important;min-width:0!important;padding-left:27px!important;
+  text-align:left!important;justify-content:flex-start!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+    grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))!important;
+  }
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{
+    padding-left:22px!important;
+  }
+}
+#pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"]) .toolbar.inventory-toolbar{
+  display:flex!important;flex-flow:row nowrap!important;
+}
+#pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"]) .toolbar.inventory-toolbar > input{
+  flex:2 1 0!important;width:0!important;min-width:0!important;
+}
