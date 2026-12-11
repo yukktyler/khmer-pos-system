@@ -629,12 +629,10 @@
       products = []; inventory = []; sales = []; expenseRecords = []; financeCategories = []; financeCategoryTableReady = false;
       return;
     }
-    const productColumns = hasPermission("finance.view")
-      ? "id,name,sku,category,cost_price,selling_price,cost_price_usd,cost_price_khr,selling_price_usd,selling_price_khr,min_stock,is_active,image_path,image_url"
-      : "id,name,sku,category,selling_price,selling_price_usd,selling_price_khr,min_stock,is_active,image_path,image_url";
-    const inventoryProductColumns = hasPermission("finance.view")
-      ? "name,sku,selling_price,cost_price,cost_price_usd,cost_price_khr,selling_price_usd,selling_price_khr,min_stock"
-      : "name,sku,selling_price,selling_price_usd,selling_price_khr,min_stock";
+    // Cost columns are intentionally excluded from direct table reads.
+    // Finance-authorized users load them through permission-checked RPCs below.
+    const productColumns = "id,name,sku,category,selling_price,selling_price_usd,selling_price_khr,min_stock,is_active,image_path,image_url";
+    const inventoryProductColumns = "name,sku,selling_price,selling_price_usd,selling_price_khr,min_stock";
     const [pRes, iRes, sRes, mRes, eRes, cRes] = await Promise.all([
       cloud.from("products").select(productColumns).order("name"),
       allowedBranchIds.length
@@ -657,8 +655,25 @@
       if (r.error) throw r.error;
     }
 
-    products = pRes.data || [];
-    inventory = iRes.data || [];
+    let productCostRows = [];
+    if (hasPermission("finance.view") && (pRes.data || []).length) {
+      const { data, error } = await cloud.rpc("yukk_get_product_costs", {
+        p_product_ids: pRes.data.map(product => product.id)
+      });
+      if (error) throw error;
+      productCostRows = data || [];
+    }
+    const productCostById = new Map(productCostRows.map(row => [row.product_id, row]));
+    products = (pRes.data || []).map(product => {
+      const cost = productCostById.get(product.id);
+      return cost ? { ...product, cost_price: cost.cost_price, cost_price_usd: cost.cost_price_usd, cost_price_khr: cost.cost_price_khr } : product;
+    });
+    inventory = (iRes.data || []).map(row => {
+      const cost = productCostById.get(row.product_id);
+      return cost && row.products
+        ? { ...row, products: { ...row.products, cost_price: cost.cost_price, cost_price_usd: cost.cost_price_usd, cost_price_khr: cost.cost_price_khr } }
+        : row;
+    });
     sales = sRes.data || [];
     stockMovements = mRes.error ? [] : (mRes.data || []);
     expenseRecords = eRes.error ? [] : (eRes.data || []);
@@ -676,10 +691,20 @@
   async function loadSaleItems() {
     if (!sales.length) { saleItems = []; return; }
     const ids = sales.map(s => s.id);
-    const columns = hasPermission("finance.view") ? "id,sale_id,product_id,product_name,quantity,unit_price,unit_cost" : "id,sale_id,product_id,product_name,quantity,unit_price";
-    const { data, error } = await cloud.from("sale_items").select(columns).in("sale_id", ids);
+    const { data, error } = await cloud.from("sale_items")
+      .select("id,sale_id,product_id,product_name,quantity,unit_price")
+      .in("sale_id", ids);
     if (error) throw error;
     saleItems = data || [];
+    if (hasPermission("finance.view") && saleItems.length) {
+      const saleIds = [...new Set(saleItems.map(item => item.sale_id))];
+      const { data: costRows, error: costError } = await cloud.rpc("yukk_get_sale_item_costs", {
+        p_sale_ids: saleIds
+      });
+      if (costError) throw costError;
+      const costByItemId = new Map((costRows || []).map(row => [row.sale_item_id, Number(row.unit_cost || 0)]));
+      saleItems = saleItems.map(item => ({ ...item, unit_cost: costByItemId.get(item.id) ?? 0 }));
+    }
   }
 
   async function loadStaffData() {
