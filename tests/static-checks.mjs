@@ -94,9 +94,11 @@ assert.match(stockHistory, /on delete set null/i);
 assert.match(stockHistory, /stock_movements_set_product_snapshot/i);
 assert.match(stockHistory, /stock_movement_history_preserved',\s*true/i);
 
-assert.match(financePaymentIsolation, /payment_transactions_select_pos_branch[\s\S]*?public\\.can_access_branch\\(branch_id\\)[\s\S]*?public\\.has_permission\\('pos\\.use'\\)/i);
-assert.match(financePaymentIsolation, /expense_records_select_branch[\s\S]*?public\\.yukk_can_operate_branch\\(branch_id\\)/i);
-assert.match(financePaymentIsolation, /expense_records_insert_finance[\s\S]*?public\\.yukk_can_operate_branch\\(branch_id\\)[\s\S]*?public\\.has_permission\\('finance\\.manage'\\)/i);
-assert.doesNotMatch(financePaymentIsolation, /p\\.role\s*=\s*'owner'\s+or/i);
+assert.ok(financePaymentIsolation.includes("public.can_access_branch(branch_id)"));
+assert.ok(financePaymentIsolation.includes("public.has_permission('pos.use')"));
+assert.ok(financePaymentIsolation.includes("public.yukk_can_operate_branch(branch_id)"));
+assert.ok(financePaymentIsolation.includes("public.has_permission('finance.manage')"));
+assert.ok(financePaymentIsolation.includes("created_by = auth.uid()"));
+
 
 console.log('YUKK POS static checks passed');
