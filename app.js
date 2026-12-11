@@ -257,38 +257,34 @@
       store:'<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
       more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
     };
+    // Add icons only to clear, compact action controls. Text-led CTAs,
+    // navigation, selectors, currency/language switches and generic "Action"
+    // buttons stay text-only to avoid visual noise or misleading symbols.
     const choose = button => {
       const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase();
-      if (/close|cancel|បោះបង់|បិទ|×/.test(hint)) return "close";
       if (/delete|remove|trash|លុប/.test(hint)) return "trash";
       if (/print|បោះពុម្ព/.test(hint)) return "print";
       if (/export|download|ទាញយក/.test(hint)) return "download";
       if (/import|upload|នាំចូល/.test(hint)) return "upload";
-      if (/edit|update|កែ/.test(hint)) return "edit";
+      if (/edit|update|កែប្រែ|កែសម្រួល/.test(hint)) return "edit";
       if (/search|filter|ស្វែងរក/.test(hint)) return "search";
       if (/scan|barcode|qr|ស្កេន/.test(hint)) return "scan";
-      if (/refresh|reload|retry/.test(hint)) return "refresh";
-      if (/logout|log out|sign out|ចាកចេញ/.test(hint)) return "logout";
-      if (/menu|sidebar|navigation/.test(hint)) return "menu";
+      if (/refresh|reload|retry|ផ្ទុកឡើងវិញ/.test(hint)) return "refresh";
       if (/decrease|minus|remove quantity/.test(hint)) return "minus";
-      if (/setting|config|ការកំណត់/.test(hint)) return "settings";
-      if (/permission|role|security|សិទ្ធិ/.test(hint)) return "shield";
-      if (/payment|checkout|sale|លក់|pay/.test(hint)) return "cart";
-      if (/branch|store|សាខា/.test(hint)) return "store";
-      if (/add|create|save|submit|បន្ថែម|រក្សាទុក|បង្កើត/.test(hint)) return "plus";
-      return "more";
+      if (/^(add|create)|add|create|បន្ថែម|បង្កើត/.test(hint)) return "plus";
+      return null;
     };
     root.querySelectorAll("button").forEach(button => {
       // Preserve original language/currency switches and native ellipsis controls.
       if (button.matches("[data-lang], [data-currency]")) return;
       if (/(?:•\s*){2,}|\.{3,}|⋯/.test(button.textContent || "")) return;
       if (button.querySelector("svg")) return;
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const iconName = choose(button);\n      if (!iconName) return;\n      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("class", "ui-icon button-auto-icon");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
-      svg.innerHTML = icons[choose(button)] || icons.more;
+      svg.innerHTML = icons[iconName];
       button.insertBefore(svg, button.firstChild);
     });
   }
