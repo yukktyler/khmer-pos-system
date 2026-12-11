@@ -1122,6 +1122,7 @@
       const p = products.find(x => x.id === c.id);
       return `
         <div class="cart-line">
+          <span class="cart-item-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : svgIcon("box")}</span>
           <div class="cart-item-info">
             <b class="cart-item-name">${esc(p.name)}</b>
             <div class="cart-item-unit-price">${money(priceOf(p))}</div>
