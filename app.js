@@ -575,7 +575,7 @@
     }
     const inv = branchInventory();
     const daySales = sales.filter(s => s.branch_id === currentBranch && s.created_at.slice(0, 10) === today() && s.payment_status !== "void");
-    const revenue = daySales.reduce((a, s) => a + Number(s.total), 0);
+    const revenue = daySales.filter(s => (s.currency || "USD") === displayCurrency).reduce((a, s) => a + Number(s.total), 0);
     const low = inv.filter(x => Number(x.quantity) > 0 && Number(x.quantity) <= Number(x.products?.min_stock || 0)).length;
     const out = inv.filter(x => Number(x.quantity) === 0).length;
 
@@ -1194,7 +1194,7 @@
       </div>
     `;
 
-    $("exportInventory").onclick = () => { const finance=hasPermission("finance.view"); const header=["Product","SKU","Branch","Quantity","Minimum",...(finance?["Unit Cost","Stock Value"]:[])]; exportCsv("yukk-inventory.csv",[header,...rows.map(x=>[x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,...(finance?[x.products?.cost_price,Number(x.quantity)*Number(x.products?.cost_price||0)]:[])])]); };
+    $("exportInventory").onclick = () => { const finance=hasPermission("finance.view"); const header=["Product","SKU","Branch","Quantity","Minimum",...(finance?["Unit Cost USD","Unit Cost KHR","Stock Value USD","Stock Value KHR"]:[])]; exportCsv("yukk-inventory.csv",[header,...rows.map(x=>[x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,...(finance?[x.products?.cost_price_usd ?? x.products?.cost_price,x.products?.cost_price_khr,Number(x.quantity)*(x.products?.cost_price_usd ?? x.products?.cost_price ?? 0),Number(x.quantity)*(x.products?.cost_price_khr ?? 0)]:[])])]); };
     if (canTransfer) {
       $("stockTransfer").onclick = async () => {
         const targets = branches.filter(b => b.id !== currentBranch);
@@ -1242,7 +1242,7 @@
       });
     }
     const history = stockMovements.filter(m => m.branch_id === currentBranch);
-    const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * Number(x.products?.cost_price || 0), 0);
+    const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * costOf(x.products), 0);
     root.insertAdjacentHTML("beforeend", `
       ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
       <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
@@ -1278,7 +1278,7 @@
                   <td>${new Date(s.created_at).toLocaleString()}</td>
                   <td>${esc(s.payment_method)}</td>
                   <td><span class="pill ${s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status)}</span></td>
-                  <td><b>${money(s.total)}</b></td>
+                  <td><b>${formatMoney(s.total, s.currency || "USD")}</b></td>
                   <td><button class="mini" data-print-sale="${s.id}">🖨 Print</button></td>
                   ${profile?.role === "admin" ? `<td>${s.payment_status !== "void" ? `<button class="mini danger" data-void-sale="${s.id}">${lang === "km" ? "បោះបង់" : "Void"}</button>` : `<span class="muted">—</span>`}</td>` : ""}
                 </tr>
