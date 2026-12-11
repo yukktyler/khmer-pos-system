@@ -1106,7 +1106,7 @@
           ${categoryGroups.map(([categoryName, categoryProducts]) => `
             <section class="product-category-group">
               <div class="product-category-heading">
-                <span>Category ${esc(categoryName)}</span>
+                <span>${esc(categoryName)}</span>
                 <small>${categoryProducts.length} ${categoryProducts.length === 1 ? "Product" : "Products"}</small>
               </div>
               <div class="product-management-list">
