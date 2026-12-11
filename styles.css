@@ -6395,3 +6395,38 @@ button:has(> svg:only-child) { justify-content:center; }
   #appShell.staff-account #mainNav{gap:4px!important}
   #appShell.staff-account #mainNav .nav-link{min-height:34px!important;height:34px!important;padding:0 10px!important}
 }
+
+
+
+/* YUKK POS V5.8.59 — Product management cards mirror POS/Checkout product cards. */
+.product-category-group .product-management-list{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-auto-rows:1fr!important;align-items:stretch!important;gap:9px!important}
+.product-category-group .product-management-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;padding:8px!important;gap:6px!important;border:1px solid #e4eaf0!important;border-radius:13px!important;background:rgba(255,255,255,.95)!important;box-shadow:0 2px 8px rgba(25,42,64,.035)!important}
+.product-category-group .product-management-image{display:flex!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;border-radius:10px!important}
+.product-category-group .product-management-image img{width:100%;height:100%;object-fit:cover}
+.product-category-group .product-management-info{display:flex!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;gap:3px!important}
+.product-category-group .product-management-info b{display:block!important;width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important;line-height:1.3!important}
+.product-category-group .product-management-info small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:8px!important}
+.product-category-group .product-management-numbers{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;margin:0!important;gap:5px 4px!important;align-items:start!important}
+.product-category-group .product-management-numbers>span{display:flex!important;min-width:0!important;align-items:flex-start!important;gap:2px!important}
+.product-category-group .product-management-numbers small{font-size:7px!important}
+.product-category-group .product-management-numbers b{font-size:9px!important;white-space:nowrap!important}
+.product-category-group .product-management-numbers .pill{font-size:8px!important;min-width:22px!important;padding:2px 5px!important}
+.product-category-group .product-management-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;margin:auto 0 0!important;gap:4px!important;align-items:stretch!important}
+.product-category-group .product-management-actions .product-icon-action{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:27px!important;min-height:27px!important;padding:4px!important;border-radius:8px!important}
+.product-category-group .product-management-actions .product-icon-action .ui-icon{width:14px!important;height:14px!important;flex:0 0 14px!important}
+.product-category-group .product-management-actions .product-icon-action span{display:none!important}
+:root[data-theme="dark"] .product-category-group .product-management-row{background:#111c2b!important;border-color:#29394f!important;color:var(--ink)!important}
+:root[data-theme="dark"] .product-category-group .product-management-info b,:root[data-theme="dark"] .product-category-group .product-management-numbers b{color:var(--ink)!important}
+@media(min-width:681px) and (max-width:960px){.product-category-group .product-management-list{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}}
+@media(max-width:680px){
+ .product-category-group .product-management-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .product-category-group .product-management-row{padding:7px!important;gap:5px!important;border-radius:11px!important}
+ .product-category-group .product-management-image{border-radius:8px!important}
+ .product-category-group .product-management-info b{font-size:10px!important}
+ .product-category-group .product-management-info small{font-size:7px!important}
+ .product-category-group .product-management-numbers{gap:4px 3px!important}
+ .product-category-group .product-management-numbers small{font-size:6px!important}
+ .product-category-group .product-management-numbers b{font-size:8px!important}
+ .product-category-group .product-management-actions{gap:3px!important}
+ .product-category-group .product-management-actions .product-icon-action{height:26px!important;min-height:26px!important;padding:3px!important}
+}
