@@ -1395,6 +1395,8 @@
   function openProduct(p = null) {
     if (!hasPermission("products.manage")) return toast("Product management permission required");
     $("productForm").reset();
+    const productErrorBox = $("productFormError");
+    if (productErrorBox) { productErrorBox.hidden = true; productErrorBox.textContent = ""; }
     $("productId").value = p?.id || "";
     $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product") : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
     $("pName").value = p?.name || "";
@@ -2697,7 +2699,19 @@
     $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 
     // Product Modal
-    $("productForm").addEventListener("submit", e => saveProduct(e).catch(fail));
+    $("productForm").addEventListener("submit", e => {
+      const errorBox = $("productFormError");
+      if (errorBox) { errorBox.hidden = true; errorBox.textContent = ""; }
+      saveProduct(e).catch(error => {
+        console.error("Add Product failed:", error);
+        const box = $("productFormError");
+        if (box) {
+          box.textContent = error?.message || (lang === "km" ? "រក្សាទុកមិនបានទេ សូមពិនិត្យព័ត៌មាន និងសាកល្បងម្ដងទៀត" : "Could not save product. Check the details and try again.");
+          box.hidden = false;
+          box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        } else fail(error);
+      });
+    });
     $("closeProduct").onclick = $("cancelProduct").onclick = () => $("productDialog").close();
     $("scanForProductBtn").onclick = () => startBarcodeScanner("product");
 
