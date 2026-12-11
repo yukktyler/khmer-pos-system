@@ -243,7 +243,7 @@
   function ensureButtonSvgIcons(root = document) {
     const icons = {
       close:'<path d="m6 6 12 12M18 6 6 18"/>', trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
-      plus:'<path d="M12 5v14M5 12h14"/>, save:'<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>'', minus:'<path d="M5 12h14"/>',
+      plus:'<path d="M12 5v14M5 12h14"/>', save:'<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>', minus:'<path d="M5 12h14"/>',
       print:'<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
       download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/>',
       upload:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 17v3h14v-3"/>',
