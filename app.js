@@ -3473,7 +3473,7 @@
                   <td>${new Date(s.created_at).toLocaleString()}</td>
                   <td>${esc(s.payment_method)}</td>
                   <td><span class="pill ${s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status)}</span></td>
-                  <td><b>${money(s.total)}</b></td>
+                  <td><b>${formatMoney(s.total, s.currency || "USD")}</b></td>
                   <td><button class="mini" data-print-sale="${s.id}">🖨 Print</button></td>
                   ${profile?.role === "admin" ? `<td>${s.payment_status !== "void" ? `<button class="mini danger" data-void-sale="${s.id}">${lang === "km" ? "បោះបង់" : "Void"}</button>` : `<span class="muted">—</span>`}</td>` : ""}
                 </tr>
