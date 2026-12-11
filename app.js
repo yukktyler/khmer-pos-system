@@ -395,7 +395,7 @@
   const nativeConfirm = window.confirm.bind(window);
   window.prompt = (message, defaultValue) => nativePrompt(translateUiString(message), defaultValue);
   window.confirm = message => nativeConfirm(translateUiString(message));
-  const UI_DATA_EXCLUSIONS = ".pos-product-card, .product-management-row, .product-category-heading span, .pos-category-heading, .staff-fullwidth-table tbody td:first-child, .data-table tbody td:first-child b, .branch-card h3, [data-preserve-translation]";
+  const UI_DATA_EXCLUSIONS = ".pos-product-card, .product-management-row, .product-category-heading span, .pos-category-heading, .cart-item-name, #receiptPrintArea tbody td:first-child, .staff-fullwidth-table tbody td:first-child, .data-table tbody td:first-child, .branch-card h3, .branch-box option, #branchSelect option, #pBranch option, #pCategory option, #financeCategory option, .category-permission-name, [data-preserve-translation]";
   function applyUiTranslations(root = document) {
     const dictionary = UI_TRANSLATION_MAP[lang] || UI_TRANSLATION_MAP.km;
     const isExcluded = node => !!node?.parentElement?.closest?.(UI_DATA_EXCLUSIONS);
