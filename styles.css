@@ -8316,3 +8316,54 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="reports"]) .data-table tbody tr{height:40px!important}
   #pageContent[data-page="sales"] .data-table td:first-child b{font-size:7px!important}
 }
+
+
+/* Reports date range + CSV action: one compact Inventory-sized horizontal row. */
+#pageContent[data-page="reports"] .report-filter-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
+  grid-auto-flow:row!important;align-items:end!important;gap:8px!important;
+  width:100%!important;box-sizing:border-box!important;
+  padding:10px!important;border:1px solid var(--line)!important;
+  border-radius:12px!important;background:var(--card)!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.05)!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar .report-date-field{
+  display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+  align-items:stretch!important;gap:4px!important;
+  width:100%!important;min-width:0!important;margin:0!important;
+  font-size:11px!important;line-height:14px!important;white-space:nowrap!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar .report-date-field input,
+#pageContent[data-page="reports"] .report-filter-toolbar .report-export-btn{
+  display:flex!important;box-sizing:border-box!important;align-items:center!important;
+  justify-content:center!important;width:100%!important;min-width:0!important;
+  max-width:100%!important;height:36px!important;min-height:36px!important;
+  margin:0!important;padding:7px 8px!important;border-radius:8px!important;
+  font-size:12px!important;line-height:1.2!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar .report-date-field input{
+  display:block!important;text-align:left!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar .report-export-btn{
+  grid-column:auto!important;align-self:end!important;white-space:nowrap!important;
+  gap:6px!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="reports"] .report-filter-toolbar{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;align-items:end!important;gap:6px!important;
+    padding:8px!important;margin:0 0 10px!important;border-radius:10px!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-date-field{
+    gap:3px!important;font-size:9px!important;line-height:12px!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-date-field input,
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-export-btn{
+    width:100%!important;height:36px!important;min-height:36px!important;
+    padding:6px 5px!important;border-radius:8px!important;font-size:10px!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-export-btn{
+    grid-column:auto!important;white-space:nowrap!important;gap:4px!important;
+  }
+}
