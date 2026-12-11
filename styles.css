@@ -7437,3 +7437,50 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     overflow-y:auto!important;
   }
 }
+
+
+/* Inventory toolbar: four compact, equal-width controls on one horizontal row. */
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+}
+#pageContent[data-page="inventory"] .inventory-toolbar-actions{
+  display:contents!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+  box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:34px!important;min-height:34px!important;
+  margin:0!important;padding:4px 5px!important;
+  border-radius:8px!important;
+  font-size:9px!important;line-height:1.1!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  justify-content:center!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{
+  text-align:left!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+  display:flex!important;align-items:center!important;gap:3px!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar .inventory-check-btn .ui-icon{
+  flex:0 0 12px!important;width:12px!important;height:12px!important;min-width:12px!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:4px!important;margin-bottom:9px!important;
+  }
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+    height:31px!important;min-height:31px!important;padding:3px 4px!important;
+    border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important;
+  }
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions > button{
+    gap:2px!important;
+  }
+}
