@@ -12,6 +12,8 @@ const permissions = read('permissions-v2-security.sql');
 const hardening = read('permissions-v3-hardening.sql');
 const exchangeRates = read('supabase/migrations/20261210_v5_admin_exchange_rate_isolation.sql');
 const productTenants = read('supabase/migrations/20261210_v5_zz_product_tenant_isolation.sql');
+const operations = read('supabase/migrations/20261210_v5_6_0_operations_suite.sql');
+const stockHistory = read('supabase/migrations/20261211_v5_8_64_preserve_stock_movement_history.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -49,7 +51,7 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.ok(html.includes("V5.6.0"));
+assert.ok(html.includes("V5.8.63"));
 const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_boundaries.sql");
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
@@ -66,8 +68,6 @@ assert.ok(!app.includes('.eq("sku", payload.p_sku)'));
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], 'HTML static IDs must be unique');
-
-console.log('YUKK POS V4 static checks passed');
 
 assert.match(app, /function customersPage/);
 assert.match(app, /function suppliersPage/);
@@ -86,3 +86,11 @@ assert.match(operations, /public.can_access_branch\(branch_id\)/);
 assert.match(operations, /owner_admin_id is not distinct from v_tenant/);
 assert.match(html, /data-page="customers"/);
 assert.match(html, /data-page="purchases"/);
+
+assert.match(stockHistory, /add column if not exists product_name_snapshot text/i);
+assert.match(stockHistory, /alter column product_id drop not null/i);
+assert.match(stockHistory, /on delete set null/i);
+assert.match(stockHistory, /stock_movements_set_product_snapshot/i);
+assert.match(stockHistory, /stock_movement_history_preserved',\s*true/i);
+
+console.log('YUKK POS static checks passed');
