@@ -2567,7 +2567,6 @@
     
     root.querySelectorAll("[data-theme-value]").forEach(button => { button.addEventListener("click", () => setThemePreference(button.dataset.themeValue)); });
     applyTheme();
-    $("refreshActivity").onclick = loadLogs;
     $("saveExchangeRate")?.addEventListener("click", saveExchangeRate);
     loadLogs();
   }
