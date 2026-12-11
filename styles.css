@@ -6430,3 +6430,22 @@ button:has(> svg:only-child) { justify-content:center; }
  .product-category-group .product-management-actions{gap:3px!important}
  .product-category-group .product-management-actions .product-icon-action{height:26px!important;min-height:26px!important;padding:3px!important}
 }
+
+
+
+/* V5.8.60 — Staff menu: Admin gap, zero vertical padding and natural item height. */
+#appShell.staff-account #mainNav{gap:5px!important}
+#appShell.staff-account #mainNav .nav-link{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0 12px!important;
+  line-height:1.2!important;
+}
+@media(max-width:680px){
+  #appShell.staff-account #mainNav{gap:4px!important}
+  #appShell.staff-account #mainNav .nav-link{height:auto!important;min-height:0!important;padding:0 10px!important}
+}
