@@ -504,16 +504,20 @@
     staffList = profRes.data || [];
     staffBranchMap = ubAllRes.data || [];
     userPermissionRows = permRes.data || [];
-    if (!isOwner()) {
+    if (isOwner()) {
+      // Owner manages Admin accounts only. Staff belongs exclusively to its Admin tenant.
+      staffList = staffList.filter(user => user.role === "admin");
+      staffBranchMap = [];
+    } else {
       const myBranches = new Set(staffBranchMap.filter(x => x.user_id === profile.id).map(x => x.branch_id));
       staffList = staffList.filter(user => {
         if (user.role !== "cashier") return false;
         const assigned = staffBranchMap.filter(x => x.user_id === user.id).map(x => x.branch_id);
         return assigned.length > 0 && assigned.every(id => myBranches.has(id));
       });
-      const visibleStaffIds = new Set(staffList.map(user => user.id));
-      userPermissionRows = userPermissionRows.filter(row => visibleStaffIds.has(row.user_id));
     }
+    const visibleStaffIds = new Set(staffList.map(user => user.id));
+    userPermissionRows = userPermissionRows.filter(row => visibleStaffIds.has(row.user_id));
   }
 
   function stat(label, value, icon, foot) {
@@ -575,8 +579,7 @@
   function dashboardPage(root) {
     if (isOwner()) {
       const admins = staffList.filter(user => user.role === "admin");
-      const staff = staffList.filter(user => user.role === "cashier");
-      root.innerHTML = `<div class="stats-grid">${stat(lang === "km" ? "ចំនួន Admin" : "Admin Accounts", admins.length, "users", "Business accounts")}${stat(lang === "km" ? "Admin សកម្ម" : "Active Admins", admins.filter(user => user.is_active).length, "shield", "Currently active")}${stat(lang === "km" ? "គណនី Staff" : "Staff Accounts", staff.length, "users", "Branch details hidden")}</div><div class="panel"><h2>${lang === "km" ? "ការគ្រប់គ្រងប្រព័ន្ធ" : "System Administration"}</h2><p class="muted">${lang === "km" ? "Owner អាចគ្រប់គ្រងគណនី និង Permission របស់ Admin/Staff។ ព័ត៌មាន Branch និងប្រតិបត្តិការរបស់ Admin ត្រូវបានលាក់ដាច់ដោយឡែក។" : "Manage Admin/Staff accounts and permissions. Admin branch and transaction data remain isolated."}</p><button class="btn primary" id="ownerOpenStaff">${lang === "km" ? "គ្រប់គ្រង Admin & Staff" : "Manage Admin & Staff"}</button></div>`;
+      root.innerHTML = `<div class="stats-grid">${stat(lang === "km" ? "ចំនួន Admin" : "Admin Accounts", admins.length, "users", "Business accounts")}${stat(lang === "km" ? "Admin សកម្ម" : "Active Admins", admins.filter(user => user.is_active).length, "shield", "Currently active")}${stat(lang === "km" ? "សិទ្ធិគ្រប់គ្រង" : "Access Scope", lang === "km" ? "Admin ប៉ុណ្ណោះ" : "Admins only", "shield", "Staff is managed by each Admin")}</div><div class="panel"><h2>${lang === "km" ? "ការគ្រប់គ្រងប្រព័ន្ធ" : "System Administration"}</h2><p class="muted">${lang === "km" ? "Owner អាចគ្រប់គ្រងតែគណនី Admin ប៉ុណ្ណោះ។ Staff និង Branch របស់ Admin នីមួយៗត្រូវបានបំបែកដាច់ដោយឡែក។" : "Owner manages Admin accounts only. Each Admin exclusively manages their own Staff and branches."}</p><button class="btn primary" id="ownerOpenStaff">${lang === "km" ? "គ្រប់គ្រង Admin" : "Manage Admins"}</button></div>`;
       $("ownerOpenStaff").onclick = () => setPage("staff");
       return;
     }
