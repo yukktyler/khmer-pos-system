@@ -121,6 +121,7 @@ assert.match(app, /syncNavigation\(\);\s*await loadCore\(\)/);
 assert.match(app, /button\.replaceChildren\(svg\)/);
 assert.match(app, /low-stock-table/);
 assert.match(read('styles.css'), /#appShell #mainNav \.nav-link/);
+assert.match(read('styles.css'), /#appShell\.staff-account #mainNav \.nav-link/);
 assert.match(read('styles.css'), /low-stock-table\{width:100%/);
 
 console.log('YUKK POS static checks passed');
