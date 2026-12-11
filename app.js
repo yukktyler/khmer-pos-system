@@ -2053,7 +2053,11 @@ old category filter listener    // Hardware Barcode Scanner / Enter key support
       </div>
       <div class="panel staff-fullwidth-panel">
         <div class="toolbar staff-search-toolbar">
-          <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="Search staff by name or username">
+          <label class="staff-search-field">
+            ${svgIcon("search")}
+            <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="${lang === "km" ? "ស្វែងរកឈ្មោះបុគ្គលិក ឬ Username" : "Search staff by name or username"}">
+          </label>
+          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}">${svgIcon("close")}<span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
         </div>
         <div class="table-wrap staff-fullwidth-wrap">
           <table class="data-table staff-fullwidth-table">
@@ -2091,12 +2095,22 @@ old category filter listener    // Hardware Barcode Scanner / Enter key support
     `;
     $("openAddStaff").onclick = openStaffModal;
     const staffSearch = $("staffSearch");
-    staffSearch?.addEventListener("input", () => {
-      const query = staffSearch.value.trim().toLocaleLowerCase();
+    const clearStaffSearch = $("clearStaffSearch");
+    const filterStaffRows = () => {
+      const query = (staffSearch?.value || "").trim().toLocaleLowerCase();
       root.querySelectorAll("tr[data-staff-search]").forEach(row => {
         row.hidden = query !== "" && !row.dataset.staffSearch.includes(query);
       });
+      if (clearStaffSearch) clearStaffSearch.hidden = !query;
+    };
+    staffSearch?.addEventListener("input", filterStaffRows);
+    clearStaffSearch?.addEventListener("click", () => {
+      if (!staffSearch) return;
+      staffSearch.value = "";
+      filterStaffRows();
+      staffSearch.focus();
     });
+    filterStaffRows();
     root.querySelectorAll("[data-copy-username]").forEach(button => {
       button.addEventListener("click", async () => {
         const username = button.dataset.copyUsername || "";
