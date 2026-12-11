@@ -2711,11 +2711,16 @@
       saveProduct(e).catch(error => {
         console.error("Add Product failed:", error);
         const box = $("productFormError");
+        const duplicateSku = error?.code === "23505" ||
+          /products_sku_unique_idx|products_tenant_sku_uidx|duplicate key value violates unique constraint/i.test(error?.message || "");
+        const message = duplicateSku
+          ? (lang === "km" ? "SKU / បាកូដនេះមានរួចហើយក្នុងអាជីវកម្មនេះ។ សូមបញ្ចូល SKU ផ្សេង។" : "This SKU / barcode is already used in this business. Please enter a different one.")
+          : (error?.message || (lang === "km" ? "រក្សាទុកមិនបានទេ សូមពិនិត្យព័ត៌មាន និងសាកល្បងម្ដងទៀត" : "Could not save product. Check the details and try again."));
         if (box) {
-          box.textContent = error?.message || (lang === "km" ? "រក្សាទុកមិនបានទេ សូមពិនិត្យព័ត៌មាន និងសាកល្បងម្ដងទៀត" : "Could not save product. Check the details and try again.");
+          box.textContent = message;
           box.hidden = false;
           box.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        } else fail(error);
+        } else toast(message);
       });
     });
     $("closeProduct").onclick = $("cancelProduct").onclick = () => $("productDialog").close();
