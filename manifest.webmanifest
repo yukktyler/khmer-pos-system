@@ -9,6 +9,12 @@
   "theme_color": "#00d66b",
   "icons": [
     {
+      "src": "assets/yukk-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "assets/yukk-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
