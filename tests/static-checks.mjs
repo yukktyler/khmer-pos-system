@@ -53,7 +53,7 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.ok(html.includes("V5.8.84"));
+assert.ok(html.includes("V5.8.85"));
 const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_boundaries.sql");
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
@@ -133,7 +133,7 @@ assert.ok(read('styles.css').includes('#pageContent[data-page="products"] .produ
 assert.ok(read('styles.css').includes('grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;'));
 assert.ok(read('styles.css').includes('object-fit:contain!important'));
 
-assert.ok(html.includes("V5.8.84"));
+assert.ok(html.includes("V5.8.85"));
 assert.ok(read('styles.css').includes('YUKK POS V5.8.83 — Unified full-system UX/UI design system.'));
 assert.ok(read('styles.css').includes('--yukk-control-height:40px'));
 assert.ok(read('styles.css').includes('table-layout:fixed!important'));
@@ -145,5 +145,9 @@ assert.ok(app.includes('button-auto-icon'));
 assert.ok(app.includes('id="stockTake"'), 'Inventory Check action must remain wired to the stock-take control');
 assert.ok(app.includes('lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"'));
 assert.ok(app.includes("inventory-check-btn"));
-assert.ok(read('styles.css').includes('YUKK POS V5.8.84 — Inventory Check action button.'));
+assert.ok(read('styles.css').includes('YUKK POS V5.8.85 — Inventory Check action button.'));
 assert.ok(read('styles.css').includes('.inventory-check-btn'));
+assert.ok(app.includes('class="toolbar inventory-toolbar"'));
+assert.ok(app.includes('class="inventory-toolbar-actions"'));
+assert.ok(read('styles.css').includes('YUKK POS V5.8.85 — Inventory search on top, equally sized actions below.'));
+assert.ok(read('styles.css').includes('grid-template-columns:repeat(var(--inventory-action-count,1),minmax(0,1fr))'));
