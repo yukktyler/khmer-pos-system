@@ -697,6 +697,7 @@
               <span class="pos-cart-count" id="posCartCount">0</span>
             </button>
           </div>
+          <div id="posCategoryFilters" class="pos-category-filters" aria-label="Product categories"></div>
           <div id="posProducts" class="product-grid"></div>
         </div>
 
@@ -724,9 +725,29 @@
       </div>
     `;
 
+    let selectedPosCategory = "all";
+    const posCategoryName = p => {
+      const name = String(p.category || "").trim();
+      return name && name.toLowerCase() !== "general" ? name : "Other";
+    };
     const drawProducts = () => {
       const q = $("posSearch").value.toLowerCase();
-      const filtered = activeProducts().filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
+      const availableProducts = activeProducts();
+      const categoryCounts = new Map();
+      availableProducts.forEach(p => {
+        const name = posCategoryName(p);
+        categoryCounts.set(name, (categoryCounts.get(name) || 0) + 1);
+      });
+      const categories = [...categoryCounts.keys()].sort((x,y) => x.localeCompare(y));
+      if (selectedPosCategory !== "all" && !categoryCounts.has(selectedPosCategory)) selectedPosCategory = "all";
+      $("posCategoryFilters").innerHTML = [
+        `<button type="button" class="pos-category-chip ${selectedPosCategory === "all" ? "active" : ""}" data-pos-category="all" aria-pressed="${selectedPosCategory === "all"}">${lang === "km" ? "ទាំងអស់" : "All"} <span>${availableProducts.length}</span></button>`,
+        ...categories.map(name => `<button type="button" class="pos-category-chip ${selectedPosCategory === name ? "active" : ""}" data-pos-category="${esc(name)}" aria-pressed="${selectedPosCategory === name}">${esc(name)} <span>${categoryCounts.get(name)}</span></button>`)
+      ].join("");
+      const filtered = availableProducts.filter(p =>
+        (selectedPosCategory === "all" || posCategoryName(p) === selectedPosCategory) &&
+        (p.name + p.sku + p.category).toLowerCase().includes(q)
+      );
       $("posProducts").innerHTML = filtered.map(p => {
         const stock = qty(p.id);
         return `
@@ -747,6 +768,12 @@
     if (hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
     drawProducts();
     $("posSearch").oninput = drawProducts;
+    $("posCategoryFilters").onclick = event => {
+      const chip = event.target.closest("[data-pos-category]");
+      if (!chip) return;
+      selectedPosCategory = chip.dataset.posCategory || "all";
+      drawProducts();
+    };
 
     // Hardware Barcode Scanner / Enter key support
     $("barcodeInput").addEventListener("keydown", e => {
