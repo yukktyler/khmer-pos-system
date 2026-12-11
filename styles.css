@@ -5235,3 +5235,19 @@ body{overflow-x:hidden!important}
     overflow-y:auto!important;
   }
 }
+
+
+/* Product category chooser — permission-style list with per-category SVG delete action. */
+.product-category-control{display:flex;align-items:center;gap:7px;position:relative;min-width:0}
+.product-category-control #pCategory{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:0!important;bottom:0!important}
+.category-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:0;min-height:38px;padding:8px 11px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--card,#fff);color:var(--ink,#172033);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.category-picker-trigger .ui-icon{width:16px;height:16px;flex:0 0 16px}
+.category-picker-trigger[aria-expanded="true"]{border-color:var(--primary,#059669);box-shadow:0 0 0 3px var(--primary-soft,rgba(16,185,129,.12))}
+.category-permission-popover{position:fixed;z-index:2147483647;display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid rgba(148,163,184,.28);border-radius:12px;background:var(--card,#fff);color:var(--ink,#172033);box-shadow:0 14px 36px rgba(15,23,42,.18);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.category-permission-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:5px 7px 5px 10px;border:1px solid var(--line,#e5e7eb);border-radius:9px;background:var(--card,#fff)}
+.category-permission-name{flex:1;min-width:0;padding:5px 0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.category-delete-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid rgba(220,38,38,.18);border-radius:8px;background:rgba(220,38,38,.07);color:#dc2626;cursor:pointer}
+.category-delete-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.category-delete-icon:disabled{opacity:.3;cursor:not-allowed}
+.category-delete-icon:not(:disabled):active{background:rgba(220,38,38,.16)}
+:root[data-theme="dark"] .category-permission-popover,:root[data-theme="dark"] .category-permission-row{background:#111b2b;border-color:#263449;color:#e5edf7}
