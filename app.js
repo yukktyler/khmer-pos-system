@@ -254,6 +254,16 @@
       print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
       ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'
     };
+    root.querySelectorAll("button[id*='print' i], button[title*='print' i], button[aria-label*='print' i], button[data-print]").forEach(button => {
+      if (button.querySelector("svg")) return;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "ui-icon button-auto-icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.innerHTML = '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>';
+      button.insertBefore(svg, button.firstChild);
+    });
     root.querySelectorAll("button.mini:not([data-no-auto-icon])").forEach(button => {
       if (button.querySelector("svg")) return;
       const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase().trim();
@@ -840,16 +850,28 @@
         ${stat(t("low_stock"), low, "alert", "Needs reorder")}
         ${stat(t("out_of_stock"), out, "ban", "Zero stock")}
       </div>
-      <div class="panel">
-        <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="muted">${esc(branchName())}</span></div>
+      <div class="panel dashboard-low-stock-panel">
+        <div class="section-row"><h2>${t("inv_alerts")}</h2><div class="low-stock-panel-actions"><span class="muted">${esc(branchName())}</span><button type="button" class="btn outline low-stock-fullscreen-trigger" id="openLowStockFullscreen"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>${lang === "km" ? "ពេញអេក្រង់" : "Full screen"}</span></button></div></div>
         ${stockTable(inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)))}
       </div>
+      <dialog id="lowStockFullscreenDialog" class="low-stock-fullscreen-dialog" aria-labelledby="lowStockFullscreenTitle">
+        <div class="low-stock-fullscreen-content">
+          <div class="low-stock-fullscreen-header">
+            <div><div class="eyebrow">YUKK POS · INVENTORY</div><h2 id="lowStockFullscreenTitle">${t("inv_alerts")}</h2><span class="muted">${esc(branchName())}</span></div>
+            <button type="button" class="icon-btn" id="closeLowStockFullscreen" aria-label="Close"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div class="low-stock-fullscreen-table">${stockTable(inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)))}</div>
+        </div>
+      </dialog>
       <div class="panel dashboard-recent-panel">
         <div class="section-row"><h2>${t("recent_tx")}</h2><button class="btn ghost" data-go="sales">${t("view_all")}</button></div>
         ${recentSales(sales.filter(s => s.branch_id === currentBranch).slice(0, 6))}
       </div>
     `;
     root.querySelector("[data-go]")?.addEventListener("click", () => setPage("sales"));
+    const lowStockDialog = $("lowStockFullscreenDialog");
+    $("openLowStockFullscreen")?.addEventListener("click", () => lowStockDialog?.showModal());
+    $("closeLowStockFullscreen")?.addEventListener("click", () => lowStockDialog?.close());
   }
 
   function stockTable(rows) {
