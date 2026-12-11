@@ -8489,3 +8489,13 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:22px!important}
   #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{min-width:0!important}
 }
+
+
+/* Inventory toolbar: make search and every action exactly equal-sized. */
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:5px!important;width:100%!important;min-width:0!important}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{display:flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important;box-sizing:border-box!important;margin:0!important;padding:4px 6px!important;border-radius:8px!important;font-size:9px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{display:block!important;padding-left:27px!important;text-align:left!important}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{justify-content:center!important;align-items:center!important;gap:4px!important}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions[hidden]{display:none!important}
+@media(max-width:680px){#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{gap:4px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{height:31px!important;min-height:31px!important;padding:3px 4px!important;border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:22px!important}}
