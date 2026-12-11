@@ -2268,16 +2268,28 @@
     $("closeReceipt").onclick = $("closeReceiptBtn").onclick = () => $("receiptDialog").close();
     $("printReceiptBtn").onclick = () => window.print();
 
-    const { data: { session } } = await cloud.auth.getSession();
-    if (session) {
-      try {
-        await showApp(session.user);
-      } catch (e) {
-        console.error("YUKK POS session restore failed:", e);
-        $("loginMessage").textContent = (lang === "km"
-          ? "បានរកឃើញ Session ប៉ុន្តែ Dashboard មិនអាចផ្ទុកបាន៖ "
-          : "Session found, but the dashboard could not load: ") + (e?.message || "Unknown error");
+    // Restore the persisted Supabase session on every page load.
+    // If the access token has expired, refresh it using the saved refresh token
+    // before deciding that the user must sign in again.
+    let session = null;
+    try {
+      const { data, error } = await cloud.auth.getSession();
+      if (error) throw error;
+      session = data?.session || null;
+
+      if (!session) {
+        const refreshed = await cloud.auth.refreshSession();
+        if (!refreshed.error) session = refreshed.data?.session || null;
       }
+
+      if (session?.user) {
+        await showApp(session.user);
+      }
+    } catch (e) {
+      console.error("YUKK POS session restore failed:", e);
+      $("loginMessage").textContent = (lang === "km"
+        ? "មិនអាចស្ដារ Session បានទេ៖ "
+        : "Could not restore your session: ") + (e?.message || "Unknown error");
     }
   }
 
