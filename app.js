@@ -236,6 +236,68 @@
     return `<svg class="ui-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || paths.box}</svg>`;
   }
 
+
+  // Apply consistent inline SVG icons to every button, including dynamically rendered screens.
+  function ensureButtonSvgIcons(root = document) {
+    const icons = {
+      close:'<path d="m6 6 12 12M18 6 6 18"/>', trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+      plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+      print:'<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+      download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/>',
+      upload:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 17v3h14v-3"/>',
+      edit:'<path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>',
+      search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+      scan:'<path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/>',
+      refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>',
+      logout:'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
+      menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+      settings:'<circle cx="12" cy="12" r="3"/><path d="m19 15 2 1-2 4-2-1a8 8 0 0 1-3 1l-.5 2h-4L9 20a8 8 0 0 1-3-1l-2 1-2-4 2-1a8 8 0 0 1 0-3l-2-1 2-4 2 1a8 8 0 0 1 3-1l.5-2h4L14 7a8 8 0 0 1 3 1l2-1 2 4-2 1a8 8 0 0 1 0 3Z"/>',
+      shield:'<path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
+      cart:'<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>',
+      store:'<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
+      more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+    };
+    const choose = button => {
+      const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase();
+      if (/close|cancel|បោះបង់|បិទ|×/.test(hint)) return "close";
+      if (/delete|remove|trash|លុប/.test(hint)) return "trash";
+      if (/print|បោះពុម្ព/.test(hint)) return "print";
+      if (/export|download|ទាញយក/.test(hint)) return "download";
+      if (/import|upload|នាំចូល/.test(hint)) return "upload";
+      if (/edit|update|កែ/.test(hint)) return "edit";
+      if (/search|filter|ស្វែងរក/.test(hint)) return "search";
+      if (/scan|barcode|qr|ស្កេន/.test(hint)) return "scan";
+      if (/refresh|reload|retry/.test(hint)) return "refresh";
+      if (/logout|log out|sign out|ចាកចេញ/.test(hint)) return "logout";
+      if (/menu|sidebar|navigation/.test(hint)) return "menu";
+      if (/decrease|minus|remove quantity/.test(hint)) return "minus";
+      if (/setting|config|ការកំណត់/.test(hint)) return "settings";
+      if (/permission|role|security|សិទ្ធិ/.test(hint)) return "shield";
+      if (/payment|checkout|sale|លក់|pay/.test(hint)) return "cart";
+      if (/branch|store|សាខា/.test(hint)) return "store";
+      if (/add|create|save|submit|បន្ថែម|រក្សាទុក|បង្កើត/.test(hint)) return "plus";
+      return "more";
+    };
+    root.querySelectorAll("button").forEach(button => {
+      if (button.querySelector("svg")) return;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "ui-icon button-auto-icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.innerHTML = icons[choose(button)] || icons.more;
+      button.insertBefore(svg, button.firstChild);
+    });
+  }
+  ensureButtonSvgIcons();
+  const buttonIconObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+    if (node.nodeType === 1) {
+      if (node.matches?.("button")) ensureButtonSvgIcons(node.parentElement || document);
+      else if (node.querySelector?.("button")) ensureButtonSvgIcons(node);
+    }
+  })));
+  buttonIconObserver.observe(document.documentElement, { childList: true, subtree: true });
+
   function t(key) {
     return I18N[lang]?.[key] || I18N.en[key] || key;
   }
