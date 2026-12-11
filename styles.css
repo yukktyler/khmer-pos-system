@@ -5125,3 +5125,15 @@ body{overflow-x:hidden!important}
     line-height:1.35!important;
   }
 }
+
+
+/* Category controls: keep selects flexible and action buttons compact */
+.input-with-btn select{
+  flex:1 1 0;
+  min-width:0;
+}
+.input-with-btn .add-category-btn,
+.input-with-btn button.danger{
+  flex:0 0 auto;
+  min-width:34px;
+}
