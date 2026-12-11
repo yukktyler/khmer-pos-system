@@ -7969,3 +7969,103 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="pos"] #posProducts .pos-stock-line>small{font-size:6px!important}
   #pageContent[data-page="pos"] #posProducts .pos-stock-line .pill{font-size:7px!important;padding:2px 5px!important;min-width:20px!important}
 }
+
+
+/* Operations pages share the Inventory page's compact table and toolbar language. */
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:5px!important;width:100%!important;margin-bottom:10px!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>input,
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>button,
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>.btn{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:34px!important;min-height:34px!important;margin:0!important;padding:4px 7px!important;
+  border-radius:8px!important;font-size:9px!important;line-height:1.1!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  justify-content:center!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>input{text-align:left!important;justify-content:flex-start!important}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .table-wrap{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  max-height:284px!important;overflow-x:auto!important;overflow-y:auto!important;
+  border:1px solid #e1e7ef!important;border-radius:12px!important;background:#fff!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) table.data-table{
+  display:table!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;
+  background:#fff!important;color:#263449!important;font-size:12px!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table thead th{
+  position:sticky!important;top:0!important;z-index:2!important;height:44px!important;
+  padding:11px 8px!important;background:#f4f6fa!important;color:#65738a!important;
+  border-bottom:1px solid #e3e9f1!important;font-size:9px!important;font-weight:800!important;
+  letter-spacing:.035em!important;line-height:1.2!important;text-align:left!important;white-space:nowrap!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody tr{
+  height:48px!important;background:#fff!important;transition:background .15s ease!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody tr:hover{background:#f8fafc!important}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody td{
+  box-sizing:border-box!important;padding:9px 8px!important;border:0!important;border-bottom:1px solid #edf0f5!important;
+  color:#344256!important;font-size:11px!important;line-height:1.3!important;vertical-align:middle!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody tr:last-child td{border-bottom:0!important}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td:first-child b{color:#172337!important;font-size:11px!important;font-weight:750!important}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td code{
+  display:inline-block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;color:#65738a!important;background:#f5f7fb!important;
+  border:1px solid #e3e9f1!important;border-radius:6px!important;padding:3px 5px!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td .btn,
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td .mini{
+  min-height:26px!important;height:26px!important;padding:3px 7px!important;border-radius:7px!important;
+  font-size:8px!important;white-space:nowrap!important;
+}
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table .empty{
+  height:80px!important;text-align:center!important;color:#8995a6!important;font-size:11px!important;
+}
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .table-wrap{
+  background:var(--panel,#172337)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) table.data-table{
+  background:transparent!important;color:var(--ink,#e2e8f0)!important;
+}
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table thead th{
+  background:var(--surface-2,#202b3b)!important;color:var(--muted,#a7b5c8)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody tr,
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody tr:hover{background:transparent!important}
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody td,
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td:first-child b{
+  color:var(--ink,#e2e8f0)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td code{
+  color:var(--muted)!important;background:var(--surface-2)!important;border-color:var(--line)!important;
+}
+@media(max-width:680px){
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;gap:4px!important;margin-bottom:9px!important}
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>input,
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>button,
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>.btn{
+    height:31px!important;min-height:31px!important;padding:3px 4px!important;
+    border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .table-wrap{max-height:258px!important;overflow-x:auto!important;overflow-y:auto!important;border-radius:10px!important}
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) table.data-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table thead th{
+    height:38px!important;padding:8px 3px!important;font-size:6.5px!important;letter-spacing:-.025em!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody td{
+    padding:7px 3px!important;font-size:8px!important;line-height:1.2!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table tbody tr{height:40px!important}
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td:first-child b{font-size:8px!important}
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td code{padding:2px 3px!important;font-size:7px!important}
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td .btn,
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td .mini{height:23px!important;min-height:23px!important;padding:2px 4px!important;font-size:7px!important}
+}
