@@ -1097,25 +1097,43 @@
     const draw = () => {
       const q = $("productSearch").value.toLowerCase();
       const rows = activeProducts().filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
-      $("productRows").innerHTML = `
-        <div class="product-management-list">
-          ${rows.map(p => `
-            <article class="product-management-row">
-              <div class="tile-image product-management-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</div>
-              <div class="tile-info product-management-info">
-                <b>${esc(p.name)}</b>
-                <small>${esc(p.sku)} <span class="product-meta-dot">•</span> ${esc(p.category || "General")}</small>
+      const groupedRows = new Map();
+      rows.forEach(p => {
+        const rawCategory = String(p.category || "").trim();
+        const categoryName = !rawCategory || rawCategory.toLowerCase() === "general" ? "Other" : rawCategory;
+        if (!groupedRows.has(categoryName)) groupedRows.set(categoryName, []);
+        groupedRows.get(categoryName).push(p);
+      });
+      const categoryGroups = [...groupedRows.entries()].sort((a,b) => a[0].localeCompare(b[0]));
+      $("productRows").innerHTML = categoryGroups.length ? `
+        <div class="product-category-groups">
+          ${categoryGroups.map(([categoryName, categoryProducts]) => `
+            <section class="product-category-group">
+              <div class="product-category-heading">
+                <span>Category ${esc(categoryName)}</span>
+                <small>${categoryProducts.length} ${categoryProducts.length === 1 ? "Product" : "Products"}</small>
               </div>
-              <div class="product-management-numbers">
-                ${canViewCost ? `<span class="product-cost"><small>COST</small>${dualPrice(p.cost_price_usd ?? p.cost_price,p.cost_price_khr)}</span>` : ""}
-                <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
-                <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
+              <div class="product-management-list">
+                ${categoryProducts.map(p => `
+                  <article class="product-management-row">
+                    <div class="tile-image product-management-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</div>
+                    <div class="tile-info product-management-info">
+                      <b>${esc(p.name)}</b>
+                      <small>${esc(p.sku)}</small>
+                    </div>
+                    <div class="product-management-numbers">
+                      ${canViewCost ? `<span class="product-cost"><small>COST</small>${dualPrice(p.cost_price_usd ?? p.cost_price,p.cost_price_khr)}</span>` : ""}
+                      <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
+                      <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
+                    </div>
+                    ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg><span>Edit</span></button><button class="mini product-icon-action" data-label="${p.id}" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="${p.id}" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Deactivate</span></button></div>` : ""}
+                  </article>
+                `).join("")}
               </div>
-              ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg><span>Edit</span></button><button class="mini product-icon-action" data-label="${p.id}" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="${p.id}" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Deactivate</span></button></div>` : ""}
-            </article>
-          `).join("") || `<div class="empty">${t("no_data")}</div>`}
+            </section>
+          `).join("")}
         </div>
-      `;
+      ` : `<div class="empty">${t("no_data")}</div>`;
     };
 
     draw();
