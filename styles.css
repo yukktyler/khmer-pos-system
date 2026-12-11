@@ -8089,3 +8089,91 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   border-color:var(--line,#34445a)!important;
   box-shadow:0 1px 3px rgba(0,0,0,.16)!important;
 }
+
+
+/* Mobile repair — readable operational tables and correctly sized toolbars. */
+@media(max-width:680px){
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar{
+    display:flex!important;flex-flow:row wrap!important;align-items:center!important;
+    gap:8px!important;padding:12px!important;min-width:0!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>*{
+    box-sizing:border-box!important;flex:1 1 112px!important;min-width:0!important;
+    max-width:100%!important;width:auto!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>input{
+    flex:1 1 100%!important;width:100%!important;height:42px!important;min-height:42px!important;
+    padding:8px 12px!important;font-size:13px!important;text-align:left!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>button,
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar>.btn,
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar button{
+    flex:0 1 auto!important;width:auto!important;min-width:104px!important;max-width:100%!important;
+    min-height:40px!important;height:40px!important;padding:8px 12px!important;
+    font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;
+    overflow:visible!important;text-overflow:clip!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .table-wrap{
+    overflow-x:auto!important;overflow-y:auto!important;max-width:100%!important;
+    border:1px solid var(--line)!important;border-radius:12px!important;
+    background:var(--card)!important;-webkit-overflow-scrolling:touch!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) table.data-table{
+    display:table!important;width:100%!important;min-width:580px!important;max-width:none!important;
+    table-layout:auto!important;border-collapse:collapse!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table th{
+    padding:10px 8px!important;font-size:9px!important;line-height:1.25!important;
+    white-space:nowrap!important;word-break:normal!important;
+  }
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .data-table td{
+    max-width:none!important;min-width:0!important;padding:10px 8px!important;
+    font-size:10px!important;line-height:1.35!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important;
+  }
+  #pageContent[data-page="sales"] .data-table th:first-child,
+  #pageContent[data-page="sales"] .data-table td:first-child{min-width:116px!important;max-width:150px!important}
+  #pageContent[data-page="sales"] .data-table td:first-child b{
+    display:inline!important;font-size:10px!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;word-break:normal!important;
+  }
+  #pageContent[data-page="sales"] .data-table th:nth-child(2),
+  #pageContent[data-page="sales"] .data-table td:nth-child(2){min-width:96px!important}
+  #pageContent[data-page="sales"] .data-table th:nth-child(3),
+  #pageContent[data-page="sales"] .data-table td:nth-child(3){min-width:76px!important}
+  #pageContent[data-page="sales"] .data-table th:nth-child(4),
+  #pageContent[data-page="sales"] .data-table td:nth-child(4){min-width:70px!important}
+  #pageContent[data-page="sales"] .data-table th:nth-child(5),
+  #pageContent[data-page="sales"] .data-table td:nth-child(5){min-width:86px!important}
+  #pageContent[data-page="sales"] .data-table th:nth-child(6),
+  #pageContent[data-page="sales"] .data-table td:nth-child(6),
+  #pageContent[data-page="sales"] .data-table th:nth-child(7),
+  #pageContent[data-page="sales"] .data-table td:nth-child(7){min-width:66px!important}
+  #pageContent[data-page="customers"] .data-table,
+  #pageContent[data-page="suppliers"] .data-table{min-width:560px!important}
+  #pageContent[data-page="customers"] .data-table th,
+  #pageContent[data-page="suppliers"] .data-table th{padding:11px 9px!important;font-size:10px!important}
+  #pageContent[data-page="customers"] .data-table td,
+  #pageContent[data-page="suppliers"] .data-table td{padding:11px 9px!important;font-size:11px!important}
+  #pageContent[data-page="reports"] .report-filter-toolbar{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    align-items:end!important;gap:10px!important;width:100%!important;
+    box-sizing:border-box!important;padding:12px!important;overflow:visible!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-date-field{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:6px!important;min-width:0!important;width:100%!important;
+    font-size:11px!important;line-height:1.3!important;white-space:nowrap!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-date-field input{
+    display:block!important;box-sizing:border-box!important;width:100%!important;
+    min-width:0!important;max-width:100%!important;height:42px!important;min-height:42px!important;
+    padding:7px 8px!important;font-size:12px!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar .report-export-btn{
+    grid-column:1/-1!important;display:flex!important;align-items:center!important;
+    justify-content:center!important;width:100%!important;min-width:0!important;
+    min-height:42px!important;height:42px!important;margin:0!important;
+    padding:8px 12px!important;font-size:12px!important;white-space:nowrap!important;
+  }
+}
