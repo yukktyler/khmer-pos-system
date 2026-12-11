@@ -13,7 +13,7 @@
   const costOf = p => Number(displayCurrency === "KHR" ? (p?.cost_price_khr ?? 0) : (p?.cost_price_usd ?? p?.cost_price ?? 0));
   const formatMoney = (n, currency = displayCurrency) => currency === "KHR" ? "៛" + Math.round(Number(n || 0)).toLocaleString("en-US") : "$" + Number(n || 0).toFixed(2);
   const money = n => formatMoney(n);
-  const dualPrice = (usd, khr) => '<span class="dual-price"><b>៛' + Math.round(Number(khr || 0)).toLocaleString("en-US") + '</b><small>
+  const dualPrice = (usd, khr) => '<span class="dual-price"><b>៛' + Math.round(Number(khr || 0)).toLocaleString("en-US") + '</b><small>$' + Number(usd || 0).toFixed(2) + '</small></span>';
   const currencyLabel = key => t(key).replace(/\(\$\)/g, "(" + currencySymbol() + ")");
   const today = () => new Date().toLocaleDateString("en-CA");
 
