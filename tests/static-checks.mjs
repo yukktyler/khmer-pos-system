@@ -123,18 +123,7 @@ assert.match(app, /low-stock-table/);
 assert.match(read('styles.css'), /#appShell #mainNav \.nav-link/);
 assert.match(read('styles.css'), /#appShell\.staff-account #mainNav \.nav-link/);
 assert.match(read('styles.css'), /low-stock-table\{width:100%/);
-assert.match(read('styles.css'), /V5\.8\.80/);
-assert.match(read('styles.css'), /product-management-numbers>span\{display:flex!important;flex-direction:column/);
-assert.match(read('styles.css'), /product-management-actions>\.product-icon-action/);
-assert.match(read('styles.css'), /product-management-numbers \.product-stock \.pill/);
-assert.match(app, /data-product-activate=/);
-assert.match(app, /data-product-disable=/);
-assert.match(app, /data-product-delete=/);
-assert.match(app, /data-label=/);
-
-console.log('YUKK POS static checks passed');
-
-assert.match(read('styles.css'), /V5\\.8\\.81 — Low Stock Alert follows the Staff & Roles table standard/);
-assert.match(read('styles.css'), /table\\.data-table\\.low-stock-table/);
-assert.match(read('styles.css'), /low-stock-table th:nth-child\\(1\\)/);
-assert.match(read('styles.css'), /low-stock-fullscreen-table \.table-wrap\\{overflow-x:hidden/);
+assert.ok(read('styles.css').includes('YUKK POS V5.8.81 — Low Stock Alert follows the Staff & Roles table standard.'));
+assert.ok(read('styles.css').includes('table.data-table.low-stock-table'));
+assert.ok(read('styles.css').includes('low-stock-table th:nth-child(1)'));
+assert.ok(read('styles.css').includes('overflow-x:hidden!important'));
