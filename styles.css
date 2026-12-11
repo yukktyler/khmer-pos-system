@@ -6378,3 +6378,12 @@ button:has(> svg:only-child) { justify-content:center; }
     font-size:10px!important;
   }
 }
+
+
+/* V5.8.56 — reduce Staff menu item height while keeping Admin-like spacing. */
+#appShell.staff-account #mainNav{gap:5px!important}
+#appShell.staff-account #mainNav .nav-link{box-sizing:border-box!important;min-height:36px!important;height:36px!important;padding:6px 12px!important;line-height:1.2!important}
+@media(max-width:680px){
+  #appShell.staff-account #mainNav{gap:4px!important}
+  #appShell.staff-account #mainNav .nav-link{min-height:34px!important;height:34px!important;padding:5px 10px!important}
+}
