@@ -5032,3 +5032,18 @@ html,body{
 
 /* Compact dual-currency product pricing */
 .dual-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.15}.dual-price b{font-size:13px;font-weight:700}.dual-price small{font-size:10px;font-weight:500;opacity:.68}
+
+
+/* Polished compact Add Category control */
+#addProductCategory.add-category-btn{
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;flex:0 0 auto!important;
+  width:auto!important;min-width:68px!important;height:38px!important;min-height:38px!important;
+  padding:0 10px!important;border:1px solid var(--primary,#16a34a)!important;
+  border-radius:10px!important;background:color-mix(in srgb,var(--primary,#16a34a) 9%,var(--panel,#fff))!important;
+  color:var(--primary,#16a34a)!important;font-size:11px!important;font-weight:750!important;
+  line-height:1!important;box-shadow:none!important;transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+#addProductCategory.add-category-btn .ui-icon{width:14px!important;height:14px!important;flex:0 0 14px!important;stroke:currentColor!important;fill:none!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#addProductCategory.add-category-btn:hover{background:color-mix(in srgb,var(--primary,#16a34a) 15%,var(--panel,#fff))!important}
+#addProductCategory.add-category-btn:active{transform:scale(.96)!important}
