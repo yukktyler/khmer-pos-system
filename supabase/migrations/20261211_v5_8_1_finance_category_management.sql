@@ -11,7 +11,7 @@ create unique index if not exists finance_categories_branch_name_unique
   on public.finance_categories(branch_id, lower(name));
 
 insert into public.finance_categories(branch_id, name, created_by)
-select distinct e.branch_id, btrim(e.category), min(e.created_by)
+select distinct e.branch_id, btrim(e.category), min(e.created_by::text)::uuid
 from public.expense_records e
 group by e.branch_id, btrim(e.category)
 on conflict do nothing;
