@@ -29,8 +29,10 @@ async function confirmWithPayWay(tranId: string, merchantId: string, apiKey: str
   return data?.data || {};
 }
 async function finalize(admin: any, payment: any, verified: any) {
-  const amount = Number(verified.payment_amount ?? verified.total_amount);
-  const currency = String(verified.payment_currency || payment.currency).toUpperCase();
+  // Compare the merchant order amount/currency, not the payer settlement currency.
+  // ABA KHQR may settle a USD order in KHR (or vice versa).
+  const amount = Number(verified.original_amount ?? verified.total_amount ?? payment.amount);
+  const currency = String(verified.original_currency || payment.currency).toUpperCase();
   if (Number(verified.payment_status_code) !== 0 && String(verified.payment_status).toUpperCase() !== "APPROVED") {
     return { status: String(verified.payment_status || "pending").toLowerCase(), paid: false };
   }
