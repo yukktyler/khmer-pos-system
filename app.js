@@ -239,49 +239,22 @@
   }
 
 
-  // Apply consistent inline SVG icons to every button, including dynamically rendered screens.
+  // Auto icons are reserved for compact icon-only actions. Primary actions keep clear text labels.
   function ensureButtonSvgIcons(root = document) {
     const icons = {
-      close:'<path d="m6 6 12 12M18 6 6 18"/>', trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
-      plus:'<path d="M12 5v14M5 12h14"/>', save:'<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>', minus:'<path d="M5 12h14"/>',
-      print:'<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
-      download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/>',
-      upload:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 17v3h14v-3"/>',
-      edit:'<path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>',
-      search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
-      scan:'<path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/>',
-      refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>',
-      logout:'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
-      menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
-      settings:'<circle cx="12" cy="12" r="3"/><path d="m19 15 2 1-2 4-2-1a8 8 0 0 1-3 1l-.5 2h-4L9 20a8 8 0 0 1-3-1l-2 1-2-4 2-1a8 8 0 0 1 0-3l-2-1 2-4 2 1a8 8 0 0 1 3-1l.5-2h4L14 7a8 8 0 0 1 3 1l2-1 2 4-2 1a8 8 0 0 1 0 3Z"/>',
-      shield:'<path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
-      cart:'<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>',
-      store:'<path d="M3 21V8l9-5 9 5v13M3 10h18M8 21v-7h8v7"/>',
-      more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+      trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+      edit: '<path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>',
+      print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+      ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'
     };
-    // Add icons only to clear, compact action controls. Text-led CTAs,
-    // navigation, selectors, currency/language switches and generic "Action"
-    // buttons stay text-only to avoid visual noise or misleading symbols.
-    const choose = button => {
-      const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase();
-      if (/delete|remove|trash|លុប/.test(hint)) return "trash";
-      if (/print|បោះពុម្ព/.test(hint)) return "print";
-      if (/export|download|ទាញយក/.test(hint)) return "download";
-      if (/import|upload|នាំចូល/.test(hint)) return "upload";
-      if (/edit|update|កែប្រែ|កែសម្រួល/.test(hint)) return "edit";
-      if (/search|filter|ស្វែងរក/.test(hint)) return "search";
-      if (/scan|barcode|qr|ស្កេន/.test(hint)) return "scan";
-      if (/refresh|reload|retry|ផ្ទុកឡើងវិញ/.test(hint)) return "refresh";
-      if (/decrease|minus|remove quantity/.test(hint)) return "minus";
-      if (/^(add|create)|add|create|បន្ថែម|បង្កើត/.test(hint)) return "plus";
-      return null;
-    };
-    root.querySelectorAll("button").forEach(button => {
-      // Preserve original language/currency switches and native ellipsis controls.
-      if (button.matches("[data-lang], [data-currency]")) return;
-      if (/(?:•\s*){2,}|\.{3,}|⋯/.test(button.textContent || "")) return;
+    root.querySelectorAll("button.mini:not([data-no-auto-icon])").forEach(button => {
       if (button.querySelector("svg")) return;
-      const iconName = choose(button);
+      const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase().trim();
+      let iconName = null;
+      if (/delete|remove|trash|លុប|void|បោះបង់/.test(hint)) iconName = "trash";
+      else if (/edit|update|កែប្រែ|កែសម្រួល/.test(hint)) iconName = "edit";
+      else if (/deactivate|disable|inactive/.test(hint)) iconName = "ban";
+      else if (/print|បោះពុម្ព/.test(hint)) iconName = "print";
       if (!iconName) return;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -289,7 +262,14 @@
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
       svg.innerHTML = icons[iconName];
-      button.insertBefore(svg, button.firstChild);
+      if (iconName === "trash" || iconName === "edit" || iconName === "ban") {
+        const labelText = button.textContent.trim();
+        if (labelText && !button.getAttribute("aria-label")) button.setAttribute("aria-label", labelText);
+        if (labelText && !button.title) button.title = labelText;
+        button.replaceChildren(svg);
+      } else {
+        button.insertBefore(svg, button.firstChild);
+      }
     });
   }
   ensureButtonSvgIcons();
@@ -300,10 +280,6 @@
     }
   })));
   buttonIconObserver.observe(document.documentElement, { childList: true, subtree: true });
-
-  function t(key) {
-    return I18N[lang]?.[key] || I18N.en[key] || key;
-  }
 
   // Translate remaining literal UI copy in both directions. User-entered names,
   // product names, categories, and account names are intentionally preserved.
@@ -1326,7 +1302,7 @@
                       <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
                       <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
                     </div>
-                    ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg><span>Edit</span></button><button class="mini product-icon-action" data-label="${p.id}" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="${p.id}" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Deactivate</span></button></div>` : ""}
+                    ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg></button><button class="mini product-icon-action" data-label="${p.id}" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="${p.id}" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></button></div>` : ""}
                   </article>
                 `).join("")}
               </div>
@@ -2098,7 +2074,7 @@
             ${svgIcon("search")}
             <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="${lang === "km" ? "ស្វែងរកឈ្មោះបុគ្គលិក ឬ Username" : "Search staff by name or username"}">
           </label>
-          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}">${svgIcon("close")}<span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
+          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" data-no-auto-icon aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}"><span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
         </div>
         <div class="table-wrap staff-fullwidth-wrap">
           <table class="data-table staff-fullwidth-table">
