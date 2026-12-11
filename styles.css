@@ -5651,3 +5651,40 @@ button > .ui-icon + span,
 button > svg + span { min-width:0; }
 button.button-icon-only,
 button:has(> svg:only-child) { justify-content:center; }
+
+
+/* V5.8.21 — compact icon-only Current Order controls and wider quantity field */
+.cart-panel > .section-row .row-actions > button.current-order-action{
+  width:38px!important;min-width:38px!important;max-width:38px!important;
+  height:36px!important;min-height:36px!important;padding:0!important;
+  gap:0!important;font-size:0!important;line-height:0!important;
+}
+.cart-panel > .section-row .row-actions > button.current-order-action svg{
+  width:17px!important;height:17px!important;flex:0 0 17px!important;
+}
+#cartLines .cart-item-actions button[data-q]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+#cartLines .cart-item-actions button[data-q] svg{
+  width:13px!important;height:13px!important;flex:0 0 13px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:2!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#cartLines .cart-item-actions button[data-remove] svg{
+  width:14px!important;height:14px!important;flex:0 0 14px!important;
+}
+#cartLines .cart-item-actions input.cart-qty-input{
+  width:42px!important;min-width:42px!important;flex-basis:42px!important;
+}
+@media(max-width:680px){
+  .cart-panel > .section-row .row-actions > button.current-order-action{
+    width:32px!important;min-width:32px!important;max-width:32px!important;
+    height:31px!important;min-height:31px!important;padding:0!important;
+  }
+  .cart-panel > .section-row .row-actions > button.current-order-action svg{
+    width:15px!important;height:15px!important;flex-basis:15px!important;
+  }
+  #cartLines .cart-item-actions input.cart-qty-input{
+    width:36px!important;min-width:36px!important;flex-basis:36px!important;
+  }
+}
