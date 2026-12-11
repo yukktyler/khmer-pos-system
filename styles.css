@@ -5708,3 +5708,36 @@ button:has(> svg:only-child) { justify-content:center; }
   .product-category-heading{padding:8px 10px;border-radius:10px;font-size:11px}
   .product-category-heading small{font-size:9px}
 }
+
+
+/* Product stock badges: high-contrast colors in light and dark themes */
+.product-management-numbers .product-stock .pill{
+  background:#dbeafe!important;
+  color:#1d4ed8!important;
+  border:1px solid #bfdbfe!important;
+}
+.product-management-numbers .product-stock .pill.low{
+  background:#fff1cc!important;
+  color:#92400e!important;
+  border-color:#fcd34d!important;
+}
+.product-management-numbers .product-stock .pill.out{
+  background:#ffe4e6!important;
+  color:#be123c!important;
+  border-color:#fda4af!important;
+}
+:root[data-theme="dark"] .product-management-numbers .product-stock .pill{
+  background:#12345a!important;
+  color:#93c5fd!important;
+  border-color:#285987!important;
+}
+:root[data-theme="dark"] .product-management-numbers .product-stock .pill.low{
+  background:#493514!important;
+  color:#fcd34d!important;
+  border-color:#8b641d!important;
+}
+:root[data-theme="dark"] .product-management-numbers .product-stock .pill.out{
+  background:#4b1d2b!important;
+  color:#fda4af!important;
+  border-color:#873448!important;
+}
