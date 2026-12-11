@@ -7311,3 +7311,5 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     flex-basis:14px!important;width:14px!important;height:14px!important;min-width:14px!important;
   }
 }
+
+/* Current Order: show three product rows, then scroll within the item list */
