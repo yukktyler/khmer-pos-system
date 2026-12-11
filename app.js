@@ -1125,6 +1125,19 @@
       categorySelect.add(new Option(name, name));
       categorySelect.value = name;
     };
+    $("deleteProductCategory").onclick = async () => {
+      const oldName = categorySelect.value;
+      if (!oldName || oldName === "General") return toast(lang === "km" ? "មិនអាចលុប General បានទេ" : "General category cannot be deleted");
+      if (!confirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងផ្លាស់ទៅ General។" : "? All products will be moved to General."))) return;
+      try {
+        const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" });
+        if (error) throw error;
+        categorySelect.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
+        categorySelect.value = "General";
+        await refresh();
+        toast(lang === "km" ? "បានលុប Category ហើយ" : "Category deleted");
+      } catch (error) { fail(error); }
+    };
     $("pCostUsd").value = Number(hasPermission("finance.view") ? (p?.cost_price_usd ?? p?.cost_price ?? 0) : 0).toFixed(2);
     $("pCostKhr").value = String(Math.round(hasPermission("finance.view") ? (p?.cost_price_khr ?? 0) : 0));
     $("pCostUsd").disabled = !hasPermission("finance.view");
@@ -1434,7 +1447,7 @@
         html += '<div class="panel finance-entry-panel"><h2>' + label("កត់ត្រាចំណូល / ចំណាយ","Record Income / Expense") + '</h2>' +
           '<form id="financeEntryForm" class="finance-entry-form">' +
           '<label class="field-label">' + label("ប្រភេទ","Type") + '<select id="financeType" required><option value="income">' + label("ចំណូល","Income") + '</option><option value="expense">' + label("ចំណាយ","Expense") + '</option></select></label>' +
-          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<input id="financeCategory" maxlength="80" required placeholder="' + label("ឧ. លក់ផ្សេងៗ / ថ្លៃភ្លើង","e.g. Other income / Electricity") + '"></label>' +
+          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="input-with-btn"><select id="financeCategory" required aria-label="Finance category"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set(expenseRecords.filter(e => e.branch_id === currentBranch).map(e => String(e.category || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><button type="button" class="mini add-category-btn" id="addFinanceCategory" title="Add category">+</button><button type="button" class="mini danger" id="deleteFinanceCategory" title="Delete category" aria-label="Delete category">−</button></div></label>' +
           '<label class="field-label">' + label("ចំនួនទឹកប្រាក់","Amount") + '<input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>' +
           '<label class="field-label">' + label("រូបិយប័ណ្ណ","Currency") + '<select id="financeCurrency"><option value="USD">$ USD</option><option value="KHR">៛ KHR</option></select></label>' +
           '<label class="field-label">' + label("វិធីទូទាត់","Payment Method") + '<select id="financeMethod"><option value="cash">' + label("សាច់ប្រាក់ Cash","Cash") + '</option><option value="bank">Bank</option></select></label>' +
@@ -1460,6 +1473,39 @@
         ...salesRows.map(s => ["sale",s.created_at,"Sales",s.payment_method,s.currency || "USD",s.total,s.invoice_no])
       ]);
 
+      const financeCategory = $("financeCategory");
+      if (financeCategory) {
+        $("addFinanceCategory").onclick = () => {
+          const entered = prompt(label("បញ្ចូលឈ្មោះ Category ថ្មី៖", "Enter a new category name:"));
+          const name = String(entered || "").trim();
+          if (!name) return;
+          const existing = [...financeCategory.options].find(option => option.value.toLowerCase() === name.toLowerCase());
+          if (existing) { financeCategory.value = existing.value; return; }
+          financeCategory.add(new Option(name, name));
+          financeCategory.value = name;
+        };
+        $("deleteFinanceCategory").onclick = async () => {
+          const oldName = financeCategory.value;
+          if (!oldName) return toast(label("សូមជ្រើស Category ជាមុន","Select a category first"));
+          if (oldName === "Other") return toast(label("មិនអាចលុប Other បានទេ","The Other category cannot be deleted"));
+          if (!confirm(label("លុប Category ", "Delete category ") + oldName + label("? កំណត់ត្រាចាស់នឹងផ្លាស់ទៅ Other ដោយរក្សាចំនួនទឹកប្រាក់ដដែល។", "? Existing records will be moved to Other; amounts will be preserved."))) return;
+          const button = $("deleteFinanceCategory");
+          button.disabled = true;
+          try {
+            const hasRecords = expenseRecords.some(e => e.branch_id === currentBranch && e.category === oldName);
+            if (hasRecords) {
+              const { error } = await cloud.from("expense_records").update({ category: "Other" }).eq("branch_id", currentBranch).eq("category", oldName);
+              if (error) throw error;
+            }
+            await refresh();
+            draw();
+            toast(label("បានលុប Category ហើយ","Category deleted"));
+          } catch (error) {
+            fail(error);
+            button.disabled = false;
+          }
+        };
+      }
       const currencyInput = $("financeCurrency");
       const amountInput = $("financeAmount");
       if (currencyInput && amountInput) currencyInput.onchange = () => { amountInput.step = currencyInput.value === "KHR" ? "1" : "0.01"; };
@@ -1472,6 +1518,7 @@
         button.disabled = true;
         try {
           const type = $("financeType").value;
+          if (!$("financeCategory").value.trim()) throw new Error(label("សូមជ្រើស Category","Please select a category"));
           const currency = $("financeCurrency").value;
           const method = $("financeMethod").value;
           const { error } = await cloud.from("expense_records").insert({
