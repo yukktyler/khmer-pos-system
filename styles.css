@@ -789,3 +789,41 @@ dialog select,dialog textarea,
     min-width:29px;min-height:29px;height:29px;padding:4px;
   }
 }
+
+
+/* V5.8.90 — Low Stock Alerts stays a compact, horizontal full-width table */
+.dashboard-low-stock-panel .low-stock-panel-actions{display:flex;align-items:center;gap:8px}
+.dashboard-low-stock-panel .low-stock-table-wrap{width:100%;overflow:hidden!important}
+.dashboard-low-stock-panel .low-stock-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+.dashboard-low-stock-panel .low-stock-table th,
+.dashboard-low-stock-panel .low-stock-table td{
+  white-space:nowrap;vertical-align:middle;text-overflow:ellipsis;overflow:hidden;
+  padding:8px 7px;font-size:12px;line-height:1.35;
+}
+.dashboard-low-stock-panel .low-stock-table th{font-size:10px;letter-spacing:.025em}
+.dashboard-low-stock-panel .low-stock-table th:nth-child(1),
+.dashboard-low-stock-panel .low-stock-table td:nth-child(1){width:29%;text-align:left}
+.dashboard-low-stock-panel .low-stock-table th:nth-child(2),
+.dashboard-low-stock-panel .low-stock-table td:nth-child(2){width:23%;text-align:left}
+.dashboard-low-stock-panel .low-stock-table th:nth-child(3),
+.dashboard-low-stock-panel .low-stock-table td:nth-child(3){width:13%;text-align:center}
+.dashboard-low-stock-panel .low-stock-table th:nth-child(4),
+.dashboard-low-stock-panel .low-stock-table td:nth-child(4){width:13%;text-align:center}
+.dashboard-low-stock-panel .low-stock-table th:nth-child(5),
+.dashboard-low-stock-panel .low-stock-table td:nth-child(5){width:22%;text-align:center}
+@media(max-width:680px){
+  .dashboard-low-stock-panel .low-stock-table th,
+  .dashboard-low-stock-panel .low-stock-table td{padding:7px 4px;font-size:10px;white-space:nowrap}
+  .dashboard-low-stock-panel .low-stock-table th{font-size:9px}
+  .dashboard-low-stock-panel .low-stock-table th:nth-child(1),
+  .dashboard-low-stock-panel .low-stock-table td:nth-child(1){width:28%}
+  .dashboard-low-stock-panel .low-stock-table th:nth-child(2),
+  .dashboard-low-stock-panel .low-stock-table td:nth-child(2){width:22%}
+  .dashboard-low-stock-panel .low-stock-table th:nth-child(3),
+  .dashboard-low-stock-panel .low-stock-table td:nth-child(3){width:14%}
+  .dashboard-low-stock-panel .low-stock-table th:nth-child(4),
+  .dashboard-low-stock-panel .low-stock-table td:nth-child(4){width:13%}
+  .dashboard-low-stock-panel .low-stock-table th:nth-child(5),
+  .dashboard-low-stock-panel .low-stock-table td:nth-child(5){width:23%}
+  .dashboard-low-stock-panel .low-stock-table .pill{font-size:9px;padding:3px 5px;white-space:nowrap}
+}
