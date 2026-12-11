@@ -1123,9 +1123,29 @@
     if (!categoryNames.includes("General")) categoryNames.unshift("General");
     categorySelect.innerHTML = categoryNames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
     categorySelect.value = selectedCategory;
+    const categoryInput = $("pCategoryInput");
+    const categoryOptions = $("productCategoryOptions");
+    categoryInput.value = selectedCategory;
+    categoryOptions.innerHTML = categoryNames.map(name => `<option value="${esc(name)}"></option>`).join("");
     const categoryTrigger = $("productCategoryTrigger");
-    const categoryCurrent = $("productCategoryCurrent");
     const categoryMenu = $("productCategoryPopover");
+    categoryInput.oninput = () => {
+      const typed = categoryInput.value.trim();
+      const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === typed.toLowerCase());
+      if (existing) categorySelect.value = existing.value;
+      else if (typed) {
+        const option = new Option(typed, typed);
+        categorySelect.add(option);
+        categorySelect.value = typed;
+        categoryOptions.innerHTML = [...categorySelect.options].map(item => `<option value="${esc(item.value)}"></option>`).join("");
+      }
+    };
+    categoryInput.onchange = () => {
+      const typed = categoryInput.value.trim();
+      const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === typed.toLowerCase());
+      if (existing) { categorySelect.value = existing.value; categoryInput.value = existing.value; }
+      else if (typed) { categorySelect.add(new Option(typed, typed)); categorySelect.value = typed; }
+    };
     const closeProductCategoryMenu = () => {
       categoryTrigger.setAttribute("aria-expanded", "false");
       categoryMenu.style.setProperty("display", "none", "important");
@@ -1146,7 +1166,7 @@
     };
     const renderProductCategoryMenu = () => {
       const names = [...categorySelect.options].map(option => option.value);
-      categoryCurrent.textContent = categorySelect.value || "General";
+      categoryInput.value = categorySelect.value || "General";
       categoryMenu.innerHTML = names.map(name => `
         <div class="category-permission-row" role="option" aria-selected="${name === categorySelect.value ? "true" : "false"}">
           <button type="button" class="category-permission-name" data-category-select="${esc(name)}">${esc(name)}</button>
@@ -1175,6 +1195,7 @@
       const selectButton = event.target.closest("[data-category-select]");
       if (selectButton) {
         categorySelect.value = selectButton.dataset.categorySelect;
+        categoryInput.value = categorySelect.value;
         renderProductCategoryMenu();
         closeProductCategoryMenu();
         return;
@@ -1212,16 +1233,14 @@
         if (trigger?.getAttribute("aria-expanded") === "true" && menu?.isConnected) positionProductCategoryMenu();
       }, true);
     }
-    $("addProductCategory").onclick = () => {
-      const entered = prompt(lang === "km" ? "បញ្ចូលឈ្មោះ Category ថ្មី៖" : "Enter a new category name:");
-      const name = String(entered || "").trim();
-      if (!name) return;
+    categoryInput.addEventListener("blur", () => {
+      const name = categoryInput.value.trim();
+      if (!name) { categoryInput.value = categorySelect.value || "General"; return; }
       const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === name.toLowerCase());
-      if (existing) { categorySelect.value = existing.value; renderProductCategoryMenu(); return; }
-      categorySelect.add(new Option(name, name));
-      categorySelect.value = name;
+      if (existing) { categorySelect.value = existing.value; categoryInput.value = existing.value; }
+      else { categorySelect.add(new Option(name, name)); categorySelect.value = name; }
       renderProductCategoryMenu();
-    };
+    });
     $("pCostUsd").value = Number(hasPermission("finance.view") ? (p?.cost_price_usd ?? p?.cost_price ?? 0) : 0).toFixed(2);
     $("pCostKhr").value = String(Math.round(hasPermission("finance.view") ? (p?.cost_price_khr ?? 0) : 0));
     $("pCostUsd").disabled = !hasPermission("finance.view");
@@ -1248,7 +1267,7 @@
       p_id: $("productId").value || null,
       p_name: $("pName").value.trim(),
       p_sku: $("pSku").value.trim(),
-      p_category: $("pCategory").value.trim() || "General",
+      p_category: $("pCategoryInput").value.trim() || "General",
       p_cost_usd: hasPermission("finance.view") ? Number($("pCostUsd").value || 0) : 0,
       p_cost_khr: hasPermission("finance.view") ? Number($("pCostKhr").value || 0) : 0,
       p_price_usd: Number($("pPriceUsd").value || 0),
