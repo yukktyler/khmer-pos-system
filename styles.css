@@ -5544,3 +5544,21 @@ html, body {
   .product-management-numbers{gap:5px!important}
   .product-management-numbers b{font-size:9px!important}
 }
+
+
+/* V5.8.16 — category list aligns to the full-width Category field. */
+#productDialog .product-category-control{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#productDialog .product-category-control #pCategoryInput{
+  min-width:0!important;
+}
+#productDialog #productCategoryPopover.category-permission-popover{
+  box-sizing:border-box!important;
+  margin:0!important;
+  transform:none!important;
+  right:auto!important;
+}
