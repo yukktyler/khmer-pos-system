@@ -7042,3 +7042,39 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 }
 
 /* Current Order: show three product rows, then scroll within the item list */
+
+
+/* YUKK POS — Low Stock Alerts: match Staff & Roles horizontal single-line table */
+#appShell .page-content .dashboard-low-stock-panel{
+  width:100%!important;max-width:none!important;min-width:0!important;
+}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table-wrap{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table{
+  width:100%!important;min-width:680px!important;max-width:none!important;
+  table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;
+}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table th,
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table td{
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
+  padding:5px 6px!important;line-height:1.25!important;vertical-align:middle!important;
+}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table th:nth-child(1),
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table td:nth-child(1){width:34%!important}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table th:nth-child(2),
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table td:nth-child(2){width:25%!important;display:table-cell!important}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table th:nth-child(3),
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table td:nth-child(3),
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table th:nth-child(4),
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table td:nth-child(4){width:11%!important;text-align:center!important}
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table th:nth-child(5),
+#appShell .page-content .dashboard-low-stock-panel .low-stock-table td:nth-child(5){width:19%!important;text-align:center!important}
+@media(max-width:680px){
+  #appShell .page-content .dashboard-low-stock-panel .low-stock-table{min-width:680px!important}
+  #appShell .page-content .dashboard-low-stock-panel .low-stock-table th,
+  #appShell .page-content .dashboard-low-stock-panel .low-stock-table td{
+    padding:5px 6px!important;font-size:9px!important;
+  }
+}
