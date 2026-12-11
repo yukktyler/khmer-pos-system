@@ -956,15 +956,19 @@
     const setPosView = view => {
       const layout = document.querySelector(".pos-layout");
       const panel = document.querySelector(".cart-panel");
-      const showOrder = view === "order";
+      const mobileOrderPage = window.matchMedia("(max-width: 680px)").matches;
+      const showOrder = mobileOrderPage && view === "order";
       posCurrentView = showOrder ? "order" : "products";
       layout?.classList.toggle("current-order-page", showOrder);
       layout?.classList.toggle("current-order-open", showOrder);
-      panel?.classList.toggle("is-hidden", !showOrder);
+      panel?.classList.toggle("is-hidden", mobileOrderPage && !showOrder);
+      const backButton = $("backToProducts");
+      if (backButton) backButton.hidden = !mobileOrderPage;
       $("toggleCurrentOrder").setAttribute("aria-expanded", String(showOrder));
       $("toggleCurrentOrder").setAttribute("aria-label", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
       $("toggleCurrentOrder").setAttribute("title", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
       $("toggleCurrentOrder").classList.toggle("active", showOrder);
+      if (!mobileOrderPage && view === "order") panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     $("toggleCurrentOrder").onclick = () => setPosView("order");
     $("backToProducts").onclick = () => setPosView("products");
