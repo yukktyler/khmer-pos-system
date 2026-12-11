@@ -5741,3 +5741,25 @@ button:has(> svg:only-child) { justify-content:center; }
   color:#fda4af!important;
   border-color:#873448!important;
 }
+
+
+/* POS product category label */
+#posProducts .pos-product-category{
+  display:inline-flex;
+  align-self:flex-start;
+  width:max-content;
+  max-width:100%;
+  margin-top:2px;
+  padding:2px 7px;
+  border-radius:6px;
+  background:#e0f2fe;
+  color:#075985;
+  font-size:9px;
+  font-weight:750;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+:root[data-theme="dark"] #posProducts .pos-product-category{
+  background:#123653;
+  color:#7dd3fc;
+}
