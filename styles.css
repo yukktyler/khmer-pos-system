@@ -6387,3 +6387,11 @@ button:has(> svg:only-child) { justify-content:center; }
   #appShell.staff-account #mainNav{gap:4px!important}
   #appShell.staff-account #mainNav .nav-link{min-height:34px!important;height:34px!important;padding:5px 10px!important}
 }
+
+/* V5.8.57 — remove inherited vertical margins causing Staff menu rows to look widely separated. */
+#appShell.staff-account #mainNav{row-gap:2px!important;gap:2px!important}
+#appShell.staff-account #mainNav .nav-link{margin:0!important}
+@media(max-width:680px){
+  #appShell.staff-account #mainNav{row-gap:1px!important;gap:1px!important}
+  #appShell.staff-account #mainNav .nav-link{margin:0!important}
+}
