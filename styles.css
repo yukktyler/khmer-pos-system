@@ -5562,3 +5562,65 @@ html, body {
   transform:none!important;
   right:auto!important;
 }
+
+
+/* V5.8.17 — stable inline Category dropdown for iPhone; no viewport-fixed positioning. */
+#productDialog .product-category-control{
+  position:relative!important;
+  display:flex!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  isolation:isolate;
+}
+#productDialog .product-category-control #pCategoryInput{
+  flex:1 1 0!important;
+  width:1%!important;
+  min-width:0!important;
+}
+#productDialog .product-category-control #productCategoryTrigger{
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+}
+#productDialog #productCategoryPopover.category-permission-popover{
+  position:absolute!important;
+  inset-inline:0!important;
+  top:calc(100% + 5px)!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  max-height:min(220px,32vh)!important;
+  margin:0!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+  overflow-y:auto!important;
+  border-radius:11px!important;
+  padding:6px!important;
+  z-index:10000!important;
+}
+#productDialog .category-empty-state{
+  padding:12px 8px!important;
+  text-align:center!important;
+  font-size:11px!important;
+  color:var(--muted,#8792a2)!important;
+}
+@media(max-width:680px){
+  #productDialog .product-category-control{gap:6px!important}
+  #productDialog .product-category-control #pCategoryInput{height:40px!important;min-height:40px!important}
+  #productDialog #productCategoryPopover.category-permission-popover{
+    max-height:min(190px,28vh)!important;
+    padding:5px!important;
+    border-radius:10px!important;
+    box-shadow:0 8px 24px rgba(15,23,42,.2)!important;
+  }
+  #productDialog #productCategoryPopover .category-permission-row{
+    min-height:36px!important;
+    height:36px!important;
+  }
+  #productDialog #productCategoryPopover .category-permission-name{
+    min-height:30px!important;
+    font-size:12px!important;
+  }
+}
