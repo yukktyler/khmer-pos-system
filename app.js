@@ -53,6 +53,7 @@
   let currentBranch = null;
   let cart = [];
   let discountAmount = 0;
+  let discountPercent = 0;
   let page = "dashboard";
   let html5QrScanner = null;
   let scanTargetMode = "pos"; // "pos" or "product"
@@ -602,9 +603,9 @@
   function saveHeldOrder() {
     if (!cart.length) return toast(t("cart_empty"));
     const held = getHeldOrders();
-    held.unshift({ id: crypto.randomUUID(), created_at: new Date().toISOString(), cart: cart.map(x => ({...x})), discount: discountAmount });
+    held.unshift({ id: crypto.randomUUID(), created_at: new Date().toISOString(), cart: cart.map(x => ({...x})), discount: discountAmount, discountPercent });
     localStorage.setItem(heldOrdersKey(), JSON.stringify(held.slice(0, 30)));
-    cart = []; discountAmount = 0; drawCart();
+    cart = []; discountAmount = 0; discountPercent = 0; drawCart();
     toast(lang === "km" ? "បានរក្សាទុក Order រង់ចាំ" : "Order held");
   }
 
@@ -613,9 +614,11 @@
     if (!held.length) return toast(lang === "km" ? "គ្មាន Order រង់ចាំទេ" : "No held orders");
     const item = held.shift();
     localStorage.setItem(heldOrdersKey(), JSON.stringify(held));
-    cart = item.cart || []; discountAmount = Number(item.discount || 0);
+    cart = item.cart || [];
+    const subtotal = cart.reduce((sum, line) => { const product = products.find(p => p.id === line.id); return sum + (product ? priceOf(product) * line.quantity : 0); }, 0);
+    discountPercent = Number.isFinite(Number(item.discountPercent)) ? Math.max(0, Math.min(100, Number(item.discountPercent))) : (subtotal > 0 ? Math.max(0, Math.min(100, Number(item.discount || 0) / subtotal * 100)) : 0);
+    discountAmount = subtotal * discountPercent / 100;
     drawCart();
-    const discount = $("cartDiscount"); if (discount) discount.value = discountAmount;
     toast(lang === "km" ? "បានបន្ត Order" : "Order resumed");
   }
 
@@ -851,6 +854,7 @@
             <button type="button" class="pos-cart-toggle" id="toggleCurrentOrder" aria-label="Show Current Order" aria-expanded="false" title="Current Order">
               ${svgIcon("basket")}
               <span class="pos-cart-count" id="posCartCount">0</span>
+              <span class="pos-cart-caption">${lang === "km" ? "កន្ត្រក" : "Current Order"}</span>
             </button>
           </div>
           <div id="posProducts" class="pos-category-list"></div>
@@ -863,8 +867,8 @@
           </div>
           <div id="cartLines"></div>
           ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}\n          <div class="discount-row">
-            <span class="muted">${currencyLabel("discount_label")}</span>
-            <input id="cartDiscount" type="number" min="0" step="${displayCurrency === "KHR" ? "1" : "0.01"}" value="${displayAmount(discountAmount)}">
+            <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
+            <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" value="${Number(discountPercent || 0).toFixed(1)}"><span>%</span></div>
           </div>
           <div id="cartTotals"></div>
           <label class="field-label">${t("payment_method")}</label>
@@ -967,11 +971,11 @@
     };
 
     $("cartDiscount").oninput = () => {
-      discountAmount = Math.max(0, fromDisplayAmount($("cartDiscount").value));
+      discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
       drawCart();
     };
 
-    $("clearCart").onclick = () => { cart = []; discountAmount = 0; $("cartDiscount").value = 0; drawCart(); };
+    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; $("cartDiscount").value = 0; drawCart(); };
     $("holdCart").onclick = saveHeldOrder;
     $("resumeCart").onclick = resumeHeldOrder;
     $("checkoutBtn").onclick = () => checkout().catch(fail);
@@ -1030,10 +1034,15 @@
     }).join("") || `<div class="empty">${t("cart_empty")}</div>`;
 
     const subtotal = cart.reduce((a, c) => a + priceOf(products.find(p => p.id === c.id)) * c.quantity, 0);
+    discountPercent = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+    discountAmount = subtotal * discountPercent / 100;
+    const discountInput = $("cartDiscount");
+    if (discountInput && document.activeElement !== discountInput) discountInput.value = discountPercent.toFixed(1);
     const grand = Math.max(0, subtotal - discountAmount);
 
     $("cartTotals").innerHTML = `
       <div class="total-line"><span>${t("subtotal_label")}</span><span>${money(subtotal)}</span></div>
+      <div class="total-line"><span>${lang === "km" ? "បញ្ចុះតម្លៃ" : "Discount"} (${discountPercent.toFixed(1)}%)</span><span>−${money(discountAmount)}</span></div>
       <div class="total-line grand"><span>${t("total_label")}</span><b>${money(grand)}</b></div>
     `;
 
@@ -1810,7 +1819,7 @@
         html += '<div class="panel finance-entry-panel"><h2>' + label("កត់ត្រាចំណូល / ចំណាយ","Record Income / Expense") + '</h2>' +
           '<form id="financeEntryForm" class="finance-entry-form">' +
           '<label class="field-label">' + label("ប្រភេទ","Type") + '<select id="financeType" required><option value="income">' + label("ចំណូល","Income") + '</option><option value="expense">' + label("ចំណាយ","Expense") + '</option></select></label>' +
-          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="input-with-btn"><select id="financeCategory" required aria-label="Finance category"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set((financeCategoryTableReady ? financeCategories.filter(c => c.branch_id === currentBranch).map(c => c.name) : expenseRecords.filter(e => e.branch_id === currentBranch).map(e => e.category)).map(c => String(c || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><button type="button" class="mini add-category-btn" id="addFinanceCategory" title="Add category">+</button><button type="button" class="mini danger" id="deleteFinanceCategory" title="Delete category" aria-label="Delete category">−</button></div></label>' +
+          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="finance-category-control"><input id="financeCategoryInput" type="text" list="financeCategoryOptions" placeholder="' + label("បញ្ចូលឈ្មោះ Category","Enter category name") + '" autocomplete="off"><button type="button" class="finance-category-save" id="addFinanceCategory" title="' + label("រក្សាទុក Category","Save category") + '" aria-label="Save category">' + svgIcon("save") + '</button></div><datalist id="financeCategoryOptions"></datalist><select id="financeCategory" required aria-label="Finance category" class="finance-category-hidden"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set((financeCategoryTableReady ? financeCategories.filter(c => c.branch_id === currentBranch).map(c => c.name) : expenseRecords.filter(e => e.branch_id === currentBranch).map(e => e.category)).map(c => String(c || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><div id="financeCategoryList" class="finance-category-list"></div></label>' +
           '<label class="field-label">' + label("ចំនួនទឹកប្រាក់","Amount") + '<input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>' +
           '<label class="field-label">' + label("រូបិយប័ណ្ណ","Currency") + '<select id="financeCurrency"><option value="USD">$ USD</option><option value="KHR">៛ KHR</option></select></label>' +
           '<label class="field-label">' + label("វិធីទូទាត់","Payment Method") + '<select id="financeMethod"><option value="cash">' + label("សាច់ប្រាក់ Cash","Cash") + '</option><option value="bank">Bank</option></select></label>' +
@@ -1837,41 +1846,55 @@
       ]);
 
       const financeCategory = $("financeCategory");
-      if (financeCategory) {
+      const financeCategoryInput = $("financeCategoryInput");
+      const financeCategoryList = $("financeCategoryList");
+      if (financeCategory && financeCategoryInput && financeCategoryList) {
+        const syncFinanceCategoryUi = () => {
+          const names = [...financeCategory.options].map(option => option.value).filter(Boolean).sort((x,y)=>x.localeCompare(y));
+          $("financeCategoryOptions").innerHTML = names.map(name => '<option value="' + esc(name) + '"></option>').join("");
+          financeCategoryList.innerHTML = names.length ? names.map(name => '<div class="finance-category-item"><button type="button" class="finance-category-pick" data-finance-category="' + esc(name) + '">' + esc(name) + '</button><button type="button" class="finance-category-delete" data-finance-delete-category="' + esc(name) + '" aria-label="' + label("លុប","Delete") + ' ' + esc(name) + '" title="' + label("លុប Category","Delete category") + '">' + svgIcon("trash") + '</button></div>').join("") : '<div class="finance-category-empty">' + label("មិនទាន់មាន Category","No categories yet") + '</div>';
+        };
+        syncFinanceCategoryUi();
+        financeCategoryInput.oninput = () => {
+          const match = [...financeCategory.options].find(option => option.value.toLowerCase() === financeCategoryInput.value.trim().toLowerCase());
+          if (match) financeCategory.value = match.value;
+        };
         $("addFinanceCategory").onclick = async () => {
-          const entered = prompt(label("បញ្ចូលឈ្មោះ Category ថ្មី៖", "Enter a new category name:"));
-          const name = String(entered || "").trim();
-          if (!name) return;
+          const name = financeCategoryInput.value.trim();
+          if (!name) return toast(label("សូមបញ្ចូលឈ្មោះ Category","Enter a category name"));
           const existing = [...financeCategory.options].find(option => option.value.toLowerCase() === name.toLowerCase());
-          if (existing) { financeCategory.value = existing.value; return; }
+          if (existing) { financeCategory.value = existing.value; financeCategoryInput.value = existing.value; return; }
           if (!financeCategoryTableReady) return toast(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
+          const button = $("addFinanceCategory"); button.disabled = true;
           try {
             const { data, error } = await cloud.from("finance_categories").insert({ branch_id: currentBranch, name, created_by: profile.id }).select("id,branch_id,name").single();
             if (error) throw error;
             financeCategories.push(data);
             financeCategory.add(new Option(data.name, data.name));
-            financeCategory.value = data.name;
+            financeCategory.value = data.name; financeCategoryInput.value = data.name;
+            syncFinanceCategoryUi();
           } catch (error) { fail(error); }
+          finally { button.disabled = false; }
         };
-        $("deleteFinanceCategory").onclick = async () => {
-          const oldName = financeCategory.value;
-          if (!oldName) return toast(label("សូមជ្រើស Category ជាមុន","Select a category first"));
+        financeCategoryList.onclick = async event => {
+          const pick = event.target.closest("[data-finance-category]");
+          if (pick) { financeCategory.value = pick.dataset.financeCategory; financeCategoryInput.value = pick.dataset.financeCategory; return; }
+          const remove = event.target.closest("[data-finance-delete-category]");
+          if (!remove) return;
+          const oldName = remove.dataset.financeDeleteCategory;
           if (oldName === "Other") return toast(label("មិនអាចលុប Other បានទេ","The Other category cannot be deleted"));
           if (!confirm(label("លុប Category ", "Delete category ") + oldName + label("? កំណត់ត្រាចាស់នឹងផ្លាស់ទៅ Other ដោយរក្សាចំនួនទឹកប្រាក់ដដែល។", "? Existing records will be moved to Other; amounts will be preserved."))) return;
-          const button = $("deleteFinanceCategory");
-          button.disabled = true;
+          remove.disabled = true;
           try {
             if (!financeCategoryTableReady) throw new Error(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
             const { error } = await cloud.from("finance_categories").delete().eq("branch_id", currentBranch).eq("name", oldName);
             if (error) throw error;
-            financeCategories = financeCategories.filter(c => !(c.branch_id === currentBranch && c.name === oldName));
+            financeCategories = financeCategories.filter(category => !(category.branch_id === currentBranch && category.name === oldName));
             financeCategory.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
-            financeCategory.value = "";
+            if (financeCategory.value === oldName) { financeCategory.value = ""; financeCategoryInput.value = ""; }
+            syncFinanceCategoryUi();
             toast(label("បានលុប Category ហើយ","Category deleted. Existing ledger records are preserved."));
-          } catch (error) {
-            fail(error);
-            button.disabled = false;
-          }
+          } catch (error) { fail(error); remove.disabled = false; }
         };
       }
       const currencyInput = $("financeCurrency");
@@ -1880,6 +1903,9 @@
       const form = $("financeEntryForm");
       if (form) form.onsubmit = async event => {
         event.preventDefault();
+        const categoryText = $("financeCategoryInput")?.value.trim() || "";
+        const categoryMatch = [...$("financeCategory").options].find(option => option.value.toLowerCase() === categoryText.toLowerCase());
+        if (categoryMatch) $("financeCategory").value = categoryMatch.value;
         const amount = Number($("financeAmount").value);
         if (!Number.isFinite(amount) || amount <= 0) return toast(label("សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ","Enter a valid amount"));
         const button = form.querySelector('button[type="submit"]');
