@@ -222,3 +222,7 @@ revoke all on function public.admin_upsert_product(uuid,text,text,text,numeric,n
 grant execute on function public.admin_upsert_product(uuid,text,text,text,numeric,numeric,numeric,numeric,integer,uuid,integer) to authenticated;
 revoke all on function public.pos_checkout(uuid,text,jsonb,numeric,text) from public;
 grant execute on function public.pos_checkout(uuid,text,jsonb,numeric,text) to authenticated;
+
+-- Disable legacy single-price RPC entry points so clients cannot bypass dual pricing.
+revoke all on function public.admin_upsert_product(uuid,text,text,text,numeric,numeric,integer,uuid,integer) from authenticated, public;
+revoke all on function public.pos_checkout(uuid,text,jsonb,numeric) from authenticated, public;
