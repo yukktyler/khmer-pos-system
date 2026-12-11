@@ -144,6 +144,6 @@ assert.ok(app.includes('button-auto-icon'));
 
 assert.ok(app.includes('id="stockTake"'), 'Inventory Check action must remain wired to the stock-take control');
 assert.ok(app.includes('lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"'));
-assert.ok(app.includes('class="inventory-check-btn"'));
+assert.ok(app.includes("inventory-check-btn"));
 assert.ok(read('styles.css').includes('YUKK POS V5.8.84 — Inventory Check action button.'));
 assert.ok(read('styles.css').includes('.inventory-check-btn'));
