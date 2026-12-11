@@ -198,8 +198,10 @@
 
       <label>
         <span data-i18n="prod_cat">ប្រភេទ / Category</span>
-        <input id="pCategory" list="productCategories" value="General" placeholder="Beverage, Food...">
-        <datalist id="productCategories"></datalist>
+        <div class="input-with-btn">
+          <select id="pCategory" required aria-label="Product category"></select>
+          <button type="button" class="mini" id="addProductCategory" title="Add category">+</button>
+        </div>
       </label>
 
       <label>
