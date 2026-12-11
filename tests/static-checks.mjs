@@ -14,6 +14,7 @@ const exchangeRates = read('supabase/migrations/20261210_v5_admin_exchange_rate_
 const productTenants = read('supabase/migrations/20261210_v5_zz_product_tenant_isolation.sql');
 const operations = read('supabase/migrations/20261210_v5_6_0_operations_suite.sql');
 const stockHistory = read('supabase/migrations/20261211_v5_8_64_preserve_stock_movement_history.sql');
+const financePaymentIsolation = read('supabase/migrations/20261211_v5_8_65_finance_payment_tenant_isolation.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
