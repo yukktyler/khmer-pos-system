@@ -6216,3 +6216,48 @@ button:has(> svg:only-child) { justify-content:center; }
 @media (max-width:680px){
   #mainNav .nav-link{min-height:32px!important;height:auto!important;padding:6px 8px!important}
 }
+
+
+/* Current Order: show three product rows, then scroll within the item list. */
+#cartLines{
+  max-height:228px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin;
+}
+#cartLines .cart-line{
+  box-sizing:border-box!important;
+  grid-template-columns:42px minmax(0,1fr) auto!important;
+  min-height:70px!important;
+  gap:9px!important;
+  padding:8px 2px!important;
+}
+#cartLines .cart-item-image{
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  height:42px!important;
+  overflow:hidden!important;
+  border-radius:9px!important;
+  background:var(--primary-soft,#e8f5ef)!important;
+  color:var(--primary,#059669)!important;
+}
+#cartLines .cart-item-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+#cartLines .cart-item-info{min-width:0!important}
+#cartLines .cart-item-summary{min-width:0!important}
+@media(max-width:680px){
+  #cartLines{max-height:204px!important}
+  #cartLines .cart-line{
+    grid-template-columns:36px minmax(0,1fr) auto!important;
+    min-height:66px!important;
+    gap:6px!important;
+    padding:7px 1px!important;
+  }
+  #cartLines .cart-item-image{width:36px!important;height:36px!important;border-radius:8px!important}
+}
