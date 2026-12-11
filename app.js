@@ -925,7 +925,7 @@
     if (hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
     drawProducts();
     $("posSearch").oninput = drawProducts;
-old category filter listener    // Hardware Barcode Scanner / Enter key support
+// Hardware Barcode Scanner / Enter key support
     $("barcodeInput").addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
