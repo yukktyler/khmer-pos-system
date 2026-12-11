@@ -838,7 +838,7 @@
             <input id="posSearch" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះទំនិញ ឬប្រភេទ..." : "Filter by product name or category..."}">
             <label class="pos-columns-control" for="posColumns">
               <span>${lang === "km" ? "ចំនួនក្នុងមួយជួរ" : "Cards per row"}</span>
-              <select id="posColumns" aria-label="${lang === "km" ? "ចំនួន Product ក្នុងមួយជួរ" : "Products per row"}">${[7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n}</option>`).join("")}</select>
+              <select id="posColumns" aria-label="${lang === "km" ? "ចំនួន Product ក្នុងមួយជួរ" : "Products per row"}">${[9,8].map(n=>`<option value="${n}">${n}</option>`).join("")}</select>
             </label>
             <button type="button" class="pos-cart-toggle" id="toggleCurrentOrder" aria-label="${lang === "km" ? "កន្ត្រក" : "Current Order"}" aria-expanded="false" title="${lang === "km" ? "កន្ត្រក" : "Current Order"}">
               ${svgIcon("basket")}
@@ -930,11 +930,11 @@
     };
 
     if (hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
-    const savedPosColumns = Math.min(9, Math.max(1, Number.parseInt(localStorage.getItem("yukk_pos_columns") || "8", 10) || 8));
+    const savedPosColumns = Math.min(9, Math.max(8, Number.parseInt(localStorage.getItem("yukk_pos_columns") || "8", 10) || 8));
     $("posColumns").value = String(savedPosColumns);
     $("posProducts").style.setProperty("--pos-card-columns", String(savedPosColumns));
     $("posColumns").onchange = () => {
-      const columns = Math.min(9, Math.max(1, Number.parseInt($("posColumns").value, 10) || 8));
+      const columns = Math.min(9, Math.max(8, Number.parseInt($("posColumns").value, 10) || 8));
       localStorage.setItem("yukk_pos_columns", String(columns));
       $("posProducts").style.setProperty("--pos-card-columns", String(columns));
     };
