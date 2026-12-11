@@ -7198,3 +7198,94 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="products"] .product-category-group .product-management-actions>.product-icon-action{height:27px!important;min-height:27px!important;padding:3px!important}
   #pageContent[data-page="products"] .product-category-group .product-management-actions>.product-icon-action .ui-icon{width:13px!important;height:13px!important;min-width:13px!important;flex-basis:13px!important}
 }
+
+
+/* YUKK POS V5.8.83 — Unified full-system UX/UI design system. */
+#pageContent{
+  --yukk-control-height:40px;--yukk-control-radius:10px;
+  min-width:0!important;width:100%!important;max-width:100%!important;
+}
+#pageContent .toolbar,#pageContent .report-filter-toolbar{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))!important;
+  align-items:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;
+}
+#pageContent .toolbar>*,#pageContent .report-filter-toolbar>*{
+  box-sizing:border-box!important;min-width:0!important;max-width:100%!important;width:100%!important;
+  height:var(--yukk-control-height)!important;min-height:var(--yukk-control-height)!important;margin:0!important;align-self:stretch!important;
+}
+#pageContent .toolbar .input-with-btn{display:flex!important;align-items:stretch!important;gap:6px!important}
+#pageContent .toolbar .input-with-btn input{flex:1 1 0!important;width:1%!important;min-width:0!important}
+#pageContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#pageContent select,#pageContent textarea{
+  box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+  min-height:var(--yukk-control-height)!important;height:var(--yukk-control-height)!important;
+  padding:8px 11px!important;border-radius:var(--yukk-control-radius)!important;font-size:13px!important;line-height:1.25!important;
+}
+#pageContent textarea{height:auto!important;min-height:88px!important;resize:vertical!important}
+#pageContent button:not(.nav-link):not(.product-tile):not(.qty-control button){
+  box-sizing:border-box!important;min-height:var(--yukk-control-height)!important;border-radius:var(--yukk-control-radius)!important;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px!important;line-height:1.2!important;
+}
+#pageContent button .ui-icon,#pageContent button .button-auto-icon{
+  display:inline-block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;
+  min-width:16px!important;max-width:16px!important;vertical-align:middle!important;
+  fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#pageContent .toolbar button,#pageContent .report-filter-toolbar button{white-space:nowrap!important;padding:7px 10px!important;font-size:12px!important}
+#pageContent .form-grid{min-width:0!important;width:100%!important;gap:12px!important}
+#pageContent .form-grid label,#pageContent label:has(>input),#pageContent label:has(>select),#pageContent label:has(>textarea){min-width:0!important}
+#pageContent .form-grid input,#pageContent .form-grid select,#pageContent .form-grid textarea{width:100%!important}
+#pageContent .modal-actions,#pageContent .row-actions{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+#pageContent .modal-actions>*{flex:1 1 0!important;min-width:0!important}
+#pageContent .section-row{min-width:0!important;gap:10px!important;flex-wrap:wrap!important}
+#pageContent .panel,#pageContent .table-wrap{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+#pageContent .table-wrap{width:100%!important;overflow:hidden!important;border-radius:12px!important;-webkit-overflow-scrolling:touch}
+#pageContent table.data-table{
+  display:table!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;
+}
+#pageContent .data-table thead,#pageContent .data-table tbody{width:100%!important}
+#pageContent .data-table th{
+  box-sizing:border-box!important;min-width:0!important;padding:9px 8px!important;font-size:10px!important;font-weight:800!important;
+  line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#pageContent .data-table td{
+  box-sizing:border-box!important;min-width:0!important;padding:8px!important;font-size:11px!important;line-height:1.3!important;
+  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#pageContent .data-table td .mini,#pageContent .data-table td .row-actions,#pageContent .data-table td:has(.mini){white-space:nowrap!important}
+#pageContent .data-table td .mini{
+  min-width:30px!important;min-height:30px!important;height:30px!important;padding:5px!important;gap:4px!important;border-radius:8px!important;
+}
+#pageContent .data-table td .mini .ui-icon{width:14px!important;height:14px!important;flex-basis:14px!important}
+#pageContent .data-table td .row-actions{flex-wrap:nowrap!important;justify-content:flex-start!important}
+#pageContent .data-table td .pill{max-width:100%!important;white-space:nowrap!important}
+#pageContent .empty{white-space:normal!important;text-align:center!important}
+#pageContent .table-wrap::-webkit-scrollbar{display:none!important}
+#pageContent .toolbar input::placeholder{color:var(--muted)!important;opacity:.8!important}
+#pageContent :is(input,select,textarea,button):focus-visible{outline:3px solid rgba(5,150,105,.2)!important;outline-offset:1px!important}
+@media(max-width:680px){
+  #pageContent{--yukk-control-height:36px;--yukk-control-radius:8px}
+  #pageContent .toolbar,#pageContent .report-filter-toolbar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;gap:6px!important;margin-bottom:10px!important}
+  #pageContent .toolbar>*,#pageContent .report-filter-toolbar>*{min-width:0!important}
+  #pageContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  #pageContent select,#pageContent textarea{font-size:12px!important;padding:7px 8px!important}
+  #pageContent .toolbar button,#pageContent .report-filter-toolbar button{padding:6px 7px!important;font-size:10px!important;gap:4px!important}
+  #pageContent button .ui-icon,#pageContent button .button-auto-icon{width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important}
+  #pageContent .table-wrap{overflow:hidden!important;border-radius:9px!important}
+  #pageContent table.data-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+  #pageContent .data-table th{padding:6px 3px!important;font-size:7.5px!important;letter-spacing:0!important}
+  #pageContent .data-table td{padding:6px 3px!important;font-size:8.5px!important;line-height:1.2!important}
+  #pageContent .data-table td .mini{min-width:24px!important;width:24px!important;height:25px!important;min-height:25px!important;padding:3px!important}
+  #pageContent .data-table td .mini .ui-icon{width:12px!important;height:12px!important;min-width:12px!important;flex-basis:12px!important}
+  #pageContent .data-table td .pill{padding:2px 4px!important;font-size:7px!important}
+  #pageContent .modal-actions{gap:6px!important}
+  #pageContent .modal-actions>*{min-width:0!important;padding:7px 5px!important;font-size:10px!important}
+  #pageContent .row-actions{gap:3px!important}
+}
+@media(min-width:681px){#pageContent .toolbar{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important}}
+#pageContent[data-page="products"] .product-category-group .product-management-row{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+#pageContent[data-page="products"] .product-category-group .product-management-numbers{order:3!important;flex:0 0 auto!important;margin-top:auto!important}
+#pageContent[data-page="products"] .product-category-group .product-management-actions{order:4!important;flex:0 0 auto!important;margin-top:2px!important}
+#pageContent[data-page="products"] .product-category-group .product-management-info{order:2!important}
+#pageContent[data-page="products"] .product-category-group .product-management-image{order:1!important}
