@@ -215,6 +215,11 @@
     }
   };
 
+  // Central translation helper used by all pages and dashboard renderers.
+  function t(key) {
+    const active = I18N[lang] || I18N.en;
+    return active[key] ?? I18N.en[key] ?? key;
+  }
 
   function svgIcon(name, extraClass = "") {
     const paths = {
