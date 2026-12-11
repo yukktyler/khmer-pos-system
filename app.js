@@ -455,7 +455,7 @@
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length && (hasPermission("sales.view") || hasPermission("reports.view"))
-        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
+        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at,voided_at,voided_by,void_reason").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
         ? cloud.from("stock_movements").select("id,branch_id,product_id,movement_type,quantity_delta,reference,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(500)
@@ -610,7 +610,7 @@
   function stockTable(rows) {
     return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>${
       rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) === 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
-      `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`
+      `<tr><td colspan="${profile?.role === "admin" ? 7 : 6}" class="empty">${t("no_data")}</td></tr>`
     }</tbody></table></div>`;
   }
 
@@ -1266,7 +1266,7 @@
       $("salesRows").innerHTML = `
         <div class="table-wrap staff-table-scroll">
           <table class="data-table">
-            <thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th><th>RECEIPT</th></tr></thead>
+            <thead><tr><th>INVOICE</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th><th>RECEIPT</th>${profile?.role === "admin" ? "<th>ACTION</th>" : ""}</tr></thead>
             <tbody>
               ${list.map(s => `
                 <tr>
@@ -1276,13 +1276,35 @@
                   <td><span class="pill ${s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status)}</span></td>
                   <td><b>${money(s.total)}</b></td>
                   <td><button class="mini" data-print-sale="${s.id}">🖨 Print</button></td>
+                  ${profile?.role === "admin" ? `<td>${s.payment_status !== "void" ? `<button class="mini danger" data-void-sale="${s.id}">${lang === "km" ? "បោះបង់" : "Void"}</button>` : `<span class="muted">—</span>`}</td>` : ""}
                 </tr>
               `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
+      $("salesRows").querySelectorAll("[data-void-sale]").forEach(btn => {
+        btn.onclick = async () => {
+          const sale = rows.find(x => x.id === btn.dataset.voidSale);
+          if (!sale || profile?.role !== "admin" || sale.payment_status === "void") return;
+          const warning = lang === "km"
+            ? `តើអ្នកប្រាកដថាចង់បោះបង់ Order ${sale.invoice_no} មែនទេ? ស្តុកនឹងត្រឡប់ទៅវិញ។ ប្រសិនបើបានទទួលប្រាក់រួច ត្រូវសងប្រាក់អតិថិជនដោយដៃ។`
+            : `Void order ${sale.invoice_no}? Stock will be restored. If money was already collected, refund the customer manually.`;
+          if (!confirm(warning)) return;
+          const reason = prompt(lang === "km" ? "មូលហេតុនៃការបោះបង់ Order:" : "Reason for voiding this order:");
+          if (reason === null || !reason.trim()) return toast(lang === "km" ? "សូមបញ្ចូលមូលហេតុ" : "A reason is required");
+          btn.disabled = true;
+          try {
+            const { error } = await cloud.rpc("yukk_admin_void_sale", { p_sale_id: sale.id, p_reason: reason.trim() });
+            if (error) throw error;
+            toast(lang === "km" ? "បានបោះបង់ Order និងស្តារស្តុកវិញរួចរាល់" : "Order voided and stock restored");
+            await refresh();
+            setPage("sales");
+          } catch (err) { fail(err); btn.disabled = false; }
+        };
+      });
       $("salesRows").querySelectorAll("[data-print-sale]").forEach(btn => {
+
         btn.onclick = () => {
           const sale = sales.find(x => x.id === btn.dataset.printSale);
           if (!sale) return;
