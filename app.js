@@ -279,6 +279,8 @@
       return "more";
     };
     root.querySelectorAll("button").forEach(button => {
+      // Preserve the original compact language and currency switchers without injected icons.
+      if (button.matches("[data-lang], [data-currency]")) return;
       if (button.querySelector("svg")) return;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
