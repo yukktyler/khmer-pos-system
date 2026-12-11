@@ -27,6 +27,9 @@ begin
   ) then raise exception 'Sale belongs to another business or branch'; end if;
   if v_sale.payment_status='void' or v_sale.voided_at is not null then raise exception 'Sale has already been voided'; end if;
   if v_sale.payment_status not in ('paid','pending') then raise exception 'Only paid or pending sales can be voided'; end if;
+  if exists(select 1 from public.sale_returns r where r.sale_id=v_sale.id) then
+    raise exception 'Sale already has a return; use the return workflow instead';
+  end if;
 
   if exists(select 1 from public.payment_transactions pt where pt.sale_id=v_sale.id and pt.status='paid') then
     raise exception 'Gateway payment is already paid; process a refund instead';
