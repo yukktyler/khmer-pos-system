@@ -823,7 +823,8 @@
       items: payment.items,
       subtotal: payment.subtotal,
       discount: payment.discount,
-      total: payment.total
+      total: payment.total,
+      currency: payment.currency || "USD"
     });
   }
 
@@ -910,7 +911,8 @@
       items: itemsSnapshot,
       subtotal,
       discount: savedDiscount,
-      total
+      total,
+      currency: displayCurrency
     };
     cart = [];
     discountAmount = 0;
@@ -954,7 +956,7 @@
 
     await refresh();
     await logActivity("checkout", "sale", { invoice_no: invoiceNo, branch_id: currentBranch, payment_method: method, payment_status: data?.payment_status || "unknown", total });
-    const paymentStatus = data?.payment_status || (["cash", "bank transfer", "card"].includes(method) ? "paid" : "pending");
+    const paymentStatus = data?.payment_status || (method === "cash" ? "paid" : "pending");
     toast(paymentStatus === "paid" ? `${lang === "km" ? "លក់ជោគជ័យ" : "Sale completed"}: ${invoiceNo}` : `${invoiceNo} — ${lang === "km" ? "រង់ចាំការបញ្ជាក់ការទូទាត់" : "Payment pending verification"}`);
     openReceiptModal({
       invoice_no: invoiceNo,
