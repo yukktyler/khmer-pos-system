@@ -6995,3 +6995,69 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 :root[data-theme="dark"] .product-category-group .product-management-actions>.product-icon-action{background:#182538!important;border-color:#34445a!important;color:var(--ink)!important}
 :root[data-theme="dark"] .product-category-group .product-management-actions>.product-icon-action.danger{background:#321e29!important;border-color:#783747!important;color:#fda4af!important}
 @media(max-width:680px){.product-category-group .product-management-numbers{gap:6px!important;margin:1px 0 2px!important}.product-category-group .product-management-numbers>span{gap:2px!important}.product-category-group .product-management-numbers>span small{font-size:7px!important}.product-category-group .product-management-numbers>span b,.product-category-group .product-management-numbers .product-price .dual-price b{font-size:10px!important}.product-category-group .product-management-numbers .product-price .dual-price small{font-size:8px!important}.product-category-group .product-management-numbers .product-stock .pill{font-size:8px!important;padding:2px 6px!important}.product-category-group .product-management-actions{gap:4px!important}.product-category-group .product-management-actions>.product-icon-action{height:30px!important;min-height:30px!important;padding:4px!important}.product-category-group .product-management-actions>.product-icon-action .ui-icon{width:15px!important;height:15px!important;min-width:15px!important;flex-basis:15px!important}}
+
+
+/* YUKK POS V5.8.81 — Low Stock Alert follows the Staff & Roles table standard. */
+#appShell .page-content .low-stock-table-wrap{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  border:1px solid #e8edf3!important;border-radius:12px!important;background:rgba(255,255,255,.65)!important;
+  overflow:hidden!important;-webkit-overflow-scrolling:touch;
+}
+#appShell .page-content table.data-table.low-stock-table{
+  display:table!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;
+  color:#263449!important;font-size:12px!important;
+}
+#appShell .page-content .low-stock-table thead th{
+  height:44px!important;padding:11px 12px!important;background:#f5f7fb!important;color:#65738a!important;
+  border-bottom:1px solid #e3e9f1!important;font-size:9px!important;font-weight:800!important;
+  letter-spacing:.055em!important;line-height:1.25!important;text-align:left!important;white-space:nowrap!important;
+}
+#appShell .page-content .low-stock-table tbody tr{height:48px!important;background:transparent!important;transition:background .15s ease}
+#appShell .page-content .low-stock-table tbody tr:hover{background:#f8fafc!important}
+#appShell .page-content .low-stock-table tbody td{
+  box-sizing:border-box!important;padding:9px 12px!important;border-bottom:1px solid #edf0f5!important;
+  color:#344256!important;font-size:11px!important;line-height:1.35!important;vertical-align:middle!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#appShell .page-content .low-stock-table tbody tr:last-child td{border-bottom:0!important}
+#appShell .page-content .low-stock-table th:nth-child(1),#appShell .page-content .low-stock-table td:nth-child(1){width:34%!important}
+#appShell .page-content .low-stock-table th:nth-child(2),#appShell .page-content .low-stock-table td:nth-child(2){width:20%!important}
+#appShell .page-content .low-stock-table th:nth-child(3),#appShell .page-content .low-stock-table td:nth-child(3){width:14%!important;text-align:center!important}
+#appShell .page-content .low-stock-table th:nth-child(4),#appShell .page-content .low-stock-table td:nth-child(4){width:12%!important;text-align:center!important}
+#appShell .page-content .low-stock-table th:nth-child(5),#appShell .page-content .low-stock-table td:nth-child(5){width:20%!important;text-align:center!important}
+#appShell .page-content .low-stock-table td:first-child b{color:#172337!important;font-size:11px!important;font-weight:750!important}
+#appShell .page-content .low-stock-table .pill{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:22px!important;
+  max-width:100%!important;padding:4px 8px!important;border-radius:999px!important;font-size:9px!important;
+  font-weight:750!important;line-height:1!important;white-space:nowrap!important;
+}
+#appShell .page-content .low-stock-table .empty{height:90px!important;text-align:center!important;color:#8995a6!important;font-size:11px!important}
+@media(max-width:680px){
+  #appShell .page-content .low-stock-table-wrap{border-radius:10px!important}
+  #appShell .page-content table.data-table.low-stock-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+  #appShell .page-content .low-stock-table th,#appShell .page-content .low-stock-table td{
+    min-width:0!important;padding:7px 3px!important;font-size:8px!important;line-height:1.2!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #appShell .page-content .low-stock-table thead th{height:38px!important;padding:8px 2px!important;font-size:6.5px!important;letter-spacing:-.025em!important}
+  #appShell .page-content .low-stock-table th:nth-child(1),#appShell .page-content .low-stock-table td:nth-child(1){width:34%!important}
+  #appShell .page-content .low-stock-table th:nth-child(2),#appShell .page-content .low-stock-table td:nth-child(2){width:19%!important}
+  #appShell .page-content .low-stock-table th:nth-child(3),#appShell .page-content .low-stock-table td:nth-child(3){width:14%!important}
+  #appShell .page-content .low-stock-table th:nth-child(4),#appShell .page-content .low-stock-table td:nth-child(4){width:12%!important}
+  #appShell .page-content .low-stock-table th:nth-child(5),#appShell .page-content .low-stock-table td:nth-child(5){width:21%!important}
+  #appShell .page-content .low-stock-table td:first-child b{font-size:8px!important}
+  #appShell .page-content .low-stock-table .pill{min-height:18px!important;padding:3px 4px!important;font-size:7px!important}
+  #appShell .page-content .low-stock-fullscreen-content{padding:8px!important}
+  #appShell .page-content .low-stock-fullscreen-table{padding-top:8px!important;overflow-x:hidden!important}
+  #appShell .page-content .low-stock-fullscreen-table .table-wrap{overflow-x:hidden!important}
+}
+@media(prefers-color-scheme:dark){
+  #appShell .page-content .low-stock-table-wrap{border-color:var(--line)!important;background:var(--panel)!important}
+}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table-wrap{border-color:var(--line)!important;background:var(--panel)!important}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table thead th{background:var(--surface-2,#202b3b)!important;color:var(--muted)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table tbody tr{background:transparent!important}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table tbody tr:hover{background:rgba(255,255,255,.035)!important}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table tbody td{color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table td:first-child b{color:var(--ink)!important}
