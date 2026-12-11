@@ -824,7 +824,8 @@
       items: payment.items,
       subtotal: payment.subtotal,
       discount: payment.discount,
-      total: payment.total
+      total: payment.total,
+      currency: payment.currency || displayCurrency
     });
   }
 
@@ -911,7 +912,8 @@
       items: itemsSnapshot,
       subtotal,
       discount: savedDiscount,
-      total
+      total,
+      currency: displayCurrency
     };
     cart = [];
     discountAmount = 0;
