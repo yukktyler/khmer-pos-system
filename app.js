@@ -1133,12 +1133,6 @@
       const typed = categoryInput.value.trim();
       const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === typed.toLowerCase());
       if (existing) categorySelect.value = existing.value;
-      else if (typed) {
-        const option = new Option(typed, typed);
-        categorySelect.add(option);
-        categorySelect.value = typed;
-        categoryOptions.innerHTML = [...categorySelect.options].map(item => `<option value="${esc(item.value)}"></option>`).join("");
-      }
     };
     categoryInput.onchange = () => {
       const typed = categoryInput.value.trim();
