@@ -5467,3 +5467,22 @@ html, body {
   border-radius:6px!important;
 }
 #productDialog .category-delete-icon svg{width:13px!important;height:13px!important}
+
+
+/* V5.8.14 — editable category field with a compact list toggle. */
+#productDialog .product-category-control #pCategoryInput{
+  flex:1 1 auto!important;
+  width:0!important;
+  min-width:0!important;
+  height:40px!important;
+}
+#productDialog .product-category-control .category-picker-trigger{
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  padding:0!important;
+  justify-content:center!important;
+}
+#productDialog .product-category-control .category-picker-trigger .ui-icon{
+  width:15px!important;height:15px!important;
+}
