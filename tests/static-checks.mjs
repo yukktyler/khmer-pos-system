@@ -149,7 +149,7 @@ assert.ok(read('styles.css').includes('YUKK POS V5.8.84 — Inventory Check acti
 assert.ok(read('styles.css').includes('.inventory-check-btn'));
 assert.ok(app.includes('class="toolbar inventory-toolbar"'));
 assert.ok(app.includes('class="inventory-toolbar-actions"'));
-assert.ok(read('styles.css').includes('YUKK POS V5.8.86 — Inventory search on top, equally sized actions below.'));
+assert.ok(read('styles.css').includes('YUKK POS V5.8.85 — Inventory search on top, equally sized actions below.'));
 assert.ok(read('styles.css').includes('grid-template-columns:repeat(var(--inventory-action-count,1),minmax(0,1fr))'));
 
 assert.ok(html.includes("V5.8.86"));
