@@ -678,3 +678,114 @@ dialog::backdrop{background:rgba(8,20,20,.58);-webkit-backdrop-filter:blur(5px);
 }
 /* Preserve the POS mobile two-step Products / Current Order navigation. */
 @media(max-width:680px){.pos-layout.current-order-page .pos-products-view{display:none!important}.pos-layout.current-order-page .cart-panel{display:block!important}}
+
+
+/* V5.8.89 — unified square / rounded-rectangle language across the whole UI */
+:root{
+  --radius-sm:6px;
+  --radius-md:9px;
+  --radius-lg:12px;
+  --radius-xl:15px;
+  --shape-control:8px;
+  --shape-card:11px;
+}
+#pageContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#pageContent select,#pageContent textarea,
+#loginScreen input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#loginScreen select,dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+dialog select,dialog textarea,
+.activity-search,.input-with-btn,.product-category-control{
+  border-radius:var(--shape-control)!important;
+}
+.panel,.stat-card,.branch-card,.content-card,.product-category-group,
+.product-management-row,.activity-mobile-card,.activity-detail-panel,
+.activity-stat,.exchange-rate-preview,.branch-box,.login-card,dialog,
+.table-wrap,.staff-table-scroll,.staff-fullwidth-wrap,.low-stock-table-wrap,
+.activity-table-wrap,.activity-table-wrap,.receipt-paper,.qr-reader-box{
+  border-radius:var(--shape-card)!important;
+}
+.nav-link,.mobile-menu,.pos-cart-toggle,.pos-back-products,
+.sidebar-bottom button,.icon-btn,.mini,.product-icon-action,
+.staff-action-btn,.category-delete-icon,.finance-category-delete,
+.category-picker-trigger,.theme-option,.lang-btn,.lang-chip,
+.currency-btn,.pill,.role-tag,.live-dot,.notice,.toast{
+  border-radius:7px!important;
+}
+.user-avatar{border-radius:9px!important}
+.pos-product-card,.product-tile,.product-management-card,
+.product-management-image,.tile-image,.product-category-card{
+  border-radius:10px!important;
+}
+.data-table,.activity-table{border-radius:0!important}
+.data-table th,.data-table td,.activity-table th,.activity-table td{border-radius:0!important}
+.data-table tr:first-child th:first-child{border-top-left-radius:7px}
+.data-table tr:first-child th:last-child{border-top-right-radius:7px}
+
+/* Make icon-only and row actions visibly actionable in both themes. */
+#pageContent .staff-action-btn,
+#pageContent .category-delete-icon,
+#pageContent .finance-category-delete,
+#pageContent .product-icon-action,
+#pageContent .icon-btn,
+#pageContent .row-actions button,
+#pageContent td button.mini{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:31px;min-height:31px;height:31px;padding:5px;
+  border:1px solid var(--line-strong)!important;
+  background:var(--surface-2)!important;color:var(--ink)!important;
+  box-shadow:var(--shadow-xs);
+}
+#pageContent .staff-action-btn:hover,
+#pageContent .category-delete-icon:hover,
+#pageContent .finance-category-delete:hover,
+#pageContent .product-icon-action:hover,
+#pageContent .icon-btn:hover,
+#pageContent .row-actions button:hover,
+#pageContent td button.mini:hover{
+  border-color:var(--primary)!important;background:var(--primary-soft)!important;color:var(--primary)!important;
+}
+#pageContent .category-delete-icon,
+#pageContent .finance-category-delete,
+#pageContent button.mini.danger,
+#pageContent .row-actions button.danger{
+  border-color:color-mix(in srgb,var(--danger) 32%,var(--line))!important;
+  background:var(--danger-soft)!important;color:var(--danger)!important;
+}
+#pageContent .staff-action-btn svg,
+#pageContent .category-delete-icon svg,
+#pageContent .finance-category-delete svg,
+#pageContent .product-icon-action svg,
+#pageContent .row-actions button svg,
+#pageContent td button.mini svg{
+  width:15px;height:15px;max-width:15px;max-height:15px;stroke:currentColor;fill:none;
+}
+#pageContent button:disabled,#loginScreen button:disabled,dialog button:disabled{
+  opacity:.62!important;filter:saturate(.72);cursor:not-allowed;
+}
+#pageContent button:focus-visible,#pageContent a:focus-visible,
+#loginScreen button:focus-visible,dialog button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);
+  outline-offset:2px;
+}
+:root[data-theme="dark"] #pageContent .staff-action-btn,
+:root[data-theme="dark"] #pageContent .category-delete-icon,
+:root[data-theme="dark"] #pageContent .finance-category-delete,
+:root[data-theme="dark"] #pageContent .product-icon-action,
+:root[data-theme="dark"] #pageContent .icon-btn,
+:root[data-theme="dark"] #pageContent .row-actions button,
+:root[data-theme="dark"] #pageContent td button.mini{
+  background:var(--surface-3)!important;border-color:var(--line-strong)!important;color:var(--ink)!important;
+}
+:root[data-theme="dark"] #pageContent .category-delete-icon,
+:root[data-theme="dark"] #pageContent .finance-category-delete,
+:root[data-theme="dark"] #pageContent button.mini.danger,
+:root[data-theme="dark"] #pageContent .row-actions button.danger{
+  background:var(--danger-soft)!important;border-color:color-mix(in srgb,var(--danger) 42%,var(--line))!important;color:var(--danger)!important;
+}
+@media(max-width:680px){
+  #pageContent .staff-action-btn,#pageContent .category-delete-icon,
+  #pageContent .finance-category-delete,#pageContent .product-icon-action,
+  #pageContent .row-actions button,#pageContent td button.mini{
+    min-width:29px;min-height:29px;height:29px;padding:4px;
+  }
+}
