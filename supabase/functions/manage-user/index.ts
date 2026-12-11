@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
       .select("id,role,username,is_active").eq("id", targetId).single();
     if (targetError || !target) return reply({ error: "User not found" }, 404);
     if (target.role === "owner") return reply({ error: "Owner account cannot be managed here" }, 403);
+    if (caller.role === "owner" && target.role !== "admin") {
+      return reply({ error: "Owners can manage Admin accounts only. Staff is managed by its Admin." }, 403);
+    }
     if (caller.role === "admin" && target.role !== "cashier") {
       return reply({ error: "Admins can manage Staff accounts only" }, 403);
     }
