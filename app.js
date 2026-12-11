@@ -930,11 +930,11 @@
     };
 
     if (hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
-    const savedPosColumns = Math.min(7, Math.max(1, Number.parseInt(localStorage.getItem("yukk_pos_columns") || "7", 10) || 7));
+    const savedPosColumns = Math.min(9, Math.max(1, Number.parseInt(localStorage.getItem("yukk_pos_columns") || "8", 10) || 8));
     $("posColumns").value = String(savedPosColumns);
     $("posProducts").style.setProperty("--pos-card-columns", String(savedPosColumns));
     $("posColumns").onchange = () => {
-      const columns = Math.min(7, Math.max(1, Number.parseInt($("posColumns").value, 10) || 7));
+      const columns = Math.min(9, Math.max(1, Number.parseInt($("posColumns").value, 10) || 8));
       localStorage.setItem("yukk_pos_columns", String(columns));
       $("posProducts").style.setProperty("--pos-card-columns", String(columns));
     };
