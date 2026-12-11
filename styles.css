@@ -7484,3 +7484,111 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     gap:2px!important;
   }
 }
+
+
+/* Inventory table: mirror Low Stock Alerts table styling and five-row scroll. */
+#pageContent[data-page="inventory"] .table-wrap{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  max-height:284px!important;overflow-x:auto!important;overflow-y:auto!important;
+  border:1px solid #e1e7ef!important;border-radius:12px!important;background:#fff!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#pageContent[data-page="inventory"] table.data-table{
+  display:table!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;
+  background:#fff!important;color:#263449!important;font-size:12px!important;
+}
+#pageContent[data-page="inventory"] .data-table thead th{
+  position:sticky!important;top:0!important;z-index:2!important;
+  height:44px!important;padding:11px 8px!important;background:#f4f6fa!important;color:#65738a!important;
+  border-bottom:1px solid #e3e9f1!important;font-size:9px!important;font-weight:800!important;
+  letter-spacing:.035em!important;line-height:1.2!important;text-align:left!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .data-table tbody tr{
+  height:48px!important;background:#fff!important;transition:background .15s ease!important;
+}
+#pageContent[data-page="inventory"] .data-table tbody tr:hover{background:#f8fafc!important}
+#pageContent[data-page="inventory"] .data-table tbody td{
+  box-sizing:border-box!important;padding:9px 8px!important;border:0!important;border-bottom:1px solid #edf0f5!important;
+  color:#344256!important;font-size:11px!important;line-height:1.3!important;vertical-align:middle!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+}
+#pageContent[data-page="inventory"] .data-table tbody tr:last-child td{border-bottom:0!important}
+#pageContent[data-page="inventory"] .data-table th:nth-child(1),
+#pageContent[data-page="inventory"] .data-table td:nth-child(1){width:30%!important}
+#pageContent[data-page="inventory"] .data-table th:nth-child(2),
+#pageContent[data-page="inventory"] .data-table td:nth-child(2){width:20%!important}
+#pageContent[data-page="inventory"] .data-table th:nth-child(3),
+#pageContent[data-page="inventory"] .data-table td:nth-child(3){width:13%!important;text-align:center!important}
+#pageContent[data-page="inventory"] .data-table th:nth-child(4),
+#pageContent[data-page="inventory"] .data-table td:nth-child(4){width:13%!important;text-align:center!important}
+#pageContent[data-page="inventory"] .data-table th:nth-child(5),
+#pageContent[data-page="inventory"] .data-table td:nth-child(5){width:24%!important;text-align:center!important}
+#pageContent[data-page="inventory"] .data-table td:first-child b{color:#172337!important;font-size:11px!important;font-weight:750!important}
+#pageContent[data-page="inventory"] .data-table td code{
+  display:inline-block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;color:#65738a!important;background:#f5f7fb!important;
+  border:1px solid #e3e9f1!important;border-radius:6px!important;padding:3px 5px!important;
+}
+#pageContent[data-page="inventory"] .data-table .quick-adjust{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+}
+#pageContent[data-page="inventory"] .data-table .quick-adjust-input{
+  box-sizing:border-box!important;width:58px!important;min-width:0!important;height:28px!important;min-height:28px!important;
+  padding:4px 5px!important;font-size:10px!important;border-radius:7px!important;
+}
+#pageContent[data-page="inventory"] .data-table .quick-adjust-save{
+  box-sizing:border-box!important;min-width:42px!important;height:28px!important;min-height:28px!important;
+  padding:4px 7px!important;font-size:9px!important;border-radius:7px!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .data-table .empty{
+  height:80px!important;text-align:center!important;color:#8995a6!important;font-size:11px!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .table-wrap{
+  background:var(--panel,#172337)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] table.data-table{
+  background:transparent!important;color:var(--ink,#e2e8f0)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table thead th{
+  background:var(--surface-2,#202b3b)!important;color:var(--muted,#a7b5c8)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table tbody tr,
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table tbody tr:hover{background:transparent!important}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table tbody td,
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table td:first-child b{
+  color:var(--ink,#e2e8f0)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="inventory"] .data-table td code{
+  color:var(--muted)!important;background:var(--surface-2)!important;border-color:var(--line)!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .table-wrap{
+    max-height:258px!important;overflow-x:auto!important;overflow-y:auto!important;border-radius:10px!important;
+  }
+  #pageContent[data-page="inventory"] table.data-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+  #pageContent[data-page="inventory"] .data-table thead th{
+    height:38px!important;padding:8px 2px!important;font-size:6.5px!important;letter-spacing:-.025em!important;
+  }
+  #pageContent[data-page="inventory"] .data-table tbody td{
+    padding:7px 3px!important;font-size:8px!important;line-height:1.2!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #pageContent[data-page="inventory"] .data-table tbody tr{height:40px!important}
+  #pageContent[data-page="inventory"] .data-table th:nth-child(1),
+  #pageContent[data-page="inventory"] .data-table td:nth-child(1){width:30%!important}
+  #pageContent[data-page="inventory"] .data-table th:nth-child(2),
+  #pageContent[data-page="inventory"] .data-table td:nth-child(2){width:20%!important}
+  #pageContent[data-page="inventory"] .data-table th:nth-child(3),
+  #pageContent[data-page="inventory"] .data-table td:nth-child(3){width:12%!important}
+  #pageContent[data-page="inventory"] .data-table th:nth-child(4),
+  #pageContent[data-page="inventory"] .data-table td:nth-child(4){width:12%!important}
+  #pageContent[data-page="inventory"] .data-table th:nth-child(5),
+  #pageContent[data-page="inventory"] .data-table td:nth-child(5){width:26%!important}
+  #pageContent[data-page="inventory"] .data-table td:first-child b{font-size:8px!important}
+  #pageContent[data-page="inventory"] .data-table td code{padding:2px 3px!important;font-size:7px!important}
+  #pageContent[data-page="inventory"] .data-table .quick-adjust{gap:2px!important}
+  #pageContent[data-page="inventory"] .data-table .quick-adjust-input{width:34px!important;height:23px!important;min-height:23px!important;padding:2px!important;font-size:8px!important}
+  #pageContent[data-page="inventory"] .data-table .quick-adjust-save{min-width:28px!important;height:23px!important;min-height:23px!important;padding:2px 3px!important;font-size:7px!important}
+}
