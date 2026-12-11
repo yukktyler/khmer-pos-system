@@ -1669,7 +1669,7 @@
         <div class="activity-toolbar"><label class="activity-search"><span>⌕</span><input id="activitySearch" type="search" placeholder="Search user, invoice, action..." autocomplete="off"></label><select id="activityActionFilter" aria-label="Filter by action"><option value="">All actions</option></select><select id="activityBranchFilter" aria-label="Filter by branch"><option value="">All branches</option></select><input id="activityDateFilter" type="date" aria-label="Filter by date"></div>
         <div class="activity-results-line"><span id="activityResultCount">Loading activities…</span><span>Latest 100 records</span></div>
         <div id="activityLogs" class="activity-content" aria-live="polite"><div class="activity-loading">Loading activity history…</div></div><div id="activityPagination" class="activity-pagination"></div>
-      </section>;
+      </section>`;
     let activityRows = [];
     let activityPage = 1;
     const pageSize = 10;
