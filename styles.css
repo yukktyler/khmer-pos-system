@@ -6180,3 +6180,39 @@ button:has(> svg:only-child) { justify-content:center; }
 /* V5.8.47 — visually distinguish deactivated products. */
 .product-management-row-inactive{opacity:.62;filter:saturate(.65)}
 .product-management-row-inactive .product-management-info b::after{content:" · INACTIVE";font-size:.72em;color:var(--muted,#64748b);font-weight:600}
+
+/* V5.8.48 — match staff navigation sizing and keep desktop Current Order beside products. */
+#mainNav .nav-link{
+  box-sizing:border-box!important;
+  min-height:40px!important;
+  height:40px!important;
+  margin:2px 0!important;
+  padding:8px 11px!important;
+  gap:9px!important;
+  line-height:1.25!important;
+}
+@media (min-width:961px){
+  .pos-layout:not(.current-order-page){
+    display:grid!important;
+    grid-template-columns:minmax(0,1.5fr) minmax(320px,.85fr)!important;
+    align-items:start!important;
+    gap:16px!important;
+  }
+  .pos-layout:not(.current-order-page) > .pos-products-view{display:block!important;min-width:0!important}
+  .pos-layout:not(.current-order-page) > .cart-panel{
+    display:block!important;
+    position:sticky!important;
+    top:88px!important;
+    align-self:start!important;
+    min-width:0!important;
+    max-height:calc(100vh - 104px)!important;
+    height:auto!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    margin:0!important;
+  }
+  .pos-layout:not(.current-order-page) > .cart-panel .pos-back-products{display:none!important}
+}
+@media (max-width:680px){
+  #mainNav .nav-link{min-height:32px!important;height:auto!important;padding:6px 8px!important}
+}
