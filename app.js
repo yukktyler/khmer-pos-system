@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   let exchangeRate = 4100;
   let displayCurrency = localStorage.getItem("yukk_pos_currency") === "KHR" ? "KHR" : "USD";
+  let posCurrentView = "products";
   const currencySymbol = () => displayCurrency === "KHR" ? "៛" : "$";
   const displayAmount = n => displayCurrency === "KHR" ? String(Math.round(Number(n || 0))) : Number(n || 0).toFixed(2);
   const fromDisplayAmount = n => Number(n || 0);
@@ -743,7 +744,9 @@
   function render() {
     const currencyToggle = $("currencyToggle");
     const currencyHome = document.querySelector(".top-actions");
-    if (currencyToggle && page !== "pos" && currencyHome && currencyToggle.parentElement !== currencyHome) {
+    // Keep the shared currency control outside #pageContent before every render.
+    // POS re-attaches it to the Current Order toolbar after rebuilding its markup.
+    if (currencyToggle && currencyHome && currencyToggle.parentElement !== currencyHome) {
       currencyHome.insertBefore(currencyToggle, currencyHome.firstChild);
     }
     if (currencyToggle) {
@@ -954,6 +957,7 @@
       const layout = document.querySelector(".pos-layout");
       const panel = document.querySelector(".cart-panel");
       const showOrder = view === "order";
+      posCurrentView = showOrder ? "order" : "products";
       layout?.classList.toggle("current-order-page", showOrder);
       layout?.classList.toggle("current-order-open", showOrder);
       panel?.classList.toggle("is-hidden", !showOrder);
@@ -964,6 +968,8 @@
     };
     $("toggleCurrentOrder").onclick = () => setPosView("order");
     $("backToProducts").onclick = () => setPosView("products");
+    // Preserve the selected POS sub-page when currency changes and POS re-renders.
+    setPosView(posCurrentView);
 
     $("posProducts").onclick = e => {
       const id = e.target.closest("[data-add]")?.dataset.add;
