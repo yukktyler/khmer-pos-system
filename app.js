@@ -454,7 +454,7 @@
     });
     const step = displayCurrency === "KHR" ? "1" : "0.01";
     ["pCostUsd", "pPriceUsd", "pCostKhr", "pPriceKhr"].forEach(id => { if ($(id)) $(id).step = id.endsWith("Khr") ? "1" : "0.01"; });
-    if ($("cartDiscount")) $("cartDiscount").step = step;
+    if ($("cartDiscount")) { $("cartDiscount").step = "0.1"; $("cartDiscount").max = "100"; }
   }
 
   function setDisplayCurrency(next) {
@@ -1186,6 +1186,7 @@
     };
     cart = [];
     discountAmount = 0;
+    discountPercent = 0;
     await refresh();
     showAbaPaymentQr(data, payment);
   }
@@ -1223,6 +1224,7 @@
     const invoiceNo = data?.invoice_no || "INV-" + Date.now();
     cart = [];
     discountAmount = 0;
+    discountPercent = 0;
 
     await refresh();
     await logActivity("checkout", "sale", { invoice_no: invoiceNo, branch_id: currentBranch, payment_method: method, payment_status: data?.payment_status || "unknown", total });
@@ -2689,6 +2691,7 @@
       currentBranch = $("branchSelect").value;
       cart = [];
       discountAmount = 0;
+      discountPercent = 0;
       render();
     };
     $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
