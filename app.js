@@ -810,7 +810,8 @@
       branch_id: payment.branch_id,
       payment_method: "aba payway",
       payment_status: "paid",
-      total: payment.total
+      total: payment.total,
+      currency: payment.currency || displayCurrency
     });
     toast((lang === "km" ? "ទូទាត់ជោគជ័យ៖ " : "Payment successful: ") + payment.invoice_no);
     openReceiptModal({
@@ -1079,7 +1080,7 @@
             const sku = r[idx.sku].trim();
             const existing = products.find(x => x.sku.toLowerCase() === sku.toLowerCase());
             const payload = { p_id: existing?.id || null, p_name: r[idx.name].trim(), p_sku: sku, p_category: idx.category >= 0 ? (r[idx.category] || "General") : "General", p_cost_usd: idx.cost >= 0 ? Number(r[idx.cost] || 0) : 0, p_cost_khr: existing?.cost_price_khr || 0, p_price_usd: Number(r[idx.price]), p_price_khr: existing?.selling_price_khr || 0, p_min_stock: idx.min >= 0 ? Number(r[idx.min] || 0) : 0, p_branch_id: currentBranch, p_quantity: existing ? qty(existing.id) : 0 };
-            if (!Number.isFinite(payload.p_price) || payload.p_price < 0) continue;
+            if (!Number.isFinite(payload.p_price_usd) || payload.p_price_usd < 0 || !Number.isFinite(payload.p_price_khr) || payload.p_price_khr < 0) continue;
             const { error } = await cloud.rpc("admin_upsert_product", payload); if (error) throw error; count++;
           }
           await refresh(); render(); toast(`Imported ${count} products`);
