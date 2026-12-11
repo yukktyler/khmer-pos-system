@@ -135,7 +135,7 @@ assert.match(app, /inventory-check-btn/);
 assert.match(app, /class="toolbar inventory-toolbar"/);
 assert.match(app, /class="inventory-toolbar-actions"/);
 assert.ok(html.includes("V5.8.89"));
-assert.ok(html.includes("20261211-v5888-ios28-redesign"));
+assert.ok(html.includes("20261211-v5889-unified-rounded-rectangles"));
 
 assert.match(read('styles.css'), /V5\.8\.89 — unified square \/ rounded-rectangle language across the whole UI/);
 assert.match(read('styles.css'), /--shape-control:8px/);
