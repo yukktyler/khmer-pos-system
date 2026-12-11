@@ -676,3 +676,5 @@ dialog::backdrop{background:rgba(8,20,20,.58);-webkit-backdrop-filter:blur(5px);
   .no-print{display:none!important}
   @page{margin:8mm}
 }
+/* Preserve the POS mobile two-step Products / Current Order navigation. */
+@media(max-width:680px){.pos-layout.current-order-page .pos-products-view{display:none!important}.pos-layout.current-order-page .cart-panel{display:block!important}}
