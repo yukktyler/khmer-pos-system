@@ -8466,3 +8466,26 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"]) .toolbar.inventory-toolbar > input{
   flex:2 1 0!important;width:0!important;min-width:0!important;
 }
+
+
+/* Final inventory toolbar layout: direct children only, fixed single row. */
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;gap:5px!important;width:100%!important;min-width:0!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{
+  display:block!important;flex:2 1 0!important;width:0!important;min-width:0!important;
+  max-width:none!important;box-sizing:border-box!important;text-align:left!important;
+  padding-left:27px!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{
+  display:flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+  max-width:none!important;box-sizing:border-box!important;justify-content:center!important;
+  align-items:center!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .inventory-toolbar-actions{display:contents!important}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar{flex-wrap:nowrap!important;gap:4px!important}
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:22px!important}
+  #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{min-width:0!important}
+}
