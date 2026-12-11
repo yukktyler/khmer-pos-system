@@ -53,7 +53,7 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.ok(html.includes("V5.8.78"));
+assert.ok(html.includes("V5.8.79"));
 const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_boundaries.sql");
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
@@ -112,9 +112,15 @@ assert.match(activityLogIsolation, /yukk_get_activity_logs/i);
 assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
-console.log('YUKK POS static checks passed');
-
 assert.match(app, /lowStockFullscreenDialog/);
 assert.match(app, /openLowStockFullscreen/);
-assert.ok(app.includes("button[id*='print' i]"));
+assert.match(app, /print-icon-button/);
 assert.match(read('styles.css'), /low-stock-fullscreen-dialog/);
+assert.match(app, /function syncNavigation\(\)/);
+assert.match(app, /syncNavigation\(\);\s*await loadCore\(\)/);
+assert.match(app, /button\.replaceChildren\(svg\)/);
+assert.match(app, /low-stock-table/);
+assert.match(read('styles.css'), /#appShell #mainNav \.nav-link/);
+assert.match(read('styles.css'), /low-stock-table\{width:100%/);
+
+console.log('YUKK POS static checks passed');
