@@ -29,7 +29,8 @@ Deno.serve(async(req)=>{
   if(!check.ok||String(result?.status?.code)!=="00")return new Response("Verification pending",{status:202,headers:cors});
   const data=result?.data||{};
   if(Number(data.payment_status_code)!==0&&String(data.payment_status).toUpperCase()!=="APPROVED")return new Response("Not approved",{status:200,headers:cors});
-  const amount=Number(data.payment_amount??data.total_amount);const currency=String(data.payment_currency||"").toUpperCase();
+  // Verify against the original merchant order values. KHQR may settle in a different payer currency.
+  const amount=Number(data.original_amount??data.total_amount??payment.amount);const currency=String(data.original_currency||payment.currency).toUpperCase();
   if(!Number.isFinite(amount)||Math.abs(amount-Number(payment.amount))>0.01||currency!==payment.currency)return new Response("Amount mismatch",{status:400,headers:cors});
   const {error:finalizeError}=await admin.rpc("payment_finalize_verified",{p_payment_transaction_id:payment.id,p_provider_transaction_id:payment.order_reference,p_verified_amount:amount,p_verified_currency:currency,p_provider_bank_name:data.bank_name||body.bank_name||null,p_provider_payment_type:data.payment_type||body.payment_type||null,p_payer_account_masked:data.payer_account||body.payer_account||null});
   if(finalizeError)throw finalizeError;
