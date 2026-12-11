@@ -279,7 +279,9 @@
       if (button.matches("[data-lang], [data-currency]")) return;
       if (/(?:•\s*){2,}|\.{3,}|⋯/.test(button.textContent || "")) return;
       if (button.querySelector("svg")) return;
-      const iconName = choose(button);\n      if (!iconName) return;\n      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const iconName = choose(button);
+      if (!iconName) return;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("class", "ui-icon button-auto-icon");
       svg.setAttribute("aria-hidden", "true");
