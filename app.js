@@ -705,7 +705,7 @@
         <div class="panel cart-panel is-hidden">
           <div class="section-row">
             <h2>${t("current_order")}</h2>
-            <div class="row-actions"><button type="button" class="mini current-order-action hold" id="holdCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg><span>Hold</span></button><button type="button" class="mini current-order-action resume" id="resumeCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg><span>Resume</span></button><button type="button" class="mini current-order-action clear" id="clearCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>${t("clear_cart")}</span></button></div>
+            <div class="row-actions"><button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}</button><button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}</button><button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button></div>
           </div>
           <div id="cartLines"></div>
           ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}\n          <div class="discount-row">
@@ -830,9 +830,9 @@
           <div class="cart-item-summary">
             <b class="cart-item-total">${money(priceOf(p) * c.quantity)}</b>
             <div class="qty-control cart-item-actions">
-              <button type="button" aria-label="Decrease quantity" data-q="${p.id}" data-d="-1">−</button>
+              <button type="button" aria-label="Decrease quantity" title="Decrease quantity" data-q="${p.id}" data-d="-1">${svgIcon("minus")}</button>
               <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
-              <button type="button" aria-label="Increase quantity" data-q="${p.id}" data-d="1">+</button>
+              <button type="button" aria-label="Increase quantity" title="Increase quantity" data-q="${p.id}" data-d="1">${svgIcon("plus")}</button>
               <button type="button" class="mini danger" title="Remove" aria-label="Remove item" data-remove="${p.id}">${svgIcon("trash")}</button>
             </div>
           </div>
