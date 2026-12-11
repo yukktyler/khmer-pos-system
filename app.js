@@ -1034,8 +1034,8 @@
                 <small>${esc(p.sku)} <span class="product-meta-dot">•</span> ${esc(p.category || "General")}</small>
               </div>
               <div class="product-management-numbers">
-                ${canViewCost ? `<span class="product-cost"><small>COST</small><b>${money(costOf(p))}</b></span>` : ""}
-                <span class="product-price"><small>PRICE</small><b>${money(priceOf(p))}</b></span>
+                ${canViewCost ? `<span class="product-cost"><small>COST</small>${dualPrice(p.cost_price_usd ?? p.cost_price,p.cost_price_khr)}</span>` : ""}
+                <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
                 <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
               </div>
               ${canEdit ? `<div class="product-management-actions"><button class="mini" data-edit="${p.id}">Edit</button><button class="mini" data-label="${p.id}">Label</button><button class="mini danger" data-product-disable="${p.id}">Deactivate</button></div>` : ""}
@@ -3229,8 +3229,8 @@
                 <small>${esc(p.sku)} <span class="product-meta-dot">•</span> ${esc(p.category || "General")}</small>
               </div>
               <div class="product-management-numbers">
-                ${canViewCost ? `<span class="product-cost"><small>COST</small><b>${money(costOf(p))}</b></span>` : ""}
-                <span class="product-price"><small>PRICE</small><b>${money(priceOf(p))}</b></span>
+                ${canViewCost ? `<span class="product-cost"><small>COST</small>${dualPrice(p.cost_price_usd ?? p.cost_price,p.cost_price_khr)}</span>` : ""}
+                <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
                 <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
               </div>
               ${canEdit ? `<div class="product-management-actions"><button class="mini" data-edit="${p.id}">Edit</button><button class="mini" data-label="${p.id}">Label</button><button class="mini danger" data-product-disable="${p.id}">Deactivate</button></div>` : ""}
@@ -3274,8 +3274,8 @@
             if (!r[idx.name]?.trim() || !r[idx.sku]?.trim()) continue;
             const sku = r[idx.sku].trim();
             const existing = products.find(x => x.sku.toLowerCase() === sku.toLowerCase());
-            const payload = { p_id: existing?.id || null, p_name: r[idx.name].trim(), p_sku: sku, p_category: idx.category >= 0 ? (r[idx.category] || "General") : "General", p_cost: idx.cost >= 0 ? Number(r[idx.cost] || 0) : 0, p_price: Number(r[idx.price]), p_min_stock: idx.min >= 0 ? Number(r[idx.min] || 0) : 0, p_branch_id: currentBranch, p_quantity: existing ? qty(existing.id) : 0 };
-            if (!Number.isFinite(payload.p_price) || payload.p_price < 0) continue;
+            const payload = { p_id: existing?.id || null, p_name: r[idx.name].trim(), p_sku: sku, p_category: idx.category >= 0 ? (r[idx.category] || "General") : "General", p_cost_usd: idx.cost >= 0 ? Number(r[idx.cost] || 0) : 0, p_cost_khr: existing?.cost_price_khr || 0, p_price_usd: Number(r[idx.price]), p_price_khr: existing?.selling_price_khr || 0, p_min_stock: idx.min >= 0 ? Number(r[idx.min] || 0) : 0, p_branch_id: currentBranch, p_quantity: existing ? qty(existing.id) : 0 };
+            if (!Number.isFinite(payload.p_price_usd) || payload.p_price_usd < 0 || !Number.isFinite(payload.p_price_khr) || payload.p_price_khr < 0) continue;
             const { error } = await cloud.rpc("admin_upsert_product", payload); if (error) throw error; count++;
           }
           await refresh(); render(); toast(`Imported ${count} products`);
