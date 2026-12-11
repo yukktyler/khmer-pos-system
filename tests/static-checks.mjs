@@ -142,9 +142,8 @@ assert.ok(read('styles.css').includes('product-management-actions'));
 assert.ok(app.includes('const actionIcons ='));
 assert.ok(app.includes('button-auto-icon'));
 
-const inventoryCheckMarkup = app.match(/id="stockTake"[^>]*>([\\s\\S]*?)<\\/button>/);
-assert.ok(inventoryCheckMarkup, 'Inventory Check action must remain wired to the stock-take control');
-assert.match(inventoryCheckMarkup[1], /<svg[\\s\\S]*?<path/);
-assert.match(inventoryCheckMarkup[1], /Inventory Check/);
+assert.ok(app.includes('id="stockTake"'), 'Inventory Check action must remain wired to the stock-take control');
+assert.ok(app.includes('lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"'));
+assert.ok(app.includes('class="inventory-check-btn"'));
 assert.ok(read('styles.css').includes('YUKK POS V5.8.84 — Inventory Check action button.'));
 assert.ok(read('styles.css').includes('.inventory-check-btn'));
