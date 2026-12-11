@@ -132,3 +132,12 @@ assert.ok(read('styles.css').includes('YUKK POS V5.8.82 — Products cards match
 assert.ok(read('styles.css').includes('#pageContent[data-page="products"] .product-category-group .product-management-list'));
 assert.ok(read('styles.css').includes('grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;'));
 assert.ok(read('styles.css').includes('object-fit:contain!important'));
+
+assert.ok(html.includes("V5.8.83"));
+assert.ok(read('styles.css').includes('YUKK POS V5.8.83 — Unified full-system UX/UI design system.'));
+assert.ok(read('styles.css').includes('--yukk-control-height:40px'));
+assert.ok(read('styles.css').includes('table-layout:fixed!important'));
+assert.ok(read('styles.css').includes('overflow:hidden!important'));
+assert.ok(read('styles.css').includes('product-management-actions'));
+assert.ok(app.includes('const actionIcons ='));
+assert.ok(app.includes('button-auto-icon'));
