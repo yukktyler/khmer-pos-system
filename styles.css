@@ -6871,3 +6871,47 @@ button:has(> svg:only-child) { justify-content:center; }
     min-width:0;
   }
 }
+
+
+/* YUKK POS V5.8.77 — mobile full-width single-row tables for operational pages */
+@media(max-width:680px){
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .table-wrap{
+    width:100%!important;max-width:100%!important;overflow:hidden!important;
+    border:1px solid var(--line)!important;border-radius:10px!important;background:var(--card)!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table{
+    display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table thead{
+    display:table-header-group!important;position:static!important;width:auto!important;height:auto!important;
+    margin:0!important;padding:0!important;overflow:visible!important;clip:auto!important;white-space:normal!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table tbody{display:table-row-group!important;width:auto!important}
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table tbody tr{
+    display:table-row!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table th,
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table td{
+    display:table-cell!important;min-width:0!important;max-width:0!important;padding:5px 2px!important;
+    border:0!important;border-bottom:1px solid var(--line)!important;
+    font-size:8px!important;line-height:1.25!important;vertical-align:middle!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table th{
+    font-size:7px!important;font-weight:800!important;line-height:1.2!important;
+    color:var(--muted)!important;background:var(--primary-soft)!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table td::before{display:none!important;content:none!important}
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table td[colspan]{
+    display:table-cell!important;max-width:none!important;text-align:center!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table td .btn{
+    min-height:24px!important;height:auto!important;padding:3px 4px!important;margin:1px!important;
+    font-size:7px!important;line-height:1.2!important;white-space:normal!important;max-width:100%!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table td .pill{
+    display:inline-block!important;padding:2px 3px!important;font-size:7px!important;white-space:normal!important;line-height:1.2!important;
+  }
+  #pageContent:is([data-page="inventory"],[data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"],[data-page="staff"]) .data-table tbody tr:last-child td{border-bottom:0!important}
+}
