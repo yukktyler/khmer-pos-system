@@ -240,7 +240,9 @@
       "arrow-left": '<path d="m15 18-6-6 6-6"/><path d="M20 12H9"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
-      save: '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>'
+      save: '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
+      search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
+      print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>'
     };
     return `<svg class="ui-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || paths.box}</svg>`;
   }
@@ -1811,7 +1813,7 @@
                   <td>${esc(s.payment_method)}</td>
                   <td><span class="pill ${s.payment_status === "pending" ? "low" : ""}">${esc(s.payment_status)}</span></td>
                   <td><b>${formatMoney(s.total, s.currency || "USD")}</b></td>
-                  <td><button class="mini" data-print-sale="${s.id}">🖨 Print</button></td>
+                  <td><button type="button" class="mini" data-print-sale="${s.id}">${svgIcon("print")}<span>Print</span></button></td>
                   ${profile?.role === "admin" ? `<td>${s.payment_status !== "void" ? `<button class="mini danger" data-void-sale="${s.id}">${lang === "km" ? "បោះបង់" : "Void"}</button>` : `<span class="muted">—</span>`}</td>` : ""}
                 </tr>
               `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
@@ -1940,7 +1942,7 @@
         '<label class="report-date-field">' + label("ដល់","To") + '<input type="date" id="reportTo" value="' + toDate + '"></label>' +
         '<button class="btn outline report-export-btn" id="exportReport">Export CSV</button></div>' +
         '<div class="section-row"><h2>' + t("nav_reports") + ' — ' + esc(branchName()) + '</h2>' +
-        '<button class="btn outline" id="printReport">🖨 ' + label("បោះពុម្ពរបាយការណ៍","Print Report") + '</button></div>' +
+        '<button type="button" class="btn outline" id="printReport">' + svgIcon("print") + '<span>' + label("បោះពុម្ពរបាយការណ៍","Print Report") + '</span></button></div>' +
         '<div class="stats-grid">' +
         stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.filter(s => (s.currency || "USD") === displayCurrency).length + " invoices") +
         stat(label("ចំណូលផ្សេងៗ","Other Income"),money(otherIncome),"trend",label("ចំណូលកត់ត្រា","Recorded income")) +
@@ -2637,7 +2639,7 @@
       <section class="activity-dashboard" aria-labelledby="activityHeading">
         <div class="activity-heading"><div><p class="activity-eyebrow">SYSTEM MONITOR</p><h2 id="activityHeading">Activity Logs</h2><p class="muted">Track important actions across your business.</p></div><button type="button" class="btn outline" id="refreshActivity">↻ Refresh</button></div>
         <div class="activity-stats" id="activityStats"><article class="activity-stat"><span>Total activities</span><strong>—</strong></article><article class="activity-stat"><span>POS checkouts</span><strong>—</strong></article><article class="activity-stat"><span>Today</span><strong>—</strong></article></div>
-        <div class="activity-toolbar"><label class="activity-search"><span>⌕</span><input id="activitySearch" type="search" placeholder="Search user, invoice, action..." autocomplete="off"></label><select id="activityActionFilter" aria-label="Filter by action"><option value="">All actions</option></select><select id="activityBranchFilter" aria-label="Filter by branch"><option value="">All branches</option></select><input id="activityDateFilter" type="date" aria-label="Filter by date"></div>
+        <div class="activity-toolbar"><label class="activity-search">${svgIcon("search")}<input id="activitySearch" type="search" placeholder="Search user, invoice, action..." autocomplete="off"></label><select id="activityActionFilter" aria-label="Filter by action"><option value="">All actions</option></select><select id="activityBranchFilter" aria-label="Filter by branch"><option value="">All branches</option></select><input id="activityDateFilter" type="date" aria-label="Filter by date"></div>
         <div class="activity-results-line"><span id="activityResultCount">Loading activities…</span><span>Latest 100 records</span></div>
         <div id="activityLogs" class="activity-content" aria-live="polite"><div class="activity-loading">Loading activity history…</div></div><div id="activityPagination" class="activity-pagination"></div>
       </section>    `;
