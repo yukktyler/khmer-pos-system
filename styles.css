@@ -5029,3 +5029,6 @@ html,body{
   #cartTotals .total-line.grand b{font-size:15px!important}
   .cart-panel > #checkoutBtn{height:39px!important;min-height:39px!important;font-size:12px!important;border-radius:10px!important}
 }
+
+/* Compact dual-currency product pricing */
+.dual-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.15}.dual-price b{font-size:13px;font-weight:700}.dual-price small{font-size:10px;font-weight:500;opacity:.68}
