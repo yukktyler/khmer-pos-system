@@ -780,6 +780,7 @@
       currencyToggle.hidden = page === "pos" || (!currencyPages.has(page) && !dashboardHasMoney);
     }
     const root = $("pageContent");
+    root.dataset.page = page;
     const pages = {
       dashboard: dashboardPage,
       pos: posPage,
@@ -2549,7 +2550,7 @@
         </div>
       </div>
       <div class="panel">
-        <h2>YUKK POS V5.8.70 — Cloud Status</h2>
+        <h2>YUKK POS V5.8.76 — Cloud Status</h2>
         <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
