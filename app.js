@@ -251,7 +251,7 @@
       if (button.querySelector("svg")) return;
       const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase().trim();
       let iconName = null;
-      if (/delete|remove|trash|លុប|void|បោះបង់/.test(hint)) iconName = "trash";
+      if (/delete|remove|trash|លុប|void/.test(hint)) iconName = "trash";
       else if (/edit|update|កែប្រែ|កែសម្រួល/.test(hint)) iconName = "edit";
       else if (/deactivate|disable|inactive/.test(hint)) iconName = "ban";
       else if (/print|បោះពុម្ព/.test(hint)) iconName = "print";
