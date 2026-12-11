@@ -5189,3 +5189,49 @@ body{overflow-x:hidden!important}
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* V5.8.9 — Keep the sidebar anchored to the viewport, independent of page scrolling. */
+#appShell .sidebar{
+  position:sticky!important;
+  top:0!important;
+  align-self:flex-start!important;
+  box-sizing:border-box!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100vh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+#appShell .sidebar #mainNav{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#appShell .sidebar .sidebar-bottom{
+  flex:0 0 auto!important;
+  margin-top:auto!important;
+}
+@media(max-width:680px){
+  #appShell .sidebar{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    top:0!important;
+    bottom:0!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100vh!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+    z-index:1000!important;
+  }
+  #appShell .sidebar #mainNav{
+    min-height:0!important;
+    overflow-y:auto!important;
+  }
+}
