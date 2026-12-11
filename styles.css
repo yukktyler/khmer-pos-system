@@ -7755,3 +7755,16 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   border-color:var(--line)!important;
   font-weight:800!important;
 }
+
+
+/* Low Stock Alerts STATUS=Low pill — match Products card Stock low pill in both themes. */
+#appShell .page-content .low-stock-table .pill.low{
+  background:#fff1cc!important;
+  color:#92400e!important;
+  border:1px solid #fcd34d!important;
+}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table .pill.low{
+  background:#493514!important;
+  color:#fcd34d!important;
+  border:1px solid #8b641d!important;
+}
