@@ -7289,3 +7289,25 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 #pageContent[data-page="products"] .product-category-group .product-management-actions{order:4!important;flex:0 0 auto!important;margin-top:2px!important}
 #pageContent[data-page="products"] .product-category-group .product-management-info{order:2!important}
 #pageContent[data-page="products"] .product-category-group .product-management-image{order:1!important}
+
+
+/* YUKK POS V5.8.84 — Inventory Check action button. */
+#pageContent[data-page="inventory"] .toolbar .inventory-check-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;height:40px!important;min-height:40px!important;padding:7px 12px!important;
+  border-radius:10px!important;font-weight:700!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .toolbar .inventory-check-btn .ui-icon{
+  display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;
+  min-width:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .toolbar .inventory-check-btn{
+    height:36px!important;min-height:36px!important;padding:6px 7px!important;gap:4px!important;
+    font-size:10px!important;border-radius:8px!important;
+  }
+  #pageContent[data-page="inventory"] .toolbar .inventory-check-btn .ui-icon{
+    flex-basis:14px!important;width:14px!important;height:14px!important;min-width:14px!important;
+  }
+}
