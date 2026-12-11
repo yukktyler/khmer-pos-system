@@ -6449,3 +6449,51 @@ button:has(> svg:only-child) { justify-content:center; }
   #appShell.staff-account #mainNav{gap:4px!important}
   #appShell.staff-account #mainNav .nav-link{height:auto!important;min-height:0!important;padding:0 10px!important}
 }
+
+
+/* YUKK POS V5.8.61 — Keep product card action buttons visible in one aligned SVG row. */
+.product-category-group .product-management-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:auto 0 0!important;
+  gap:5px!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.product-category-group .product-management-actions>.product-icon-action{
+  display:inline-flex!important;
+  flex:1 1 0!important;
+  flex-shrink:1!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:30px!important;
+  min-height:30px!important;
+  margin:0!important;
+  padding:4px!important;
+  visibility:visible!important;
+  opacity:1!important;
+  overflow:visible!important;
+}
+.product-category-group .product-management-actions>.product-icon-action .ui-icon{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
+  flex:0 0 16px!important;
+}
+.product-category-group .product-management-actions>.product-icon-action span{display:none!important}
+@media(max-width:680px){
+  .product-category-group .product-management-actions{gap:4px!important}
+  .product-category-group .product-management-actions>.product-icon-action{height:29px!important;min-height:29px!important;padding:3px!important}
+  .product-category-group .product-management-actions>.product-icon-action .ui-icon{width:15px!important;height:15px!important;min-width:15px!important;flex-basis:15px!important}
+}
