@@ -703,8 +703,7 @@
               <span class="pos-cart-count" id="posCartCount">0</span>
             </button>
           </div>
-          <div id="posCategoryFilters" class="pos-category-filters" aria-label="Product categories"></div>
-          <div id="posProducts" class="product-grid"></div>
+          <div id="posProducts" class="pos-category-list"></div>
         </div>
 
         <div class="panel cart-panel is-hidden">
@@ -731,57 +730,57 @@
       </div>
     `;
 
-    let selectedPosCategory = "all";
     const posCategoryName = p => {
       const name = String(p.category || "").trim();
       return name && name.toLowerCase() !== "general" ? name : "Other";
     };
     const drawProducts = () => {
-      const q = $("posSearch").value.toLowerCase();
+      const q = $("posSearch").value.trim().toLocaleLowerCase();
       const availableProducts = activeProducts();
-      const categoryCounts = new Map();
-      availableProducts.forEach(p => {
-        const name = posCategoryName(p);
-        categoryCounts.set(name, (categoryCounts.get(name) || 0) + 1);
+      const categoryMap = new Map();
+      availableProducts.forEach(product => {
+        const category = posCategoryName(product);
+        if (!categoryMap.has(category)) categoryMap.set(category, []);
+        categoryMap.get(category).push(product);
       });
-      const categories = [...categoryCounts.keys()].sort((x,y) => x.localeCompare(y));
-      if (selectedPosCategory !== "all" && !categoryCounts.has(selectedPosCategory)) selectedPosCategory = "all";
-      $("posCategoryFilters").innerHTML = [
-        `<button type="button" class="pos-category-chip ${selectedPosCategory === "all" ? "active" : ""}" data-pos-category="all" aria-pressed="${selectedPosCategory === "all"}">${lang === "km" ? "ទាំងអស់" : "All"} <span>${availableProducts.length}</span></button>`,
-        ...categories.map(name => `<button type="button" class="pos-category-chip ${selectedPosCategory === name ? "active" : ""}" data-pos-category="${esc(name)}" aria-pressed="${selectedPosCategory === name}">${esc(name)} <span>${categoryCounts.get(name)}</span></button>`)
-      ].join("");
-      const filtered = availableProducts.filter(p =>
-        (selectedPosCategory === "all" || posCategoryName(p) === selectedPosCategory) &&
-        (p.name + p.sku + p.category).toLowerCase().includes(q)
+      const categories = [...categoryMap.keys()].sort((a, b) =>
+        a.localeCompare(b, "en", { sensitivity: "base", numeric: true })
       );
-      $("posProducts").innerHTML = filtered.map(p => {
-        const stock = qty(p.id);
+      const sections = categories.map(category => {
+        const matchingProducts = categoryMap.get(category).filter(product =>
+          [product.name, product.sku, product.category].join(" ").toLocaleLowerCase().includes(q)
+        );
+        if (!matchingProducts.length) return "";
         return `
-          <button class="product-tile pos-product-card" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
-            <span class="tile-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : svgIcon("box")}</span>
-            <span class="tile-info">
-              <b>${esc(p.name)}</b>
-              <small class="pos-product-category">${esc((p.category || "").trim() && (p.category || "").trim().toLowerCase() !== "general" ? p.category.trim() : "Other")}</small>
-              <small>Barcode / SKU: ${esc(p.sku || "—")}</small>
-            </span>
-            <strong class="pos-product-price">${money(priceOf(p))}</strong>
-            <span class="pos-stock-line"><small>Stock</small><span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span></span>
-          </button>
+          <section class="pos-category-group">
+            <h3 class="pos-category-heading">${esc(category)}</h3>
+            <div class="product-grid pos-category-products">
+              ${matchingProducts.map(product => {
+                const stock = qty(product.id);
+                return `
+                  <article class="product-tile pos-product-card">
+                    <span class="tile-image">${product.image_url ? `<img src="${esc(product.image_url)}" alt="${esc(product.name)}" loading="lazy">` : svgIcon("box")}</span>
+                    <span class="tile-info">
+                      <b>${esc(product.name)}</b>
+                      <small>Barcode / SKU: ${esc(product.sku || "—")}</small>
+                    </span>
+                    <strong class="pos-product-price">${money(priceOf(product))}</strong>
+                    <span class="pos-stock-line"><small>Stock</small><span class="pill ${stock <= 0 ? "out" : stock <= product.min_stock ? "low" : ""}">${stock}</span></span>
+                    <button type="button" class="btn primary pos-add-cart" data-add="${product.id}" ${stock <= 0 ? "disabled" : ""}>${lang === "km" ? "បន្ថែមទៅកន្ត្រក" : "Add Cart"}</button>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </section>
         `;
-      }).join("") || `<div class="empty">${t("no_data")}</div>`;
+      }).join("");
+      $("posProducts").innerHTML = sections || `<div class="empty">${t("no_data")}</div>`;
     };
 
     if (hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
     drawProducts();
     $("posSearch").oninput = drawProducts;
-    $("posCategoryFilters").onclick = event => {
-      const chip = event.target.closest("[data-pos-category]");
-      if (!chip) return;
-      selectedPosCategory = chip.dataset.posCategory || "all";
-      drawProducts();
-    };
-
-    // Hardware Barcode Scanner / Enter key support
+old category filter listener    // Hardware Barcode Scanner / Enter key support
     $("barcodeInput").addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
