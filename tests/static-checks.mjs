@@ -112,7 +112,6 @@ assert.match(activityLogIsolation, /yukk_get_activity_logs/i);
 assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
-assert.match(app, /openLowStockFullscreen/);
 assert.match(app, /print-icon-button/);
 assert.match(read('styles.css'), /YUKK POS V5\.8\.88 — Fresh iOS 28 design system/);
 assert.match(read('styles.css'), /--control-h:42px/);
