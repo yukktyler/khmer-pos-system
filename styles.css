@@ -7414,3 +7414,26 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 :root[data-theme="dark"] #appShell .page-content .low-stock-table tbody tr:hover{
   background:transparent!important;
 }
+
+
+/* Low Stock Alerts: show five product rows, then scroll vertically inside the table. */
+#appShell .page-content .low-stock-table-wrap{
+  box-sizing:border-box!important;
+  max-height:284px!important;
+  overflow-x:auto!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+}
+#appShell .page-content .low-stock-table thead th{
+  position:sticky!important;
+  top:0!important;
+  z-index:2!important;
+}
+@media(max-width:680px){
+  #appShell .page-content .low-stock-table-wrap{
+    max-height:258px!important;
+    overflow-x:auto!important;
+    overflow-y:auto!important;
+  }
+}
