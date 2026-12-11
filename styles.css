@@ -5180,3 +5180,12 @@ body{overflow-x:hidden!important}
     padding-right:10px!important;
   }
 }
+
+
+/* V5.8.5 — Ensure the complete app shell is hidden after logout. */
+#appShell.app-shell.hidden,
+#appShell.hidden {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
