@@ -5624,3 +5624,30 @@ html, body {
     font-size:12px!important;
   }
 }
+
+/* V5.8.18 — consistent SVG icon sizing for every action button. */
+button > .ui-icon,
+button > svg.button-auto-icon {
+  width:16px;
+  height:16px;
+  min-width:16px;
+  flex:0 0 16px;
+  display:inline-block;
+  vertical-align:middle;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+button.icon-btn > .ui-icon,
+button[aria-label] > .ui-icon:only-child {
+  width:18px;
+  height:18px;
+  min-width:18px;
+  flex-basis:18px;
+}
+button > .ui-icon + span,
+button > svg + span { min-width:0; }
+button.button-icon-only,
+button:has(> svg:only-child) { justify-content:center; }
