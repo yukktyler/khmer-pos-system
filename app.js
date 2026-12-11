@@ -455,7 +455,7 @@
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length && (hasPermission("sales.view") || hasPermission("reports.view"))
-        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at,voided_at,voided_by,void_reason").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
+        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
         ? cloud.from("stock_movements").select("id,branch_id,product_id,movement_type,quantity_delta,reference,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(500)
@@ -1184,7 +1184,7 @@
                   </div>
                 </td>` : ""}
               </tr>
-            `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
+            `).join("") || `<tr><td colspan="${profile?.role === "admin" ? 7 : 6}" class="empty">${t("no_data")}</td></tr>`}
           </tbody>
         </table>
       </div>
