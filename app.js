@@ -732,6 +732,7 @@
             <span class="tile-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : svgIcon("box")}</span>
             <span class="tile-info">
               <b>${esc(p.name)}</b>
+              <small class="pos-product-category">${esc((p.category || "").trim() && (p.category || "").trim().toLowerCase() !== "general" ? p.category.trim() : "Other")}</small>
               <small>Barcode / SKU: ${esc(p.sku || "—")}</small>
             </span>
             <strong class="pos-product-price">${money(priceOf(p))}</strong>
