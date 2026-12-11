@@ -1690,7 +1690,7 @@
     const canEdit = canAdjust || canTransfer;
     const rows = branchInventory();
     root.innerHTML = `
-      <div class="toolbar inventory-toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canTransfer ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button>` : ""}${canAdjust ? `<button type="button" class="btn outline inventory-check-btn" id="stockTake"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a2 2 0 0 1 2 2v15H6V6a2 2 0 0 1 2-2Z"/><path d="M9 4V2h6v2m-6 8 2 2 5-5m-5 9h5"/></svg><span>${lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"}</span></button>` : ""}</div>
+      <div class="toolbar inventory-toolbar inventory-toolbar-actions"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canTransfer ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button>` : ""}${canAdjust ? `<button type="button" class="btn outline inventory-check-btn" id="stockTake"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a2 2 0 0 1 2 2v15H6V6a2 2 0 0 1 2-2Z"/><path d="M9 4V2h6v2m-6 8 2 2 5-5m-5 9h5"/></svg><span>${lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"}</span></button>` : ""}</div>
       <div class="notice">${canEdit
         ? (lang === "km" ? "ការកែតម្រូវស្តុកត្រូវបានកត់ត្រាដោយស្វ័យប្រវត្តិទៅក្នុង stock_movements។" : "Stock adjustments are protected by RLS and logged in stock_movements.")
         : t("staff_only_notice")}</div>
