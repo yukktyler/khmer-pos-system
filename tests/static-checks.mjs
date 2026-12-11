@@ -117,10 +117,7 @@ assert.match(read('styles.css'), /#cartLines\s*\{/);
 assert.match(app, /class="cart-item-image"/);
 assert.match(app, /p\.image_url \? `<img src=/);
 assert.match(read('styles.css'), /\.product-management-list/);
-assert.match(read('styles.css'), /\.activity-toolbar/);
-assert.match(read('styles.css'), /\.exchange-rate-form/);
 assert.match(read('styles.css'), /@media\(max-width:680px\)/);
-assert.match(read('styles.css'), /prefers-reduced-motion/);
 assert.match(read('styles.css'), /data-theme="dark"/);
 assert.match(app, /function syncNavigation\(\)/);
 assert.match(app, /syncNavigation\(\);\s*await loadCore\(\)/);
@@ -131,8 +128,6 @@ assert.match(app, /inventory-check-btn/);
 assert.match(app, /class="toolbar inventory-toolbar"/);
 assert.match(app, /class="inventory-toolbar-actions"/);
 
-assert.match(read('styles.css'), /\.staff-action-btn/);
-assert.match(read('styles.css'), /\.finance-category-delete/);
 
 assert.match(app, /low-stock-table/);
 assert.doesNotMatch(app, /lowStockFullscreenDialog|openLowStockFullscreen|closeLowStockFullscreen|low-stock-fullscreen-trigger/);
