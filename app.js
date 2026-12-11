@@ -1244,7 +1244,7 @@
     const history = stockMovements.filter(m => m.branch_id === currentBranch);
     const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * costOf(x.products), 0);
     root.insertAdjacentHTML("beforeend", `
-      ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
+      ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">${currencySymbol()}</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
       <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Reference</th></tr></thead><tbody>
           ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
@@ -1490,18 +1490,19 @@
   function paymentBreakdownTable(rows) {
     const map = {};
     rows.forEach(s => {
-      const m = s.payment_method || "other";
-      if (!map[m]) map[m] = { count: 0, sum: 0 };
-      map[m].count++;
-      map[m].sum += Number(s.total);
+      const key = (s.payment_method || "other") + "|" + (s.currency || "USD");
+      if (!map[key]) map[key] = { method: s.payment_method || "other", currency: s.currency || "USD", count: 0, sum: 0 };
+      map[key].count++;
+      map[key].sum += Number(s.total);
     });
-    const entries = Object.entries(map);
-    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PAYMENT METHOD</th><th>TRANSACTIONS</th><th>TOTAL AMOUNT</th></tr></thead><tbody>${
-      entries.map(([m, v]) => `<tr><td><b>${esc(m.toUpperCase())}</b></td><td>${v.count}</td><td><b>${money(v.sum)}</b></td></tr>`).join("") ||
-      `<tr><td colspan="3" class="empty">${t("no_data")}</td></tr>`
+    const entries = Object.values(map);
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PAYMENT METHOD</th><th>CURRENCY</th><th>TRANSACTIONS</th><th>TOTAL AMOUNT</th></tr></thead><tbody>${
+      entries.map(v => `<tr><td><b>${esc(v.method.toUpperCase())}</b></td><td>${v.currency}</td><td>${v.count}</td><td><b>${formatMoney(v.sum, v.currency)}</b></td></tr>`).join("") ||
+      `<tr><td colspan="4" class="empty">${t("no_data")}</td></tr>`
     }</tbody></table></div>`;
   }
 
+  
   // 8. BRANCHES PAGE
 
   // Business operations pages — all records are branch-scoped and protected by RLS/RPC.
@@ -3439,7 +3440,7 @@
     const history = stockMovements.filter(m => m.branch_id === currentBranch);
     const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * Number(x.products?.cost_price || 0), 0);
     root.insertAdjacentHTML("beforeend", `
-      ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">$</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
+      ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">${currencySymbol()}</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
       <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Reference</th></tr></thead><tbody>
           ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
