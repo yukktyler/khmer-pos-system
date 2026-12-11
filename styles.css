@@ -5137,3 +5137,31 @@ body{overflow-x:hidden!important}
   flex:0 0 auto;
   min-width:34px;
 }
+
+
+/* V5.8.3 — standard readable spacing for every data table on mobile. */
+@media(max-width:680px){
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) th,
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) td{
+    padding:9px 8px!important;
+    line-height:1.35!important;
+  }
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) th{
+    font-size:9px!important;letter-spacing:.01em!important;
+  }
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) td{
+    font-size:10px!important;
+  }
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) td b,
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) td code{
+    font-size:10px!important;
+  }
+  #appShell .page-content table.data-table:not(.staff-fullwidth-table) .pill{
+    padding:4px 6px!important;font-size:8px!important;
+  }
+  #appShell .page-content table.data-table.staff-fullwidth-table th,
+  #appShell .page-content table.data-table.staff-fullwidth-table td{
+    padding:7px 6px!important;
+    line-height:1.3!important;
+  }
+}
