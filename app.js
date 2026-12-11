@@ -357,6 +357,43 @@
     km: new Map(UI_TEXT_PAIRS.map(([en, km]) => [en, km])),
     en: new Map(UI_TEXT_PAIRS.map(([en, km]) => [km, en]))
   };
+  function translateUiString(value) {
+    const original = String(value ?? "");
+    const trimmed = original.trim();
+    if (!trimmed) return value;
+    const dictionary = UI_TRANSLATION_MAP[lang] || UI_TRANSLATION_MAP.km;
+    const exact = dictionary.get(trimmed);
+    if (exact) return original.replace(trimmed, exact);
+    const prefixes = lang === "km" ? [
+      ["Enter product SKU or exact product name:", "សូមបញ្ចូល SKU ឬឈ្មោះមុខទំនិញឱ្យត្រឹមត្រូវ៖"],
+      ["Enter invoice number:", "សូមបញ្ចូលលេខវិក្កយបត្រ៖"],
+      ["Enter product SKU / barcode:", "សូមបញ្ចូល SKU / បាកូដទំនិញ៖"],
+      ["Enter product SKU / barcode to count:", "សូមបញ្ចូល SKU / បាកូដទំនិញដើម្បីរាប់៖"],
+      ["Transfer to branch:", "ផ្ទេរទៅសាខា៖"],
+      ["Categories:", "បញ្ជីប្រភេទទំនិញ៖"],
+      ["Manage \"", "គ្រប់គ្រងប្រភេទ \""],
+      ["Physical counted quantity for ", "ចំនួនដែលរាប់បានសម្រាប់ "],
+      ["Quantity to transfer (available ", "ចំនួនត្រូវផ្ទេរ (មានស្តុក "],
+      ["Barcode: ", "បាកូដ៖ "]
+    ] : [
+      ["សូមបញ្ចូល SKU ឬឈ្មោះមុខទំនិញឱ្យត្រឹមត្រូវ៖", "Enter product SKU or exact product name:"],
+      ["សូមបញ្ចូលលេខវិក្កយបត្រ៖", "Enter invoice number:"],
+      ["សូមបញ្ចូល SKU / បាកូដទំនិញ៖", "Enter product SKU / barcode:"],
+      ["សូមបញ្ចូល SKU / បាកូដទំនិញដើម្បីរាប់៖", "Enter product SKU / barcode to count:"],
+      ["ផ្ទេរទៅសាខា៖", "Transfer to branch:"],
+      ["បញ្ជីប្រភេទទំនិញ៖", "Categories:"],
+      ["គ្រប់គ្រងប្រភេទ \"", "Manage \""],
+      ["ចំនួនដែលរាប់បានសម្រាប់ ", "Physical counted quantity for "],
+      ["ចំនួនត្រូវផ្ទេរ (មានស្តុក ", "Quantity to transfer (available "],
+      ["បាកូដ៖ ", "Barcode: "]
+    ];
+    const match = prefixes.find(([from]) => trimmed.startsWith(from));
+    return match ? original.replace(trimmed, match[1] + trimmed.slice(match[0].length)) : value;
+  }
+  const nativePrompt = window.prompt.bind(window);
+  const nativeConfirm = window.confirm.bind(window);
+  window.prompt = (message, defaultValue) => nativePrompt(translateUiString(message), defaultValue);
+  window.confirm = message => nativeConfirm(translateUiString(message));
   const UI_DATA_EXCLUSIONS = ".pos-product-card, .product-management-row, .product-category-heading span, .pos-category-heading, .staff-fullwidth-table tbody td:first-child, .branch-card h3, [data-preserve-translation]";
   function applyUiTranslations(root = document) {
     const dictionary = UI_TRANSLATION_MAP[lang] || UI_TRANSLATION_MAP.km;
@@ -366,8 +403,8 @@
       if (!trimmed) return value;
       const prefix = String(value).slice(0, String(value).indexOf(trimmed));
       const suffix = String(value).slice(String(value).indexOf(trimmed) + trimmed.length);
-      const translated = dictionary.get(trimmed);
-      return translated ? prefix + translated + suffix : value;
+      const translated = translateUiString(value);
+      return translated !== value ? translated : value;
     };
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -451,7 +488,7 @@
 
   function toast(message) {
     const el = $("toast");
-    el.textContent = message;
+    el.textContent = translateUiString(message);
     el.classList.add("show");
     setTimeout(() => el.classList.remove("show"), 3000);
   }
