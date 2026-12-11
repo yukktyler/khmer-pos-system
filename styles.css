@@ -6067,3 +6067,22 @@ button:has(> svg:only-child) { justify-content:center; }
   .pos-order-header{gap:8px!important}
   .pos-back-products{min-height:33px!important;padding:6px 9px!important;font-size:11px!important}
 }
+
+
+/* V5.8.43: Keep product save errors visible inside the native dialog top layer. */
+#productDialog .product-form-error {
+  margin: 0 22px 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(220, 38, 38, .28);
+  border-radius: 12px;
+  background: rgba(254, 242, 242, .98);
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#productDialog .product-form-error[hidden] { display: none !important; }
+@media (max-width: 680px) {
+  #productDialog .product-form-error { margin: 0 12px 10px; padding: 9px 11px; font-size: 12px; }
+}
