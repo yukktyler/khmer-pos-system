@@ -1117,15 +1117,14 @@
     $("pName").value = p?.name || "";
     $("pSku").value = p?.sku || "";
     const categorySelect = $("pCategory");
-    const categoryNames = [...new Set(products.map(x => String(x.category || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
-    const selectedCategory = String(p?.category || "General").trim();
-    if (selectedCategory && !categoryNames.includes(selectedCategory)) categoryNames.unshift(selectedCategory);
-    if (!categoryNames.includes("General")) categoryNames.unshift("General");
-    categorySelect.innerHTML = categoryNames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
-    categorySelect.value = selectedCategory;
+    const categoryNames = [...new Set(products.map(x => String(x.category || "").trim()).filter(name => name && name.toLowerCase() !== "general"))].sort((a,b) => a.localeCompare(b));
+    const selectedCategory = String(p?.category || "").trim();
+    if (selectedCategory && selectedCategory.toLowerCase() !== "general" && !categoryNames.includes(selectedCategory)) categoryNames.unshift(selectedCategory);
+    categorySelect.innerHTML = [...categoryNames, "General"].map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+    categorySelect.value = selectedCategory && selectedCategory.toLowerCase() !== "general" ? selectedCategory : "General";
     const categoryInput = $("pCategoryInput");
     const categoryOptions = $("productCategoryOptions");
-    categoryInput.value = selectedCategory;
+    categoryInput.value = selectedCategory.toLowerCase() === "general" ? "" : selectedCategory;
     categoryOptions.innerHTML = categoryNames.map(name => `<option value="${esc(name)}"></option>`).join("");
     const categoryTrigger = $("productCategoryTrigger");
     const categoryMenu = $("productCategoryPopover");
@@ -1149,27 +1148,22 @@
       // Anchor to the full Category field (text input + list button), not the small arrow button.
       const categoryControl = categoryTrigger.closest(".product-category-control");
       if (!categoryControl) return;
-      const rect = categoryControl.getBoundingClientRect();
-      const width = rect.width;
-      const left = rect.left;
-      const top = rect.bottom + 5;
-      const availableBelow = Math.max(72, window.innerHeight - top - 12);
-      const height = Math.min(210, availableBelow);
-      categoryMenu.style.setProperty("left", left + "px", "important");
-      categoryMenu.style.setProperty("top", top + "px", "important");
-      categoryMenu.style.setProperty("width", width + "px", "important");
-      categoryMenu.style.setProperty("max-height", height + "px", "important");
+      // The menu is absolutely anchored inside the Category control for reliable iOS scrolling.
+      categoryMenu.style.setProperty("left", "0", "important");
+      categoryMenu.style.setProperty("top", "calc(100% + 5px)", "important");
+      categoryMenu.style.setProperty("width", "100%", "important");
+      categoryMenu.style.setProperty("max-height", "min(220px, 32vh)", "important");
     };
     const renderProductCategoryMenu = () => {
-      const names = [...categorySelect.options].map(option => option.value);
-      categoryInput.value = categorySelect.value || "General";
-      categoryMenu.innerHTML = names.map(name => `
+      const names = [...categorySelect.options].map(option => option.value).filter(name => name && name.toLowerCase() !== "general");
+      if (categorySelect.value.toLowerCase() === "general") categoryInput.value = "";
+      categoryMenu.innerHTML = (names.length ? names.map(name => `
         <div class="category-permission-row" role="option" aria-selected="${name === categorySelect.value ? "true" : "false"}">
           <button type="button" class="category-permission-name" data-category-select="${esc(name)}">${esc(name)}</button>
           <button type="button" class="category-delete-icon" data-category-delete="${esc(name)}" aria-label="Delete ${esc(name)}" title="Delete category" ${name === "General" ? "disabled" : ""}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
           </button>
-        </div>`).join("");
+        </div>`).join("") : `<div class="category-empty-state">${lang === "km" ? "មិនទាន់មាន Category" : "No categories yet"}</div>`);
     };
     renderProductCategoryMenu();
     categoryTrigger.onclick = event => {
@@ -1178,10 +1172,8 @@
       const opening = categoryTrigger.getAttribute("aria-expanded") !== "true";
       closeProductCategoryMenu();
       if (!opening) return;
-      const productDialog = $("productDialog");
-      if (categoryMenu.parentNode !== productDialog) productDialog.appendChild(categoryMenu);
-      categoryMenu.style.setProperty("position", "fixed", "important");
-      categoryMenu.style.setProperty("z-index", "2147483647", "important");
+      categoryMenu.style.setProperty("position", "absolute", "important");
+      categoryMenu.style.setProperty("z-index", "10000", "important");
       categoryMenu.style.setProperty("display", "flex", "important");
       positionProductCategoryMenu();
       categoryTrigger.setAttribute("aria-expanded", "true");
@@ -1199,13 +1191,13 @@
       const deleteButton = event.target.closest("[data-category-delete]");
       if (!deleteButton || deleteButton.disabled) return;
       const oldName = deleteButton.dataset.categoryDelete;
-      if (!oldName || oldName === "General") return;
-      if (!confirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងផ្លាស់ទៅ General។" : "? All products will be moved to General."))) return;
+      if (!oldName || oldName.toLowerCase() === "general") return;
+      if (!confirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងត្រូវដកចេញពី Category នេះ។" : "? Products will be moved to the default category."))) return;
       try {
         deleteButton.disabled = true;
         const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" });
         if (error) throw error;
-        if (categorySelect.value === oldName) categorySelect.value = "General";
+        if (categorySelect.value === oldName) { categorySelect.value = "General"; categoryInput.value = ""; }
         categorySelect.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
         await refresh();
         renderProductCategoryMenu();
@@ -1231,7 +1223,7 @@
     }
     categoryInput.addEventListener("blur", () => {
       const name = categoryInput.value.trim();
-      if (!name) { categoryInput.value = categorySelect.value || "General"; return; }
+      if (!name) { categorySelect.value = "General"; categoryInput.value = ""; return; }
       const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === name.toLowerCase());
       if (existing) { categorySelect.value = existing.value; categoryInput.value = existing.value; }
       else { categorySelect.add(new Option(name, name)); categorySelect.value = name; }
