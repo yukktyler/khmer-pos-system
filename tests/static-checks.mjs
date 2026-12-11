@@ -161,3 +161,9 @@ assert.ok(read('styles.css').includes('YUKK POS V5.8.86 — iOS 28-inspired univ
 assert.ok(read('styles.css').includes('min-height:44px!important'));
 assert.ok(read('styles.css').includes('font-size:16px!important'));
 assert.ok(read('styles.css').includes('appearance:none!important'));
+
+assert.ok(html.includes("V5.8.87"));
+assert.ok(read('styles.css').includes('V5.8.87 — compact iOS-style buttons'));
+assert.ok(read('styles.css').includes('--yukk-button-height:38px'));
+assert.ok(read('styles.css').includes('height:36px!important'));
+assert.ok(read('styles.css').includes('.data-table td .mini'));
