@@ -53,7 +53,7 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.ok(html.includes("V5.8.80"));
+assert.ok(html.includes("V5.8.81"));
 const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_boundaries.sql");
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
@@ -133,3 +133,8 @@ assert.match(app, /data-product-delete=/);
 assert.match(app, /data-label=/);
 
 console.log('YUKK POS static checks passed');
+
+assert.match(read('styles.css'), /V5\\.8\\.81 — Low Stock Alert follows the Staff & Roles table standard/);
+assert.match(read('styles.css'), /table\\.data-table\\.low-stock-table/);
+assert.match(read('styles.css'), /low-stock-table th:nth-child\\(1\\)/);
+assert.match(read('styles.css'), /low-stock-fullscreen-table \.table-wrap\\{overflow-x:hidden/);
