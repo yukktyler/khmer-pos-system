@@ -7,16 +7,12 @@
   let exchangeRate = 4100;
   let displayCurrency = localStorage.getItem("yukk_pos_currency") === "KHR" ? "KHR" : "USD";
   const currencySymbol = () => displayCurrency === "KHR" ? "៛" : "$";
-  const displayAmount = n => displayCurrency === "KHR"
-    ? String(Math.round(Number(n || 0) * exchangeRate))
-    : Number(n || 0).toFixed(2);
-  const fromDisplayAmount = n => {
-    const value = Number(n || 0);
-    return displayCurrency === "KHR" ? value / exchangeRate : value;
-  };
-  const money = n => displayCurrency === "KHR"
-    ? "៛" + Math.round(Number(n || 0) * exchangeRate).toLocaleString("en-US")
-    : "$" + Number(n || 0).toFixed(2);
+  const displayAmount = n => displayCurrency === "KHR" ? String(Math.round(Number(n || 0))) : Number(n || 0).toFixed(2);
+  const fromDisplayAmount = n => Number(n || 0);
+  const priceOf = p => Number(displayCurrency === "KHR" ? (p?.selling_price_khr ?? 0) : (p?.selling_price_usd ?? p?.selling_price ?? 0));
+  const costOf = p => Number(displayCurrency === "KHR" ? (p?.cost_price_khr ?? 0) : (p?.cost_price_usd ?? p?.cost_price ?? 0));
+  const formatMoney = (n, currency = displayCurrency) => currency === "KHR" ? "៛" + Math.round(Number(n || 0)).toLocaleString("en-US") : "$" + Number(n || 0).toFixed(2);
+  const money = n => formatMoney(n);
   const currencyLabel = key => t(key).replace(/\(\$\)/g, "(" + currencySymbol() + ")");
   const today = () => new Date().toLocaleDateString("en-CA");
 
@@ -247,22 +243,15 @@
       button.classList.toggle("active", selected);
       button.setAttribute("aria-pressed", selected ? "true" : "false");
     });
-    ["prod_cost", "prod_price", "discount_label"].forEach(key => {
-      const el = document.querySelector('[data-i18n="' + key + '"]');
-      if (el) el.textContent = currencyLabel(key);
-    });
     const step = displayCurrency === "KHR" ? "1" : "0.01";
-    ["pCost", "pPrice", "cartDiscount"].forEach(id => { if ($(id)) $(""+id).step = step; });
+    ["pCostUsd", "pPriceUsd", "pCostKhr", "pPriceKhr"].forEach(id => { if ($(id)) $(id).step = id.endsWith("Khr") ? "1" : "0.01"; });
+    if ($("cartDiscount")) $("cartDiscount").step = step;
   }
 
   function setDisplayCurrency(next) {
     if (!["USD", "KHR"].includes(next) || next === displayCurrency) return;
-    const costBase = $("pCost") ? fromDisplayAmount($("pCost").value) : null;
-    const priceBase = $("pPrice") ? fromDisplayAmount($("pPrice").value) : null;
     displayCurrency = next;
     localStorage.setItem("yukk_pos_currency", displayCurrency);
-    if (costBase !== null) $("pCost").value = displayAmount(costBase);
-    if (priceBase !== null) $("pPrice").value = displayAmount(priceBase);
     applyCurrency();
     if (profile) render();
   }
@@ -444,18 +433,18 @@
       return;
     }
     const productColumns = hasPermission("finance.view")
-      ? "id,name,sku,category,cost_price,selling_price,min_stock,is_active,image_path,image_url"
-      : "id,name,sku,category,selling_price,min_stock,is_active,image_path,image_url";
+      ? "id,name,sku,category,cost_price,selling_price,cost_price_usd,cost_price_khr,selling_price_usd,selling_price_khr,min_stock,is_active,image_path,image_url"
+      : "id,name,sku,category,selling_price,selling_price_usd,selling_price_khr,min_stock,is_active,image_path,image_url";
     const inventoryProductColumns = hasPermission("finance.view")
-      ? "name,sku,selling_price,cost_price,min_stock"
-      : "name,sku,selling_price,min_stock";
+      ? "name,sku,selling_price,cost_price,cost_price_usd,cost_price_khr,selling_price_usd,selling_price_khr,min_stock"
+      : "name,sku,selling_price,selling_price_usd,selling_price_khr,min_stock";
     const [pRes, iRes, sRes, mRes, eRes] = await Promise.all([
       cloud.from("products").select(productColumns).eq("is_active", true).order("name"),
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length && (hasPermission("sales.view") || hasPermission("reports.view"))
-        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
+        ? cloud.from("sales").select("id,invoice_no,branch_id,subtotal,discount,total,currency,payment_method,payment_status,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(400)
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length
         ? cloud.from("stock_movements").select("id,branch_id,product_id,movement_type,quantity_delta,reference,created_at").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(500)
@@ -591,7 +580,7 @@
 
     root.innerHTML = `
       <div class="stats-grid">
-        ${stat(t("today_sales"), money(revenue), "trend", esc(branchName()))}
+        ${stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()))}
         ${stat(t("orders_today"), daySales.length, "cart", today())}
         ${stat(t("active_products"), activeProducts().length, "box", "Catalog")}
         ${stat(t("accessible_branches"), branches.length, "store", profile.role.toUpperCase())}
@@ -618,7 +607,7 @@
   }
 
   function recentSales(rows) {
-    return rows.map(s => `<div class="activity"><div><b>${esc(s.invoice_no)}</b><span class="muted">${new Date(s.created_at).toLocaleString()} · ${esc(s.payment_method)}</span></div><strong>${money(s.total)}</strong></div>`).join("") || `<div class="empty">${t("no_data")}</div>`;
+    return rows.map(s => `<div class="activity"><div><b>${esc(s.invoice_no)}</b><span class="muted">${new Date(s.created_at).toLocaleString()} · ${esc(s.payment_method)}</span></div><strong>${formatMoney(s.total, s.currency || "USD")}</strong></div>`).join("") || `<div class="empty">${t("no_data")}</div>`;
   }
 
   // 2. POS & BARCODE SCANNER PAGE
@@ -676,7 +665,7 @@
               <b>${esc(p.name)}</b>
               <small>Barcode / SKU: ${esc(p.sku || "—")}</small>
             </span>
-            <strong class="pos-product-price">${money(p.selling_price)}</strong>
+            <strong class="pos-product-price">${money(priceOf(p))}</strong>
             <span class="pos-stock-line"><small>Stock</small><span class="pill ${stock <= 0 ? "out" : stock <= p.min_stock ? "low" : ""}">${stock}</span></span>
           </button>
         `;
@@ -766,7 +755,7 @@
             <div class="cart-item-unit-price">${money(p.selling_price)}</div>
           </div>
           <div class="cart-item-summary">
-            <b class="cart-item-total">${money(Number(p.selling_price) * c.quantity)}</b>
+            <b class="cart-item-total">${money(priceOf(p) * c.quantity)}</b>
             <div class="qty-control cart-item-actions">
               <button type="button" aria-label="Decrease quantity" data-q="${p.id}" data-d="-1">−</button>
               <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
@@ -778,7 +767,7 @@
       `;
     }).join("") || `<div class="empty">${t("cart_empty")}</div>`;
 
-    const subtotal = cart.reduce((a, c) => a + Number(products.find(p => p.id === c.id).selling_price) * c.quantity, 0);
+    const subtotal = cart.reduce((a, c) => a + priceOf(products.find(p => p.id === c.id)) * c.quantity, 0);
     const grand = Math.max(0, subtotal - discountAmount);
 
     $("cartTotals").innerHTML = `
@@ -935,7 +924,7 @@
     const method = $("payMethod").value;
     const itemsSnapshot = cart.map(c => {
       const p = products.find(x => x.id === c.id);
-      return { product_id: c.id, name: p.name, quantity: c.quantity, price: Number(p.selling_price) };
+      return { product_id: c.id, name: p.name, quantity: c.quantity, price: priceOf(p) };
     });
     const subtotal = itemsSnapshot.reduce((a, i) => a + i.price * i.quantity, 0);
     const total = Math.max(0, subtotal - discountAmount);
@@ -951,7 +940,8 @@
       p_branch_id: currentBranch,
       p_payment_method: method,
       p_items: rpcItems,
-      p_discount: discountAmount
+      p_discount: discountAmount,
+      p_currency: displayCurrency
     });
     if (error) throw error;
     const selectedCustomer = $("posCustomer")?.value || null;
@@ -975,7 +965,8 @@
       items: itemsSnapshot,
       subtotal,
       discount: savedDiscount,
-      total
+      total,
+      currency: displayCurrency
     });
   }
 
@@ -1041,7 +1032,7 @@
                 <small>${esc(p.sku)} <span class="product-meta-dot">•</span> ${esc(p.category || "General")}</small>
               </div>
               <div class="product-management-numbers">
-                ${canViewCost ? `<span class="product-cost"><small>COST</small><b>${money(p.cost_price)}</b></span>` : ""}
+                ${canViewCost ? `<span class="product-cost"><small>COST</small><b>${money(costOf(p))}</b></span>` : ""}
                 <span class="product-price"><small>PRICE</small><b>${money(p.selling_price)}</b></span>
                 <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
               </div>
@@ -1117,10 +1108,14 @@
     $("pSku").value = p?.sku || "";
     $("pCategory").value = p?.category || "General";
     $("productCategories").innerHTML = [...new Set(products.map(x => x.category).filter(Boolean))].sort().map(x => `<option value="${esc(x)}"></option>`).join("");
-    $("pCost").value = displayAmount(hasPermission("finance.view") ? (p?.cost_price ?? 0) : 0);
-    $("pCost").disabled = !hasPermission("finance.view");
-    $("pCost").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
-    $("pPrice").value = displayAmount(p?.selling_price ?? 1.00);
+    $("pCostUsd").value = Number(hasPermission("finance.view") ? (p?.cost_price_usd ?? p?.cost_price ?? 0) : 0).toFixed(2);
+    $("pCostKhr").value = String(Math.round(hasPermission("finance.view") ? (p?.cost_price_khr ?? 0) : 0));
+    $("pCostUsd").disabled = !hasPermission("finance.view");
+    $("pCostKhr").disabled = !hasPermission("finance.view");
+    $("pCostUsd").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
+    $("pCostKhr").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
+    $("pPriceUsd").value = Number(p?.selling_price_usd ?? p?.selling_price ?? 1).toFixed(2);
+    $("pPriceKhr").value = String(Math.round(p?.selling_price_khr ?? 0));
     $("pMin").value = p?.min_stock ?? 5;
     $("pStock").value = p ? qty(p.id) : 0;
     $("pBranch").innerHTML = branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
@@ -1140,8 +1135,10 @@
       p_name: $("pName").value.trim(),
       p_sku: $("pSku").value.trim(),
       p_category: $("pCategory").value.trim() || "General",
-      p_cost: hasPermission("finance.view") ? fromDisplayAmount($("pCost").value) : 0,
-      p_price: fromDisplayAmount($("pPrice").value),
+      p_cost_usd: hasPermission("finance.view") ? Number($("pCostUsd").value || 0) : 0,
+      p_cost_khr: hasPermission("finance.view") ? Number($("pCostKhr").value || 0) : 0,
+      p_price_usd: Number($("pPriceUsd").value || 0),
+      p_price_khr: Number($("pPriceKhr").value || 0),
       p_min_stock: Number($("pMin").value),
       p_branch_id: $("pBranch").value,
       p_quantity: Number($("pStock").value)
@@ -1326,7 +1323,8 @@
             items,
             subtotal: Number(sale.subtotal || sale.total),
             discount: Number(sale.discount || 0),
-            total: Number(sale.total)
+            total: Number(sale.total),
+            currency: sale.currency || "USD"
           });
         };
       });
@@ -1352,13 +1350,13 @@
       <table class="receipt-table">
         <thead><tr><th>Item</th><th>Qty</th><th style="text-align:right">Total</th></tr></thead>
         <tbody>
-          ${receipt.items.map(i => `<tr><td>${esc(i.name)}</td><td>x${i.quantity}</td><td style="text-align:right">${money(i.price * i.quantity)}</td></tr>`).join("")}
+          ${receipt.items.map(i => `<tr><td>${esc(i.name)}</td><td>x${i.quantity}</td><td style="text-align:right">${formatMoney(i.price * i.quantity, receipt.currency || "USD")}</td></tr>`).join("")}
         </tbody>
       </table>
       <div class="receipt-totals">
-        <div><span>Subtotal:</span><span>${money(receipt.subtotal)}</span></div>
-        ${receipt.discount > 0 ? `<div><span>Discount:</span><span>-${money(receipt.discount)}</span></div>` : ""}
-        <div style="font-weight:bold;font-size:15px"><span>TOTAL:</span><span>${money(receipt.total)}</span></div>
+        <div><span>Subtotal:</span><span>${formatMoney(receipt.subtotal, receipt.currency || "USD")}</span></div>
+        ${receipt.discount > 0 ? `<div><span>Discount:</span><span>-${formatMoney(receipt.discount, receipt.currency || "USD")}</span></div>` : ""}
+        <div style="font-weight:bold;font-size:15px"><span>TOTAL:</span><span>${formatMoney(receipt.total, receipt.currency || "USD")}</span></div>
       </div>
       <div class="receipt-footer">
         អរគុណសម្រាប់ការគាំទ្រ!<br>Thank you for your business!
@@ -1372,7 +1370,7 @@
     const canManageFinance = hasPermission("finance.manage");
     let fromDate = "";
     let toDate = "";
-    const toUSD = e => Number(e.amount || 0) / (e.currency === "KHR" ? exchangeRate : 1);
+    const toUSD = e => Number(e.amount || 0);
     const originalAmount = e => e.currency === "KHR"
       ? "៛" + Math.round(Number(e.amount || 0)).toLocaleString("en-US")
       : "$" + Number(e.amount || 0).toFixed(2);
@@ -1383,15 +1381,15 @@
         && (!fromDate || s.created_at.slice(0,10) >= fromDate)
         && (!toDate || s.created_at.slice(0,10) <= toDate));
       const paidSales = salesRows.filter(s => s.payment_status === "paid");
-      const salesRevenue = paidSales.reduce((a,s) => a + Number(s.total || 0), 0);
+      const salesRevenue = paidSales.filter(s => (s.currency || "USD") === displayCurrency).reduce((a,s) => a + Number(s.total || 0), 0);
       const ids = new Set(salesRows.map(s => s.id));
-      const items = saleItems.filter(i => ids.has(i.sale_id));
+      const items = saleItems.filter(i => ids.has(i.sale_id) && (salesRows.find(s => s.id === i.sale_id)?.currency || "USD") === displayCurrency);
       const totalCost = items.reduce((a,i) => a + Number(i.unit_cost || 0) * Number(i.quantity || 0), 0);
       const entries = expenseRecords.filter(e => e.branch_id === currentBranch
         && (!fromDate || e.created_at.slice(0,10) >= fromDate)
         && (!toDate || e.created_at.slice(0,10) <= toDate));
-      const otherIncome = entries.filter(e => e.entry_type === "income").reduce((a,e) => a + toUSD(e), 0);
-      const expenses = entries.filter(e => e.entry_type === "expense").reduce((a,e) => a + toUSD(e), 0);
+      const otherIncome = entries.filter(e => e.entry_type === "income" && e.currency === displayCurrency).reduce((a,e) => a + toUSD(e), 0);
+      const expenses = entries.filter(e => e.entry_type === "expense" && e.currency === displayCurrency).reduce((a,e) => a + toUSD(e), 0);
       const net = salesRevenue + otherIncome - totalCost - expenses;
       const paymentSummary = [["cash","USD"],["cash","KHR"],["bank","USD"],["bank","KHR"]].map(([method,currency]) => {
         const group = entries.filter(e => e.payment_method === method && e.currency === currency);
@@ -1442,7 +1440,7 @@
       $("exportReport").onclick = () => exportCsv("yukk-report.csv", [
         ["Type","Date","Category","Payment Method","Currency","Amount","Description"],
         ...entries.map(e => [e.entry_type,e.created_at,e.category,e.payment_method,e.currency,e.amount,e.description || ""]),
-        ...salesRows.map(s => ["sale",s.created_at,"Sales",s.payment_method,"USD",s.total,s.invoice_no])
+        ...salesRows.map(s => ["sale",s.created_at,"Sales",s.payment_method,s.currency || "USD",s.total,s.invoice_no])
       ]);
 
       const currencyInput = $("financeCurrency");
