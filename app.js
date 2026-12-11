@@ -1146,12 +1146,14 @@
     };
     const positionProductCategoryMenu = () => {
       if (!categoryTrigger.isConnected || !categoryMenu.isConnected) return;
-      const rect = categoryTrigger.getBoundingClientRect();
-      // Keep the category list directly under its trigger and exactly the same width.
+      // Anchor to the full Category field (text input + list button), not the small arrow button.
+      const categoryControl = categoryTrigger.closest(".product-category-control");
+      if (!categoryControl) return;
+      const rect = categoryControl.getBoundingClientRect();
       const width = rect.width;
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+      const left = rect.left;
       const top = rect.bottom + 5;
-      const availableBelow = Math.max(88, window.innerHeight - top - 14);
+      const availableBelow = Math.max(72, window.innerHeight - top - 12);
       const height = Math.min(210, availableBelow);
       categoryMenu.style.setProperty("left", left + "px", "important");
       categoryMenu.style.setProperty("top", top + "px", "important");
