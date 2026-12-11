@@ -611,6 +611,11 @@
   }
 
   function render() {
+    const currencyToggle = $("currencyToggle");
+    if (currencyToggle) {
+      const currencyPages = new Set(["dashboard", "pos", "inventory", "reports", "purchases", "returns", "shifts"]);
+      currencyToggle.hidden = !currencyPages.has(page);
+    }
     const root = $("pageContent");
     const pages = {
       dashboard: dashboardPage,
@@ -1902,6 +1907,9 @@
         <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
       </div>
       <div class="panel staff-fullwidth-panel">
+        <div class="toolbar staff-search-toolbar">
+          <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="Search staff by name or username">
+        </div>
         <div class="table-wrap staff-fullwidth-wrap">
           <table class="data-table staff-fullwidth-table">
             <thead><tr><th>FULL NAME</th><th>USERNAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
@@ -1913,9 +1921,9 @@
                   : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
                 const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
-                  <tr>
+                  <tr data-staff-search="${esc([u.full_name || "", u.username || "", u.role || ""].join(" ").toLowerCase())}">
                     <td><b>${esc(u.full_name || "User")}</b></td>
-                    <td><code>${esc(u.username || "—")}</code></td>
+                    <td>${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
                     <td>${esc(assignedNames)}</td>
                     <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
@@ -1930,13 +1938,44 @@
                     </td>
                   </tr>
                 `;
-              }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+              }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
           </table>
         </div>
       </div>
     `;
     $("openAddStaff").onclick = openStaffModal;
+    const staffSearch = $("staffSearch");
+    staffSearch?.addEventListener("input", () => {
+      const query = staffSearch.value.trim().toLocaleLowerCase();
+      root.querySelectorAll("tr[data-staff-search]").forEach(row => {
+        row.hidden = query !== "" && !row.dataset.staffSearch.includes(query);
+      });
+    });
+    root.querySelectorAll("[data-copy-username]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const username = button.dataset.copyUsername || "";
+        if (!username) return;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(username);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = username;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const copied = document.execCommand("copy");
+            temp.remove();
+            if (!copied) throw new Error("Copy is not supported by this browser");
+          }
+          toast(lang === "km" ? "បាន Copy Username ហើយ" : "Username copied");
+        } catch (error) {
+          fail(error);
+        }
+      });
+    });
     // Permissions popup: stable body portal, anchored directly below its trigger.
     document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
     const closePermissionMenus = () => {
