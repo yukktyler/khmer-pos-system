@@ -6955,8 +6955,8 @@ button:has(> svg:only-child) { justify-content:center; }
 
 /* YUKK POS V5.8.79 — consistent Admin navigation, full-width low-stock rows and icon-only print. */
 #appShell #mainNav{gap:5px!important}
-#appShell #mainNav .nav-link{box-sizing:border-box!important;display:flex!important;align-items:center!important;width:100%!important;height:auto!important;min-height:43px!important;margin:0!important;padding:10px 12px!important;line-height:1.25!important;border-radius:13px!important}
-@media(max-width:680px){#appShell #mainNav{gap:5px!important}#appShell #mainNav .nav-link{min-height:39px!important;height:auto!important;padding:8px 10px!important}}
+#appShell #mainNav .nav-link,#appShell.staff-account #mainNav .nav-link{box-sizing:border-box!important;display:flex!important;align-items:center!important;width:100%!important;height:auto!important;min-height:43px!important;margin:0!important;padding:10px 12px!important;line-height:1.25!important;border-radius:13px!important}
+@media(max-width:680px){#appShell #mainNav{gap:5px!important}#appShell #mainNav .nav-link,#appShell.staff-account #mainNav .nav-link{min-height:39px!important;height:auto!important;padding:8px 10px!important}}
 .low-stock-fullscreen-dialog{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
 .low-stock-fullscreen-content{width:100%!important;height:100%!important;min-height:0!important;box-sizing:border-box!important}
 .low-stock-fullscreen-table,.low-stock-fullscreen-table .table-wrap,.dashboard-low-stock-panel .low-stock-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
