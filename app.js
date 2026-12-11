@@ -29,6 +29,8 @@
   let saleItems = [];
   let stockMovements = [];
   let expenseRecords = [];
+  let financeCategories = [];
+  let financeCategoryTableReady = false;
   let customerRows = [], supplierRows = [], purchaseRows = [], returnRows = [], shiftRows = [];
   let staffList = [];
   let staffBranchMap = [];
@@ -430,7 +432,7 @@
     if (allowedBranchIds.length === 0) {
       currentBranch = null;
       $("branchSelect").innerHTML = "";
-      products = []; inventory = []; sales = [];
+      products = []; inventory = []; sales = []; expenseRecords = []; financeCategories = []; financeCategoryTableReady = false;
       return;
     }
     const productColumns = hasPermission("finance.view")
@@ -439,7 +441,7 @@
     const inventoryProductColumns = hasPermission("finance.view")
       ? "name,sku,selling_price,cost_price,cost_price_usd,cost_price_khr,selling_price_usd,selling_price_khr,min_stock"
       : "name,sku,selling_price,selling_price_usd,selling_price_khr,min_stock";
-    const [pRes, iRes, sRes, mRes, eRes] = await Promise.all([
+    const [pRes, iRes, sRes, mRes, eRes, cRes] = await Promise.all([
       cloud.from("products").select(productColumns).eq("is_active", true).order("name"),
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
@@ -452,6 +454,9 @@
         : Promise.resolve({ data: [], error: null }),
       allowedBranchIds.length && (hasPermission("reports.view") || hasPermission("finance.view") || hasPermission("finance.manage"))
         ? cloud.from("expense_records").select("id,branch_id,entry_type,category,description,amount,currency,payment_method,created_at,created_by").in("branch_id", allowedBranchIds).order("created_at", { ascending: false }).limit(1000)
+        : Promise.resolve({ data: [], error: null }),
+      allowedBranchIds.length && (hasPermission("reports.view") || hasPermission("finance.view") || hasPermission("finance.manage"))
+        ? cloud.from("finance_categories").select("id,branch_id,name").in("branch_id", allowedBranchIds).order("name")
         : Promise.resolve({ data: [], error: null })
     ]);
     for (const r of [pRes, iRes, sRes]) {
@@ -463,6 +468,8 @@
     sales = sRes.data || [];
     stockMovements = mRes.error ? [] : (mRes.data || []);
     expenseRecords = eRes.error ? [] : (eRes.data || []);
+    financeCategoryTableReady = !cRes.error;
+    financeCategories = cRes.error ? [] : (cRes.data || []);
 
     if (!currentBranch || !branches.some(x => x.id === currentBranch)) {
       currentBranch = branches[0]?.id || null;
@@ -1447,7 +1454,7 @@
         html += '<div class="panel finance-entry-panel"><h2>' + label("កត់ត្រាចំណូល / ចំណាយ","Record Income / Expense") + '</h2>' +
           '<form id="financeEntryForm" class="finance-entry-form">' +
           '<label class="field-label">' + label("ប្រភេទ","Type") + '<select id="financeType" required><option value="income">' + label("ចំណូល","Income") + '</option><option value="expense">' + label("ចំណាយ","Expense") + '</option></select></label>' +
-          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="input-with-btn"><select id="financeCategory" required aria-label="Finance category"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set(expenseRecords.filter(e => e.branch_id === currentBranch).map(e => String(e.category || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><button type="button" class="mini add-category-btn" id="addFinanceCategory" title="Add category">+</button><button type="button" class="mini danger" id="deleteFinanceCategory" title="Delete category" aria-label="Delete category">−</button></div></label>' +
+          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="input-with-btn"><select id="financeCategory" required aria-label="Finance category"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set((financeCategoryTableReady ? financeCategories.filter(c => c.branch_id === currentBranch).map(c => c.name) : expenseRecords.filter(e => e.branch_id === currentBranch).map(e => e.category)).map(c => String(c || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><button type="button" class="mini add-category-btn" id="addFinanceCategory" title="Add category">+</button><button type="button" class="mini danger" id="deleteFinanceCategory" title="Delete category" aria-label="Delete category">−</button></div></label>' +
           '<label class="field-label">' + label("ចំនួនទឹកប្រាក់","Amount") + '<input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>' +
           '<label class="field-label">' + label("រូបិយប័ណ្ណ","Currency") + '<select id="financeCurrency"><option value="USD">$ USD</option><option value="KHR">៛ KHR</option></select></label>' +
           '<label class="field-label">' + label("វិធីទូទាត់","Payment Method") + '<select id="financeMethod"><option value="cash">' + label("សាច់ប្រាក់ Cash","Cash") + '</option><option value="bank">Bank</option></select></label>' +
@@ -1481,8 +1488,14 @@
           if (!name) return;
           const existing = [...financeCategory.options].find(option => option.value.toLowerCase() === name.toLowerCase());
           if (existing) { financeCategory.value = existing.value; return; }
-          financeCategory.add(new Option(name, name));
-          financeCategory.value = name;
+          if (!financeCategoryTableReady) return toast(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
+          try {
+            const { data, error } = await cloud.from("finance_categories").insert({ branch_id: currentBranch, name, created_by: profile.id }).select("id,branch_id,name").single();
+            if (error) throw error;
+            financeCategories.push(data);
+            financeCategory.add(new Option(data.name, data.name));
+            financeCategory.value = data.name;
+          } catch (error) { fail(error); }
         };
         $("deleteFinanceCategory").onclick = async () => {
           const oldName = financeCategory.value;
@@ -1492,14 +1505,13 @@
           const button = $("deleteFinanceCategory");
           button.disabled = true;
           try {
-            const hasRecords = expenseRecords.some(e => e.branch_id === currentBranch && e.category === oldName);
-            if (hasRecords) {
-              const { error } = await cloud.from("expense_records").update({ category: "Other" }).eq("branch_id", currentBranch).eq("category", oldName);
-              if (error) throw error;
-            }
-            await refresh();
-            draw();
-            toast(label("បានលុប Category ហើយ","Category deleted"));
+            if (!financeCategoryTableReady) throw new Error(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
+            const { error } = await cloud.from("finance_categories").delete().eq("branch_id", currentBranch).eq("name", oldName);
+            if (error) throw error;
+            financeCategories = financeCategories.filter(c => !(c.branch_id === currentBranch && c.name === oldName));
+            financeCategory.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
+            financeCategory.value = "";
+            toast(label("បានលុប Category ហើយ","Category deleted. Existing ledger records are preserved."));
           } catch (error) {
             fail(error);
             button.disabled = false;
