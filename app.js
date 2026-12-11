@@ -1322,7 +1322,7 @@
                       <small>${esc(p.sku)}</small>
                     </div>
                     <div class="product-management-numbers">
-                      ${canViewCost ? `<span class="product-cost"><small>COST</small>${dualPrice(p.cost_price_usd ?? p.cost_price,p.cost_price_khr)}</span>` : ""}
+                      
                       <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
                       <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
                     </div>
