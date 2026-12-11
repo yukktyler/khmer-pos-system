@@ -6497,3 +6497,17 @@ button:has(> svg:only-child) { justify-content:center; }
   .product-category-group .product-management-actions>.product-icon-action{height:29px!important;min-height:29px!important;padding:3px!important}
   .product-category-group .product-management-actions>.product-icon-action .ui-icon{width:15px!important;height:15px!important;min-width:15px!important;flex-basis:15px!important}
 }
+
+
+/* YUKK POS V5.8.62 — Product cards show selling price and stock only, with clear color accents. */
+.product-category-group .product-management-numbers .product-cost{display:none!important}
+.product-category-group .product-management-numbers .product-price b{color:#059669!important;font-weight:800!important}
+.product-category-group .product-management-numbers .product-price small{color:#0f9f78!important}
+:root[data-theme="dark"] .product-category-group .product-management-numbers .product-price b{color:#6ee7b7!important}
+:root[data-theme="dark"] .product-category-group .product-management-numbers .product-price small{color:#34d399!important}
+.product-category-group .product-management-numbers .product-stock .pill{background:#dbeafe!important;color:#1d4ed8!important;border:1px solid #bfdbfe!important}
+.product-category-group .product-management-numbers .product-stock .pill.low{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}
+.product-category-group .product-management-numbers .product-stock .pill.out{background:#ffe4e6!important;color:#be123c!important;border-color:#fda4af!important}
+:root[data-theme="dark"] .product-category-group .product-management-numbers .product-stock .pill{background:#12345a!important;color:#93c5fd!important;border-color:#285987!important}
+:root[data-theme="dark"] .product-category-group .product-management-numbers .product-stock .pill.low{background:#493514!important;color:#fcd34d!important;border-color:#8b641d!important}
+:root[data-theme="dark"] .product-category-group .product-management-numbers .product-stock .pill.out{background:#4b1d2b!important;color:#fda4af!important;border-color:#873448!important}
