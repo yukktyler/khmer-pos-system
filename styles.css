@@ -7842,3 +7842,68 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 :root[data-theme="dark"] #appShell .page-content .stat-card:has(.stat-top span:first-child){
   border-color:rgba(186,220,211,.22)!important;
 }
+
+
+/* Inventory History: restore the normal panel/table surface; keep mint header row. */
+#appShell .page-content .panel:has(#movementSearch){
+  background:rgba(255,255,255,.9)!important;
+  border:1px solid rgba(226,232,240,.95)!important;
+  border-radius:20px!important;
+  box-shadow:var(--ios-shadow)!important;
+  overflow:visible!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .section-row{
+  padding:0!important;
+  margin-bottom:16px!important;
+  border:0!important;
+  background:transparent!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .section-row h2{
+  color:inherit!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .table-wrap{
+  border:1px solid var(--line)!important;
+  border-radius:12px!important;
+  background:var(--card)!important;
+  box-shadow:none!important;
+}
+#appShell .page-content .panel:has(#movementSearch) table.data-table{
+  background:var(--card)!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table thead th{
+  color:#718096!important;
+  background:#EAF6F2!important;
+  border-bottom:1px solid #dce9e6!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table tbody tr,
+#appShell .page-content .panel:has(#movementSearch) .data-table tbody tr:hover{
+  background:transparent!important;
+}
+#appShell .page-content .panel:has(#movementSearch) .data-table tbody td{
+  background:transparent!important;
+  border-bottom:1px solid var(--line)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch){
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:var(--ios-shadow)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .section-row{
+  background:transparent!important;
+  border:0!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .table-wrap,
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) table.data-table{
+  background:var(--card)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table thead th{
+  color:#718096!important;
+  background:#EAF6F2!important;
+}
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table tbody tr,
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table tbody tr:hover,
+:root[data-theme="dark"] #appShell .page-content .panel:has(#movementSearch) .data-table tbody td{
+  background:transparent!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
