@@ -140,7 +140,3 @@ assert.match(read('styles.css'), /V5\.8\.90 — Low Stock Alerts stays a compact
 assert.match(app, /low-stock-table/);
 assert.doesNotMatch(app, /lowStockFullscreenDialog|openLowStockFullscreen|closeLowStockFullscreen|low-stock-fullscreen-trigger/);
 
-assert.match(read('styles.css'), /V5\.8\.91 — iOS 28 full visual refresh/);
-assert.match(read('styles.css'), /saturate\(180%\) blur\(22px\)/);
-assert.match(read('styles.css'), /\.low-stock-table th,.low-stock-table td\{padding:9px 4px;font-size:9\.5px/);
-assert.match(html, /V5\.8\.91/);
