@@ -1482,7 +1482,7 @@
 
       const financeCategory = $("financeCategory");
       if (financeCategory) {
-        $("addFinanceCategory").onclick = () => {
+        $("addFinanceCategory").onclick = async () => {
           const entered = prompt(label("បញ្ចូលឈ្មោះ Category ថ្មី៖", "Enter a new category name:"));
           const name = String(entered || "").trim();
           if (!name) return;
