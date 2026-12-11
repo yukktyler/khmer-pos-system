@@ -613,8 +613,9 @@
   function render() {
     const currencyToggle = $("currencyToggle");
     if (currencyToggle) {
-      const currencyPages = new Set(["dashboard", "pos", "inventory", "reports", "purchases", "returns", "shifts"]);
-      currencyToggle.hidden = !currencyPages.has(page);
+      const currencyPages = new Set(["pos", "inventory", "reports", "purchases", "returns", "shifts"]);
+      const dashboardHasMoney = page === "dashboard" && !isOwner();
+      currencyToggle.hidden = !currencyPages.has(page) && !dashboardHasMoney;
     }
     const root = $("pageContent");
     const pages = {
