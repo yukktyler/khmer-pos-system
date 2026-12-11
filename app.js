@@ -236,6 +236,7 @@
       ban: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
       scan: '<path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/>',
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
+      "arrow-left": '<path d="m15 18-6-6 6-6"/><path d="M20 12H9"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
       save: '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>'
@@ -821,7 +822,7 @@
   function posPage(root) {
     root.innerHTML = `
       <div class="pos-layout">
-        <div>
+        <div class="pos-products-view">
           <div class="barcode-bar">
             <input id="barcodeInput" placeholder="${lang === "km" ? "ស្កេនបាកូដ ឬវាយ SKU រួចចុច Enter..." : "Scan barcode or enter SKU & press Enter..."}" autofocus>
             <button type="button" class="btn outline" id="openPosScanner">${t("scan_btn")}</button>
@@ -841,7 +842,8 @@
         </div>
 
         <div class="panel cart-panel is-hidden">
-          <div class="section-row">
+          <div class="section-row pos-order-header">
+            <button type="button" class="pos-back-products" id="backToProducts" aria-label="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}" title="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}">${svgIcon("arrow-left")}<span>${lang === "km" ? "មុខទំនិញ" : "Products"}</span></button>
             <h2>${t("current_order")}</h2>
             <div class="row-actions"><button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}</button><button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}</button><button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button></div>
           </div>
@@ -935,15 +937,20 @@
     });
 
     $("openPosScanner").onclick = () => startBarcodeScanner("pos");
-    $("toggleCurrentOrder").onclick = () => {
+    const setPosView = view => {
+      const layout = document.querySelector(".pos-layout");
       const panel = document.querySelector(".cart-panel");
-      const isOpening = panel.classList.contains("is-hidden");
-      panel.classList.toggle("is-hidden", !isOpening);
-      document.querySelector(".pos-layout")?.classList.toggle("current-order-open", isOpening);
-      $("toggleCurrentOrder").setAttribute("aria-expanded", String(isOpening));
-      $("toggleCurrentOrder").setAttribute("aria-label", isOpening ? "Hide Current Order" : "Show Current Order");
-      $("toggleCurrentOrder").classList.toggle("active", isOpening);
+      const showOrder = view === "order";
+      layout?.classList.toggle("current-order-page", showOrder);
+      layout?.classList.toggle("current-order-open", showOrder);
+      panel?.classList.toggle("is-hidden", !showOrder);
+      $("toggleCurrentOrder").setAttribute("aria-expanded", String(showOrder));
+      $("toggleCurrentOrder").setAttribute("aria-label", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
+      $("toggleCurrentOrder").setAttribute("title", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
+      $("toggleCurrentOrder").classList.toggle("active", showOrder);
     };
+    $("toggleCurrentOrder").onclick = () => setPosView("order");
+    $("backToProducts").onclick = () => setPosView("products");
 
     $("posProducts").onclick = e => {
       const id = e.target.closest("[data-add]")?.dataset.add;
