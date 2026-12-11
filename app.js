@@ -293,6 +293,38 @@
         button.insertBefore(svg, button.firstChild);
       }
     });
+    // Add meaningful inline SVGs to labelled action buttons without replacing their text.
+    const actionIcons = {
+      add:'<path d="M12 5v14M5 12h14"/>',
+      download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 20h14"/>',
+      save:'<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
+      search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+      close:'<path d="m6 6 12 12M18 6 6 18"/>',
+      scan:'<path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/>',
+      refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/>',
+      view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+    };
+    root.querySelectorAll("button.btn:not(.nav-link):not(.product-tile):not([data-no-auto-icon])").forEach(button => {
+      if (button.querySelector("svg")) return;
+      const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase().trim();
+      let iconName = null;
+      if (/export|download|csv|xlsx/.test(hint)) iconName = "download";
+      else if (/save|រក្សាទុក|submit|checkout|pay now/.test(hint)) iconName = "save";
+      else if (/search|find|ស្វែងរក/.test(hint)) iconName = "search";
+      else if (/scan|barcode|ស្កេន/.test(hint)) iconName = "scan";
+      else if (/refresh|reload|sync/.test(hint)) iconName = "refresh";
+      else if (/close|cancel|បិទ|បោះបង់/.test(hint)) iconName = "close";
+      else if (/view|detail|មើល/.test(hint)) iconName = "view";
+      else if (/add|new |create|receive|process|បន្ថែម|បង្កើត|ទទួល/.test(hint)) iconName = "add";
+      if (!iconName) return;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "ui-icon button-auto-icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.innerHTML = actionIcons[iconName];
+      button.insertBefore(svg, button.firstChild);
+    });
   }
   ensureButtonSvgIcons();
   const buttonIconObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
