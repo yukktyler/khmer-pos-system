@@ -1135,11 +1135,19 @@
       const rect = categoryTrigger.getBoundingClientRect();
       const width = Math.min(300, Math.max(220, window.innerWidth - 24));
       const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-      const roomBelow = window.innerHeight - rect.bottom - 12;
+      const gap = 7;
+      const maxHeight = Math.min(300, window.innerHeight - 32);
+      const roomBelow = window.innerHeight - rect.bottom - 18;
+      const roomAbove = rect.top - 18;
+      const placeAbove = roomBelow < Math.min(220, maxHeight) && roomAbove > roomBelow;
+      const height = Math.min(maxHeight, Math.max(150, placeAbove ? roomAbove : roomBelow));
+      const top = placeAbove
+        ? Math.max(12, rect.top - height - gap)
+        : Math.min(window.innerHeight - height - 12, rect.bottom + gap);
       categoryMenu.style.setProperty("left", left + "px", "important");
-      categoryMenu.style.setProperty("top", Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - Math.min(320, roomBelow) - 8)) + "px", "important");
+      categoryMenu.style.setProperty("top", top + "px", "important");
       categoryMenu.style.setProperty("width", width + "px", "important");
-      categoryMenu.style.setProperty("max-height", Math.min(320, Math.max(140, roomBelow)) + "px", "important");
+      categoryMenu.style.setProperty("max-height", height + "px", "important");
     };
     const renderProductCategoryMenu = () => {
       const names = [...categorySelect.options].map(option => option.value);
@@ -1159,7 +1167,8 @@
       const opening = categoryTrigger.getAttribute("aria-expanded") !== "true";
       closeProductCategoryMenu();
       if (!opening) return;
-      if (categoryMenu.parentNode !== document.body) document.body.appendChild(categoryMenu);
+      const productDialog = $("productDialog");
+      if (categoryMenu.parentNode !== productDialog) productDialog.appendChild(categoryMenu);
       categoryMenu.style.setProperty("position", "fixed", "important");
       categoryMenu.style.setProperty("z-index", "2147483647", "important");
       categoryMenu.style.setProperty("display", "flex", "important");
