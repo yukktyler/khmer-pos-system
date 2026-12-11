@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/yukk-pos-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/yukk-pos-icon-180.png">
-  <title>YUKK POS SYSTEM V5.8.9</title>
+  <title>YUKK POS SYSTEM V5.8.10</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@
 
     <div class="yukk-logo-wrap large"><img class="yukk-logo-svg" src="assets/yukk-pos-icon.svg" alt="YUKK POS logo"></div>
 
-    <div class="eyebrow">YUKK POS · CLOUD EDITION V5.8.9</div>
+    <div class="eyebrow">YUKK POS · CLOUD EDITION V5.8.10</div>
     <h1 data-i18n="login_title">ចូលប្រើប្រព័ន្ធ</h1>
     <p data-i18n="login_sub">Sign in with your YUKK POS Cloud account</p>
 
@@ -70,7 +70,7 @@
 
       <div>
         <b>YUKK POS</b>
-        <small class="version-label">VERSION V5.8.9</small>
+        <small class="version-label">VERSION V5.8.10</small>
       </div>
     </div>
 
@@ -159,7 +159,7 @@
     </section>
 
     <footer>
-      <strong>YUKK POS SYSTEM V5.8.9</strong>
+      <strong>YUKK POS SYSTEM V5.8.10</strong>
       <span>Supabase Cloud · Multi-Branch · Role Security</span>
     </footer>
 
@@ -198,10 +198,11 @@
 
       <label>
         <span data-i18n="prod_cat">ប្រភេទ / Category</span>
-        <div class="input-with-btn">
+        <div class="product-category-control">
           <select id="pCategory" required aria-label="Product category"></select>
+          <button type="button" class="category-picker-trigger" id="productCategoryTrigger" aria-haspopup="true" aria-expanded="false"><span id="productCategoryCurrent">General</span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
           <button type="button" class="mini add-category-btn" id="addProductCategory" title="Add category"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="add_category">Add</span></button>
-          <button type="button" class="mini danger" id="deleteProductCategory" title="Delete category" aria-label="Delete category">−</button>
+          <div class="category-permission-popover" id="productCategoryPopover" style="display:none" role="listbox" aria-label="Product categories"></div>
         </div>
       </label>
 
