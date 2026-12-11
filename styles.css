@@ -7418,3 +7418,5 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
  #pageContent .data-table td .mini{min-width:30px!important;min-height:30px!important;height:30px!important;padding:4px 6px!important}
  #pageContent .modal-actions>*{min-height:36px!important;height:36px!important;padding:6px 7px!important;font-size:11px!important}
 }
+
+/* Current Order: show three product rows, then scroll within the item list */
