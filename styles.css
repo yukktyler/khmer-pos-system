@@ -7376,3 +7376,26 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     display:table-cell!important;text-align:center!important;padding:14px 5px!important;
   }
 }
+
+
+/* Low Stock Alerts: keep readable light text on the dark POS theme */
+#appShell .page-content .low-stock-table-wrap{
+  background:#111c2b!important;border-color:#2b3b50!important;
+}
+#appShell .page-content table.data-table.low-stock-table{
+  color:#dbe5f1!important;background:transparent!important;
+}
+#appShell .page-content .low-stock-table thead th{
+  color:#a7b5c8!important;background:#1d2a3c!important;border-color:#2b3b50!important;
+}
+#appShell .page-content .low-stock-table tbody tr,
+#appShell .page-content .low-stock-table tbody tr:hover{
+  background:transparent!important;
+}
+#appShell .page-content .low-stock-table tbody td,
+#appShell .page-content .low-stock-table td:first-child b{
+  color:#dbe5f1!important;border-color:#2b3b50!important;
+}
+#appShell .page-content .low-stock-table .empty{
+  color:#94a3b8!important;
+}
