@@ -8439,3 +8439,5 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:27px!important;text-align:left!important}
 #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important}
 @media(max-width:680px){#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{gap:4px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > *{height:31px!important;min-height:31px!important;padding:3px 4px!important;border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:22px!important}}
+
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions{display:contents!important}
