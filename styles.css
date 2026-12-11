@@ -6010,3 +6010,57 @@ button:has(> svg:only-child) { justify-content:center; }
   .pos-add-cart{min-height:25px!important;height:25px!important;padding:4px 5px!important;font-size:9px!important;border-radius:7px!important}
   .pos-layout .cart-panel{position:static!important;width:auto!important;max-height:none!important;overflow:visible!important}
 }
+
+
+/* V5.8.41 — POS Current Order is a separate full-width view on all devices */
+.pos-layout.current-order-page{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.pos-layout.current-order-page > .pos-products-view{display:none!important}
+.pos-layout.current-order-page > .cart-panel{
+  display:flex!important;
+  position:static!important;
+  inset:auto!important;
+  float:none!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+.pos-order-header{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:12px!important;
+}
+.pos-order-header h2{flex:1 1 auto!important}
+.pos-back-products{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-height:36px!important;
+  padding:7px 11px!important;
+  border:1px solid var(--line,#e5e7eb)!important;
+  border-radius:11px!important;
+  background:var(--surface,var(--panel,#fff))!important;
+  color:var(--text,#1f2937)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  cursor:pointer!important;
+  white-space:nowrap!important;
+}
+.pos-back-products .ui-icon{width:16px!important;height:16px!important;flex:0 0 16px!important}
+:root[data-theme="dark"] .pos-back-products{color:var(--text,#f8fafc)!important;background:var(--surface,#172033)!important}
+@media(max-width:680px){
+  .pos-layout.current-order-page{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+  .pos-layout.current-order-page > .cart-panel{padding:12px!important}
+  .pos-order-header{gap:8px!important}
+  .pos-back-products{min-height:33px!important;padding:6px 9px!important;font-size:11px!important}
+}
