@@ -53,7 +53,7 @@ assert.doesNotMatch(app, /from\("app_settings"\).*usd_khr_rate/);
 assert.match(exchangeRates, /admin_can_access_exchange_rate/);
 assert.match(exchangeRates, /owner_admin_id = p_admin_id/);
 assert.match(exchangeRates, /initialize_admin_exchange_rate/);
-assert.ok(html.includes("V5.8.77"));
+assert.ok(html.includes("V5.8.78"));
 const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_boundaries.sql");
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
@@ -113,3 +113,8 @@ assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
 console.log('YUKK POS static checks passed');
+
+assert.match(app, /lowStockFullscreenDialog/);
+assert.match(app, /openLowStockFullscreen/);
+assert.match(app, /button\\[id\\*='print' i\\]/);
+assert.match(css = read('styles.css'), /low-stock-fullscreen-dialog/);
