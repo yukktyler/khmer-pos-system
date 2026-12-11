@@ -1024,7 +1024,7 @@
       ${!canEdit ? `<div class="notice">${t("staff_only_notice")}</div>` : ""}
       <div class="toolbar">
         <input id="productSearch" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះទំនិញ ឬបាកូដ..." : "Search product or barcode..."}">
-        ${canEdit ? `<button class="btn outline" id="exportProducts">Export CSV</button><button class="btn outline" id="importProducts">Import CSV</button><button class="btn outline" id="manageCategories">Categories</button><input id="productCsvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary" id="addProduct">${t("add_product_btn")}</button>` : ""}
+        ${canEdit ? `<button class="btn outline product-tool-btn" id="exportProducts" title="Export products" aria-label="Export products"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Export CSV</span></button><button class="btn outline product-tool-btn" id="importProducts" title="Import products" aria-label="Import products"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg><span>Import CSV</span></button><button class="btn outline product-tool-btn" id="manageCategories" title="Manage categories" aria-label="Manage categories"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg><span>Categories</span></button><input id="productCsvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary product-tool-btn" id="addProduct"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t("add_product_btn")}</span></button>` : ""}
       </div>
       <div id="productRows"></div>
     `;
@@ -1046,7 +1046,7 @@
                 <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
                 <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
               </div>
-              ${canEdit ? `<div class="product-management-actions"><button class="mini" data-edit="${p.id}">Edit</button><button class="mini" data-label="${p.id}">Label</button><button class="mini danger" data-product-disable="${p.id}">Deactivate</button></div>` : ""}
+              ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg><span>Edit</span></button><button class="mini product-icon-action" data-label="${p.id}" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="${p.id}" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Deactivate</span></button></div>` : ""}
             </article>
           `).join("") || `<div class="empty">${t("no_data")}</div>`}
         </div>
