@@ -1123,27 +1123,100 @@
     if (!categoryNames.includes("General")) categoryNames.unshift("General");
     categorySelect.innerHTML = categoryNames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
     categorySelect.value = selectedCategory;
+    const categoryTrigger = $("productCategoryTrigger");
+    const categoryCurrent = $("productCategoryCurrent");
+    const categoryMenu = $("productCategoryPopover");
+    const closeProductCategoryMenu = () => {
+      categoryTrigger.setAttribute("aria-expanded", "false");
+      categoryMenu.style.setProperty("display", "none", "important");
+    };
+    const positionProductCategoryMenu = () => {
+      if (!categoryTrigger.isConnected || !categoryMenu.isConnected) return;
+      const rect = categoryTrigger.getBoundingClientRect();
+      const width = Math.min(300, Math.max(220, window.innerWidth - 24));
+      const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+      const roomBelow = window.innerHeight - rect.bottom - 12;
+      categoryMenu.style.setProperty("left", left + "px", "important");
+      categoryMenu.style.setProperty("top", Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - Math.min(320, roomBelow) - 8)) + "px", "important");
+      categoryMenu.style.setProperty("width", width + "px", "important");
+      categoryMenu.style.setProperty("max-height", Math.min(320, Math.max(140, roomBelow)) + "px", "important");
+    };
+    const renderProductCategoryMenu = () => {
+      const names = [...categorySelect.options].map(option => option.value);
+      categoryCurrent.textContent = categorySelect.value || "General";
+      categoryMenu.innerHTML = names.map(name => `
+        <div class="category-permission-row" role="option" aria-selected="${name === categorySelect.value ? "true" : "false"}">
+          <button type="button" class="category-permission-name" data-category-select="${esc(name)}">${esc(name)}</button>
+          <button type="button" class="category-delete-icon" data-category-delete="${esc(name)}" aria-label="Delete ${esc(name)}" title="Delete category" ${name === "General" ? "disabled" : ""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
+          </button>
+        </div>`).join("");
+    };
+    renderProductCategoryMenu();
+    categoryTrigger.onclick = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const opening = categoryTrigger.getAttribute("aria-expanded") !== "true";
+      closeProductCategoryMenu();
+      if (!opening) return;
+      if (categoryMenu.parentNode !== document.body) document.body.appendChild(categoryMenu);
+      categoryMenu.style.setProperty("position", "fixed", "important");
+      categoryMenu.style.setProperty("z-index", "2147483647", "important");
+      categoryMenu.style.setProperty("display", "flex", "important");
+      positionProductCategoryMenu();
+      categoryTrigger.setAttribute("aria-expanded", "true");
+    };
+    categoryMenu.onclick = async event => {
+      event.stopPropagation();
+      const selectButton = event.target.closest("[data-category-select]");
+      if (selectButton) {
+        categorySelect.value = selectButton.dataset.categorySelect;
+        renderProductCategoryMenu();
+        closeProductCategoryMenu();
+        return;
+      }
+      const deleteButton = event.target.closest("[data-category-delete]");
+      if (!deleteButton || deleteButton.disabled) return;
+      const oldName = deleteButton.dataset.categoryDelete;
+      if (!oldName || oldName === "General") return;
+      if (!confirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងផ្លាស់ទៅ General។" : "? All products will be moved to General."))) return;
+      try {
+        deleteButton.disabled = true;
+        const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" });
+        if (error) throw error;
+        if (categorySelect.value === oldName) categorySelect.value = "General";
+        categorySelect.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
+        await refresh();
+        renderProductCategoryMenu();
+        toast(lang === "km" ? "បានលុប Category ហើយ" : "Category deleted");
+      } catch (error) { fail(error); }
+    };
+    if (!document._yukkProductCategoryOutsideBound) {
+      document._yukkProductCategoryOutsideBound = true;
+      document.addEventListener("click", event => {
+        if (event.target?.closest?.("#productCategoryTrigger, #productCategoryPopover")) return;
+        closeProductCategoryMenu();
+      });
+      window.addEventListener("resize", () => {
+        const trigger = document.getElementById("productCategoryTrigger");
+        const menu = document.getElementById("productCategoryPopover");
+        if (trigger?.getAttribute("aria-expanded") === "true" && menu?.isConnected) positionProductCategoryMenu();
+      });
+      window.addEventListener("scroll", () => {
+        const trigger = document.getElementById("productCategoryTrigger");
+        const menu = document.getElementById("productCategoryPopover");
+        if (trigger?.getAttribute("aria-expanded") === "true" && menu?.isConnected) positionProductCategoryMenu();
+      }, true);
+    }
     $("addProductCategory").onclick = () => {
       const entered = prompt(lang === "km" ? "បញ្ចូលឈ្មោះ Category ថ្មី៖" : "Enter a new category name:");
       const name = String(entered || "").trim();
       if (!name) return;
       const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === name.toLowerCase());
-      if (existing) { categorySelect.value = existing.value; return; }
+      if (existing) { categorySelect.value = existing.value; renderProductCategoryMenu(); return; }
       categorySelect.add(new Option(name, name));
       categorySelect.value = name;
-    };
-    $("deleteProductCategory").onclick = async () => {
-      const oldName = categorySelect.value;
-      if (!oldName || oldName === "General") return toast(lang === "km" ? "មិនអាចលុប General បានទេ" : "General category cannot be deleted");
-      if (!confirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងផ្លាស់ទៅ General។" : "? All products will be moved to General."))) return;
-      try {
-        const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" });
-        if (error) throw error;
-        categorySelect.querySelectorAll("option").forEach(option => { if (option.value === oldName) option.remove(); });
-        categorySelect.value = "General";
-        await refresh();
-        toast(lang === "km" ? "បានលុប Category ហើយ" : "Category deleted");
-      } catch (error) { fail(error); }
+      renderProductCategoryMenu();
     };
     $("pCostUsd").value = Number(hasPermission("finance.view") ? (p?.cost_price_usd ?? p?.cost_price ?? 0) : 0).toFixed(2);
     $("pCostKhr").value = String(Math.round(hasPermission("finance.view") ? (p?.cost_price_khr ?? 0) : 0));
