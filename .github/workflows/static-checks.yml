@@ -1,0 +1,37 @@
+name: YUKK POS static checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "cloud-client.js"
+      - "cloud-config.js"
+      - "sw.js"
+      - "permissions-v*.sql"
+      - "supabase/migrations/**"
+      - "tests/**"
+      - ".github/workflows/static-checks.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: JavaScript syntax and repository static checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run static checks
+        run: node tests/static-checks.mjs
