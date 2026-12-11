@@ -254,15 +254,20 @@
       print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
       ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'
     };
-    root.querySelectorAll("button[id*='print' i], button[title*='print' i], button[aria-label*='print' i], button[data-print]").forEach(button => {
-      if (button.querySelector("svg")) return;
+    root.querySelectorAll("button").forEach(button => {
+      const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.getAttribute("data-print"), button.textContent].join(" ").toLowerCase().trim();
+      if (!/print|បោះពុម្ព/.test(hint) && !button.hasAttribute("data-print")) return;
+      const labelText = button.getAttribute("aria-label") || button.title || button.textContent.trim() || "Print";
+      if (!button.getAttribute("aria-label")) button.setAttribute("aria-label", labelText);
+      if (!button.title) button.title = labelText;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("class", "ui-icon button-auto-icon");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
-      svg.innerHTML = '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>';
-      button.insertBefore(svg, button.firstChild);
+      svg.innerHTML = icons.print;
+      button.replaceChildren(svg);
+      button.classList.add("print-icon-button");
     });
     root.querySelectorAll("button.mini:not([data-no-auto-icon])").forEach(button => {
       if (button.querySelector("svg")) return;
@@ -765,10 +770,27 @@
     $("pageTitle").textContent = titles[page] || "Dashboard";
   }
 
+  const PAGE_PERMISSION = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
+
+  function syncNavigation() {
+    const navItems = Array.from(document.querySelectorAll("#mainNav .nav-link"));
+    navItems.forEach(el => {
+      const key = PAGE_PERMISSION[el.dataset.page];
+      const ownerBlockedPage = isOwner() && !OWNER_PAGES.has(el.dataset.page);
+      el.classList.toggle("hidden", ownerBlockedPage || !key || !hasPermission(key));
+    });
+    $("branchSelect")?.closest(".branch-box")?.classList.toggle("hidden", isOwner());
+    const activeAllowed = PAGE_PERMISSION[page] && (!isOwner() || OWNER_PAGES.has(page)) && hasPermission(PAGE_PERMISSION[page]);
+    if (!activeAllowed) {
+      const firstAllowed = navItems.find(el => PAGE_PERMISSION[el.dataset.page] && !el.classList.contains("hidden"));
+      page = firstAllowed?.dataset.page || "no-access";
+    }
+    navItems.forEach(el => el.classList.toggle("active", el.dataset.page === page));
+    updatePageHeader();
+  }
   function setPage(next) {
     if (isOwner() && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
-    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
-    if (pagePermission[next] && !hasPermission(pagePermission[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
+    if (PAGE_PERMISSION[next] && !hasPermission(PAGE_PERMISSION[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     updatePageHeader();
@@ -875,9 +897,9 @@
   }
 
   function stockTable(rows) {
-    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>${
+    return `<div class="table-wrap low-stock-table-wrap"><table class="data-table low-stock-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
       rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) === 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
-      `<tr><td colspan="${profile?.role === "admin" ? 7 : 6}" class="empty">${t("no_data")}</td></tr>`
+      `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`
     }</tbody></table></div>`;
   }
 
@@ -2641,6 +2663,7 @@
       if (error) throw error;
       myPermissionRows = data || [];
     }
+    syncNavigation();
     await loadCore();
     if (hasPermission("sales.view") || hasPermission("reports.view")) await loadSaleItems();
     else saleItems = [];
@@ -2665,19 +2688,8 @@
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
-    const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
-    document.querySelectorAll(".nav-link").forEach(el => {
-      const key = pagePermission[el.dataset.page];
-      const ownerBlockedPage = isOwner() && !OWNER_PAGES.has(el.dataset.page);
-      el.classList.toggle("hidden", ownerBlockedPage || (!!key && !hasPermission(key)));
-    });
-    $("branchSelect")?.closest(".branch-box")?.classList.toggle("hidden", isOwner());
-    const availablePages = isOwner()
-      ? ["dashboard","staff","settings"]
-      : ["dashboard","pos","products","inventory","sales","reports","branches","staff","settings","customers","suppliers","purchases","returns","shifts"];
-    page = availablePages.find(name => hasPermission(pagePermission[name])) || "no-access";
-    document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
-    updatePageHeader();
+    page = "dashboard";
+    syncNavigation();
 
     // Reveal the authenticated app shell before loading business data.
     // A failed table/RLS request must not send a valid user back to Login.
