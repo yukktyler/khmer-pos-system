@@ -6224,3 +6224,49 @@ button:has(> svg:only-child) { justify-content:center; }
 #mainNav .nav-link .nav-ico{flex:0 0 20px!important;width:20px!important;height:20px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 #mainNav .nav-link .nav-ico svg{display:block!important;width:18px!important;height:18px!important}
 @media(max-width:680px){#mainNav{row-gap:1px!important;gap:1px!important;padding-top:2px!important}#mainNav .nav-link{min-height:30px!important;height:30px!important;margin:0!important;padding:5px 7px!important;line-height:1.15!important}#mainNav .nav-link .nav-ico{flex-basis:16px!important;width:16px!important;height:16px!important}#mainNav .nav-link .nav-ico svg{width:15px!important;height:15px!important}}
+
+
+/* V5.8.50 — POS product density: 2 columns on iPhone, 8–9 on desktop; align Add buttons. */
+@media(min-width:961px){
+  #posProducts .pos-category-products{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fit,minmax(92px,1fr))!important;
+    gap:9px!important;
+    align-items:stretch!important;
+  }
+  #posProducts .pos-product-card{
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    height:100%!important;min-height:100%!important;
+    padding:8px!important;gap:6px!important;
+  }
+  #posProducts .pos-product-card .tile-image{width:100%!important;aspect-ratio:1/1!important}
+  #posProducts .pos-product-card .tile-info{min-height:34px!important}
+  #posProducts .pos-product-card .tile-info b{font-size:10px!important}
+  #posProducts .pos-product-card .tile-info small{font-size:8px!important}
+  #posProducts .pos-product-card .pos-product-price{font-size:11px!important}
+  #posProducts .pos-product-card .pos-stock-line{min-height:18px!important}
+  #posProducts .pos-product-card .pos-add-cart{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    flex:0 0 30px!important;width:100%!important;height:30px!important;min-height:30px!important;
+    margin-top:auto!important;padding:4px 3px!important;gap:3px!important;
+    font-size:9px!important;line-height:1!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+}
+@media(max-width:680px){
+  #posProducts .pos-category-products{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;align-items:stretch!important;
+  }
+  #posProducts .pos-product-card{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    height:100%!important;min-height:100%!important;padding:8px!important;gap:6px!important;
+  }
+  #posProducts .pos-product-card .tile-info{min-height:32px!important}
+  #posProducts .pos-product-card .pos-add-cart{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    flex:0 0 32px!important;width:100%!important;height:32px!important;min-height:32px!important;
+    margin-top:auto!important;padding:5px 6px!important;white-space:nowrap!important;
+  }
+}
