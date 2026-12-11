@@ -5486,3 +5486,61 @@ html, body {
 #productDialog .product-category-control .category-picker-trigger .ui-icon{
   width:15px!important;height:15px!important;
 }
+
+
+/* V5.8.15 — consistent SVG product actions and responsive desktop/iPhone layout. */
+#appShell .toolbar .product-tool-btn,
+#productDialog .product-modal-action,
+.product-management-actions .product-icon-action{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;white-space:nowrap!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#appShell .toolbar .product-tool-btn .ui-icon,
+#productDialog .product-modal-action .ui-icon,
+.product-management-actions .product-icon-action .ui-icon{
+  width:16px!important;height:16px!important;flex:0 0 16px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#appShell .toolbar .product-tool-btn{min-height:38px!important;padding:0 11px!important}
+.product-management-actions .product-icon-action{min-width:34px!important;min-height:32px!important;padding:5px 8px!important}
+#productDialog .product-modal-action{min-height:40px!important}
+#productDialog .product-modal-action .ui-icon{width:15px!important;height:15px!important;flex-basis:15px!important}
+#productDialog #scanForProductBtn,
+#productDialog #productCategoryTrigger,
+#productDialog #closeProduct,
+#productDialog #cancelProduct,
+#productDialog button[type="submit"]{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+@media(min-width:681px) and (max-width:1100px){
+  .product-management-row{flex-wrap:wrap!important}
+  .product-management-info{flex:1 1 180px!important}
+  .product-management-numbers{margin-left:auto!important}
+  .product-management-actions{flex:1 0 100%!important;justify-content:flex-end!important;margin:2px 0 0!important}
+  #appShell .toolbar .product-tool-btn{padding:0 9px!important}
+}
+@media(max-width:680px){
+  #appShell .page-content:has(#productRows) .toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important;align-items:stretch!important}
+  #appShell .page-content:has(#productRows) .toolbar #productSearch{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+  #appShell .page-content:has(#productRows) .toolbar .product-tool-btn{width:100%!important;min-width:0!important;min-height:40px!important;height:40px!important;padding:0 7px!important;font-size:10px!important;border-radius:10px!important}
+  .product-management-row{display:grid!important;grid-template-columns:40px minmax(0,1fr)!important;gap:8px!important;padding:9px!important;align-items:center!important}
+  .product-management-image{grid-column:1!important;grid-row:1!important}
+  .product-management-info{grid-column:2!important;grid-row:1!important;min-width:0!important}
+  .product-management-numbers{grid-column:1/-1!important;display:flex!important;justify-content:space-between!important;gap:8px!important;margin:2px 0 0!important;padding-top:8px!important;border-top:1px solid #edf1f5!important}
+  .product-management-numbers>span{flex:1 1 0!important;min-width:0!important;align-items:flex-start!important}
+  .product-management-actions{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+  .product-management-actions .product-icon-action{width:100%!important;min-width:0!important;min-height:36px!important;padding:5px 4px!important;font-size:9px!important;border-radius:9px!important}
+  .product-management-actions .product-icon-action .ui-icon{width:14px!important;height:14px!important;flex-basis:14px!important}
+  .product-management-info b{font-size:11px!important}
+  .product-management-info small{font-size:9px!important;overflow-wrap:anywhere!important}
+  #productDialog{width:min(94vw,520px)!important;max-width:94vw!important;max-height:88dvh!important;max-height:88vh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+  #productDialog #productForm{padding:15px!important}
+  #productDialog .modal-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+  #productDialog .modal-actions .product-modal-action{width:100%!important;min-width:0!important}
+}
+@media(max-width:390px){
+  #appShell .page-content:has(#productRows) .toolbar .product-tool-btn{font-size:9px!important;gap:5px!important}
+  .product-management-actions .product-icon-action{font-size:8px!important}
+  .product-management-numbers{gap:5px!important}
+  .product-management-numbers b{font-size:9px!important}
+}
