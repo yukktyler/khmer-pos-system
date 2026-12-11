@@ -2287,8 +2287,6 @@
     $("userRoleBadge").textContent = prof.role;
     $("userAvatar").textContent = (prof.full_name || "Y").charAt(0).toUpperCase();
 
-    await refresh();
-
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
     document.querySelectorAll(".nav-link").forEach(el => {
       const key = pagePermission[el.dataset.page];
@@ -2302,10 +2300,29 @@
     page = availablePages.find(name => hasPermission(pagePermission[name])) || "no-access";
     document.querySelectorAll(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
     updatePageHeader();
-    render();
+
+    // Reveal the authenticated app shell before loading business data.
+    // A failed table/RLS request must not send a valid user back to Login.
     $("loginScreen").classList.add("hidden");
     $("appShell").classList.remove("hidden");
     applyLanguage(lang);
+    try {
+      render();
+    } catch (renderError) {
+      console.error("YUKK POS initial render failed:", renderError);
+    }
+
+    try {
+      await refresh();
+    } catch (dataError) {
+      console.error("YUKK POS data refresh failed:", dataError);
+      try { render(); } catch (renderError) {
+        console.error("YUKK POS fallback render failed:", renderError);
+      }
+      toast((lang === "km"
+        ? "បាន Login ហើយ ប៉ុន្តែមានបញ្ហាផ្ទុកទិន្នន័យ៖ "
+        : "Signed in, but some data could not load: ") + (dataError?.message || "Unknown error"));
+    }
   }
 
   async function signIn(e) {
