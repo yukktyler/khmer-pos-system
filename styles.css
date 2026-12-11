@@ -6230,7 +6230,7 @@ button:has(> svg:only-child) { justify-content:center; }
 @media(min-width:961px){
   #posProducts .pos-category-products{
     display:grid!important;
-    grid-template-columns:repeat(auto-fit,minmax(92px,1fr))!important;
+    grid-template-columns:repeat(var(--pos-card-columns,8),minmax(0,1fr))!important;
     gap:9px!important;
     align-items:stretch!important;
   }
