@@ -1051,7 +1051,7 @@
     $("productSearch").oninput = draw;
     if (canEdit) {
       $("addProduct").onclick = () => openProduct();
-      $("exportProducts").onclick = () => exportCsv("yukk-products.csv", [["Name","SKU","Category","Cost","Price","Min Stock","Active"], ...products.map(p => [p.name,p.sku,p.category,p.cost_price,p.selling_price,p.min_stock,p.is_active])]);
+      $("exportProducts").onclick = () => exportCsv("yukk-products.csv", [["Name","SKU","Category","Cost USD","Cost KHR","Price USD","Price KHR","Min Stock","Active"], ...products.map(p => [p.name,p.sku,p.category,p.cost_price_usd ?? p.cost_price,p.cost_price_khr,p.selling_price_usd ?? p.selling_price,p.selling_price_khr,p.min_stock,p.is_active])]);
       $("importProducts").onclick = () => $("productCsvFile").click();
       $("manageCategories").onclick = async () => {
         const categories = [...new Set(products.map(p => String(p.category || "General").trim()).filter(Boolean))].sort();
@@ -1410,7 +1410,7 @@
         '<div class="section-row"><h2>' + t("nav_reports") + ' — ' + esc(branchName()) + '</h2>' +
         '<button class="btn outline" id="printReport">🖨 ' + label("បោះពុម្ពរបាយការណ៍","Print Report") + '</button></div>' +
         '<div class="stats-grid">' +
-        stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.length + " invoices") +
+        stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.filter(s => (s.currency || "USD") === displayCurrency).length + " invoices") +
         stat(label("ចំណូលផ្សេងៗ","Other Income"),money(otherIncome),"trend",label("ចំណូលកត់ត្រា","Recorded income")) +
         stat(label("ចំណាយសរុប","Total Expenses"),money(expenses),"box",label("ចំណាយកត់ត្រា","Recorded expenses")) +
         stat(label("ថ្លៃដើមទំនិញ","Product Cost"),money(totalCost),"box","COGS") +
@@ -2774,7 +2774,7 @@
     }
     const inv = branchInventory();
     const daySales = sales.filter(s => s.branch_id === currentBranch && s.created_at.slice(0, 10) === today() && s.payment_status !== "void");
-    const revenue = daySales.reduce((a, s) => a + Number(s.total), 0);
+    const revenue = daySales.filter(s => (s.currency || "USD") === displayCurrency).reduce((a, s) => a + Number(s.total), 0);
     const low = inv.filter(x => Number(x.quantity) > 0 && Number(x.quantity) <= Number(x.products?.min_stock || 0)).length;
     const out = inv.filter(x => Number(x.quantity) === 0).length;
 
@@ -3247,7 +3247,7 @@
     $("productSearch").oninput = draw;
     if (canEdit) {
       $("addProduct").onclick = () => openProduct();
-      $("exportProducts").onclick = () => exportCsv("yukk-products.csv", [["Name","SKU","Category","Cost","Price","Min Stock","Active"], ...products.map(p => [p.name,p.sku,p.category,p.cost_price,p.selling_price,p.min_stock,p.is_active])]);
+      $("exportProducts").onclick = () => exportCsv("yukk-products.csv", [["Name","SKU","Category","Cost USD","Cost KHR","Price USD","Price KHR","Min Stock","Active"], ...products.map(p => [p.name,p.sku,p.category,p.cost_price_usd ?? p.cost_price,p.cost_price_khr,p.selling_price_usd ?? p.selling_price,p.selling_price_khr,p.min_stock,p.is_active])]);
       $("importProducts").onclick = () => $("productCsvFile").click();
       $("manageCategories").onclick = async () => {
         const categories = [...new Set(products.map(p => String(p.category || "General").trim()).filter(Boolean))].sort();
@@ -3390,7 +3390,7 @@
       </div>
     `;
 
-    $("exportInventory").onclick = () => { const finance=hasPermission("finance.view"); const header=["Product","SKU","Branch","Quantity","Minimum",...(finance?["Unit Cost","Stock Value"]:[])]; exportCsv("yukk-inventory.csv",[header,...rows.map(x=>[x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,...(finance?[x.products?.cost_price,Number(x.quantity)*Number(x.products?.cost_price||0)]:[])])]); };
+    $("exportInventory").onclick = () => { const finance=hasPermission("finance.view"); const header=["Product","SKU","Branch","Quantity","Minimum",...(finance?["Unit Cost USD","Unit Cost KHR","Stock Value USD","Stock Value KHR"]:[])]; exportCsv("yukk-inventory.csv",[header,...rows.map(x=>[x.products?.name,x.products?.sku,branchName(x.branch_id),x.quantity,x.products?.min_stock,...(finance?[x.products?.cost_price_usd ?? x.products?.cost_price,x.products?.cost_price_khr,Number(x.quantity)*(x.products?.cost_price_usd ?? x.products?.cost_price ?? 0),Number(x.quantity)*(x.products?.cost_price_khr ?? 0)]:[])])]); };
     if (canTransfer) {
       $("stockTransfer").onclick = async () => {
         const targets = branches.filter(b => b.id !== currentBranch);
@@ -3606,7 +3606,7 @@
         '<div class="section-row"><h2>' + t("nav_reports") + ' — ' + esc(branchName()) + '</h2>' +
         '<button class="btn outline" id="printReport">🖨 ' + label("បោះពុម្ពរបាយការណ៍","Print Report") + '</button></div>' +
         '<div class="stats-grid">' +
-        stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.length + " invoices") +
+        stat(label("ចំណូលលក់","Sales Revenue"),money(salesRevenue),currencySymbol(),paidSales.filter(s => (s.currency || "USD") === displayCurrency).length + " invoices") +
         stat(label("ចំណូលផ្សេងៗ","Other Income"),money(otherIncome),"trend",label("ចំណូលកត់ត្រា","Recorded income")) +
         stat(label("ចំណាយសរុប","Total Expenses"),money(expenses),"box",label("ចំណាយកត់ត្រា","Recorded expenses")) +
         stat(label("ថ្លៃដើមទំនិញ","Product Cost"),money(totalCost),"box","COGS") +
