@@ -8387,3 +8387,47 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     padding-left:22px!important;
   }
 }
+
+
+/* Shared Inventory-style single-row, equal-width toolbars across the seven pages. */
+#pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar.inventory-toolbar{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:5px!important;width:100%!important;min-width:0!important;
+}
+#pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar.inventory-toolbar > *{
+  box-sizing:border-box!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+  max-width:none!important;height:34px!important;min-height:34px!important;margin:0!important;
+  padding:4px 6px!important;border-radius:8px!important;font-size:9px!important;line-height:1.1!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"]) .toolbar.inventory-toolbar > input{
+  text-align:left!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:5px!important;width:100%!important;min-width:0!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar > *{
+  box-sizing:border-box!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+  max-width:none!important;height:34px!important;min-height:34px!important;margin:0!important;
+  border-radius:8px!important;font-size:9px!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar .report-date-field{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;
+  padding:2px 6px!important;overflow:hidden!important;white-space:nowrap!important;
+}
+#pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar .report-date-field input{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:19px!important;
+  min-height:19px!important;padding:0 2px!important;border:0!important;font-size:9px!important;
+}
+@media(max-width:680px){
+  #pageContent:is([data-page="sales"],[data-page="reports"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar.inventory-toolbar,
+  #pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar{gap:4px!important;margin-bottom:9px!important}
+  #pageContent:is([data-page="sales"],[data-page="customers"],[data-page="suppliers"],[data-page="purchases"],[data-page="returns"],[data-page="shifts"]) .toolbar.inventory-toolbar > *,
+  #pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar > *{
+    height:31px!important;min-height:31px!important;padding:3px 4px!important;
+    border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important;
+  }
+  #pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar .report-date-field{padding:1px 4px!important;gap:1px!important}
+  #pageContent[data-page="reports"] .report-filter-toolbar.inventory-toolbar .report-date-field input{height:17px!important;min-height:17px!important;font-size:8px!important}
+}
