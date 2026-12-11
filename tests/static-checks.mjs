@@ -122,7 +122,7 @@ assert.match(read('styles.css'), /\.low-stock-fullscreen-dialog/);
 assert.match(read('styles.css'), /\.product-management-list/);
 assert.match(read('styles.css'), /\.inventory-toolbar-actions/);
 assert.match(read('styles.css'), /\.activity-toolbar/);
-assert.match(read('styles.css'), /\.exchange-rate-panel/);
+assert.match(read('styles.css'), /\.exchange-rate-form/);
 assert.match(read('styles.css'), /@media\(max-width:680px\)/);
 assert.match(read('styles.css'), /prefers-reduced-motion/);
 assert.match(read('styles.css'), /data-theme="dark"/);
