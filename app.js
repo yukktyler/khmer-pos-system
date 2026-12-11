@@ -2574,6 +2574,7 @@
     if (error) throw error;
     if (!prof.is_active) throw new Error("Account is inactive. Contact Owner.");
     profile = prof;
+    $("appShell").classList.toggle("staff-account", prof.role === "cashier" || prof.role === "staff");
 
     $("userName").textContent = prof.full_name || user.email;
     $("userRoleBadge").textContent = prof.role;
