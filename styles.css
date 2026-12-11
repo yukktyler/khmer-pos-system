@@ -7378,24 +7378,39 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 }
 
 
-/* Low Stock Alerts: keep readable light text on the dark POS theme */
+/* Low Stock Alerts: match the light Staff & Roles table appearance */
 #appShell .page-content .low-stock-table-wrap{
-  background:#111c2b!important;border-color:#2b3b50!important;
+  background:#fff!important;border-color:#e1e7ef!important;
 }
 #appShell .page-content table.data-table.low-stock-table{
-  color:#dbe5f1!important;background:transparent!important;
+  color:#263449!important;background:#fff!important;
 }
 #appShell .page-content .low-stock-table thead th{
-  color:#a7b5c8!important;background:#1d2a3c!important;border-color:#2b3b50!important;
+  color:#65738a!important;background:#f4f6fa!important;border-color:#e3e9f1!important;
 }
 #appShell .page-content .low-stock-table tbody tr,
 #appShell .page-content .low-stock-table tbody tr:hover{
+  background:#fff!important;
+}
+#appShell .page-content .low-stock-table tbody td{
+  color:#344256!important;border-color:#edf0f5!important;
+}
+#appShell .page-content .low-stock-table td:first-child b{color:#172337!important}
+#appShell .page-content .low-stock-table .empty{color:#8995a6!important}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table-wrap{
+  background:var(--panel,#172337)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #appShell .page-content table.data-table.low-stock-table{
+  color:var(--ink,#e2e8f0)!important;background:transparent!important;
+}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table thead th{
+  color:var(--muted,#a7b5c8)!important;background:var(--surface-2,#202b3b)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table tbody td,
+:root[data-theme="dark"] #appShell .page-content .low-stock-table td:first-child b{
+  color:var(--ink,#e2e8f0)!important;border-color:var(--line,#34445a)!important;
+}
+:root[data-theme="dark"] #appShell .page-content .low-stock-table tbody tr,
+:root[data-theme="dark"] #appShell .page-content .low-stock-table tbody tr:hover{
   background:transparent!important;
-}
-#appShell .page-content .low-stock-table tbody td,
-#appShell .page-content .low-stock-table td:first-child b{
-  color:#dbe5f1!important;border-color:#2b3b50!important;
-}
-#appShell .page-content .low-stock-table .empty{
-  color:#94a3b8!important;
 }
