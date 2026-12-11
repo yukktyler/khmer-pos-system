@@ -7745,3 +7745,13 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 
 /* Low Stock Alerts header uses the same mint tint as Inventory. */
 #appShell .page-content .low-stock-table thead th{background:#EAF6F2!important;color:#65738a!important;border-bottom-color:#dce9e6!important}
+
+
+/* Low Stock Alerts header — match Customers table header (SUPPLIER / PHONE / EMAIL / ADDRESS / ACTION) in both themes. */
+#appShell .page-content .low-stock-table thead th,
+:root[data-theme="dark"] #appShell .page-content .low-stock-table thead th{
+  color:var(--muted)!important;
+  background:var(--primary-soft)!important;
+  border-color:var(--line)!important;
+  font-weight:800!important;
+}
