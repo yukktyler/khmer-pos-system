@@ -5763,3 +5763,61 @@ button:has(> svg:only-child) { justify-content:center; }
   background:#123653;
   color:#7dd3fc;
 }
+
+
+/* YUKK POS V5.8.28 — POS category filter chips */
+.pos-category-filters{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  margin:0 0 12px;
+  padding:2px 1px 5px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.pos-category-chip{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:34px;
+  padding:6px 11px;
+  border:1px solid var(--line,#dbe3ea);
+  border-radius:10px;
+  background:var(--panel,#fff);
+  color:var(--ink,#172033);
+  font:600 11px/1.2 inherit;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.pos-category-chip span{
+  display:inline-grid;
+  place-items:center;
+  min-width:17px;
+  height:17px;
+  padding:0 4px;
+  border-radius:6px;
+  background:var(--bg,#f1f5f9);
+  color:var(--muted,#64748b);
+  font-size:9px;
+  font-weight:700;
+}
+.pos-category-chip.active{
+  border-color:var(--primary,#059669);
+  background:var(--primary-soft,#ecfdf5);
+  color:var(--primary,#059669);
+}
+.pos-category-chip.active span{
+  background:var(--primary,#059669);
+  color:#fff;
+}
+@media(max-width:680px){
+  .pos-category-filters{gap:6px;margin-bottom:10px;padding-bottom:4px}
+  .pos-category-chip{min-height:32px;padding:6px 10px;border-radius:9px;font-size:10px}
+}
