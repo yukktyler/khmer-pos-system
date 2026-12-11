@@ -7940,3 +7940,14 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   color:var(--ink)!important;
   border-color:var(--line)!important;
 }
+
+
+/* Low Stock Alerts table header: match the mint invoice/history header. */
+#appShell .page-content .low-stock-table thead th,
+:root[data-theme="dark"] #appShell .page-content .low-stock-table thead th{
+  color:#718096!important;
+  background:#EAF6F2!important;
+  border-color:#dce9e6!important;
+  font-weight:750!important;
+  letter-spacing:.055em!important;
+}
