@@ -5,20 +5,20 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#061b16",
+  "background_color": "#073b2b",
   "theme_color": "#00d66b",
   "icons": [
     {
-      "src": "assets/yukk-icon-192.png",
+      "src": "assets/yukk-pos-glass-192.jpg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "assets/yukk-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "assets/yukk-pos-glass-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
