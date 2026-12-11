@@ -255,7 +255,7 @@ input:focus, select:focus { outline: 2px solid #a7f3d0; border-color: var(--prim
 .tile-top { display: flex; justify-content: space-between; align-items: center; }
 .tile-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 700; }
 
-.cart-panel { position: sticky; top: 18px; }
+.cart-panel { position: static; top: auto; }
 .cart-line { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
 .qty-control { display: flex; align-items: center; gap: 7px; }
 .qty-control button { border: 1px solid var(--line); background: #f8fafc; border-radius: 6px; width: 26px; height: 26px; font-weight: 700; }
@@ -6040,6 +6040,9 @@ button:has(> svg:only-child) { justify-content:center; }
   gap:12px!important;
 }
 .pos-order-header h2{flex:1 1 auto!important}
+.pos-order-header .row-actions{display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}
+.pos-order-header .row-actions .currency-toggle{flex:0 0 auto!important;margin:0!important}
+.pos-order-header .row-actions .currency-toggle .currency-btn{min-width:30px!important;min-height:30px!important}
 .pos-back-products{
   display:inline-flex!important;
   align-items:center!important;
