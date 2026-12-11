@@ -636,7 +636,7 @@
       ? "name,sku,selling_price,cost_price,cost_price_usd,cost_price_khr,selling_price_usd,selling_price_khr,min_stock"
       : "name,sku,selling_price,selling_price_usd,selling_price_khr,min_stock";
     const [pRes, iRes, sRes, mRes, eRes, cRes] = await Promise.all([
-      cloud.from("products").select(productColumns).eq("is_active", true).order("name"),
+      cloud.from("products").select(productColumns).order("name"),
       allowedBranchIds.length
         ? cloud.from("branch_inventory").select(`branch_id,product_id,quantity,products(${inventoryProductColumns})`).in("branch_id", allowedBranchIds).order("updated_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
@@ -1302,7 +1302,7 @@
 
     const draw = () => {
       const q = $("productSearch").value.toLowerCase();
-      const rows = activeProducts().filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
+      const rows = products.filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
       const groupedRows = new Map();
       rows.forEach(p => {
         const rawCategory = String(p.category || "").trim();
@@ -1321,7 +1321,7 @@
               </div>
               <div class="product-management-list">
                 ${categoryProducts.map(p => `
-                  <article class="product-management-row">
+                  <article class="product-management-row ${p.is_active ? "" : "product-management-row-inactive"}">
                     <div class="tile-image product-management-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</div>
                     <div class="tile-info product-management-info">
                       <b>${esc(p.name)}</b>
@@ -1332,7 +1332,7 @@
                       <span class="product-price"><small>PRICE</small>${dualPrice(p.selling_price_usd ?? p.selling_price,p.selling_price_khr)}</span>
                       <span class="product-stock"><small>STOCK</small><b class="pill ${qty(p.id) <= 0 ? "out" : qty(p.id) <= p.min_stock ? "low" : ""}">${qty(p.id)}</b></span>
                     </div>
-                    ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg></button><button class="mini product-icon-action" data-label="${p.id}" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="${p.id}" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></button></div>` : ""}
+                    ${canEdit ? `<div class="product-management-actions"><button class="mini product-icon-action" data-edit="${p.id}" title="Edit product" aria-label="Edit product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg></button>${p.is_active ? '<button class="mini product-icon-action" data-label="'+p.id+'" title="Print barcode label" aria-label="Print barcode label"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5H6zM6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM8 17h2m2 0h1m2 0h1"/></svg><span>Label</span></button><button class="mini danger product-icon-action" data-product-disable="'+p.id+'" title="Deactivate product" aria-label="Deactivate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></button>' : '<button class="mini product-icon-action" data-product-activate="'+p.id+'" title="Activate product" aria-label="Activate product"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>'}${isAdminOrOwner() ? '<button class="mini danger product-icon-action" data-product-delete="'+p.id+'" title="Delete product permanently" aria-label="Delete product permanently"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>' : ""}</div>` : ""}
                   </article>
                 `).join("")}
               </div>
@@ -1389,10 +1389,24 @@
         const editId = e.target.closest("[data-edit]")?.dataset.edit;
         if (editId) openProduct(products.find(p => p.id === editId));
         const disableId = e.target.closest("[data-product-disable]")?.dataset.productDisable;
-        if (disableId && confirm("Deactivate this product? Existing sales history will be preserved.")) {
+        if (disableId && confirm(lang === "km" ? "តើអ្នកចង់បិទដំណើរការមុខទំនិញនេះមែនទេ? អ្នកអាចបើកដំណើរការវាវិញបាន។" : "Deactivate this product? You can activate it again later.")) {
           const { error } = await cloud.rpc("admin_set_product_active", { p_product_id: disableId, p_is_active: false });
           if (error) return fail(error);
-          await refresh(); render(); toast("Product deactivated");
+          await refresh(); render(); toast(lang === "km" ? "បានបិទដំណើរការមុខទំនិញ" : "Product deactivated");
+          return;
+        }
+        const activateId = e.target.closest("[data-product-activate]")?.dataset.productActivate;
+        if (activateId) {
+          const { error } = await cloud.rpc("admin_set_product_active", { p_product_id: activateId, p_is_active: true });
+          if (error) return fail(error);
+          await refresh(); render(); toast(lang === "km" ? "បានបើកដំណើរការមុខទំនិញវិញ" : "Product activated");
+          return;
+        }
+        const deleteId = e.target.closest("[data-product-delete]")?.dataset.productDelete;
+        if (deleteId && isAdminOrOwner() && confirm(lang === "km" ? "លុបមុខទំនិញនេះជាអចិន្ត្រៃយ៍មែនទេ? ស្តុក និងប្រវត្តិចលនាស្តុកនឹងត្រូវលុប ប៉ុន្តែប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុក។" : "Permanently delete this product? Its inventory and stock movement history will be removed, while historical sales records are preserved.")) {
+          const { error } = await cloud.rpc("admin_delete_product", { p_product_id: deleteId });
+          if (error) return fail(error);
+          await refresh(); render(); toast(lang === "km" ? "បានលុបមុខទំនិញជាស្ថាពរ" : "Product permanently deleted");
         }
       };
     }
