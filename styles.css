@@ -5329,3 +5329,114 @@ html, body {
     padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* V5.8.12 — category list layers above the Add Product dialog content. */
+#productDialog{position:fixed;isolation:isolate;overflow:visible}
+#productDialog .category-permission-popover{
+  position:fixed!important;
+  z-index:2147483647!important;
+  background:var(--card,#fff)!important;
+  box-shadow:0 18px 48px rgba(15,23,42,.26),0 2px 8px rgba(15,23,42,.08)!important;
+  border:1px solid rgba(148,163,184,.34)!important;
+}
+#productDialog .category-permission-row{
+  min-height:42px!important;
+  border-radius:10px!important;
+  background:var(--card,#fff)!important;
+}
+#productDialog .category-permission-row[aria-selected="true"]{
+  border-color:var(--primary,#0d9b75)!important;
+  background:var(--primary-soft,#e8f7f1)!important;
+}
+#productDialog .category-permission-name{font-size:13px!important;min-height:30px!important}
+#productDialog .category-delete-icon{width:32px!important;height:32px!important;flex-basis:32px!important}
+
+/* iOS-inspired compact fields, inputs and dropdowns in Add New Product. */
+#productDialog #productForm{padding:20px!important}
+#productDialog .product-fields-grid{gap:13px 14px!important}
+#productDialog .product-fields-grid>label{
+  display:grid!important;
+  align-content:start!important;
+  gap:6px!important;
+  min-width:0!important;
+  color:var(--muted,#718096)!important;
+  font-size:11px!important;
+  font-weight:650!important;
+  letter-spacing:.005em!important;
+}
+#productDialog .product-fields-grid input:not([type="file"]),
+#productDialog .product-fields-grid select,
+#productDialog .product-fields-grid textarea,
+#productDialog .product-category-control .category-picker-trigger{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 12px!important;
+  border:1px solid #dfe5ec!important;
+  border-radius:11px!important;
+  background:#f8fafc!important;
+  color:#172033!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:550!important;
+  line-height:1.2!important;
+  box-shadow:inset 0 1px 1px rgba(15,23,42,.025)!important;
+  outline:none!important;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease!important;
+}
+#productDialog .product-fields-grid input:not([type="file"]):focus,
+#productDialog .product-fields-grid select:focus,
+#productDialog .product-fields-grid textarea:focus,
+#productDialog .product-category-control .category-picker-trigger:focus-visible{
+  border-color:#0d9b75!important;
+  background:#fff!important;
+  box-shadow:0 0 0 3px rgba(13,155,117,.12)!important;
+}
+#productDialog .product-fields-grid input::placeholder{color:#9aa6b5!important;font-weight:450!important}
+#productDialog .product-fields-grid input:disabled,
+#productDialog .product-fields-grid select:disabled{opacity:.55!important;background:#eef2f6!important}
+#productDialog .product-fields-grid select{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  padding-right:34px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7788' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 11px center!important;
+}
+#productDialog .product-category-control{width:100%!important;gap:7px!important}
+#productDialog .product-category-control .category-picker-trigger{
+  flex:1 1 0!important;
+  justify-content:space-between!important;
+}
+#productDialog #addProductCategory{
+  height:40px!important;min-height:40px!important;border-radius:10px!important;
+}
+#productDialog .product-fields-grid input[type="file"]{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  padding:8px!important;border:1px dashed #cbd5e1!important;border-radius:11px!important;
+  background:#f8fafc!important;font-size:11px!important;color:#475569!important;
+}
+#productDialog .modal-actions{gap:8px!important;margin-top:18px!important}
+#productDialog .modal-actions .btn{min-height:39px!important;height:39px!important;padding:0 16px!important;border-radius:11px!important;font-size:12px!important}
+:root[data-theme="dark"] #productDialog .product-fields-grid input:not([type="file"]),
+:root[data-theme="dark"] #productDialog .product-fields-grid select,
+:root[data-theme="dark"] #productDialog .product-fields-grid textarea,
+:root[data-theme="dark"] #productDialog .product-category-control .category-picker-trigger,
+:root[data-theme="dark"] #productDialog .product-fields-grid input[type="file"]{
+  background:#111b2b!important;color:#e5edf7!important;border-color:#334155!important;
+}
+:root[data-theme="dark"] #productDialog .product-fields-grid input::placeholder{color:#8190a5!important}
+:root[data-theme="dark"] #productDialog .product-fields-grid input:focus,
+:root[data-theme="dark"] #productDialog .product-fields-grid select:focus{background:#172337!important}
+@media(max-width:680px){
+  #productDialog{width:min(94vw,520px)!important;max-width:94vw!important;max-height:88dvh!important;overflow-y:auto!important}
+  #productDialog #productForm{padding:15px!important}
+  #productDialog .product-fields-grid{gap:11px!important}
+  #productDialog .product-fields-grid input:not([type="file"]),
+  #productDialog .product-fields-grid select,
+  #productDialog .product-category-control .category-picker-trigger{height:38px!important;min-height:38px!important;font-size:12px!important}
+  #productDialog .product-fields-grid>label{font-size:10px!important}
+}
