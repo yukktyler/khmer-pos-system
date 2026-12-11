@@ -6347,3 +6347,52 @@ button:has(> svg:only-child) { justify-content:center; }
   }
   #cartLines{max-height:270px!important}
 }
+
+
+/* V5.8.54 — Product cards: 7 per row on computer, 2 on iPhone; align Add buttons. */
+#posProducts .pos-category-group > .pos-category-products{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-auto-rows:1fr!important;
+  align-items:stretch!important;
+  gap:9px!important;
+}
+#posProducts .pos-category-group > .pos-category-products > .pos-product-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+}
+#posProducts .pos-category-group > .pos-category-products > .pos-product-card .pos-add-cart{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 32px!important;
+  width:100%!important;
+  height:32px!important;
+  min-height:32px!important;
+  margin-top:auto!important;
+  padding:4px 5px!important;
+  white-space:nowrap!important;
+}
+@media(max-width:680px){
+  #posProducts .pos-category-group > .pos-category-products{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  #posProducts .pos-category-group > .pos-category-products > .pos-product-card{
+    padding:7px!important;
+    gap:6px!important;
+  }
+  #posProducts .pos-category-group > .pos-category-products > .pos-product-card .tile-info{
+    min-height:32px!important;
+  }
+  #posProducts .pos-category-group > .pos-category-products > .pos-product-card .pos-add-cart{
+    flex-basis:32px!important;
+    height:32px!important;
+    min-height:32px!important;
+    font-size:10px!important;
+  }
+}
