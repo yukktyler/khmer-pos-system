@@ -1133,10 +1133,11 @@
     if (!lines) return;
     const countBadge = $("posCartCount");
     if (countBadge) countBadge.textContent = String(cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
-    lines.innerHTML = cart.map(c => {
+    lines.innerHTML = cart.map((c, index) => {
       const p = products.find(x => x.id === c.id);
       return `
         <div class="cart-line">
+          <span class="cart-item-number" aria-label="${lang === "km" ? "លេខរៀង" : "Item number"}">${String(index + 1).padStart(2, "0")}</span>
           <span class="cart-item-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : svgIcon("box")}</span>
           <div class="cart-item-info">
             <b class="cart-item-name">${esc(p.name)}</b>
