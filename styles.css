@@ -11909,3 +11909,61 @@ body{
 #connectionStatus.is-checking{opacity:.72!important;}
 :root[data-theme="dark"] #connectionStatus.is-online{color:#6ee7b7!important;}
 :root[data-theme="dark"] #connectionStatus.is-offline{color:#fbbf24!important;}
+
+
+/* V5.9.33 — Discount preset manager uses the same compact category popup pattern. */
+#pageContent[data-page="settings"] .discount-preset-control{
+  position:relative;display:block;min-width:0;
+}
+#pageContent[data-page="settings"] .discount-preset-trigger{
+  width:100%;min-height:42px;border-radius:12px;
+  background:rgba(255,255,255,.72);
+  border-color:rgba(148,163,184,.22);
+  box-shadow:inset 0 1px rgba(255,255,255,.78),0 4px 12px rgba(31,49,73,.035);
+}
+#pageContent[data-page="settings"] .discount-preset-trigger>span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#pageContent[data-page="settings"] .discount-preset-trigger>svg{
+  width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#pageContent[data-page="settings"] .discount-preset-popover{
+  gap:8px;max-height:min(260px,38vh);padding:10px;
+}
+#pageContent[data-page="settings"] .discount-preset-list{
+  display:grid;gap:6px;min-width:0;
+}
+#pageContent[data-page="settings"] .discount-preset-list .category-permission-row{
+  min-height:38px;
+}
+#pageContent[data-page="settings"] .discount-preset-value{
+  display:flex;align-items:center;cursor:default;
+}
+#pageContent[data-page="settings"] .discount-preset-add-row{
+  display:flex;align-items:center;gap:7px;padding-top:8px;
+  border-top:1px solid rgba(148,163,184,.18);
+}
+#pageContent[data-page="settings"] .discount-preset-add-row input{
+  flex:1;min-width:0;width:0;height:38px;min-height:38px;padding:0 10px;
+  border:1px solid rgba(148,163,184,.24);border-radius:10px;
+  background:rgba(255,255,255,.78);color:var(--ink);font-size:12px;
+}
+#pageContent[data-page="settings"] .discount-preset-add-row .btn{
+  min-width:68px;height:38px;min-height:38px;padding:0 10px;border-radius:10px;
+}
+#pageContent[data-page="settings"] .discount-preset-add-row .ui-icon{
+  width:14px;height:14px;
+}
+#pageContent[data-page="settings"] .discount-preset-empty{
+  padding:8px 5px;color:var(--muted);font-size:11px;
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-trigger{
+  background:rgba(8,17,30,.68);border-color:rgba(148,163,184,.18);color:#e5edf7;
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-add-row{
+  border-top-color:rgba(148,163,184,.16);
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-add-row input{
+  background:rgba(8,17,30,.82);border-color:rgba(148,163,184,.20);color:#e5edf7;
+}
