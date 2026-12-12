@@ -1640,7 +1640,8 @@
       context.drawImage(image, Math.round((800 - width) / 2), Math.round((800 - height) / 2), width, height);
       const cleanBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
       if (!cleanBlob) throw new Error("Clean product image could not be created");
-      if (requestId !== productBarcodeLookupSequence || $("pSku").value.trim() !== barcode) return;
+      if (requestId !== productBarcodeLookupSequence || $("pSku").value.trim() !== barcode) return false;
+      if ($("pImage").files?.[0] && $("pImage").dataset.autoSelected !== "true") return false;
       const file = new File([cleanBlob], "product-" + barcode.replace(/[^a-z0-9_-]/gi, "") + ".jpg", { type: "image/jpeg" });
       const transfer = new DataTransfer();
       transfer.items.add(file);
@@ -1653,6 +1654,7 @@
       preview.src = preview.dataset.objectUrl;
       preview.alt = source === "ai" ? "AI-generated product image preview" : "Clean catalog product image preview";
       preview.style.display = "block";
+      return true;
     } finally {
       URL.revokeObjectURL(sourceUrl);
     }
@@ -1663,7 +1665,7 @@
     if (!/^https?:\/\//i.test(url)) throw new Error("Invalid product image URL");
     const response = await fetch(url, { mode: "cors", credentials: "omit", signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error("Product image download failed");
-    await setProductImageFromBlob(await response.blob(), requestId, barcode, source);
+    return await setProductImageFromBlob(await response.blob(), requestId, barcode, source);
   }
 
   // AI generation runs server-side so the provider key never enters browser code.
@@ -1677,7 +1679,8 @@
     const binary = atob(data.imageBase64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    await setProductImageFromBlob(new Blob([bytes], { type: data.mimeType }), requestId, barcode, "ai");
+    const applied = await setProductImageFromBlob(new Blob([bytes], { type: data.mimeType }), requestId, barcode, "ai");
+    if (!applied) throw new Error("AI image was not applied because the form changed");
   }
 
   // Look up a newly scanned product without changing the Add New Product form layout.
@@ -1763,8 +1766,8 @@
     let imageNote = "";
     if (mayFillImage && productImageUrl && requestId === productBarcodeLookupSequence) {
       try {
-        await setProductImageFromUrl(productImageUrl, requestId, barcode, "catalog");
-        imageNote = lang === "km" ? " · បានដាក់រូប Product ពិតដោយស្វ័យប្រវត្តិ" : " · Real product image added automatically";
+        const applied = await setProductImageFromUrl(productImageUrl, requestId, barcode, "catalog");
+        if (applied) imageNote = lang === "km" ? " · បានដាក់រូប Product ពិតដោយស្វ័យប្រវត្តិ" : " · Real product image added automatically";
       } catch (error) {
         console.warn("Catalog product image could not be prepared:", error);
       }
