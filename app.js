@@ -998,6 +998,11 @@
           <div id="posProducts" class="pos-category-list"></div>
         </div>
 
+        <button type="button" class="pos-cart-floating" id="toggleCurrentOrderFloating" aria-label="${lang === "km" ? "កន្ត្រក" : "Current Order"}" title="${lang === "km" ? "កន្ត្រក" : "Current Order"}" hidden>
+          ${svgIcon("basket")}
+          <span class="pos-cart-count" id="posCartCountFloating">0</span>
+        </button>
+
         <div class="panel cart-panel is-hidden">
           <div class="section-row pos-order-header">
             <button type="button" class="pos-back-products" id="backToProducts" aria-label="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}" title="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}">${svgIcon("arrow-left")}</button>
@@ -1138,6 +1143,16 @@
       if (!mobileOrderPage && view === "order") panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     $("toggleCurrentOrder").onclick = () => setPosView("order");
+    $("toggleCurrentOrderFloating").onclick = () => setPosView(posCurrentView === "order" ? "products" : "order");
+    const mainOrderToggle = $("toggleCurrentOrder");
+    const floatingOrderToggle = $("toggleCurrentOrderFloating");
+    if ("IntersectionObserver" in window && mainOrderToggle && floatingOrderToggle) {
+      const orderToggleObserver = new IntersectionObserver(entries => {
+        const visible = entries[0]?.isIntersecting;
+        floatingOrderToggle.hidden = Boolean(visible) || posCurrentView === "order";
+      }, { threshold: 0.05 });
+      orderToggleObserver.observe(mainOrderToggle);
+    }
     $("backToProducts").onclick = () => setPosView("products");
     // Preserve the selected POS sub-page when currency changes and POS re-renders.
     setPosView(posCurrentView);
@@ -1200,7 +1215,10 @@
     const lines = $("cartLines");
     if (!lines) return;
     const countBadge = $("posCartCount");
-    if (countBadge) countBadge.textContent = String(cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
+    const cartItemCount = String(cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
+    if (countBadge) countBadge.textContent = cartItemCount;
+    const floatingCountBadge = $("posCartCountFloating");
+    if (floatingCountBadge) floatingCountBadge.textContent = cartItemCount;
     lines.innerHTML = cart.map((c, index) => {
       const p = products.find(x => x.id === c.id);
       return `
