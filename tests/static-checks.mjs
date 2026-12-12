@@ -406,5 +406,6 @@ assert.match(html, /id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 
 assert.ok(styles.includes("#cartTotals .total-line.grand,\n#cartTotals .total-line.grand b{\n  color:var(--primary,#0d9b75)!important;"));
 assert.ok(!styles.includes("color:var(--ink,#111827)!important;"));
 
-// iPhone Current Order panel starts directly below the 58px app header.
-assert.match(styles, /V5\.9\.77[\s\S]*?\.pos-layout\.current-order-page > \.cart-panel:not\(\.is-hidden\)\{\s*top:58px!important;/);
+// iPhone Current Order stays below the header and above the footer; only order items scroll internally.
+assert.match(styles, /V5\\.9\\.78[\\s\\S]*?position:fixed!important;[\\s\\S]*?top:58px!important;right:10px!important;bottom:56px!important;left:10px!important;/);
+assert.match(styles, /current-order-page > \\.cart-panel:not\\(\\.is-hidden\\) > #cartLines\\{[\\s\\S]*?overflow-y:auto!important/);
