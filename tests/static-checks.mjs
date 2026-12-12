@@ -146,6 +146,7 @@ assert.match(app, /id="addDiscountPreset"/);
 assert.ok(app.indexOf("discount-preset-add-outside") < app.indexOf("discount-preset-control"), "Add New discount input must appear before Saved discount presets");
 assert.match(app, /data-remove-discount/);
 assert.match(app, /discountPresetPopover\.style\.setProperty\("position", "fixed", "important"\)/);
+assert.match(app, /document\.body\.appendChild\(discountPresetPopover\)/, "Discount presets dropdown must portal outside Current Order Settings layout");
 assert.match(app, /triggerRect\.top - menuHeight - 6/);
 assert.match(styles, /\.discount-preset-control\{[\s\S]*?z-index:100001!important/);
 assert.match(app, /discount_presets: next/);
