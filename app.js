@@ -1769,6 +1769,21 @@
           note.textContent = meta;
           details.appendChild(note);
         }
+        if (match.priceLabel) {
+          const price = document.createElement("div");
+          price.className = "barcode-match-meta";
+          price.textContent = match.priceLabel;
+          details.appendChild(price);
+        }
+        if (match.sourceUrl) {
+          const source = document.createElement("a");
+          source.className = "barcode-match-meta";
+          source.href = match.sourceUrl;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = match.sourceLabel || "View retailer listing";
+          details.appendChild(source);
+        }
         const select = document.createElement("button");
         select.type = "button";
         select.className = "btn secondary barcode-match-select";
@@ -2009,6 +2024,21 @@
       } catch (error) {
         console.warn("UPCitemdb online product search unavailable:", error);
       }
+    }
+
+    // Curated exact-barcode retailer listing. This is a retailer catalogue match,
+    // not a manufacturer/GS1 verification or a live retailer API response.
+    // Keep the retailer price informational; never overwrite the store selling price.
+    if (!productName && barcode === "8847113850045") {
+      onlineMatches.unshift({
+        title: "Healthy Plus 100% Soybean Oil 1L",
+        brand: "Healthy Plus",
+        category: "Food & Grocery",
+        size: "1L",
+        priceLabel: "Foodpanda listed price: $3.70 (reference only)",
+        sourceLabel: "View Foodpanda Cambodia listing",
+        sourceUrl: "https://www.foodpanda.com.kh/en/shop/lq06/chip-mong-supermarket-grand-phnom-penh/campaign/banner-6aec536856e8a640516a24aa"
+      });
     }
 
     if (requestId !== productBarcodeLookupSequence || $("productId").value || $("pSku").value.trim() !== barcode) return;
