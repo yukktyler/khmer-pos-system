@@ -1018,8 +1018,7 @@
           <div class="pos-order-footer">
             <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
             ${posSettings.discount_enabled ? `<div class="discount-row">
-              <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
-              <div class="discount-percent-control"><select id="cartDiscount" aria-label="${lang === "km" ? "ជ្រើសរើសភាគរយបញ្ចុះតម្លៃ" : "Select discount"}"><option value="" ${Number(discountPercent || 0) <= 0 ? "selected" : ""}></option>${(posSettings.discount_presets || []).map(value => `<option value="${Number(value).toFixed(1)}" ${Math.abs(Number(discountPercent) - Number(value)) < 0.001 ? "selected" : ""}>${Number(value).toFixed(1)}%</option>`).join("")}${Number(discountPercent) > 0 && !(posSettings.discount_presets || []).some(value => Math.abs(Number(value) - Number(discountPercent)) < 0.001) ? `<option value="${Number(discountPercent).toFixed(1)}" selected>${lang === "km" ? "Order ដែលបានរក្សាទុក" : "Saved order"} · ${Number(discountPercent).toFixed(1)}%</option>` : ""}</select><span>%</span></div>
+              <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${Number(discountPercent) > 0 ? Number(discountPercent).toFixed(1) : ""}" aria-label="Discount percentage"><span>%</span></div>
             </div>` : ""}
             <div id="cartTotals"></div>
             ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
@@ -1169,8 +1168,13 @@
       if (id) addToCart(id);
     };
 
+    $("cartDiscount")?.addEventListener("input", () => {
+      discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
+      drawCart();
+    });
     $("cartDiscount")?.addEventListener("change", () => {
       discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
+      $("cartDiscount").value = discountPercent > 0 ? discountPercent.toFixed(1) : "";
       drawCart();
     });
 
@@ -2910,7 +2914,7 @@
           <div class="discount-presets-heading"><b>Discount Presets</b><small>Cashiers can select only these saved percentages in POS.</small></div>
           <div class="discount-preset-control">
             <button type="button" class="category-picker-trigger discount-preset-trigger" id="discountPresetTrigger" aria-expanded="false">
-              <span>${(posSettings.discount_presets || []).length ? (posSettings.discount_presets || []).map(value => Number(value).toFixed(1) + "%").join(" · ") : "Manage discount presets"}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span>Saved discount presets (${(posSettings.discount_presets || []).length})</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="category-permission-popover discount-preset-popover" id="discountPresetPopover" style="display:none" role="listbox">
               <div class="discount-preset-list" id="discountPresetList">
@@ -2918,9 +2922,9 @@
                   ? `<div class="category-permission-row"><span class="category-permission-name discount-preset-value">${Number(value).toFixed(1)}%</span><button type="button" class="category-delete-icon" data-remove-discount="${Number(value)}" aria-label="Remove ${Number(value)} percent discount" title="Remove discount">${svgIcon("trash")}</button></div>`
                   : `<div class="category-permission-row"><span class="category-permission-name discount-preset-value">${Number(value).toFixed(1)}%</span></div>`).join("") || `<div class="category-empty-state discount-preset-empty">No discount presets saved yet.</div>`}
               </div>
-              ${canManagePosSettings ? `<div class="discount-preset-add-row"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Enter percentage" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add</span></button></div>` : ""}
             </div>
           </div>
+          ${canManagePosSettings ? `<div class="discount-preset-add-row discount-preset-add-outside"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="%" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add New</span></button></div>` : ""}
         </div>
       </div>` : ""}
       <div class="panel exchange-rate-panel">
