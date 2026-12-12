@@ -1125,6 +1125,7 @@
     });
 
     $("openPosScanner").onclick = () => startBarcodeScanner("pos");
+    let mainOrderToggleVisible = true;
     const setPosView = view => {
       const layout = document.querySelector(".pos-layout");
       const panel = document.querySelector(".cart-panel");
@@ -1140,6 +1141,12 @@
       $("toggleCurrentOrder").setAttribute("aria-label", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
       $("toggleCurrentOrder").setAttribute("title", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
       $("toggleCurrentOrder").classList.toggle("active", showOrder);
+      const floatingToggle = $("toggleCurrentOrderFloating");
+      if (floatingToggle) {
+        floatingToggle.hidden = mainOrderToggleVisible || showOrder;
+        floatingToggle.setAttribute("aria-label", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
+        floatingToggle.setAttribute("title", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
+      }
       if (!mobileOrderPage && view === "order") panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     $("toggleCurrentOrder").onclick = () => setPosView("order");
@@ -1148,8 +1155,8 @@
     const floatingOrderToggle = $("toggleCurrentOrderFloating");
     if ("IntersectionObserver" in window && mainOrderToggle && floatingOrderToggle) {
       const orderToggleObserver = new IntersectionObserver(entries => {
-        const visible = entries[0]?.isIntersecting;
-        floatingOrderToggle.hidden = Boolean(visible) || posCurrentView === "order";
+        mainOrderToggleVisible = Boolean(entries[0]?.isIntersecting);
+        floatingOrderToggle.hidden = mainOrderToggleVisible || posCurrentView === "order";
       }, { threshold: 0.05 });
       orderToggleObserver.observe(mainOrderToggle);
     }
