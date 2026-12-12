@@ -11877,3 +11877,21 @@ body{
   width: 0 !important;
   height: 0 !important;
 }
+
+/* V5.9.31 — Keep the main menu scrollbar hidden and lower the iPhone Current Order footer slightly. */
+#sidebar,
+#mainNav {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#sidebar::-webkit-scrollbar,
+#mainNav::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+@media (max-width: 680px) {
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden) {
+    bottom: 28px !important;
+  }
+}
