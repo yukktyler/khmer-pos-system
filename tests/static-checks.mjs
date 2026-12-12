@@ -304,3 +304,9 @@ assert.match(styles, /#pageContent #cartLines \.cart-item-name\{font-size:13px!i
 assert.match(styles, /#pageContent \.data-table td\{font-size:13px!important/);
 assert.match(styles, /@media only screen and \(max-width:680px\)[\s\S]*?#pageContent \.pos-product-card \.tile-info small\{font-size:11px!important/);
 assert.match(styles, /#pageContent \.toolbar\.inventory-toolbar > \*,[\s\S]*?\{font-size:10px!important/);
+
+
+// Input typography: all editable fields use the requested compact 13px scale.
+assert.match(styles, /User-approved compact form control typography: 13px/);
+assert.match(styles, /\[role="textbox"\]\{\s*font-size:13px!important/);
+assert.match(app, /field\.style\.setProperty\("font-size", "13px", "important"\)/);
