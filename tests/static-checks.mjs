@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 const root = new URL('../', import.meta.url);
 const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
 const app = read('app.js');
+const imageGenerationFunction = read('supabase/functions/generate-product-image/index.ts');
 const html = read('index.html');
 const cfg = read('cloud-config.js');
 const sw = read('sw.js');
@@ -118,6 +119,12 @@ assert.match(styles, /#productDialog \.product-photo-picker\{[\s\S]*?flex-direct
 assert.match(styles, /#productDialog \.product-photo-picker \.ui-icon\{[\s\S]*?width:18px!important/);
 assert.match(styles, /\.modal-actions \.product-modal-action[\s\S]*?flex:1 1 0/);
 
+// Directly uploaded product photos must be AI-retouched using the original photo as reference.
+assert.match(app, /$("pImage")\.onchange = async \(\) =>/);
+assert.match(app, /generateProductImageWithAI\($("pName")\.value\.trim\(\), requestId, barcode, f\)/);
+assert.match(app, /setProductImageLoading\("generate"\)/);
+assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
+assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
 assert.match(app, /function lookupProductDetailsByBarcode/);
 assert.match(app, /api\.upcitemdb\.com\/prod\/trial\/lookup/);
 assert.ok(app.includes("world.openfoodfacts.org"), "Product lookup must retain the food catalog source");
