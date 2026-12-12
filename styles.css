@@ -10758,3 +10758,31 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option{gap:2px!important;font-size:8px!important;letter-spacing:-.035em!important}
   #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option svg{flex-basis:12px!important;width:12px!important;height:12px!important}
 }
+
+
+/* V5.9.18 — Floating Current Order basket while browsing POS products. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) .pos-cart-toggle{
+    position:fixed!important;right:28px!important;
+    bottom:28px!important;bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;
+    z-index:80!important;
+    width:48px!important;min-width:48px!important;max-width:48px!important;
+    height:48px!important;min-height:48px!important;max-height:48px!important;
+    flex:0 0 48px!important;border-radius:17px!important;
+  }
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) .pos-cart-toggle{
+    position:fixed!important;right:18px!important;
+    bottom:20px!important;bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;
+    z-index:80!important;
+    width:46px!important;min-width:46px!important;max-width:46px!important;
+    height:46px!important;min-height:46px!important;max-height:46px!important;
+    flex:0 0 46px!important;border-radius:16px!important;
+    box-shadow:0 8px 24px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.82)!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) .pos-cart-toggle svg,
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) .pos-cart-toggle .ui-icon{
+    width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;flex-basis:21px!important;
+  }
+}
