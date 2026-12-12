@@ -2898,6 +2898,8 @@
         }
         if (triggerLabel) triggerLabel.textContent = `Saved discount presets (${next.length})`;
         $("discountPresetTrigger")?.setAttribute("aria-expanded", "true");
+        // Re-enable the persistent Add New controls after a successful delete.
+        controls.forEach(control => { control.disabled = false; });
       } else if (page === "settings" || page === "pos") {
         render();
       }
