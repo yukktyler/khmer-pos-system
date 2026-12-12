@@ -12769,3 +12769,22 @@ body *::-webkit-scrollbar-thumb {
     -webkit-text-size-adjust:100%!important;
   }
 }
+
+
+/* Mobile input sizing standard: keep editable text at 16px before and during focus.
+   Prevents iOS Safari auto-zoom and avoids a visible font-size jump on tap.
+   Scoped to form controls so labels, buttons, cards and navigation keep their design sizes. */
+@media only screen and (max-width:1024px){
+  html,body{
+    -webkit-text-size-adjust:100%!important;
+    text-size-adjust:100%!important;
+  }
+  #appShell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
+  #loginScreen :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
+  body>dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
+  body>.discount-pos-popover :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]){
+    font-size:16px!important;
+    -webkit-text-size-adjust:100%!important;
+    text-size-adjust:100%!important;
+  }
+}
