@@ -118,7 +118,10 @@ assert.match(styles, /#toast\[popover\]:popover-open\.show/);
 
 assert.match(html, /id="inventoryBarcodeDialog"/, "Inventory barcode stock movement dialog must exist");
 assert.match(html, /id="inventoryBarcodeInput"/);
-assert.ok(styles.includes('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),') && styles.includes('select,') && styles.includes('textarea{') && styles.includes('font-size:16px!important;'), "All editable fields must prevent iOS focus auto-zoom site-wide");
+assert.match(styles, /@media only screen and \(max-width:1024px\)[\\s\\S]*?input:not\(\[type="checkbox"\]\)[\\s\\S]*?select,[\\s\\S]*?textarea,[\\s\\S]*?\[contenteditable="true"\],[\\s\\S]*?\[role="textbox"\][\\s\\S]*?font-size:16px!important;/, "All editable controls must prevent iOS focus auto-zoom on phones and tablets");
+assert.match(app, /applyMobileInputZoomGuard/);
+assert.match(app, /document\.addEventListener\("pointerdown", event => applyMobileInputZoomGuard/);
+assert.match(app, /document\.addEventListener\("focusin", event => applyMobileInputZoomGuard/);
 assert.match(html, /id="inventoryCameraScan"/);
 assert.match(app, /inventoryBarcodeCallback\?\.\(decodedText\)/, "Camera barcode scans must route to Inventory");
 assert.match(app, /startBarcodeScanner\("inventory"\)/);
