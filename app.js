@@ -1752,26 +1752,35 @@
       referenceOffer = recentOffers[0] || null;
     }
 
-    // Fallback catalog is useful for food and grocery barcodes; it does not provide retail prices.
+    // Search multiple community-maintained catalogs, not only food products.
+    // These catalogs cover different categories, but no public catalog contains every product worldwide.
     if (!productName || !productImageUrl) {
-      try {
-        const fallback = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,brands,quantity,image_front_url,image_url", { headers: { Accept: "application/json" } });
-        if (fallback.ok) {
-          const data = await fallback.json();
-          if (data.status === 1 && data.product) {
-            const product = data.product;
-            if (!productName) {
-              productName = String(product.product_name_en || product.product_name || "").trim();
-              const brand = String(product.brands || "").split(",")[0].trim();
-              const quantity = String(product.quantity || "").trim();
-              if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
-              if (productName && quantity && !productName.toLowerCase().includes(quantity.toLowerCase())) productName += " " + quantity;
-            }
-            productImageUrl = productImageUrl || String(product.image_front_url || product.image_url || "");
-          }
+      const catalogHosts = [
+        "https://world.openfoodfacts.org",
+        "https://world.openbeautyfacts.org",
+        "https://world.openproductsfacts.org",
+        "https://world.openpetfoodfacts.org"
+      ];
+      const catalogResults = await Promise.allSettled(catalogHosts.map(async host => {
+        const response = await fetch(host + "/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,generic_name,brands,quantity,image_front_url,image_url", {
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error("Catalog HTTP " + response.status);
+        return response.json();
+      }));
+      for (const result of catalogResults) {
+        if (result.status !== "fulfilled" || result.value?.status !== 1 || !result.value.product) continue;
+        const product = result.value.product;
+        if (!productName) {
+          let candidateName = String(product.product_name_en || product.product_name || product.generic_name || "").trim();
+          const brand = String(product.brands || "").split(",")[0].trim();
+          const quantity = String(product.quantity || "").trim();
+          if (candidateName && brand && !candidateName.toLowerCase().includes(brand.toLowerCase())) candidateName = brand + " " + candidateName;
+          if (candidateName && quantity && !candidateName.toLowerCase().includes(quantity.toLowerCase())) candidateName += " " + quantity;
+          if (candidateName) productName = candidateName;
         }
-      } catch (error) {
-        console.warn("Fallback product lookup unavailable:", error);
+        if (!productImageUrl) productImageUrl = String(product.image_front_url || product.image_url || "");
+        if (productName && productImageUrl) break;
       }
     }
 
@@ -1823,7 +1832,7 @@
         : "";
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
     } else {
-      toast(lang === "km" ? "រកមិនឃើញព័ត៌មាន Barcode នេះទេ។ អ្នកអាចបញ្ចូលដោយដៃបាន។" : "Barcode not found. You can enter the product details manually.");
+      toast(lang === "km" ? "បានស្កេន Barcode ហើយ ប៉ុន្តែមិនទាន់មានព័ត៌មានក្នុង Catalog ទេ។ Barcode ត្រូវបានរក្សាទុក អ្នកអាចបញ្ចូលឈ្មោះ និងព័ត៌មានដោយដៃបាន។" : "Barcode scanned and preserved, but no catalog details were found. You can enter the product information manually.");
     }
     } finally {
       if (requestId === productBarcodeLookupSequence) setProductImageLoading("");
