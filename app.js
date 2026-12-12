@@ -3034,13 +3034,17 @@
         const opening = discountPresetTrigger.getAttribute("aria-expanded") !== "true";
         closeDiscountPresetMenu();
         if (!opening) return;
-        discountPresetPopover.style.setProperty("position", "absolute", "important");
-        discountPresetPopover.style.setProperty("z-index", "10000", "important");
+        const triggerRect = discountPresetTrigger.getBoundingClientRect();
+        discountPresetPopover.style.setProperty("position", "fixed", "important");
+        discountPresetPopover.style.setProperty("z-index", "100000", "important");
         discountPresetPopover.style.setProperty("display", "flex", "important");
-        discountPresetPopover.style.setProperty("left", "0", "important");
-        discountPresetPopover.style.setProperty("top", "calc(100% + 5px)", "important");
-        discountPresetPopover.style.setProperty("width", "100%", "important");
-        discountPresetPopover.style.setProperty("max-height", "min(260px, 38vh)", "important");
+        discountPresetPopover.style.setProperty("left", `${Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8))}px`, "important");
+        discountPresetPopover.style.setProperty("width", `${Math.min(triggerRect.width, window.innerWidth - 16)}px`, "important");
+        discountPresetPopover.style.setProperty("top", "0px", "important");
+        discountPresetPopover.style.setProperty("bottom", "auto", "important");
+        discountPresetPopover.style.setProperty("max-height", `${Math.max(72, Math.min(260, window.innerHeight * 0.38, triggerRect.top - 16))}px`, "important");
+        const menuHeight = discountPresetPopover.getBoundingClientRect().height;
+        discountPresetPopover.style.setProperty("top", `${Math.max(8, triggerRect.top - menuHeight - 6)}px`, "important");
         discountPresetTrigger.setAttribute("aria-expanded", "true");
       });
       document.addEventListener("click", event => {
