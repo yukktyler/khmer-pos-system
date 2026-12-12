@@ -21,6 +21,7 @@ const financePaymentIsolation = read('supabase/migrations/20261211_v5_8_65_finan
 const activityLogIsolation = read('supabase/migrations/20261211_v5_8_66_activity_log_tenant_isolation.sql');
 const discountPresetsMigration = read('supabase/migrations/20261212130000_admin_discount_presets.sql');
 const inventoryBarcodeMigration = read('supabase/migrations/20261212100727_inventory_barcode_stock_in_out.sql');
+const inventoryBarcodeValidationMigration = read('supabase/migrations/20261212100856_inventory_barcode_movement_type_validation.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -128,6 +129,7 @@ assert.match(app, /data-inventory-movement="stock_out"/);
 assert.match(styles, /\.inventory-barcode-dialog[\s\S]*?backdrop-filter:blur\(30px\) saturate\(175%\)!important/);
 assert.match(inventoryBarcodeMigration, /p_movement_type NOT IN \('stock_in', 'stock_out'\)/);
 assert.match(inventoryBarcodeMigration, /pending QR payments/);
+assert.match(inventoryBarcodeValidationMigration, /p_movement_type IS NULL OR p_movement_type NOT IN/);
 assert.match(inventoryBarcodeMigration, /REVOKE ALL ON FUNCTION public\.admin_record_stock_movement/);
 assert.match(inventoryBarcodeMigration, /GRANT EXECUTE ON FUNCTION public\.admin_record_stock_movement[\s\S]*?TO authenticated/);
 
