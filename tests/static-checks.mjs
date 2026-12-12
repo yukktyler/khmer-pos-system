@@ -365,6 +365,9 @@ assert.match(app, /Possible match selected\. Verify all product details before s
 assert.match(app, /These are possible matches, not verified barcode records/, "Unverified online matches must be clearly labelled");
 assert.match(app, /const activeCode = panel\.dataset\.barcode \|\| code/, "Search links must follow the latest scanned barcode even after repeated scans");
 assert.ok(app.includes("https://myproduct.guru/search?q="), "ProductGuru name/barcode search must remain available as a suggestion source");
+assert.ok(app.includes('data-barcode-search="shopping"'), "Barcode fallback must offer Google Shopping search");
+assert.ok(app.includes('site:foodpanda.com.kh'), "Barcode fallback must offer Cambodia Foodpanda retailer discovery");
+assert.ok(app.includes('site:grab.com'), "Barcode fallback must offer Cambodia GrabMart retailer discovery");
 assert.match(html, /id="barcodeSuggestions"[^>]*hidden/, "Barcode suggestion panel must exist without changing the default form layout");
 assert.match(styles, /Inline product match cards for barcode fallback results/);
 assert.match(styles, /\.barcode-match-card/);
