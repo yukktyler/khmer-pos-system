@@ -2002,6 +2002,14 @@
       const typed = categoryInput.value.trim();
       const existing = [...categorySelect.options].find(option => option.value.toLowerCase() === typed.toLowerCase());
       if (existing) categorySelect.value = existing.value;
+      renderProductCategoryMenu(typed);
+      if (categoryTrigger.getAttribute("aria-expanded") !== "true") {
+        categoryMenu.style.setProperty("position", "absolute", "important");
+        categoryMenu.style.setProperty("z-index", "10000", "important");
+        categoryMenu.style.setProperty("display", "flex", "important");
+        positionProductCategoryMenu();
+        categoryTrigger.setAttribute("aria-expanded", "true");
+      }
     };
     categoryInput.onchange = () => {
       const typed = categoryInput.value.trim();
@@ -2024,16 +2032,17 @@
       categoryMenu.style.setProperty("width", "100%", "important");
       categoryMenu.style.setProperty("max-height", "min(220px, 32vh)", "important");
     };
-    const renderProductCategoryMenu = () => {
-      const names = [...categorySelect.options].map(option => option.value).filter(name => name && name.toLowerCase() !== "general");
-      if (categorySelect.value.toLowerCase() === "general") categoryInput.value = "";
+    const renderProductCategoryMenu = (searchTerm = "") => {
+      const allNames = [...categorySelect.options].map(option => option.value).filter(name => name && name.toLowerCase() !== "general");
+      const query = String(searchTerm || "").trim().toLocaleLowerCase();
+      const names = query ? allNames.filter(name => name.toLocaleLowerCase().includes(query)) : allNames;
       categoryMenu.innerHTML = (names.length ? names.map(name => `
         <div class="category-permission-row" role="option" aria-selected="${name === categorySelect.value ? "true" : "false"}">
           <button type="button" class="category-permission-name" data-category-select="${esc(name)}">${esc(name)}</button>
           <button type="button" class="category-delete-icon" data-category-delete="${esc(name)}" aria-label="Delete ${esc(name)}" title="Delete category" ${name === "General" ? "disabled" : ""}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
           </button>
-        </div>`).join("") : `<div class="category-empty-state">${lang === "km" ? "មិនទាន់មាន Category" : "No categories yet"}</div>`);
+        </div>`).join("") : `<div class="category-empty-state">${lang === "km" ? (query ? "រកមិនឃើញ Category ដែលត្រូវគ្នាទេ" : "មិនទាន់មាន Category") : (query ? "No matching categories" : "No categories yet")}</div>`);
     };
     renderProductCategoryMenu();
     categoryTrigger.onclick = event => {
@@ -2042,11 +2051,15 @@
       const opening = categoryTrigger.getAttribute("aria-expanded") !== "true";
       closeProductCategoryMenu();
       if (!opening) return;
+      renderProductCategoryMenu("");
       categoryMenu.style.setProperty("position", "absolute", "important");
       categoryMenu.style.setProperty("z-index", "10000", "important");
       categoryMenu.style.setProperty("display", "flex", "important");
       positionProductCategoryMenu();
       categoryTrigger.setAttribute("aria-expanded", "true");
+    };
+    categoryMenu.onpointerdown = event => {
+      if (event.target.closest("[data-category-select]")) event.preventDefault();
     };
     categoryMenu.onclick = async event => {
       event.stopPropagation();
