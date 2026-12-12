@@ -12524,3 +12524,14 @@ body.dark #productForm .product-image-loading{
   .login-card p,.login-card label,.login-card small{font-size:12px!important}
   footer,.toast{font-size:11px!important;line-height:1.4!important}
 }
+
+
+/* User-approved compact form control typography: 13px across all viewports. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+select,
+textarea,
+[contenteditable="true"],
+[role="textbox"]{
+  font-size:13px!important;
+  line-height:1.35!important;
+}
