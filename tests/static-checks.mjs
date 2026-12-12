@@ -341,6 +341,10 @@ assert.ok(app.includes("Promise.allSettled(catalogHosts"));
 assert.ok(app.includes("Barcode scanned and preserved"));
 
 
+// Both language switchers display Khmer in Khmer script while retaining the km language key.
+assert.equal((html.match(/data-lang="km">ខ្មែរ<\/button>/g) || []).length, 2);
+assert.doesNotMatch(html, /data-lang="km">KH<\/button>/);
+
 // Site-wide horizontal swipe/scrollbar suppression must preserve vertical scrolling and pinch zoom.
 assert.match(styles, /html,[\s\S]*?overflow-x:hidden!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
 assert.match(styles, /#appShell,[\s\S]*?overflow-x:clip!important/);
