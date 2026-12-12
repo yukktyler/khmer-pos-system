@@ -12728,3 +12728,29 @@ body *::-webkit-scrollbar-thumb {
   height:0!important;
   background:transparent!important;
 }
+
+
+/* Add Product dialog: constrain its own top-layer surface against horizontal touch panning. */
+#productDialog{
+  box-sizing:border-box!important;
+  max-width:min(560px, calc(100vw - 24px))!important;
+  overflow-x:clip!important;
+  overscroll-behavior-x:none!important;
+  touch-action:pan-y pinch-zoom!important;
+}
+#productDialog #productForm{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow-x:clip!important;
+  overscroll-behavior-x:none!important;
+  touch-action:pan-y pinch-zoom!important;
+}
+#productDialog .product-fields-grid,
+#productDialog .product-name-barcode-row,
+#productDialog .product-pair-row,
+#productDialog .modal-actions{
+  min-width:0!important;
+  max-width:100%!important;
+}
