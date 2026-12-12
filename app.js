@@ -2164,16 +2164,39 @@
     preview.src = p?.image_url || ""; preview.style.display = p?.image_url ? "block" : "none";
     $("pImage").dataset.autoSelected = "false";
     $("pImage").dataset.imageSource = "";
-    $("pImage").onchange = () => {
-      const f = $("pImage").files?.[0];
+    $("pImage").onchange = async () => {
+      const imageInput = $("pImage");
+      const f = imageInput.files?.[0];
       setProductImageLoading("");
-      $("pImage").dataset.autoSelected = "false";
-      $("pImage").dataset.imageSource = "manual";
+      imageInput.dataset.autoSelected = "false";
+      imageInput.dataset.imageSource = "manual";
       if (!f) return;
       if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
       preview.dataset.objectUrl = URL.createObjectURL(f);
       preview.src = preview.dataset.objectUrl;
+      preview.alt = "Uploaded product image preview";
       preview.style.display = "block";
+
+      // Automatically retouch directly uploaded photos while preserving the exact package.
+      const requestId = ++productBarcodeLookupSequence;
+      const barcode = $("pSku").value.trim();
+      imageInput.dataset.autoSelected = "true";
+      setProductImageLoading("generate");
+      try {
+        const generated = await generateProductImageWithAI($("pName").value.trim(), requestId, barcode, f);
+        if (generated && requestId === productBarcodeLookupSequence) {
+          imageInput.dataset.imageSource = "ai";
+          toast(lang === "km" ? "បានកែលម្អរូប Product រួចរាល់" : "Product image enhanced successfully");
+        }
+      } catch (error) {
+        if (requestId === productBarcodeLookupSequence) {
+          imageInput.dataset.autoSelected = "false";
+          imageInput.dataset.imageSource = "manual";
+          toast((lang === "km" ? "មិនអាច Generate រូបបានទេ៖ " : "Image enhancement failed: ") + (error?.message || "Unknown error"));
+        }
+      } finally {
+        if (requestId === productBarcodeLookupSequence) setProductImageLoading("");
+      }
     };
     $("productDialog").showModal();
   }
