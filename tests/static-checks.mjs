@@ -407,5 +407,5 @@ assert.ok(styles.includes("#cartTotals .total-line.grand,\n#cartTotals .total-li
 assert.ok(!styles.includes("color:var(--ink,#111827)!important;"));
 
 // iPhone Current Order stays below the header and above the footer; only order items scroll internally.
-assert.match(styles, /V5\\.9\\.78[\\s\\S]*?position:fixed!important;[\\s\\S]*?top:58px!important;right:10px!important;bottom:56px!important;left:10px!important;/);
-assert.match(styles, /current-order-page > \\.cart-panel:not\\(\\.is-hidden\\) > #cartLines\\{[\\s\\S]*?overflow-y:auto!important/);
+assert.match(styles, /V5\.9\.78[\s\S]*?position:fixed!important;[\s\S]*?top:58px!important;right:10px!important;bottom:56px!important;left:10px!important;/);
+assert.match(styles, /current-order-page > \.cart-panel:not\(\.is-hidden\) > #cartLines\{[\s\S]*?overflow-y:auto!important/);
