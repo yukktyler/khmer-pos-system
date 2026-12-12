@@ -12691,3 +12691,40 @@ body.dark #productForm .product-image-loading{
     width:17px!important;height:17px!important;flex-basis:17px!important;
   }
 }
+
+
+/* Site-wide: prevent horizontal page swipes/overflow and hide scrollbar tracks while preserving vertical scrolling. */
+html,
+body {
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-x:none!important;
+  touch-action:pan-y pinch-zoom!important;
+}
+#appShell,
+#appShell .main-area,
+#pageContent {
+  max-width:100%!important;
+  overflow-x:clip!important;
+  overscroll-behavior-x:none!important;
+}
+#appShell *,
+#appShell *::before,
+#appShell *::after,
+body>*,
+body>*::before,
+body>*::after {
+  scrollbar-width:none!important;
+}
+#appShell *::-webkit-scrollbar,
+#appShell *::-webkit-scrollbar-track,
+#appShell *::-webkit-scrollbar-thumb,
+body *::-webkit-scrollbar,
+body *::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-thumb {
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  background:transparent!important;
+}
