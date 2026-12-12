@@ -9686,3 +9686,46 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     margin-bottom:0!important;
   }
 }
+
+
+/* V5.8.99 — iPhone Current Order fills the available app page, edge to edge. */
+@media(max-width:680px){
+  html:has(#pageContent[data-page="pos"] .pos-layout.current-order-page),
+  body:has(#pageContent[data-page="pos"] .pos-layout.current-order-page),
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page){
+    height:100%!important;min-height:100dvh!important;overflow:hidden!important;
+  }
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page) .main-area{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    min-width:0!important;min-height:0!important;height:100dvh!important;overflow:hidden!important;
+  }
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page) .main-area > .topbar{
+    flex:0 0 70px!important;
+  }
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page) .main-area > footer{
+    display:none!important;
+  }
+  #pageContent[data-page="pos"]:has(.pos-layout.current-order-page){
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;
+    height:auto!important;max-height:none!important;margin:0!important;
+    padding:0 0 env(safe-area-inset-bottom)!important;overflow:hidden!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page{
+    display:block!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;
+    min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;
+    min-height:0!important;height:100%!important;max-height:none!important;margin:0!important;
+    padding:12px 14px calc(14px + env(safe-area-inset-bottom))!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel > #checkoutBtn{
+    position:sticky!important;bottom:0!important;z-index:5!important;flex:0 0 auto!important;
+    width:100%!important;margin-top:12px!important;margin-bottom:0!important;
+  }
+}
