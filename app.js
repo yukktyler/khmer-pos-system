@@ -1709,12 +1709,44 @@
     return applied;
   }
 
+  // Offer safe, user-reviewed online search links when no exact barcode record exists.
+  // Search results are never treated as verified product data or auto-filled into the form.
+  function renderBarcodeSuggestions(barcode, visible) {
+    const panel = $("barcodeSuggestions");
+    if (!panel) return;
+    if (!visible) { panel.hidden = true; panel.innerHTML = ""; return; }
+    const code = String(barcode || "").trim();
+    const updateLinks = () => {
+      const name = String($("pName")?.value || "").trim();
+      const googleQuery = name ? (name + " " + code + " Cambodia") : (code + " product Cambodia");
+      const productGuruQuery = name ? (name + " " + code) : code;
+      const google = panel.querySelector('[data-barcode-search="google"]');
+      const guru = panel.querySelector('[data-barcode-search="guru"]');
+      const bing = panel.querySelector('[data-barcode-search="bing"]');
+      if (google) google.href = "https://www.google.com/search?q=" + encodeURIComponent(googleQuery);
+      if (guru) guru.href = "https://myproduct.guru/search?q=" + encodeURIComponent(productGuruQuery);
+      if (bing) bing.href = "https://www.bing.com/search?q=" + encodeURIComponent(googleQuery);
+    };
+    panel.innerHTML = '<div class="barcode-suggestions-head">' + (lang === "km" ? "រកឃើញតាមការស្វែងរក Online" : "Find possible online matches") + '</div>'
+      + '<p>' + (lang === "km" ? "មិនទាន់មានទិន្នន័យដែលផ្ទៀងផ្ទាត់តាម Barcode នេះទេ។ លទ្ធផលខាងក្រោមគ្រាន់តែជាការណែនាំប៉ុណ្ណោះ—សូមផ្ទៀងផ្ទាត់ឈ្មោះ ម៉ាក និងទំហំ មុនបញ្ចូល។" : "No exact barcode record was found. These are search suggestions only—verify the product name, brand and size before using any result.") + '</p>'
+      + '<div class="barcode-suggestion-links"><a data-barcode-search="google" target="_blank" rel="noopener noreferrer">Google Search</a>'
+      + '<a data-barcode-search="guru" target="_blank" rel="noopener noreferrer">ProductGuru</a>'
+      + '<a data-barcode-search="bing" target="_blank" rel="noopener noreferrer">Bing Search</a></div>';
+    panel.hidden = false;
+    panel.dataset.barcode = code;
+    updateLinks();
+    if (!$("pName").dataset.barcodeSuggestionListener) {
+      $("pName").addEventListener("input", updateLinks);
+      $("pName").dataset.barcodeSuggestionListener = "true";
+    }
+  }
   // Look up a newly scanned product without changing the Add New Product form layout.
   // UPCitemdb provides product titles and recent retailer offers; Open Food Facts is a name-only fallback.
   async function lookupProductDetailsByBarcode(rawBarcode) {
     const barcode = String(rawBarcode || "").trim();
     if (!barcode || $("productId").value) return;
     const requestId = ++productBarcodeLookupSequence;
+    renderBarcodeSuggestions(barcode, false);
     const nameInput = $("pName");
     const mayFillName = !nameInput.value.trim() || nameInput.dataset.barcodeAutofilled === "true";
     const categoryInput = $("pCategoryInput");
@@ -1950,8 +1982,10 @@
           ? (lang === "km" ? " · AI Generate មិនទាន់ដំណើរការ៖ ត្រូវកំណត់ POLLINATIONS_API_KEY នៅ Supabase" : " · AI fallback needs POLLINATIONS_API_KEY in Supabase")
           : (lang === "km" ? " · រកមិនឃើញរូបទេ សូមបញ្ចូលរូបដោយដៃ" : " · No image found; add an image manually"))
         : "";
+      renderBarcodeSuggestions(barcode, false);
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
     } else {
+      renderBarcodeSuggestions(barcode, true);
       toast(lang === "km" ? "បានស្កេន Barcode ហើយ ប៉ុន្តែមិនទាន់មានព័ត៌មានក្នុង Catalog ទេ។ Barcode ត្រូវបានរក្សាទុក អ្នកអាចបញ្ចូលឈ្មោះ និងព័ត៌មានដោយដៃបាន។" : "Barcode scanned and preserved, but no catalog details were found. You can enter the product information manually.");
     }
     } finally {
