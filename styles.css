@@ -9522,3 +9522,34 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     -webkit-overflow-scrolling:touch!important;
   }
 }
+
+
+/* V5.8.95 — Slightly shorter Current Order product cards on desktop and iPhone. */
+#pageContent[data-page="pos"] #cartLines .cart-line{
+  padding:8px!important;
+  row-gap:6px!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-image{
+  width:38px!important;
+  height:38px!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-info{
+  gap:3px!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-actions{
+  gap:2px!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] #cartLines .cart-line{
+    padding:7px!important;
+    column-gap:5px!important;
+    row-gap:5px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-image{
+    width:34px!important;
+    height:34px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-number{
+    height:20px!important;
+  }
+}
