@@ -303,4 +303,4 @@ assert.match(styles, /#pageContent \.pos-product-card \.tile-info b\{font-size:1
 assert.match(styles, /#pageContent #cartLines \.cart-item-name\{font-size:13px!important/);
 assert.match(styles, /#pageContent \.data-table td\{font-size:13px!important/);
 assert.match(styles, /@media only screen and \(max-width:680px\)[\s\S]*?#pageContent \.pos-product-card \.tile-info small\{font-size:11px!important/);
-assert.match(styles, /#pageContent \.toolbar\.inventory-toolbar > \*\{font-size:10px!important/);
+assert.match(styles, /#pageContent \.toolbar\.inventory-toolbar > \*,[\s\S]*?\{font-size:10px!important/);
