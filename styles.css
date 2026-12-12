@@ -355,6 +355,11 @@ dialog::backdrop { background: rgba(11, 18, 32, 0.7); backdrop-filter: blur(2px)
   max-width: 90vw;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* Keep notifications in the browser top layer so they remain visible above native dialogs. */
+#toast[popover] { inset: auto; margin: 0; border: 0; }
+#toast[popover]:popover-open { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); }
+#toast[popover]:popover-open.show { transform: translateX(-50%) translateY(0); }
+@media (max-width: 680px) { #toast[popover]:popover-open { bottom: 12px; } }
 .loading { text-align: center; padding: 60px; color: var(--muted); font-weight: 600; }
 
 /* Print Styles */

@@ -78,6 +78,10 @@ assert.match(app, /dataset\.barcodeAutofilled/);
 assert.match(app, /lookupProductDetailsByBarcode\(\$\("pSku"\)\.value\)/);
 assert.match(app, /180 \* 24 \* 60 \* 60/);
 assert.match(app, /verify your local selling price/);
+assert.match(app, /el\.showPopover\(\)/);
+assert.match(app, /el\.hidePopover\(\)/);
+assert.match(html, /id="toast" popover="manual"/);
+assert.match(css, /#toast\[popover\]:popover-open\.show/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);

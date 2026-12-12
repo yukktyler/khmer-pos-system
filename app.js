@@ -574,8 +574,22 @@
   function toast(message) {
     const el = $("toast");
     el.textContent = translateUiString(message);
+    if (typeof el.showPopover === "function") {
+      try { if (!el.matches(":popover-open")) el.showPopover(); } catch (error) { console.warn("Toast popover unavailable:", error); }
+    } else {
+      const activeDialog = [...document.querySelectorAll("dialog[open]")].pop();
+      if (activeDialog && !activeDialog.contains(el)) activeDialog.appendChild(el);
+    }
     el.classList.add("show");
-    setTimeout(() => el.classList.remove("show"), 3000);
+    clearTimeout(el._toastTimer);
+    el._toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+      if (typeof el.hidePopover === "function") {
+        try { if (el.matches(":popover-open")) el.hidePopover(); } catch (error) { console.warn("Toast popover close failed:", error); }
+      } else if (el.parentElement !== document.body) {
+        document.body.appendChild(el);
+      }
+    }, 3000);
   }
 
   function fail(error) {
