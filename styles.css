@@ -12421,3 +12421,53 @@ body.dark #productForm .product-image-loading{
   }
   #posProducts .pos-product-card>.pos-add-cart>.ui-icon{width:16px!important;height:16px!important;flex-basis:16px!important}
 }
+
+
+/* YUKK POS — Inventory tools arranged in two intentional horizontal rows. */
+#pageContent[data-page="inventory"] .inventory-toolbar-stack{
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+  width:100%!important;min-width:0!important;margin:0 0 12px!important;
+}
+#pageContent[data-page="inventory"] .inventory-toolbar-stack > .toolbar.inventory-toolbar{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:7px!important;width:100%!important;min-width:0!important;margin:0!important;
+}
+#pageContent[data-page="inventory"] .inventory-search-toolbar > #inventorySearch{
+  display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  max-width:none!important;height:40px!important;min-height:40px!important;
+  padding:8px 12px 8px 34px!important;font-size:13px!important;
+  text-align:left!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .inventory-search-toolbar > #inventoryBarcodeAdjust{
+  display:flex!important;flex:0 0 38%!important;width:38%!important;min-width:0!important;
+  max-width:38%!important;height:40px!important;min-height:40px!important;
+  align-items:center!important;justify-content:center!important;gap:7px!important;
+  padding:7px 10px!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .inventory-actions-toolbar > button{
+  display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;
+  max-width:none!important;height:40px!important;min-height:40px!important;
+  align-items:center!important;justify-content:center!important;gap:6px!important;
+  padding:7px 8px!important;font-size:12px!important;white-space:nowrap!important;
+}
+#pageContent[data-page="inventory"] .inventory-toolbar-stack .ui-icon{
+  flex:0 0 16px!important;width:16px!important;height:16px!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="inventory"] .inventory-toolbar-stack{gap:6px!important;margin-bottom:10px!important}
+  #pageContent[data-page="inventory"] .inventory-toolbar-stack > .toolbar.inventory-toolbar{gap:5px!important}
+  #pageContent[data-page="inventory"] .inventory-search-toolbar > #inventorySearch{
+    height:36px!important;min-height:36px!important;padding:6px 8px 6px 28px!important;font-size:12px!important;
+  }
+  #pageContent[data-page="inventory"] .inventory-search-toolbar > #inventoryBarcodeAdjust{
+    flex-basis:38%!important;width:38%!important;max-width:38%!important;
+    height:36px!important;min-height:36px!important;padding:5px 6px!important;font-size:11px!important;gap:4px!important;
+  }
+  #pageContent[data-page="inventory"] .inventory-actions-toolbar > button{
+    height:36px!important;min-height:36px!important;padding:5px 4px!important;
+    font-size:10px!important;letter-spacing:-.15px!important;gap:4px!important;
+  }
+  #pageContent[data-page="inventory"] .inventory-toolbar-stack .ui-icon{
+    flex-basis:13px!important;width:13px!important;height:13px!important;
+  }
+}
