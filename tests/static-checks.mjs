@@ -141,8 +141,14 @@ for (const path of cachePaths) {
 assert.match(discountPresetsMigration, /add column if not exists discount_presets jsonb/i);
 assert.match(discountPresetsMigration, /jsonb_array_length\(discount_presets\) <= 20/i);
 assert.match(app, /select\("discount_enabled,customer_enabled,discount_presets"\)/);
-assert.match(app, /<input id="cartDiscount" type="number"/);
-assert.doesNotMatch(app, /<select id="cartDiscount"/);
+assert.match(app, /id="cartDiscountTrigger"/, "Current Order discount must use a category-style preset trigger");
+assert.doesNotMatch(app, /id="cartDiscount" type="number"/, "Cashiers must not type arbitrary discounts in Current Order");
+assert.match(app, /data-discount-percent=/, "Current Order must list saved discount percentages");
+assert.match(app, /Number\(option\.dataset\.discountPercent\)/, "Selecting a saved discount must update the applied percentage");
+assert.match(app, /discountAmount = subtotal \* discountPercent \/ 100/, "Discount total must remain percentage-based");
+assert.match(app, /document\.body\.appendChild\(cartDiscountPopover\)/, "Current Order discount menu must escape clipped panels");
+assert.match(app, /cartDiscountPopover\.contains\(event\.target\)/, "Current Order discount popup must remain open while scrolling inside it");
+assert.match(app, /cartDiscountTrigger\.setAttribute\("aria-expanded", "true"\)/, "Current Order discount trigger must expose expanded state");
 assert.match(app, /discount-preset-add-outside/);
 assert.match(app, /id="addDiscountPreset"/);
 assert.ok(app.indexOf("discount-preset-add-outside") < app.indexOf("discount-preset-control"), "Add New discount input must appear before Saved discount presets");
@@ -180,6 +186,8 @@ assert.doesNotMatch(app, /lowStockFullscreenDialog|openLowStockFullscreen|closeL
 
 assert.match(app, /discountPresetPopover\.contains\(event\.target\)/, "Scrolling inside discount presets must not close the menu");
 assert.match(styles, /body>\.discount-preset-popover\[data-floating="true"\][\s\S]*?overflow-y:auto!important/);
+assert.match(styles, /body>\.discount-pos-popover\[data-floating="true"\][\s\S]*?overflow-y:auto!important/);
+assert.match(styles, /body>\.discount-pos-popover\[data-floating="true"\] \.discount-pos-option\[aria-selected="true"\]/);
 assert.match(app, /keepMenuOpen: true/, "Removing a discount preset must keep the saved-presets popup open");
 assert.match(app, /triggerLabel\.textContent = `Saved discount presets/);
 assert.match(app, /controls\.forEach\(control => \{ control\.disabled = false; \}\);\s*\} else if \(page === "settings" \|\| page === "pos"\)/, "Add New controls must be re-enabled after deleting a preset");
