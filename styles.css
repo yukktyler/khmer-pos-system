@@ -11780,3 +11780,87 @@ body{
   color:#d5dfeb!important;background:rgba(35,51,72,.58)!important;
   border-color:rgba(148,163,184,.16)!important;
 }
+
+
+
+/* V5.9.29 — Saved discount selectors and Admin preset manager, clean iOS glass. */
+#pageContent[data-page="pos"] .discount-percent-control select{
+  flex:1 1 auto!important;width:0!important;min-width:0!important;height:100%!important;
+  padding:0!important;border:0!important;border-radius:0!important;outline:0!important;
+  appearance:none!important;-webkit-appearance:none!important;
+  background:transparent!important;color:inherit!important;box-shadow:none!important;
+  font:600 12px/1.2 inherit!important;text-align:left!important;cursor:pointer!important;
+}
+#pageContent[data-page="pos"] .discount-percent-control select:focus{
+  outline:0!important;border:0!important;box-shadow:none!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control select{
+  color:#e5edf7!important;background:transparent!important;
+}
+#pageContent[data-page="settings"] .discount-presets-manager{
+  display:grid;gap:12px;margin-top:16px;padding:16px;
+  border:1px solid rgba(148,163,184,.20);border-radius:17px;
+  background:rgba(248,250,252,.58);
+  box-shadow:inset 0 1px rgba(255,255,255,.78),0 5px 16px rgba(31,49,73,.035);
+}
+#pageContent[data-page="settings"] .discount-presets-heading{
+  display:grid;gap:3px;
+}
+#pageContent[data-page="settings"] .discount-presets-heading b{
+  color:var(--ink);font-size:13px;font-weight:750;
+}
+#pageContent[data-page="settings"] .discount-presets-heading small{
+  color:var(--muted);font-size:11px;line-height:1.45;
+}
+#pageContent[data-page="settings"] .discount-preset-add-row{
+  display:flex;align-items:center;gap:8px;
+}
+#pageContent[data-page="settings"] .discount-preset-add-row input{
+  flex:1;min-width:0;height:42px;min-height:42px;padding:0 12px;
+  border:1px solid rgba(148,163,184,.24);border-radius:12px;
+  background:rgba(255,255,255,.76);color:var(--ink);
+  font-size:13px;box-shadow:inset 0 1px 2px rgba(15,23,42,.025);
+}
+#pageContent[data-page="settings"] .discount-preset-add-row .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:82px;height:42px;min-height:42px;padding:0 13px;border-radius:12px;
+}
+#pageContent[data-page="settings"] .discount-preset-add-row .ui-icon{
+  width:15px;height:15px;
+}
+#pageContent[data-page="settings"] .discount-preset-list{
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+}
+#pageContent[data-page="settings"] .discount-preset-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:34px;padding:0 10px;border:1px solid rgba(16,185,129,.20);
+  border-radius:999px;background:rgba(16,185,129,.09);
+  color:#087b60;font-size:12px;font-weight:750;
+}
+#pageContent[data-page="settings"] button.discount-preset-chip{
+  cursor:pointer;transition:background .16s ease,transform .16s ease;
+}
+#pageContent[data-page="settings"] button.discount-preset-chip:hover{
+  background:rgba(16,185,129,.16);transform:translateY(-1px);
+}
+#pageContent[data-page="settings"] .discount-preset-chip .ui-icon{
+  width:13px;height:13px;opacity:.72;
+}
+#pageContent[data-page="settings"] .discount-preset-empty{
+  font-size:11px;
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-presets-manager{
+  border-color:rgba(148,163,184,.16);background:rgba(15,27,43,.58);
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-add-row input{
+  border-color:rgba(148,163,184,.20);background:rgba(8,17,30,.72);color:#e5edf7;
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-chip{
+  border-color:rgba(110,231,183,.20);background:rgba(16,185,129,.14);color:#8af0ca;
+}
+@media(max-width:420px){
+  #pageContent[data-page="settings"] .discount-presets-manager{padding:12px;border-radius:15px}
+  #pageContent[data-page="settings"] .discount-preset-add-row input{height:40px;min-height:40px}
+  #pageContent[data-page="settings"] .discount-preset-add-row .btn{height:40px;min-height:40px}
+}
