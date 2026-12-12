@@ -1617,14 +1617,9 @@
     return html5QrLibraryPromise;
   }
 
-  // Download catalog images, normalize them to a clean square product photo, and feed the existing image input.
-  async function setProductImageFromUrl(rawUrl, requestId, barcode, source) {
-    const url = String(rawUrl || "").trim();
-    if (!/^https?:\/\//i.test(url)) throw new Error("Invalid product image URL");
-    const response = await fetch(url, { mode: "cors", credentials: "omit", signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error("Product image download failed");
-    const sourceBlob = await response.blob();
-    if (!sourceBlob.type.startsWith("image/") || sourceBlob.size > 8 * 1024 * 1024) throw new Error("Product image is not a supported image");
+  // Normalize catalog or AI images to a clean square photo and feed the existing image input.
+  async function setProductImageFromBlob(sourceBlob, requestId, barcode, source) {
+    if (!sourceBlob?.type?.startsWith("image/") || sourceBlob.size > 8 * 1024 * 1024) throw new Error("Product image is not a supported image");
     const sourceUrl = URL.createObjectURL(sourceBlob);
     try {
       const image = await new Promise((resolve, reject) => {
@@ -1661,6 +1656,28 @@
     } finally {
       URL.revokeObjectURL(sourceUrl);
     }
+  }
+
+  async function setProductImageFromUrl(rawUrl, requestId, barcode, source) {
+    const url = String(rawUrl || "").trim();
+    if (!/^https?:\/\//i.test(url)) throw new Error("Invalid product image URL");
+    const response = await fetch(url, { mode: "cors", credentials: "omit", signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("Product image download failed");
+    await setProductImageFromBlob(await response.blob(), requestId, barcode, source);
+  }
+
+  // AI generation runs server-side so the provider key never enters browser code.
+  async function generateProductImageWithAI(productName, requestId, barcode) {
+    if (!cloud?.functions?.invoke) throw new Error("Image generation service unavailable");
+    const { data, error } = await cloud.functions.invoke("generate-product-image", {
+      body: { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) }
+    });
+    if (error) throw error;
+    if (!data?.imageBase64 || !data?.mimeType) throw new Error(data?.error || "AI image generation returned no image");
+    const binary = atob(data.imageBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    await setProductImageFromBlob(new Blob([bytes], { type: data.mimeType }), requestId, barcode, "ai");
   }
 
   // Look up a newly scanned product without changing the Add New Product form layout.
@@ -1752,12 +1769,24 @@
         console.warn("Catalog product image could not be prepared:", error);
       }
     }
+    let aiImageUnavailable = false;
+    if (mayFillImage && !imageNote && productName && requestId === productBarcodeLookupSequence) {
+      try {
+        await generateProductImageWithAI(productName, requestId, barcode);
+        imageNote = lang === "km" ? " · AI បានបង្កើតរូប Product ស្អាត" : " · Clean AI product image generated";
+      } catch (error) {
+        aiImageUnavailable = true;
+        console.warn("AI product image fallback unavailable:", error);
+      }
+    }
     if (productName) {
       const priceNote = referenceOffer
         ? (lang === "km" ? " · បានបំពេញតម្លៃយោង សូមពិនិត្យតម្លៃលក់ក្នុងស្រុក" : " · Reference offer price filled; verify your local selling price")
         : (lang === "km" ? " · មិនមានតម្លៃលក់យោងទេ សូមបញ្ចូលតម្លៃដោយដៃ" : " · No reliable offer price; enter your selling price manually");
       const imageFallbackNote = !imageNote && mayFillImage
-        ? (lang === "km" ? " · រកមិនឃើញរូបពិតទេ សូមបញ្ចូលរូបដោយដៃ" : " · No catalog image found; add an image manually")
+        ? (aiImageUnavailable
+          ? (lang === "km" ? " · AI Generate មិនទាន់ដំណើរការ៖ ត្រូវកំណត់ POLLINATIONS_API_KEY នៅ Supabase" : " · AI fallback needs POLLINATIONS_API_KEY in Supabase")
+          : (lang === "km" ? " · រកមិនឃើញរូបទេ សូមបញ្ចូលរូបដោយដៃ" : " · No image found; add an image manually"))
         : "";
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
     } else {

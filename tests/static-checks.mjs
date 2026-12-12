@@ -218,3 +218,10 @@ assert.ok(app.includes("item.images"));
 assert.match(app, /image_front_url/);
 assert.ok(app.includes('context.fillStyle = "#ffffff"'));
 assert.ok(app.includes('$("pImage").files = transfer.files'));
+
+const productImageFunction = read("supabase/functions/generate-product-image/index.ts");
+assert.match(app, /generateProductImageWithAI/);
+assert.match(app, /cloud\\.functions\\.invoke\\("generate-product-image"/);
+assert.match(productImageFunction, /POLLINATIONS_API_KEY/);
+assert.match(productImageFunction, /Only Admin \\/ Owner/);
+assert.match(productImageFunction, /gen\\.pollinations\\.ai\\/image/);
