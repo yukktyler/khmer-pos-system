@@ -1417,14 +1417,42 @@
     });
   }
 
+  // Load the camera scanner only when the user opens it.
+  // This keeps the large QR library out of the initial page/login download.
+  let html5QrLibraryPromise = null;
+  function loadHtml5Qrcode() {
+    if (window.Html5Qrcode) return Promise.resolve(true);
+    if (!html5QrLibraryPromise) {
+      html5QrLibraryPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+        script.async = true;
+        script.onload = () => window.Html5Qrcode ? resolve(true) : reject(new Error("QR scanner library did not initialize"));
+        script.onerror = () => reject(new Error("QR scanner library could not be downloaded"));
+        document.head.appendChild(script);
+      }).catch(error => {
+        html5QrLibraryPromise = null;
+        throw error;
+      });
+    }
+    return html5QrLibraryPromise;
+  }
+
   // 3. CAMERA BARCODE SCANNER (html5-qrcode)
-  function startBarcodeScanner(mode) {
+  async function startBarcodeScanner(mode) {
     scanTargetMode = mode;
     $("scannerDialog").showModal();
     if (!window.Html5Qrcode) {
-      $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Camera scanner library offline. Use USB scanner.</div>`;
-      return;
+      $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Loading camera scanner…</div>`;
+      try {
+        await loadHtml5Qrcode();
+      } catch (error) {
+        console.warn("YUKK POS scanner library load failed:", error);
+        if ($("scannerDialog").open) $("qrReader").innerHTML = `<div class="empty" style="color:#fff">Camera scanner unavailable. Check your internet connection or use USB scanner.</div>`;
+        return;
+      }
     }
+    if (!$("scannerDialog").open) return;
     html5QrScanner = new Html5Qrcode("qrReader");
     html5QrScanner.start(
       { facingMode: "environment" },
