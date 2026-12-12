@@ -368,6 +368,13 @@ assert.ok(app.includes("https://myproduct.guru/search?q="), "ProductGuru name/ba
 assert.ok(app.includes('data-barcode-search="shopping"'), "Barcode fallback must offer Google Shopping search");
 assert.ok(app.includes('site:foodpanda.com.kh'), "Barcode fallback must offer Cambodia Foodpanda retailer discovery");
 assert.ok(app.includes('site:grab.com'), "Barcode fallback must offer Cambodia GrabMart retailer discovery");
+assert.ok(app.includes('barcode === "8847113850045"'), "Known Healthy Plus 1L barcode must return its exact Foodpanda retailer match");
+assert.ok(app.includes('Healthy Plus 100% Soybean Oil 1L'), "Exact retailer match must show the listed product name and size");
+assert.ok(app.includes('priceLabel: "Foodpanda listed price: $3.70 (reference only)"'), "Retailer price must be clearly marked as reference only");
+assert.ok(app.includes('View Foodpanda Cambodia listing'), "Exact retailer match must link to the Foodpanda listing");
+assert.ok(app.includes('if (match.priceLabel)'), "Retailer reference price must be shown in the inline product match card");
+assert.ok(app.includes('if (match.sourceUrl)'), "Inline product match card must link to its retailer source");
+assert.ok(app.includes('never overwrite the store selling price'), "Retailer reference price must not overwrite the store selling price");
 assert.match(html, /id="barcodeSuggestions"[^>]*hidden/, "Barcode suggestion panel must exist without changing the default form layout");
 assert.match(styles, /Inline product match cards for barcode fallback results/);
 assert.match(styles, /\.barcode-match-card/);
