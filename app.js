@@ -2926,6 +2926,7 @@
         <p class="muted pos-settings-note">${canManagePosSettings ? "These settings apply to this Admin business and its staff." : "Only the Admin can change these settings."}</p>
         <div class="discount-presets-manager">
           <div class="discount-presets-heading"><b>Discount Presets</b><small>Cashiers can select only these saved percentages in POS.</small></div>
+          ${canManagePosSettings ? `<div class="discount-preset-add-row discount-preset-add-outside"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="%" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add New</span></button></div>` : ""}
           <div class="discount-preset-control">
             <button type="button" class="category-picker-trigger discount-preset-trigger" id="discountPresetTrigger" aria-expanded="false">
               <span>Saved discount presets (${(posSettings.discount_presets || []).length})</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -2938,7 +2939,6 @@
               </div>
             </div>
           </div>
-          ${canManagePosSettings ? `<div class="discount-preset-add-row discount-preset-add-outside"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="%" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add New</span></button></div>` : ""}
         </div>
       </div>` : ""}
       <div class="panel exchange-rate-panel">
@@ -3040,11 +3040,17 @@
         discountPresetPopover.style.setProperty("display", "flex", "important");
         discountPresetPopover.style.setProperty("left", `${Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8))}px`, "important");
         discountPresetPopover.style.setProperty("width", `${Math.min(triggerRect.width, window.innerWidth - 16)}px`, "important");
-        discountPresetPopover.style.setProperty("top", "0px", "important");
+        discountPresetPopover.style.setProperty("top", `${triggerRect.bottom + 6}px`, "important");
         discountPresetPopover.style.setProperty("bottom", "auto", "important");
-        discountPresetPopover.style.setProperty("max-height", `${Math.max(72, Math.min(260, window.innerHeight * 0.38, triggerRect.top - 16))}px`, "important");
-        const menuHeight = discountPresetPopover.getBoundingClientRect().height;
-        discountPresetPopover.style.setProperty("top", `${Math.max(8, triggerRect.top - menuHeight - 6)}px`, "important");
+        const availableBelow = window.innerHeight - triggerRect.bottom - 16;
+        const availableAbove = triggerRect.top - 16;
+        const openBelow = availableBelow >= 100 || availableBelow >= availableAbove;
+        const availableHeight = Math.max(72, Math.min(260, window.innerHeight * 0.38, openBelow ? availableBelow : availableAbove));
+        discountPresetPopover.style.setProperty("max-height", `${availableHeight}px`, "important");
+        if (!openBelow) {
+          const menuHeight = discountPresetPopover.getBoundingClientRect().height;
+          discountPresetPopover.style.setProperty("top", `${Math.max(8, triggerRect.top - menuHeight - 6)}px`, "important");
+        }
         discountPresetTrigger.setAttribute("aria-expanded", "true");
       });
       document.addEventListener("click", event => {
