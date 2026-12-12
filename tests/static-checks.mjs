@@ -151,6 +151,8 @@ assert.match(app, /print-icon-button/);
 assert.match(read('styles.css'), /Current Order: show three product rows, then scroll within the item list/);
 assert.match(read('styles.css'), /#cartLines\s*\{/);
 assert.match(app, /class="cart-item-image"/);
+assert.match(app, /window\.scrollTo\(\{ top: 0, left: 0, behavior: "auto" \}\)/);
+assert.match(styles, /\.pos-layout\.current-order-page>\.cart-panel:not\(\.is-hidden\)[\s\S]*?bottom:auto!important/);
 assert.match(app, /p\.image_url \? `<img src=/);
 assert.match(read('styles.css'), /\.product-management-list/);
 assert.match(read('styles.css'), /@media\(max-width:680px\)/);
