@@ -70,10 +70,14 @@ Deno.serve(async (req) => {
     if(readError||!payment||payment.provider!=="aba_payway") return json({error:"Payment not found or access denied"},404);
     if(payment.status==="paid") return json({success:true,paid:true,status:"paid",sale_id:payment.sale_id});
     const admin=createClient(url,service);
-    if(payment.status!=="pending") return json({success:true,paid:false,status:payment.status});
+    if(payment.status!=="pending" && !["cancelled","expired"].includes(payment.status)) {
+      return json({success:true,paid:false,status:payment.status});
+    }
+    // Recheck cancelled/expired transactions too, so an ABA payment that raced
+    // with the cashier's cancel action can still be reconciled as paid.
     const verified=await confirmWithPayWay(payment.order_reference,merchant,key);
     const result=await finalize(admin,payment,verified);
-    if(!result.paid && payment.expires_at && new Date(payment.expires_at).getTime()<=Date.now()) {
+    if(!result.paid && payment.status==="pending" && payment.expires_at && new Date(payment.expires_at).getTime()<=Date.now()) {
       const {error:expireError}=await admin.rpc("payment_expire_and_release",{p_payment_transaction_id:payment.id});
       if(expireError) throw expireError;
       return json({success:true,paid:false,status:"expired"});
