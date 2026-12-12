@@ -1048,7 +1048,7 @@
     const posOrderActions = root.querySelector(".pos-order-header .row-actions");
     if (posCurrencyToggle && posOrderActions) {
       posOrderActions.appendChild(posCurrencyToggle);
-      posCurrencyToggle.hidden = false;
+      posCurrencyToggle.hidden = isOwner();
       applyCurrency();
     }
 
