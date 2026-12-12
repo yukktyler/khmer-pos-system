@@ -3595,7 +3595,7 @@ dialog{width:min(96vw,620px)!important;max-height:88dvh!important;overflow-y:aut
 }
 .staff-action-row{
   display:flex!important;
-  flex-flow:row nowrap!important;
+  flex-flow:row-reverse nowrap!important;
   align-items:center!important;
   justify-content:flex-start!important;
   gap:4px!important;
@@ -12890,7 +12890,7 @@ body *::-webkit-scrollbar-thumb {
 }
 
 
-/* Product image preview on the left, upload controls on the right. */
+/* Product image preview on the right, upload controls on the left. */
 #productDialog .product-photo-layout{
   display:flex!important;
   flex-flow:row nowrap!important;
