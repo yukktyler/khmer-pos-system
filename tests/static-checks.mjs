@@ -312,3 +312,12 @@ assert.match(app, /inventory-actions-toolbar[\s\S]*?id="exportInventory"[\s\S]*?
 assert.match(styles, /Inventory tools arranged in two intentional horizontal rows/);
 assert.match(styles, /\.inventory-search-toolbar > #inventorySearch/);
 assert.match(styles, /\.inventory-actions-toolbar > button/);
+
+
+// Add New Product barcode lookup searches category-specific product catalogs and preserves scanned codes when no catalog match exists.
+assert.match(app, /world\\.openfoodfacts\\.org/);
+assert.match(app, /world\\.openbeautyfacts\\.org/);
+assert.match(app, /world\\.openproductsfacts\\.org/);
+assert.match(app, /world\\.openpetfoodfacts\\.org/);
+assert.match(app, /Promise\\.allSettled\\(catalogHosts/);
+assert.match(app, /Barcode scanned and preserved/);
