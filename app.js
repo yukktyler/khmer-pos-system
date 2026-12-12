@@ -2030,7 +2030,7 @@
       categoryMenu.style.setProperty("left", "0", "important");
       categoryMenu.style.setProperty("top", "calc(100% + 5px)", "important");
       categoryMenu.style.setProperty("width", "100%", "important");
-      categoryMenu.style.setProperty("max-height", "min(220px, 32vh)", "important");
+      categoryMenu.style.setProperty("max-height", "min(210px, 32vh)", "important");
     };
     const renderProductCategoryMenu = (searchTerm = "") => {
       const allNames = [...categorySelect.options].map(option => option.value).filter(name => name && name.toLowerCase() !== "general");
