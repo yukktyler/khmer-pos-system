@@ -9269,3 +9269,11 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     grid-template-columns:repeat(9,minmax(0,1fr))!important;
   }
 }
+
+
+/* YUKK POS — nudge desktop Current Order panel slightly farther right. */
+@media(min-width:961px){
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) > .cart-panel:not(.is-hidden){
+    right:-12px!important;
+  }
+}
