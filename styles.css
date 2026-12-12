@@ -10065,3 +10065,8 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     height:26px!important;min-height:26px!important;font-size:10px!important;
   }
 }
+
+/* V5.9.05 — Give Current Order field labels more breathing room above their controls. */
+#pageContent[data-page="pos"] .cart-panel > label.field-label{
+  margin-bottom:13px!important;
+}
