@@ -12370,3 +12370,14 @@ body.dark #productForm .product-image-loading{
   .inventory-barcode-form .modal-actions{gap:8px}
   .inventory-barcode-form .modal-actions button{font-size:11px!important;padding:8px!important}
 }
+
+/* Prevent iOS Safari input focus zoom in the Inventory barcode dialog. */
+@media only screen and (max-width:680px){
+  #inventoryBarcodeDialog input,
+  #inventoryBarcodeDialog input[type="text"],
+  #inventoryBarcodeDialog input[type="number"]{
+    font-size:16px!important;
+    line-height:1.35!important;
+    -webkit-text-size-adjust:100%!important;
+  }
+}
