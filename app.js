@@ -973,7 +973,6 @@
               <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button>
             </div>
           </div>
-          <div class="pos-currency-row"><span class="pos-currency-label">${lang === "km" ? "រូបិយប័ណ្ណ" : "Currency"}</span></div>
           <div id="cartLines"></div>
           ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}\n          <div class="discount-row">
             <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
@@ -993,11 +992,11 @@
       </div>
     `;
 
-    // Place the shared USD/KHR selector directly below Hold / Resume / Clear.
+    // Place the shared USD/KHR selector beside Hold / Resume / Clear.
     const posCurrencyToggle = $("currencyToggle");
-    const posCurrencyRow = root.querySelector(".pos-currency-row");
-    if (posCurrencyToggle && posCurrencyRow) {
-      posCurrencyRow.appendChild(posCurrencyToggle);
+    const posOrderActions = root.querySelector(".pos-order-header .row-actions");
+    if (posCurrencyToggle && posOrderActions) {
+      posOrderActions.appendChild(posCurrencyToggle);
       posCurrencyToggle.hidden = false;
       applyCurrency();
     }
