@@ -976,22 +976,24 @@
           </div>
           <div class="pos-order-section-title">${lang === "km" ? "មុខទំនិញក្នុងការបញ្ជាទិញ" : "Order Items"}</div>
           <div id="cartLines"></div>
-          <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
-          ${posSettings.discount_enabled ? `<div class="discount-row">
-            <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
-            <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" value="${Number(discountPercent || 0).toFixed(1)}"><span>%</span></div>
-          </div>` : ""}
-          <div id="cartTotals"></div>
-          ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
-          <label class="field-label">${t("payment_method")}</label>
-          <select id="payMethod" style="width:100%">
-            <option value="cash">Cash (សាច់ប្រាក់)</option>
-            <option value="khqr">KHQR / Bakong</option>
-            <option value="aba payway">ABA PayWay</option>
-            <option value="bank transfer">Bank Transfer</option>
-            <option value="card">Card</option>
-          </select>
-          <button class="btn primary full" id="checkoutBtn">${t("complete_sale")}</button>
+          <div class="pos-order-footer">
+            <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
+            ${posSettings.discount_enabled ? `<div class="discount-row">
+              <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
+              <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" value="${Number(discountPercent || 0).toFixed(1)}"><span>%</span></div>
+            </div>` : ""}
+            <div id="cartTotals"></div>
+            ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
+            <label class="field-label">${t("payment_method")}</label>
+            <select id="payMethod" style="width:100%">
+              <option value="cash">Cash (សាច់ប្រាក់)</option>
+              <option value="khqr">KHQR / Bakong</option>
+              <option value="aba payway">ABA PayWay</option>
+              <option value="bank transfer">Bank Transfer</option>
+              <option value="card">Card</option>
+            </select>
+            <button class="btn primary full" id="checkoutBtn">${t("complete_sale")}</button>
+          </div>
         </div>
       </div>
     `;
