@@ -26,6 +26,15 @@ execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-config.js', root).pathname]);
 execFileSync('node', ['--check', new URL('sw.js', root).pathname]);
 
+
+/* Header currency selector must match the header language selector dimensions and segmented styling. */
+assert.match(html, /<div class="currency-toggle" id="currencyToggle"/);
+assert.match(html, /<div class="lang-toggle" id="langToggle">/);
+assert.match(styles, /\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:40px!important[\s\S]*?border-radius:999px!important/);
+assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:39px!important[\s\S]*?min-height:30px!important[\s\S]*?border-radius:999px!important/);
+assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:32px!important/);
+assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:34px!important[\s\S]*?min-height:27px!important/);
+
 assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
 assert.match(app, /invokeAuthenticatedFunction\("manage-user"/);
 assert.match(app, /yukk_stock_transfer/);
