@@ -10151,3 +10151,68 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 .pos-settings-note{margin:10px 0 0}
 :root[data-theme="dark"] .pos-setting-row{border-color:var(--line)}
 @media(max-width:680px){.current-order-settings-panel{padding:14px!important}.pos-setting-row{padding:13px 1px}.pos-setting-row b{font-size:13px}}
+
+
+/* V5.9.09 — Keep Order Summary, Customer, Payment Method and Complete Sale in a fixed bottom footer. */
+#pageContent[data-page="pos"] .pos-layout:not(.current-order-page) > .cart-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  height:calc(100vh - 104px)!important;
+  max-height:calc(100vh - 104px)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#pageContent[data-page="pos"] .cart-panel > #cartLines{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:thin;
+}
+#pageContent[data-page="pos"] .cart-panel > .pos-order-footer{
+  position:relative!important;
+  z-index:8!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  margin-top:auto!important;
+  padding:10px 0 calc(7px + env(safe-area-inset-bottom, 0px))!important;
+  border-top:1px solid var(--line)!important;
+  background:var(--card)!important;
+  box-shadow:0 -8px 20px rgba(15,23,42,.055)!important;
+}
+#pageContent[data-page="pos"] .cart-panel > .pos-order-footer > .pos-summary-title{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+#pageContent[data-page="pos"] .cart-panel > .pos-order-footer > #checkoutBtn{
+  position:static!important;
+  width:100%!important;
+  margin:10px 0 0!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .cart-panel > .pos-order-footer{
+  background:var(--card)!important;
+  box-shadow:0 -8px 20px rgba(0,0,0,.22)!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    height:100%!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+  }
+  #pageContent[data-page="pos"] .cart-panel > #cartLines{
+    flex:1 1 0!important;
+    min-height:48px!important;
+    touch-action:pan-y!important;
+  }
+  #pageContent[data-page="pos"] .cart-panel > .pos-order-footer{
+    padding:8px 0 calc(6px + env(safe-area-inset-bottom, 0px))!important;
+  }
+}
