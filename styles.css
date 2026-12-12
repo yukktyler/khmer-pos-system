@@ -12269,3 +12269,50 @@ body.dark #productForm .product-image-loading{
   color:#f4f7f8!important;
 }
 @media(prefers-reduced-motion:reduce){#productForm .product-image-spinner{animation-duration:1.8s!important}}
+
+
+/* V5.9.46 — Clean iOS 28 Liquid Glass notifications. */
+#toast.toast{
+  position:fixed!important;inset:auto auto max(22px,calc(env(safe-area-inset-bottom) + 14px)) 50%!important;
+  display:block!important;width:max-content!important;max-width:min(560px,calc(100vw - 28px))!important;
+  min-width:min(220px,calc(100vw - 28px))!important;
+  padding:14px 18px 14px 42px!important;margin:0!important;
+  border:1px solid rgba(255,255,255,.72)!important;border-radius:17px!important;
+  background:rgba(250,253,252,.84)!important;color:#18352e!important;
+  box-shadow:0 16px 44px rgba(22,48,42,.17),inset 0 1px 0 rgba(255,255,255,.92)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.65)!important;
+  backdrop-filter:blur(28px) saturate(1.65)!important;
+  font-size:13px!important;font-weight:650!important;line-height:1.5!important;
+  letter-spacing:.005em!important;text-align:left!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;pointer-events:none!important;opacity:0!important;
+  transform:translate(-50%,14px) scale(.985)!important;
+  transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)!important;
+  z-index:2147483647!important;
+}
+#toast.toast::before{
+  content:"";position:absolute;left:17px;top:50%;width:9px;height:9px;
+  border-radius:50%;transform:translateY(-50%);
+  background:#10a77b;box-shadow:0 0 0 4px rgba(16,167,123,.12),0 0 12px rgba(16,167,123,.28);
+}
+#toast.toast.show{opacity:1!important;transform:translate(-50%,0) scale(1)!important}
+#toast[popover]{inset:auto!important}
+#toast[popover]:popover-open{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;
+  top:auto!important;transform:translate(-50%,14px) scale(.985)!important;
+}
+#toast[popover]:popover-open.show{transform:translate(-50%,0) scale(1)!important}
+:root[data-theme="dark"] #toast.toast{
+  color:#e8f3ef!important;background:rgba(22,34,43,.84)!important;
+  border-color:rgba(191,219,210,.17)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+:root[data-theme="dark"] #toast.toast::before{
+  background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.13),0 0 14px rgba(52,211,153,.3);
+}
+@media(max-width:680px){
+  #toast.toast{max-width:calc(100vw - 24px)!important;min-width:min(210px,calc(100vw - 24px))!important;padding:12px 15px 12px 38px!important;border-radius:15px!important;font-size:12px!important}
+  #toast.toast::before{left:14px;width:8px;height:8px}
+  #toast[popover]:popover-open{bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px))!important}
+}
+@media(prefers-reduced-motion:reduce){#toast.toast{transition:none!important}}
