@@ -9729,3 +9729,98 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     width:100%!important;margin-top:12px!important;margin-bottom:0!important;
   }
 }
+
+
+
+/* V5.9.00 — Compact the entire iPhone Current Order while retaining full-page layout. */
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    padding:9px 10px calc(10px + env(safe-area-inset-bottom))!important;
+    gap:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header{
+    gap:6px!important;
+    margin:0 0 8px!important;
+    min-height:34px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header h2{
+    font-size:16px!important;line-height:1.2!important;margin:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions{
+    gap:4px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action{
+    height:32px!important;min-height:32px!important;padding:4px 5px!important;
+    gap:4px!important;border-radius:9px!important;font-size:10px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action svg{
+    width:14px!important;height:14px!important;flex-basis:14px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle{
+    height:32px!important;min-height:32px!important;flex-basis:72px!important;
+    width:72px!important;min-width:72px!important;padding:2px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn{
+    min-width:27px!important;height:26px!important;min-height:26px!important;
+    padding:2px 5px!important;font-size:10px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines{
+    display:flex!important;flex-direction:column!important;gap:5px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-line{
+    padding:6px!important;column-gap:4px!important;row-gap:4px!important;
+    border-radius:10px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-image{
+    width:30px!important;height:30px!important;border-radius:7px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-name{
+    font-size:11px!important;line-height:1.2!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-info,
+  #pageContent[data-page="pos"] #cartLines .cart-item-summary{
+    gap:2px!important;font-size:10px!important;line-height:1.2!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-number{
+    width:18px!important;height:19px!important;font-size:8px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-actions{
+    gap:2px!important;margin-top:2px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-actions button,
+  #pageContent[data-page="pos"] #cartLines .cart-item-actions input{
+    min-width:25px!important;width:25px!important;height:25px!important;
+    min-height:25px!important;padding:2px!important;font-size:10px!important;
+  }
+  #pageContent[data-page="pos"] .field-label{
+    display:block!important;margin:7px 0 4px!important;font-size:10px!important;line-height:1.2!important;
+  }
+  #pageContent[data-page="pos"] #posCustomer,
+  #pageContent[data-page="pos"] #payMethod,
+  #pageContent[data-page="pos"] #cartDiscount{
+    min-height:34px!important;height:34px!important;padding:5px 9px!important;
+    font-size:11px!important;border-radius:9px!important;
+  }
+  #pageContent[data-page="pos"] .discount-row{
+    gap:6px!important;margin:7px 0!important;font-size:10px!important;
+  }
+  #pageContent[data-page="pos"] .discount-percent-control{
+    min-height:32px!important;height:32px!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals{
+    margin:6px 0!important;padding:7px 9px!important;border-radius:10px!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals .total-line{
+    padding:3px 0!important;font-size:10px!important;line-height:1.25!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals .total-line.grand{
+    margin-top:4px!important;padding-top:6px!important;font-size:12px!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals .total-line.grand b{
+    font-size:15px!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel > #checkoutBtn{
+    min-height:40px!important;height:40px!important;padding:8px 12px!important;
+    margin-top:8px!important;border-radius:10px!important;font-size:12px!important;
+  }
+}
