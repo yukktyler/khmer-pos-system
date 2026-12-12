@@ -19,6 +19,7 @@ const operations = read('supabase/migrations/20261210_v5_6_0_operations_suite.sq
 const stockHistory = read('supabase/migrations/20261211_v5_8_64_preserve_stock_movement_history.sql');
 const financePaymentIsolation = read('supabase/migrations/20261211_v5_8_65_finance_payment_tenant_isolation.sql');
 const activityLogIsolation = read('supabase/migrations/20261211_v5_8_66_activity_log_tenant_isolation.sql');
+const discountPresetsMigration = read('supabase/migrations/20261212130000_admin_discount_presets.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -130,6 +131,15 @@ const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
   assert.ok(fs.existsSync(new URL(path.slice(2), root)), 'Service worker precache file is missing: ' + path);
 }
+
+assert.match(discountPresetsMigration, /add column if not exists discount_presets jsonb/i);
+assert.match(discountPresetsMigration, /jsonb_array_length\(discount_presets\) <= 20/i);
+assert.match(app, /select\("discount_enabled,customer_enabled,discount_presets"\)/);
+assert.match(app, /id="cartDiscount" aria-label=.*?<select/i);
+assert.doesNotMatch(app, /<input id="cartDiscount" type="number"/);
+assert.match(app, /data-remove-discount/);
+assert.match(app, /discount_presets: next/);
+assert.match(app, /discountPercent\s*\}\);/);
 
 assert.match(app, /print-icon-button/);
 assert.match(read('styles.css'), /Current Order: show three product rows, then scroll within the item list/);
