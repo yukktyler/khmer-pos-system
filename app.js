@@ -2864,7 +2864,7 @@
     }
   }
 
-  async function saveDiscountPresets(nextValues) {
+  async function saveDiscountPresets(nextValues, options = {}) {
     if (profile?.role !== "admin") return;
     const next = normalizeDiscountPresets(nextValues);
     if (next.length > 20) return toast("You can save up to 20 discount presets.");
@@ -2883,7 +2883,24 @@
       if (error) throw error;
       posSettings.discount_presets = next;
       toast("Discount presets saved");
-      if (page === "settings" || page === "pos") render();
+      if (options.keepMenuOpen && page === "settings") {
+        const list = $("discountPresetList");
+        const triggerLabel = $("discountPresetTrigger")?.querySelector("span");
+        const canManage = profile?.role === "admin";
+        if (list) {
+          list.innerHTML = next.map(value => canManage
+            ? `<div class="category-permission-row"><span class="category-permission-name discount-preset-value">${Number(value).toFixed(1)}%</span><button type="button" class="category-delete-icon" data-remove-discount="${Number(value)}" aria-label="Remove ${Number(value)} percent discount" title="Remove discount">${svgIcon("trash")}</button></div>`
+            : `<div class="category-permission-row"><span class="category-permission-name discount-preset-value">${Number(value).toFixed(1)}%</span></div>`).join("") || `<div class="category-empty-state discount-preset-empty">No discount presets saved yet.</div>`;
+          list.querySelectorAll("[data-remove-discount]").forEach(button => button.addEventListener("click", () => {
+            const value = Number(button.dataset.removeDiscount);
+            saveDiscountPresets((posSettings.discount_presets || []).filter(item => Math.abs(Number(item) - value) >= 0.001), { keepMenuOpen: true }).catch(fail);
+          }));
+        }
+        if (triggerLabel) triggerLabel.textContent = `Saved discount presets (${next.length})`;
+        $("discountPresetTrigger")?.setAttribute("aria-expanded", "true");
+      } else if (page === "settings" || page === "pos") {
+        render();
+      }
     } catch (error) {
       posSettings.discount_presets = previous;
       controls.forEach(control => { control.disabled = false; });
@@ -3064,12 +3081,15 @@
       });
       discountPresetPopover.addEventListener("click", event => event.stopPropagation());
       window.addEventListener("resize", closeDiscountPresetMenu);
-      window.addEventListener("scroll", closeDiscountPresetMenu, true);
+      // Scrolling inside the floating menu must not close it; only page/ancestor scroll dismisses it.
+      window.addEventListener("scroll", event => {
+        if (!discountPresetPopover.contains(event.target)) closeDiscountPresetMenu();
+      }, true);
     }
     $("addDiscountPreset")?.addEventListener("click", () => addDiscountPreset().catch(fail));
     root.querySelectorAll("[data-remove-discount]").forEach(button => button.addEventListener("click", () => {
       const value = Number(button.dataset.removeDiscount);
-      saveDiscountPresets((posSettings.discount_presets || []).filter(item => Math.abs(Number(item) - value) >= 0.001)).catch(fail);
+      saveDiscountPresets((posSettings.discount_presets || []).filter(item => Math.abs(Number(item) - value) >= 0.001), { keepMenuOpen: true }).catch(fail);
     }));
     loadLogs();
   }
