@@ -12037,3 +12037,14 @@ body{
     overflow:visible!important;box-sizing:border-box!important;
   }
 }
+
+
+/* Discount preset menu floats above the Settings card instead of being clipped
+   or painted underneath adjacent settings panels. */
+#pageContent[data-page="settings"] .discount-preset-control{
+  position:relative!important;z-index:100001!important;
+}
+#pageContent[data-page="settings"] .discount-preset-popover{
+  z-index:100000!important;overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
