@@ -10683,3 +10683,41 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   color:#6ee7b7!important;background:#26374d!important;
   box-shadow:inset 0 0 0 1px rgba(110,231,183,.10),0 2px 7px rgba(0,0,0,.18)!important;
 }
+
+
+/* V5.9.16 — Compact single-row POS payment method selector. */
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-methods{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:5px!important;width:100%!important;
+  margin:0!important;padding:0!important;
+}
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-option{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;width:100%!important;height:36px!important;min-height:36px!important;
+  margin:0!important;padding:0 3px!important;overflow:hidden!important;
+  border:1px solid var(--line)!important;border-radius:9px!important;
+  background:var(--bg)!important;color:var(--muted)!important;
+  box-shadow:none!important;font-size:9px!important;font-weight:650!important;
+  line-height:1.1!important;letter-spacing:-.025em!important;white-space:nowrap!important;
+  text-overflow:clip!important;-webkit-tap-highlight-color:transparent!important;
+  transition:background .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+}
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-option:active{transform:scale(.97)!important}
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-option.active{
+  color:#047857!important;background:#e8f7f0!important;border-color:#a9dfc4!important;
+  box-shadow:inset 0 0 0 1px rgba(4,120,87,.05)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option{
+  color:#aebed1!important;background:#172033!important;border-color:#334155!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option.active{
+  color:#6ee7b7!important;background:#12372e!important;border-color:#245b49!important;
+  box-shadow:inset 0 0 0 1px rgba(110,231,183,.08)!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-order-footer .pos-payment-methods{gap:3px!important}
+  #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option{
+    height:34px!important;min-height:34px!important;padding:0 1px!important;
+    border-radius:8px!important;font-size:8px!important;letter-spacing:-.04em!important;
+  }
+}
