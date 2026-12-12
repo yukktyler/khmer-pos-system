@@ -3809,5 +3809,20 @@
     }
   }
 
+  // iOS Safari: force editable controls to a 16px computed font before native focus.
+  // This also covers dynamically-rendered fields and contenteditable text boxes.
+  const applyMobileInputZoomGuard = target => {
+    if (!window.matchMedia("(max-width: 1024px)").matches) return;
+    const field = target instanceof Element
+      ? target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]), select, textarea, [contenteditable="true"], [role="textbox"]')
+      : null;
+    if (!field) return;
+    field.style.setProperty("font-size", "16px", "important");
+    field.style.setProperty("-webkit-text-size-adjust", "100%", "important");
+  };
+  document.addEventListener("pointerdown", event => applyMobileInputZoomGuard(event.target), true);
+  document.addEventListener("touchstart", event => applyMobileInputZoomGuard(event.target), { capture: true, passive: true });
+  document.addEventListener("focusin", event => applyMobileInputZoomGuard(event.target), true);
+
   boot().catch(fail);
 })();
