@@ -9234,3 +9234,15 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     padding:5px!important;border-radius:10px!important;
   }
 }
+
+/* YUKK POS — Desktop POS: five product cards per category and order aligned with barcode scan row. */
+@media(min-width:961px){
+  #posProducts .pos-category-products{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+  .pos-layout:not(.current-order-page):not(:has(.cart-panel.is-hidden)) > .cart-panel{
+    grid-row:1 / span 3!important;
+    top:0!important;
+    align-self:start!important;
+  }
+}
