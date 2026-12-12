@@ -41,38 +41,78 @@ Deno.serve(async (req: Request) => {
   if (!["admin", "owner"].includes(role)) return json({ error: "Only Admin / Owner can generate product images" }, 403);
   if (!providerKey) return json({ error: "AI image generation is not configured. Add POLLINATIONS_API_KEY to Supabase Edge Function secrets." }, 503);
 
-  let body: { productName?: string; barcode?: string };
+  let body: { productName?: string; barcode?: string; referenceImageBase64?: string; referenceImageMimeType?: string };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const productName = String(body.productName || "").trim().slice(0, 180);
   if (!productName) return json({ error: "Product name is required" }, 400);
 
-  const prompt = [
-    "Create a photorealistic premium ecommerce product packshot of: " + productName + ".",
-    "One single product only, centered, full product visible, front three-quarter view.",
-    "Pure white seamless studio background, soft professional lighting, subtle realistic contact shadow.",
-    "Clean commercial catalog photography, crisp details, natural accurate colors, square composition.",
-    "No extra objects, no hands, no promotional text, no watermark, no invented readable brand logo.",
-    "This is an illustrative AI image, do not claim exact package artwork when uncertain.",
-  ].join(" ");
+  const referenceBase64 = String(body.referenceImageBase64 || "");
+  let imageResponse: Response;
+  if (referenceBase64) {
+    const inputMime = String(body.referenceImageMimeType || "image/jpeg").toLowerCase();
+    if (!["image/jpeg", "image/png", "image/webp"].includes(inputMime)) return json({ error: "Reference image must be JPEG, PNG, or WebP" }, 400);
+    if (referenceBase64.length > 7 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(referenceBase64)) return json({ error: "Reference image is invalid or too large" }, 413);
+    let referenceBytes: Uint8Array;
+    try { referenceBytes = Uint8Array.from(atob(referenceBase64), char => char.charCodeAt(0)); }
+    catch { return json({ error: "Reference image could not be decoded" }, 400); }
+    if (!referenceBytes.length || referenceBytes.length > 5 * 1024 * 1024) return json({ error: "Reference image is empty or too large" }, 413);
 
-  const imageUrl = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
-    + "?model=black-forest-labs%2Fflux.1-schnell&width=768&height=768&nologo=true&safe=true";
-  const imageResponse = await fetch(imageUrl, {
-    headers: { Authorization: "Bearer " + providerKey, Accept: "image/*" },
-    signal: AbortSignal.timeout(90000),
-  });
-  if (!imageResponse.ok) {
-    const detail = (await imageResponse.text()).slice(0, 300);
-    return json({ error: "AI image provider failed (" + imageResponse.status + "): " + detail }, 502);
+    const prompt = [
+      "Professionally retouch this exact real product photograph for a premium ecommerce catalog.",
+      "CRITICAL: preserve the product identity and physical packaging exactly as shown in the reference image.",
+      "Do not redesign, replace, reinterpret, simplify, or invent the package, bottle, box, label, cap, logo, brand name, typography, barcode, colors, proportions, or printed artwork.",
+      "Keep all visible text and brand marks in their original positions and appearance; do not add any new text or logos.",
+      "Keep the same product, same package, same quantity and same viewpoint. Do not create extra products or props.",
+      "Only clean the background to pure white, improve natural studio lighting, realistic detail, sharpness and subtle contact shadow.",
+      "Photorealistic commercial product photography, accurate natural colors, centered full product, square 1:1 composition."
+    ].join(" ");
+    const form = new FormData();
+    const ext = inputMime === "image/png" ? "png" : inputMime === "image/webp" ? "webp" : "jpg";
+    form.append("image", new Blob([referenceBytes], { type: inputMime }), "product-reference." + ext);
+    form.append("prompt", prompt);
+    form.append("model", "black-forest-labs/flux.1-kontext-pro");
+    form.append("size", "1024x1024");
+    form.append("response_format", "b64_json");
+    imageResponse = await fetch("https://gen.pollinations.ai/v1/images/edits", {
+      method: "POST", headers: { Authorization: "Bearer " + providerKey }, body: form,
+      signal: AbortSignal.timeout(120000)
+    });
+  } else {
+    const prompt = [
+      "Create a highly photorealistic premium ecommerce product packshot of: " + productName + ".",
+      "One single product only, centered, full product visible, realistic commercially available packaging style.",
+      "Pure white seamless studio background, professional softbox lighting, accurate natural colors, crisp material detail and subtle contact shadow.",
+      "Square 1:1 composition, realistic camera photograph, not a 3D render, not an illustration.",
+      "Do not invent or imitate a specific brand logo, barcode, readable label text, certification or package claims.",
+      "This is an illustrative AI image and must not be represented as the exact retail package."
+    ].join(" ");
+    const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=black-forest-labs%2Fflux.1.1-pro&width=1024&height=1024&nologo=true&safe=true";
+    imageResponse = await fetch(url, { headers: { Authorization: "Bearer " + providerKey, Accept: "image/*" }, signal: AbortSignal.timeout(120000) });
   }
-  const mimeType = imageResponse.headers.get("content-type")?.split(";")[0] || "image/jpeg";
-  if (!mimeType.startsWith("image/")) return json({ error: "AI provider did not return an image" }, 502);
-  const imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
-  if (!imageBytes.length || imageBytes.length > 8 * 1024 * 1024) return json({ error: "Generated image is empty or too large" }, 502);
+  if (!imageResponse.ok) return json({ error: "AI image provider failed (" + imageResponse.status + "): " + (await imageResponse.text()).slice(0, 300) }, 502);
 
+  let imageBytes: Uint8Array;
+  let mimeType = "image/jpeg";
+  if (referenceBase64) {
+    let result: { data?: Array<{ b64_json?: string; url?: string }>; error?: { message?: string } };
+    try { result = await imageResponse.json(); } catch { return json({ error: "AI image edit returned an invalid response" }, 502); }
+    const generated = result?.data?.[0];
+    if (generated?.b64_json) {
+      try { imageBytes = Uint8Array.from(atob(generated.b64_json), char => char.charCodeAt(0)); mimeType = "image/png"; }
+      catch { return json({ error: "AI image edit returned invalid image data" }, 502); }
+    } else if (generated?.url && /^https:\/\//i.test(generated.url)) {
+      const download = await fetch(generated.url, { signal: AbortSignal.timeout(30000) });
+      if (!download.ok) return json({ error: "Could not download the edited product image" }, 502);
+      mimeType = download.headers.get("content-type")?.split(";")[0] || "image/png";
+      imageBytes = new Uint8Array(await download.arrayBuffer());
+    } else return json({ error: result?.error?.message || "AI image edit returned no image" }, 502);
+  } else {
+    mimeType = imageResponse.headers.get("content-type")?.split(";")[0] || "image/jpeg";
+    if (!mimeType.startsWith("image/")) return json({ error: "AI provider did not return an image" }, 502);
+    imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
+  }
+  if (!mimeType.startsWith("image/") || !imageBytes.length || imageBytes.length > 8 * 1024 * 1024) return json({ error: "Generated image is invalid or too large" }, 502);
   let binary = "";
-  for (let offset = 0; offset < imageBytes.length; offset += 0x8000) {
-    binary += String.fromCharCode(...imageBytes.subarray(offset, offset + 0x8000));
-  }
+  for (let offset = 0; offset < imageBytes.length; offset += 0x8000) binary += String.fromCharCode(...imageBytes.subarray(offset, offset + 0x8000));
   return json({ imageBase64: btoa(binary), mimeType });
 });
