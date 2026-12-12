@@ -139,8 +139,10 @@ for (const path of cachePaths) {
 assert.match(discountPresetsMigration, /add column if not exists discount_presets jsonb/i);
 assert.match(discountPresetsMigration, /jsonb_array_length\(discount_presets\) <= 20/i);
 assert.match(app, /select\("discount_enabled,customer_enabled,discount_presets"\)/);
-assert.match(app, /<select id="cartDiscount"/);
-assert.doesNotMatch(app, /<input id="cartDiscount" type="number"/);
+assert.match(app, /<input id="cartDiscount" type="number"/);
+assert.doesNotMatch(app, /<select id="cartDiscount"/);
+assert.match(app, /discount-preset-add-outside/);
+assert.match(app, /id="addDiscountPreset"/);
 assert.match(app, /data-remove-discount/);
 assert.match(app, /discount_presets: next/);
 assert.match(app, /discountPercent\s*\}\);/);
