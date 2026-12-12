@@ -9277,3 +9277,23 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     right:-12px!important;
   }
 }
+
+
+/* YUKK POS — Responsive product cards: natural horizontal wrapping, fixed minimum card scale. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] #posProducts .pos-category-group > .pos-category-products,
+  #pageContent[data-page="products"] .product-category-group .product-management-list{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))!important;
+    grid-auto-rows:1fr!important;
+    align-items:stretch!important;
+    gap:10px!important;
+  }
+  #pageContent[data-page="pos"] #posProducts .pos-category-group > .pos-category-products > .pos-product-card,
+  #pageContent[data-page="products"] .product-category-group .product-management-row{
+    box-sizing:border-box!important;
+    min-width:0!important;
+    padding:10px!important;
+    gap:7px!important;
+  }
+}
