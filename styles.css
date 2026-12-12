@@ -12125,3 +12125,71 @@ body>.discount-pos-popover[data-floating="true"] .discount-pos-empty{padding:9px
     display:none!important;
   }
 }
+
+
+/* V5.9.43 — Header currency switch matches the language segmented control on desktop and mobile. */
+.topbar .top-actions > #currencyToggle.currency-toggle{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  min-height:40px!important;
+  padding:3px!important;
+  border:1px solid #d6dee8!important;
+  border-radius:999px!important;
+  background:rgba(232,237,244,.8)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 12px rgba(15,23,42,.06)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important;
+}
+.topbar .top-actions > #currencyToggle .currency-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:39px!important;
+  min-height:30px!important;
+  height:30px!important;
+  padding:0 11px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:#718096!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  line-height:1!important;
+  box-shadow:none!important;
+  transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.topbar .top-actions > #currencyToggle .currency-btn:active{transform:scale(.96)}
+.topbar .top-actions > #currencyToggle .currency-btn.active{
+  background:#fff!important;
+  color:#087b61!important;
+  box-shadow:0 2px 7px rgba(20,39,62,.1)!important;
+}
+:root[data-theme="dark"] .topbar .top-actions > #currencyToggle.currency-toggle{
+  background:rgba(232,237,244,.08)!important;
+  border-color:rgba(148,163,184,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] .topbar .top-actions > #currencyToggle .currency-btn{color:#aebed1!important}
+:root[data-theme="dark"] .topbar .top-actions > #currencyToggle .currency-btn.active{
+  background:#26374d!important;
+  color:#6ee7b7!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 7px rgba(0,0,0,.18)!important;
+}
+@media(max-width:680px){
+  .topbar .top-actions > #currencyToggle.currency-toggle{
+    min-height:32px!important;
+    height:32px!important;
+    padding:2px!important;
+    gap:2px!important;
+  }
+  .topbar .top-actions > #currencyToggle .currency-btn{
+    min-width:34px!important;
+    min-height:27px!important;
+    height:27px!important;
+    padding:0 8px!important;
+    font-size:9px!important;
+  }
+}
