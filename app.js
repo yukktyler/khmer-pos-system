@@ -3817,7 +3817,7 @@
       ? target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]), select, textarea, [contenteditable="true"], [role="textbox"]')
       : null;
     if (!field) return;
-    field.style.setProperty("font-size", "16px", "important");
+    field.style.setProperty("font-size", "13px", "important");
     field.style.setProperty("-webkit-text-size-adjust", "100%", "important");
   };
   document.addEventListener("pointerdown", event => applyMobileInputZoomGuard(event.target), true);
