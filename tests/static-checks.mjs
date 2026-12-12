@@ -341,11 +341,10 @@ assert.ok(app.includes("Promise.allSettled(catalogHosts"));
 assert.ok(app.includes("Barcode scanned and preserved"));
 
 
-// All mobile editable controls remain at 16px before focus to prevent tap-time text jumps and Safari auto-zoom.
-assert.match(styles, /Mobile input sizing standard: keep editable text at 16px before and during focus/);
-assert.match(styles, /#appShell :is\(input[\s\S]*?font-size:16px!important/);
-assert.match(styles, /#loginScreen :is\(input[\s\S]*?font-size:16px!important/);
-assert.match(styles, /body>dialog :is\(input[\s\S]*?font-size:16px!important/);
+// Mobile controls use compact 14px text by default; iOS keeps 16px to avoid Safari auto-zoom.
+assert.match(styles, /Compact mobile form controls: 14px on Android, 16px on iOS/);
+assert.match(styles, /min-height:38px!important;[\s\S]*?padding:7px 10px!important;[\s\S]*?font-size:14px!important/);
+assert.match(styles, /@supports \(-webkit-touch-callout:none\)[\s\S]*?font-size:16px!important/);
 assert.match(styles, /text-size-adjust:100%!important/);
 
 // Focused mobile form controls must override compact component font sizes to prevent iOS Safari auto-zoom.
