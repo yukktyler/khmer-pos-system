@@ -339,3 +339,11 @@ assert.ok(app.includes("world.openproductsfacts.org"));
 assert.ok(app.includes("world.openpetfoodfacts.org"));
 assert.ok(app.includes("Promise.allSettled(catalogHosts"));
 assert.ok(app.includes("Barcode scanned and preserved"));
+
+
+// Site-wide horizontal swipe/scrollbar suppression must preserve vertical scrolling and pinch zoom.
+assert.match(styles, /html,[\s\S]*?overflow-x:hidden!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
+assert.match(styles, /#appShell,[\s\S]*?overflow-x:clip!important/);
+assert.match(styles, /overscroll-behavior-x:none!important/);
+assert.match(styles, /scrollbar-width:none!important/);
+assert.match(styles, /::-webkit-scrollbar[\s\S]*?display:none!important/);
