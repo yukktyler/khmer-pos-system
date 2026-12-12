@@ -1055,7 +1055,12 @@
     // Fixed product density: 7 cards per row on computers; CSS switches to 2 on iPhone.
     $("posProducts").style.setProperty("--pos-card-columns", "7");
     drawProducts();
-    $("posSearch").oninput = drawProducts;
+    // Coalesce rapid keystrokes so the product grid is rebuilt once after typing pauses.
+    let posSearchRenderTimer = null;
+    $("posSearch").oninput = () => {
+      clearTimeout(posSearchRenderTimer);
+      posSearchRenderTimer = setTimeout(drawProducts, 100);
+    };
 // Hardware Barcode Scanner / Enter key support
     $("barcodeInput").addEventListener("keydown", e => {
       if (e.key === "Enter") {
