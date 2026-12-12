@@ -987,11 +987,11 @@
             ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
             <label class="field-label">${t("payment_method")}</label>
             <div class="pos-payment-methods" id="posPaymentMethods" role="group" aria-label="Payment Method">
-              <button type="button" class="pos-payment-option active" data-payment-method="cash" aria-pressed="true">Cash</button>
-              <button type="button" class="pos-payment-option" data-payment-method="khqr" aria-pressed="false">KHQR / Bakong</button>
-              <button type="button" class="pos-payment-option" data-payment-method="aba payway" aria-pressed="false">ABA PAYWAY</button>
-              <button type="button" class="pos-payment-option" data-payment-method="bank transfer" aria-pressed="false">Bank Transfer</button>
-              <button type="button" class="pos-payment-option" data-payment-method="card" aria-pressed="false">Card</button>
+              <button type="button" class="pos-payment-option payment-cash active" data-payment-method="cash" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9h.01M18 15h.01"/></svg><span>Cash</span></button>
+              <button type="button" class="pos-payment-option payment-khqr" data-payment-method="khqr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2h-2z"/></svg><span>KHQR</span></button>
+              <button type="button" class="pos-payment-option payment-aba" data-payment-method="aba payway" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18L12 4 3 9Z"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><span>ABA PAYWAY</span></button>
+              <button type="button" class="pos-payment-option payment-bank" data-payment-method="bank transfer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18L12 4 3 9Z"/><path d="M5 10v7M9 10v7M15 10v7M19 10v7M3 19h18M7 21h10"/></svg><span>Bank</span></button>
+              <button type="button" class="pos-payment-option payment-card" data-payment-method="card" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Card</span></button>
             </div>
             <select id="payMethod" aria-hidden="true" tabindex="-1" style="display:none!important">
               <option value="cash">Cash (សាច់ប្រាក់)</option>
