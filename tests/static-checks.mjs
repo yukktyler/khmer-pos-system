@@ -352,7 +352,7 @@ assert.ok(app.includes("world.openpetfoodfacts.org"));
 assert.ok(app.includes("Promise.allSettled(catalogHosts"));
 assert.ok(app.includes("Barcode scanned and preserved"));
 assert.ok(app.includes("productCategory = String(item.category || \"\").trim()"), "UPC catalog category must be read for barcode auto-fill");
-assert.ok(app.includes("categories_hierarchy,categories_tags,main_category,main_category_en"), "Open Facts category taxonomy fields must be requested");
+assert.ok(app.includes("categories,categories_tags,categories_hierarchy,main_category,main_category_en,product_type"), "Open Facts category taxonomy fields must be requested");
 assert.ok(app.includes("const mayFillCategory = !categoryInput.value.trim() || categoryInput.dataset.barcodeAutofilled === \"true\""), "Manual category selections must be preserved during barcode lookup");
 assert.ok(app.includes("categoryInput.dataset.barcodeAutofilled = \"true\""), "Barcode-derived category must be marked as auto-filled");
 assert.ok(app.includes("categorySelect.add(new Option(selectedCategory, selectedCategory))"), "Catalog category must be added to the Add Product category choices when absent");
