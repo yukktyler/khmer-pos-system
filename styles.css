@@ -10216,3 +10216,46 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     padding:8px 0 calc(6px + env(safe-area-inset-bottom, 0px))!important;
   }
 }
+
+
+/* V5.9.10 — Anchor the Current Order panel to the viewport while products/items scroll independently. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] .pos-layout > .cart-panel:not(.is-hidden){
+    position:sticky!important;
+    top:88px!important;
+    align-self:start!important;
+    height:calc(100dvh - 104px)!important;
+    max-height:calc(100dvh - 104px)!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    z-index:12!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout > .cart-panel:not(.is-hidden) > #cartLines{
+    min-height:0!important;
+    overflow-y:auto!important;
+  }
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden){
+    position:fixed!important;
+    top:66px!important;
+    right:10px!important;
+    bottom:40px!important;
+    left:10px!important;
+    z-index:24!important;
+    width:auto!important;
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel > #cartLines{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+}
