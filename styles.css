@@ -9037,3 +9037,42 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   .pos-layout.current-order-page .pos-order-header{gap:6px!important}
   .pos-layout.current-order-page .pos-order-header .row-actions{gap:3px!important}
 }
+
+/* Theme consistency: final overrides for light/dark mode after page-specific styles. */
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f6fa;--card:#fff;--ink:#172033;--muted:#7b8798;--line:#e1e7ef;--nav:#fff;--nav-hover:#f1f5f9;--primary:#078b70;--primary-hover:#06765f;--primary-soft:#e7f6f0}
+:root[data-theme="light"] body,:root[data-theme="light"] .app-shell,:root[data-theme="light"] .main-area,:root[data-theme="light"] .page-content{background:var(--bg)!important;color:var(--ink)!important}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .stat-card,:root[data-theme="light"] .branch-card,:root[data-theme="light"] .cart-panel,:root[data-theme="light"] .topbar,:root[data-theme="light"] dialog{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important;color-scheme:light!important}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#94a3b8!important;opacity:1}
+
+:root[data-theme="dark"]{color-scheme:dark;--bg:#080f1b;--card:#111c2b;--ink:#e7eef8;--muted:#9aabc0;--line:#29394f;--nav:#070d17;--nav-hover:#1b2a3e;--primary:#10b981;--primary-hover:#059669;--primary-soft:rgba(16,185,129,.14);--accent:#38bdf8;--red:#fb7185;--amber:#fbbf24}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell,:root[data-theme="dark"] .main-area,:root[data-theme="dark"] .page-content{background:var(--bg)!important;color:var(--ink)!important}
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .branch-card,:root[data-theme="dark"] .cart-panel,:root[data-theme="dark"] .topbar,:root[data-theme="dark"] dialog,:root[data-theme="dark"] .table-wrap,:root[data-theme="dark"] .data-table{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3,:root[data-theme="dark"] h4,:root[data-theme="dark"] p,:root[data-theme="dark"] label,:root[data-theme="dark"] .field-label,:root[data-theme="dark"] .section-row,:root[data-theme="dark"] .product-tile,:root[data-theme="dark"] .branch-card,:root[data-theme="dark"] .cart-panel,:root[data-theme="dark"] .stat-card{color:var(--ink)}
+:root[data-theme="dark"] .muted,:root[data-theme="dark"] small,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] footer{color:var(--muted)!important}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,:root[data-theme="dark"] .toolbar input,:root[data-theme="dark"] .barcode-bar input,:root[data-theme="dark"] .discount-row input{background:#0b1524!important;color:var(--ink)!important;border-color:#35465e!important;color-scheme:dark!important}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#8293aa!important;opacity:1}
+:root[data-theme="dark"] .data-table th{background:#1a293d!important;color:#dbe7f5!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .data-table td{background:transparent!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .data-table tr:hover td{background:#17263a!important}
+:root[data-theme="dark"] .btn.outline,:root[data-theme="dark"] .btn.ghost,:root[data-theme="dark"] .mini,:root[data-theme="dark"] .icon-btn,:root[data-theme="dark"] .theme-option{background:#1a2940!important;color:#e0eaf6!important;border-color:#3a4b63!important}
+:root[data-theme="dark"] .theme-option.active{background:rgba(16,185,129,.16)!important;color:#6ee7b7!important;border-color:#10b981!important}
+:root[data-theme="dark"] .sidebar{background:#070d17!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .topbar{background:#0d1726!important}
+:root[data-theme="dark"] .activity{border-color:var(--line)!important}
+:root[data-theme="dark"] .notice{background:#17283a!important;border-color:#30465e!important;color:#d1deec!important}
+
+/* Current Order glass surfaces follow the selected theme (no white leakage). */
+:root[data-theme="light"] #pageContent[data-page="pos"] .pos-layout.current-order-page>.cart-panel{background:rgba(255,255,255,.92)!important;border-color:rgba(148,163,184,.22)!important}
+:root[data-theme="light"] #pageContent[data-page="pos"] .pos-back-products,:root[data-theme="light"] #pageContent[data-page="pos"] #posCustomer,:root[data-theme="light"] #pageContent[data-page="pos"] #payMethod,:root[data-theme="light"] #pageContent[data-page="pos"] .discount-percent-control input{background:rgba(255,255,255,.9)!important;color:var(--ink)!important;border-color:rgba(148,163,184,.25)!important}
+:root[data-theme="light"] #pageContent[data-page="pos"] #cartLines .cart-line{background:rgba(248,250,252,.75)!important}
+:root[data-theme="light"] #pageContent[data-page="pos"] #cartTotals{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,250,252,.9))!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-layout.current-order-page>.cart-panel{background:rgba(17,28,43,.96)!important;border-color:rgba(148,163,184,.17)!important;box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-back-products,:root[data-theme="dark"] #pageContent[data-page="pos"] #posCustomer,:root[data-theme="dark"] #pageContent[data-page="pos"] #payMethod,:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control input{background:#0b1524!important;color:var(--ink)!important;border-color:#35465e!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartLines>.empty,:root[data-theme="dark"] #pageContent[data-page="pos"] #cartLines .cart-line{background:rgba(30,41,59,.55)!important;color:var(--ink)!important;border-color:rgba(148,163,184,.17)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartLines .cart-item-name,:root[data-theme="dark"] #pageContent[data-page="pos"] #cartLines .cart-item-total{color:var(--ink)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals{background:linear-gradient(145deg,rgba(30,41,59,.94),rgba(17,28,43,.96))!important;border-color:rgba(148,163,184,.2)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals .total-line{color:var(--muted)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals .total-line.grand,:root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals .total-line.grand b{color:#34d399!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header{border-bottom-color:var(--line)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header h2{color:var(--ink)!important}
