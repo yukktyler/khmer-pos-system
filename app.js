@@ -1718,8 +1718,9 @@
     const code = String(barcode || "").trim();
     const updateLinks = () => {
       const name = String($("pName")?.value || "").trim();
-      const googleQuery = name ? (name + " " + code + " Cambodia") : (code + " product Cambodia");
-      const productGuruQuery = name ? (name + " " + code) : code;
+      const activeCode = panel.dataset.barcode || code;
+      const googleQuery = name ? (name + " " + activeCode + " Cambodia") : (activeCode + " product Cambodia");
+      const productGuruQuery = name ? (name + " " + activeCode) : activeCode;
       const google = panel.querySelector('[data-barcode-search="google"]');
       const guru = panel.querySelector('[data-barcode-search="guru"]');
       const bing = panel.querySelector('[data-barcode-search="bing"]');
