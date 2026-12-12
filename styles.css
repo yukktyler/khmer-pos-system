@@ -12112,3 +12112,11 @@ body>.discount-pos-popover[data-floating="true"] .discount-pos-empty{padding:9px
     transform:translateX(0)!important;
   }
 }
+
+/* Desktop POS already shows Current Order beside Products; hide redundant cart shortcut buttons. Keep both controls available on mobile. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] .pos-cart-toggle,
+  #pageContent[data-page="pos"] .pos-cart-floating{
+    display:none!important;
+  }
+}

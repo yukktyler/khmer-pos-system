@@ -196,3 +196,8 @@ assert.match(app, /controls\.forEach\(control => \{ control\.disabled = false; \
 // Mobile Main Menu must layer above the full-page Current Order view.
 assert.ok(styles.includes("z-index:2147483001!important"), "Mobile Main Menu must sit above Current Order");
 assert.ok(styles.includes("transform:translateX(0)!important"), "Mobile Main Menu must retain its open state");
+
+// Desktop POS must not show redundant Current Order SVG shortcut buttons; mobile keeps them.
+assert.match(styles, /@media\s*\(min-width:\s*681px\)[\s\S]*?#pageContent\[data-page="pos"\] \.pos-cart-toggle[\s\S]*?display:\s*none!important/s);
+assert.match(styles, /#pageContent\[data-page="pos"\] \.pos-cart-floating[\s\S]*?display:\s*none!important/s);
+assert.match(styles, /@media\(max-width:680px\)\{\.pos-cart-floating/);
