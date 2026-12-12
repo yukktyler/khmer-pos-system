@@ -12095,3 +12095,20 @@ body>.discount-pos-popover[data-floating="true"] .discount-pos-empty{padding:9px
 :root[data-theme="dark"] body>.discount-pos-popover[data-floating="true"]{background:rgba(22,32,46,.98)!important;color:#e5edf7!important;border-color:rgba(148,163,184,.2)!important;box-shadow:0 18px 48px rgba(0,0,0,.5)!important;}
 :root[data-theme="dark"] body>.discount-pos-popover[data-floating="true"] .discount-pos-option{background:#111b2b;border-color:#263449;color:#e5edf7;}
 :root[data-theme="dark"] body>.discount-pos-popover[data-floating="true"] .discount-pos-option[aria-selected="true"]{background:rgba(16,185,129,.18)!important;color:#8af0ca!important;border-color:rgba(110,231,183,.28)!important;}
+
+
+/* V5.9.35 — Keep the mobile navigation drawer above full-page POS views. */
+@media (max-width:680px){
+  #appShell > #sidebar,
+  #appShell .sidebar#sidebar{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    z-index:2147483001!important;
+    isolation:isolate!important;
+    pointer-events:auto!important;
+  }
+  #appShell > #sidebar.open,
+  #appShell .sidebar#sidebar.open{
+    transform:translateX(0)!important;
+  }
+}
