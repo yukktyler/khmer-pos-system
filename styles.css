@@ -10806,3 +10806,18 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     bottom:calc(40px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+
+/* V5.9.20 — Desktop POS uses the always-visible order panel; hide mobile-only cart/back controls. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] .pos-layout .pos-cart-toggle{
+    display:none!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout .pos-back-products,
+  #pageContent[data-page="pos"] .pos-layout .pos-back-products[hidden]{
+    display:none!important;
+  }
+}
+#pageContent[data-page="pos"] .pos-layout .pos-back-products[hidden]{
+  display:none!important;
+}
