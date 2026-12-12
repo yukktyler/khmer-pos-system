@@ -356,6 +356,13 @@ assert.ok(app.includes("https://myproduct.guru/lookup/"), "ProductGuru broad ret
 assert.ok(app.includes("data?.found === true"), "ProductGuru results must be accepted only when the API confirms an exact product record");
 assert.ok(app.includes("data.category_name"), "ProductGuru category must be used when available");
 assert.ok(app.includes("ProductGuru barcode lookup unavailable"), "ProductGuru lookup failures must not break the product form");
+assert.match(app, /function renderBarcodeSuggestions\(barcode, visible\)/, "Unmatched barcodes must offer safe external search suggestions");
+assert.match(app, /renderBarcodeSuggestions\(barcode, true\)/, "Search suggestions must appear when no exact catalog name is found");
+assert.match(app, /renderBarcodeSuggestions\(barcode, false\)/, "Search suggestions must hide after a catalog match or a new lookup");
+assert.match(app, /No exact barcode record was found/, "Unverified search suggestions must be clearly labelled");
+assert.ok(app.includes("https://myproduct.guru/search?q="), "ProductGuru name/barcode search must be available as a suggestion source");
+assert.match(html, /id="barcodeSuggestions"[^>]*hidden/, "Barcode suggestion panel must exist without changing the default form layout");
+assert.match(styles, /Safe online barcode fallback: suggestions are external searches, never verified auto-fill data/);
 
 assert.ok(app.includes("https://world.openfoodfacts.org/api/v3/product/"), "Universal v3 barcode lookup must be attempted before category-specific catalog fallbacks");
 assert.ok(app.includes("world.openbeautyfacts.org"));
