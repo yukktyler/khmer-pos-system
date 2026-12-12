@@ -295,3 +295,12 @@ assert.ok(productImageFunction.includes("referenceImageBase64"));
 assert.ok(productImageFunction.includes("preserve the product identity and physical packaging exactly"));
 assert.match(app, /referenceImageBlob/);
 assert.match(app, /referenceImageMimeType/);
+
+
+// Typography regression: enforce a readable, consistent scale after legacy responsive rules.
+assert.match(styles, /YUKK POS — unified readable typography scale/);
+assert.match(styles, /#pageContent \.pos-product-card \.tile-info b\{font-size:13px!important/);
+assert.match(styles, /#pageContent #cartLines \.cart-item-name\{font-size:13px!important/);
+assert.match(styles, /#pageContent \.data-table td\{font-size:13px!important/);
+assert.match(styles, /@media only screen and \(max-width:680px\)[\s\S]*?#pageContent \.pos-product-card \.tile-info small\{font-size:11px!important/);
+assert.match(styles, /#pageContent \.toolbar\.inventory-toolbar > \*\{font-size:10px!important/);
