@@ -1654,7 +1654,7 @@
       preview.src = preview.dataset.objectUrl;
       preview.alt = source === "ai" ? "AI-generated product image preview" : "Clean catalog product image preview";
       preview.style.display = "block";
-      return true;
+      return cleanBlob;
     } finally {
       URL.revokeObjectURL(sourceUrl);
     }
@@ -1669,11 +1669,19 @@
   }
 
   // AI generation runs server-side so the provider key never enters browser code.
-  async function generateProductImageWithAI(productName, requestId, barcode) {
+  // A real catalog photo is sent as a reference so the edit preserves the actual package.
+  async function generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob = null) {
     if (!cloud?.functions?.invoke) throw new Error("Image generation service unavailable");
-    const { data, error } = await cloud.functions.invoke("generate-product-image", {
-      body: { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) }
-    });
+    const body = { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) };
+    if (referenceImageBlob instanceof Blob) {
+      if (referenceImageBlob.size > 5 * 1024 * 1024) throw new Error("Reference product image is too large");
+      const buffer = new Uint8Array(await referenceImageBlob.arrayBuffer());
+      let binary = "";
+      for (let offset = 0; offset < buffer.length; offset += 0x8000) binary += String.fromCharCode(...buffer.subarray(offset, offset + 0x8000));
+      body.referenceImageBase64 = btoa(binary);
+      body.referenceImageMimeType = referenceImageBlob.type || "image/jpeg";
+    }
+    const { data, error } = await cloud.functions.invoke("generate-product-image", { body });
     if (error) throw error;
     if (!data?.imageBase64 || !data?.mimeType) throw new Error(data?.error || "AI image generation returned no image");
     const binary = atob(data.imageBase64);
@@ -1681,6 +1689,7 @@
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     const applied = await setProductImageFromBlob(new Blob([bytes], { type: data.mimeType }), requestId, barcode, "ai");
     if (!applied) throw new Error("AI image was not applied because the form changed");
+    return applied;
   }
 
   // Look up a newly scanned product without changing the Add New Product form layout.
@@ -1764,22 +1773,23 @@
     }
 
     let imageNote = "";
+    let referenceImageBlob = null;
     if (mayFillImage && productImageUrl && requestId === productBarcodeLookupSequence) {
       try {
-        const applied = await setProductImageFromUrl(productImageUrl, requestId, barcode, "catalog");
-        if (applied) imageNote = lang === "km" ? " · បានដាក់រូប Product ពិតដោយស្វ័យប្រវត្តិ" : " · Real product image added automatically";
-      } catch (error) {
-        console.warn("Catalog product image could not be prepared:", error);
-      }
+        referenceImageBlob = await setProductImageFromUrl(productImageUrl, requestId, barcode, "catalog");
+        if (referenceImageBlob) imageNote = lang === "km" ? " · បានទាញរូប Product ពិត" : " · Original product photo found";
+      } catch (error) { console.warn("Catalog product image could not be prepared:", error); }
     }
     let aiImageUnavailable = false;
-    if (mayFillImage && !imageNote && productName && requestId === productBarcodeLookupSequence) {
+    if (mayFillImage && productName && requestId === productBarcodeLookupSequence) {
       try {
-        await generateProductImageWithAI(productName, requestId, barcode);
-        imageNote = lang === "km" ? " · AI បានបង្កើតរូប Product ស្អាត" : " · Clean AI product image generated";
+        await generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob);
+        imageNote = referenceImageBlob
+          ? (lang === "km" ? " · AI កែលម្អរូបពិត ដោយរក្សាកញ្ចប់ផលិតផលដើម" : " · AI enhanced the real product photo while preserving its packaging")
+          : (lang === "km" ? " · AI បានបង្កើតរូបស្អាត (រូបតំណាង មិនមែនរូបដើម)" : " · AI generated an illustrative image, not verified original packaging");
       } catch (error) {
         aiImageUnavailable = true;
-        console.warn("AI product image fallback unavailable:", error);
+        console.warn("AI product image enhancement unavailable; keeping original catalog image:", error);
       }
     }
     if (productName) {
