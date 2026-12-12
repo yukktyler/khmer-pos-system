@@ -30,12 +30,12 @@ execFileSync('node', ['--check', new URL('sw.js', root).pathname]);
 /* Header currency selector must match the header language selector dimensions and segmented styling. */
 assert.match(html, /<div class="currency-toggle" id="currencyToggle"/);
 assert.match(html, /<div class="lang-toggle" id="langToggle">/);
-assert.match(app, /const renderProductCategoryMenu = \\(searchTerm = ""\\)/, "Product category popup must support live search");
-assert.match(app, /allNames\\.filter\\(name => name\\.toLocaleLowerCase\\(\\)\\.includes\\(query\\)\\)/, "Typing in Category must filter existing categories");
-assert.match(app, /renderProductCategoryMenu\\(typed\\)/, "Category search must update while typing");
-assert.match(app, /categoryMenu\\.onpointerdown = event => \\{[\\s\\S]*?event\\.preventDefault\\(\\)/, "Selecting a category must not trigger input blur");
-assert.match(styles, /#productDialog #productCategoryPopover\\.category-permission-popover\\{[\\s\\S]*?max-height:min\\(210px,32vh\\)!important[\\s\\S]*?scrollbar-width:none!important/);
-assert.match(styles, /#productDialog #productCategoryPopover\\.category-permission-popover::-webkit-scrollbar\\{display:none!important/);
+assert.match(app, /const renderProductCategoryMenu = \(searchTerm = ""\)/, "Product category popup must support live search");
+assert.match(app, /allNames\.filter\(name => name\.toLocaleLowerCase\(\)\.includes\(query\)\)/, "Typing in Category must filter existing categories");
+assert.match(app, /renderProductCategoryMenu\(typed\)/, "Category search must update while typing");
+assert.match(app, /categoryMenu\.onpointerdown = event => \{[\s\S]*?event\.preventDefault\(\)/, "Selecting a category must not trigger input blur");
+assert.match(styles, /#productDialog #productCategoryPopover\.category-permission-popover\{[\s\S]*?max-height:min\(210px,32vh\)!important[\s\S]*?scrollbar-width:none!important/);
+assert.match(styles, /#productDialog #productCategoryPopover\.category-permission-popover::-webkit-scrollbar\{display:none!important/);
 assert.match(styles, /\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:40px!important[\s\S]*?border-radius:999px!important/);
 assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:39px!important[\s\S]*?min-height:30px!important[\s\S]*?border-radius:999px!important/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:32px!important/);
