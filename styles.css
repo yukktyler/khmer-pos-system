@@ -10786,3 +10786,23 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;flex-basis:21px!important;
   }
 }
+
+
+/* V5.9.19 — Compact POS page footer and keep the floating basket clear of it. */
+@media(max-width:680px){
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout:not(.current-order-page)) .main-area>footer{
+    box-sizing:border-box!important;
+    min-height:26px!important;height:26px!important;max-height:26px!important;
+    flex:0 0 26px!important;
+    padding:4px 10px!important;
+    line-height:16px!important;font-size:8px!important;
+    overflow:hidden!important;
+  }
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout:not(.current-order-page)) .main-area>footer span{
+    float:none!important;display:inline!important;margin:0 0 0 6px!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) .pos-cart-toggle{
+    bottom:40px!important;
+    bottom:calc(40px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
