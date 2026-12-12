@@ -11988,3 +11988,33 @@ body{
 .pos-cart-floating .pos-cart-count{top:-5px;right:-5px}
 :root[data-theme="dark"] .pos-cart-floating{background:rgba(25,34,45,.92)!important;border-color:rgba(110,231,183,.3)!important;box-shadow:0 8px 26px rgba(0,0,0,.42)!important}
 @media(max-width:680px){.pos-cart-floating{right:max(16px,env(safe-area-inset-right))!important;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px))!important;width:52px!important;height:52px!important;border-radius:17px!important}}
+
+
+/* Discount preset creation stays visible outside the saved-presets popup. */
+#pageContent[data-page="settings"] .discount-preset-add-outside{
+  width:100%;padding-top:0;border-top:0;margin-top:2px;
+}
+#pageContent[data-page="settings"] .discount-preset-add-outside input{
+  width:auto;min-width:0;flex:1;height:42px;min-height:42px;padding:0 12px;
+  border:1px solid rgba(148,163,184,.24);border-radius:12px;
+  background:rgba(255,255,255,.78);color:var(--ink);font-size:13px;
+}
+#pageContent[data-page="settings"] .discount-preset-add-outside .btn{
+  min-width:100px;height:42px;min-height:42px;border-radius:12px;
+}
+#pageContent[data-page="pos"] .discount-percent-control input#cartDiscount{
+  width:92px;min-width:72px;height:36px;min-height:36px;padding:0 9px;
+  border:1px solid var(--line,rgba(148,163,184,.3));border-radius:10px;
+  background:var(--panel,#fff);color:var(--ink);font-size:14px;font-weight:700;
+  text-align:center;box-shadow:none;
+}
+#pageContent[data-page="pos"] .discount-percent-control input#cartDiscount:focus{
+  outline:2px solid color-mix(in srgb,var(--primary,#059669) 22%,transparent);
+  border-color:var(--primary,#059669);
+}
+:root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-add-outside input{
+  background:rgba(8,17,30,.82);border-color:rgba(148,163,184,.20);color:#e5edf7;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control input#cartDiscount{
+  background:rgba(8,17,30,.82);border-color:rgba(148,163,184,.2);color:#e5edf7;
+}
