@@ -115,20 +115,20 @@ assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
 // Front-end shell, mobile navigation, and cache integrity checks.
-assert.match(html, /<link[^>]+href="styles\\.css\\?v=[^"]+"/i);
-assert.match(html, /<script src="app\\.js\\?v=[^"]+"><\\/script>/i);
+assert.match(html, /<link[^>]+href="styles\.css\?v=[^"]+"/i);
+assert.match(html, /<script src="app\.js\?v=[^"]+"><\/script>/i);
 assert.match(html, /<aside class="sidebar" id="sidebar">/);
 assert.match(html, /<nav id="mainNav">/);
 assert.match(html, /id="menuBtn"/);
 assert.match(app, /\$\("menuBtn"\)\.onclick\s*=\s*\(\)\s*=>\s*\$\("sidebar"\)\.classList\.toggle\("open"\)/);
 assert.match(app, /\$\("sidebar"\)\.classList\.remove\("open"\)/);
-assert.match(styles, /@media\\s*\\(max-width:\\s*680px\\)/);
-assert.match(styles, /#appShell \\.sidebar\\.open\\s*\\{[^}]*transform:\\s*translateX\\(0\\)/s);
-assert.match(styles, /:root\\[data-theme="dark"\\] #appShell \\.sidebar/);
+assert.match(styles, /@media\s*\(max-width:\s*680px\)/);
+assert.match(styles, /#appShell \.sidebar\.open\s*\{[^}]*transform:\s*translateX\(0\)/s);
+assert.match(styles, /:root\[data-theme="dark"\] #appShell \.sidebar/);
 assert.match(manifest, /"start_url"/);
-const cachePaths = [...sw.matchAll(/"(\\.\\/[^"\\]+)"/g)].map(match => match[1]);
+const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
-  assert.ok(fs.existsSync(new URL(path.replace(/^\\.\\//, ''), root)), `Service worker precache file is missing: ${path}`);
+  assert.ok(fs.existsSync(new URL(path.replace(/^\.\/, ''), root)), 'Service worker precache file is missing: ' + path);
 }
 
 assert.match(app, /print-icon-button/);
