@@ -2754,7 +2754,7 @@
   }
 
   async function loadPosSettings() {
-    posSettings = { discount_enabled: true, customer_enabled: true };
+    posSettings = { discount_enabled: true, customer_enabled: true, discount_presets: [] };
     if (!profile || profile.role === "owner" || !["admin", "cashier"].includes(profile.role)) return;
     const adminId = await getExchangeRateAdminId();
     if (!adminId) return;
