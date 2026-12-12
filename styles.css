@@ -12383,11 +12383,13 @@ body.dark #productForm .product-image-loading{
 }
 
 
-/* Prevent iOS Safari focus auto-zoom on every editable field across the site. */
-@media only screen and (max-width:680px){
+/* iOS Safari focus auto-zoom guard: all editable controls on phones and tablets. */
+@media only screen and (max-width:1024px){
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
   select,
-  textarea{
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"]{
     font-size:16px!important;
     -webkit-text-size-adjust:100%!important;
   }
