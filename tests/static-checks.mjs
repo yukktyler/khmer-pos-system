@@ -368,8 +368,10 @@ assert.ok(app.includes("https://myproduct.guru/search?q="), "ProductGuru name/ba
 assert.ok(app.includes('data-barcode-search="shopping"'), "Barcode fallback must offer Google Shopping search");
 assert.ok(app.includes('site:foodpanda.com.kh'), "Barcode fallback must offer Cambodia Foodpanda retailer discovery");
 assert.ok(app.includes('site:grab.com'), "Barcode fallback must offer Cambodia GrabMart retailer discovery");
-assert.ok(app.includes('barcode === "8847113850045" ? {'), "Known Healthy Plus 1L barcode must prioritize its exact Foodpanda retailer match");
-assert.ok(app.includes("if (exactRetailerMatch && mayFillName)"), "Exact retailer barcode match must fill an empty product name even when generic catalogs return no details");
+assert.ok(app.includes('"8847113850045": {'), "Known Healthy Plus 1L barcode must prioritize its exact Cambodia retailer match");
+assert.ok(app.includes('"8846000047773": {'), "User-confirmed Hi-Tech barcode must auto-fill its product details");
+assert.ok(app.includes("Hi-Tech Drinking Water 1.5L"), "Hi-Tech barcode must resolve to its confirmed product name");
+assert.ok(app.includes("if (exactRetailerMatch && mayFillName)"), "Exact Cambodia barcode matches must fill an empty product name even when generic catalogs return incomplete details");
 assert.ok(app.includes("productCategory = exactRetailerMatch.category"), "Exact retailer barcode match must fill the product category");
 assert.ok(app.includes("Foodpanda listed price $3.70 is reference only"), "Retailer price must be clearly identified as reference only");
 assert.ok(app.includes('Healthy Plus 100% Soybean Oil 1L'), "Exact retailer match must show the listed product name and size");
