@@ -12969,3 +12969,23 @@ body *::-webkit-scrollbar-thumb {
     flex:0 0 auto!important;min-height:0!important;
   }
 }
+
+
+/* Safe online barcode fallback: suggestions are external searches, never verified auto-fill data. */
+#productDialog .barcode-suggestions{
+  grid-column:1/-1!important;min-width:0!important;padding:12px 14px!important;
+  border:1px solid var(--line,rgba(120,130,145,.22))!important;
+  border-radius:14px!important;background:var(--surface-soft,rgba(120,130,145,.07))!important;
+  color:var(--ink)!important;font-size:13px!important;line-height:1.45!important;
+}
+#productDialog .barcode-suggestions[hidden]{display:none!important}
+#productDialog .barcode-suggestions-head{font-weight:700!important;margin:0 0 4px!important}
+#productDialog .barcode-suggestions p{margin:0 0 9px!important;color:var(--muted)!important}
+#productDialog .barcode-suggestion-links{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+#productDialog .barcode-suggestion-links a{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:34px!important;padding:6px 11px!important;border-radius:10px!important;
+  border:1px solid var(--line)!important;color:var(--primary,#0d9b75)!important;
+  background:var(--surface)!important;text-decoration:none!important;font-weight:650!important;
+}
+#productDialog .barcode-suggestion-links a:focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px!important}
