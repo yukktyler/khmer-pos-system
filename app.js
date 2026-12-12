@@ -2003,7 +2003,7 @@
         html += '<div class="panel finance-entry-panel"><h2>' + label("កត់ត្រាចំណូល / ចំណាយ","Record Income / Expense") + '</h2>' +
           '<form id="financeEntryForm" class="finance-entry-form">' +
           '<label class="field-label">' + label("ប្រភេទ","Type") + '<select id="financeType" required><option value="income">' + label("ចំណូល","Income") + '</option><option value="expense">' + label("ចំណាយ","Expense") + '</option></select></label>' +
-          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="finance-category-control"><input id="financeCategoryInput" type="text" list="financeCategoryOptions" placeholder="' + label("បញ្ចូលឈ្មោះ Category","Enter category name") + '" autocomplete="off"><button type="button" class="finance-category-save" id="addFinanceCategory" title="' + label("រក្សាទុក Category","Save category") + '" aria-label="Save category">' + svgIcon("save") + '</button></div><datalist id="financeCategoryOptions"></datalist><select id="financeCategory" required aria-label="Finance category" class="finance-category-hidden"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set((financeCategoryTableReady ? financeCategories.filter(c => c.branch_id === currentBranch).map(c => c.name) : expenseRecords.filter(e => e.branch_id === currentBranch).map(e => e.category)).map(c => String(c || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><div id="financeCategoryList" class="finance-category-list"></div></label>' +
+          '<label class="field-label">' + label("ប្រភេទរង","Category") + '<div class="finance-category-control product-category-control"><input id="financeCategoryInput" type="text" list="financeCategoryOptions" placeholder="' + label("បញ្ចូលឈ្មោះ Category","Enter category name") + '" autocomplete="off"><button type="button" class="finance-category-save" id="addFinanceCategory" title="' + label("រក្សាទុក Category","Save category") + '" aria-label="Save category">' + svgIcon("save") + '</button><button type="button" class="category-picker-trigger" id="financeCategoryTrigger" aria-label="Show categories" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><datalist id="financeCategoryOptions"></datalist><select id="financeCategory" required aria-label="Finance category" class="finance-category-hidden"><option value="">' + label("ជ្រើសរើសប្រភេទ","Select category") + '</option>' + [...new Set((financeCategoryTableReady ? financeCategories.filter(c => c.branch_id === currentBranch).map(c => c.name) : expenseRecords.filter(e => e.branch_id === currentBranch).map(e => e.category)).map(c => String(c || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("") + '</select><div id="financeCategoryList" class="category-permission-popover" style="display:none" role="listbox"></div></label>' +
           '<label class="field-label">' + label("ចំនួនទឹកប្រាក់","Amount") + '<input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>' +
           '<label class="field-label">' + label("រូបិយប័ណ្ណ","Currency") + '<select id="financeCurrency"><option value="USD">$ USD</option><option value="KHR">៛ KHR</option></select></label>' +
           '<label class="field-label">' + label("វិធីទូទាត់","Payment Method") + '<select id="financeMethod"><option value="cash">' + label("សាច់ប្រាក់ Cash","Cash") + '</option><option value="bank">Bank</option></select></label>' +
@@ -2032,22 +2032,46 @@
       const financeCategory = $("financeCategory");
       const financeCategoryInput = $("financeCategoryInput");
       const financeCategoryList = $("financeCategoryList");
-      if (financeCategory && financeCategoryInput && financeCategoryList) {
-        const syncFinanceCategoryUi = () => {
+      const financeCategoryTrigger = $("financeCategoryTrigger");
+      if (financeCategory && financeCategoryInput && financeCategoryList && financeCategoryTrigger) {
+        const closeFinanceCategoryMenu = () => {
+          financeCategoryTrigger.setAttribute("aria-expanded", "false");
+          financeCategoryList.style.setProperty("display", "none", "important");
+        };
+        const renderFinanceCategoryMenu = () => {
           const names = [...financeCategory.options].map(option => option.value).filter(Boolean).sort((x,y)=>x.localeCompare(y));
           $("financeCategoryOptions").innerHTML = names.map(name => '<option value="' + esc(name) + '"></option>').join("");
-          financeCategoryList.innerHTML = names.length ? names.map(name => '<div class="finance-category-item"><button type="button" class="finance-category-pick" data-finance-category="' + esc(name) + '">' + esc(name) + '</button><button type="button" class="finance-category-delete" data-finance-delete-category="' + esc(name) + '" aria-label="' + label("លុប","Delete") + ' ' + esc(name) + '" title="' + label("លុប Category","Delete category") + '">' + svgIcon("trash") + '</button></div>').join("") : '<div class="finance-category-empty">' + label("មិនទាន់មាន Category","No categories yet") + '</div>';
+          financeCategoryList.innerHTML = names.length ? names.map(name => '<div class="category-permission-row" role="option" aria-selected="' + (name === financeCategory.value ? "true" : "false") + '"><button type="button" class="category-permission-name" data-finance-category="' + esc(name) + '">' + esc(name) + '</button><button type="button" class="category-delete-icon" data-finance-delete-category="' + esc(name) + '" aria-label="' + label("លុប","Delete") + ' ' + esc(name) + '" title="' + label("លុប Category","Delete category") + '">' + svgIcon("trash") + '</button></div>').join("") : '<div class="category-empty-state">' + label("មិនទាន់មាន Category","No categories yet") + '</div>';
         };
-        syncFinanceCategoryUi();
+        const syncFinanceCategoryUi = () => renderFinanceCategoryMenu();
         financeCategoryInput.oninput = () => {
           const match = [...financeCategory.options].find(option => option.value.toLowerCase() === financeCategoryInput.value.trim().toLowerCase());
-          if (match) financeCategory.value = match.value;
+          if (match) { financeCategory.value = match.value; renderFinanceCategoryMenu(); }
+        };
+        financeCategoryInput.onchange = () => {
+          const typed = financeCategoryInput.value.trim();
+          const match = [...financeCategory.options].find(option => option.value.toLowerCase() === typed.toLowerCase());
+          if (match) { financeCategory.value = match.value; financeCategoryInput.value = match.value; renderFinanceCategoryMenu(); }
+        };
+        financeCategoryTrigger.onclick = event => {
+          event.preventDefault(); event.stopPropagation();
+          const opening = financeCategoryTrigger.getAttribute("aria-expanded") !== "true";
+          closeFinanceCategoryMenu();
+          if (!opening) return;
+          financeCategoryList.style.setProperty("position", "absolute", "important");
+          financeCategoryList.style.setProperty("z-index", "10000", "important");
+          financeCategoryList.style.setProperty("display", "flex", "important");
+          financeCategoryList.style.setProperty("left", "0", "important");
+          financeCategoryList.style.setProperty("top", "calc(100% + 5px)", "important");
+          financeCategoryList.style.setProperty("width", "100%", "important");
+          financeCategoryList.style.setProperty("max-height", "min(220px, 32vh)", "important");
+          financeCategoryTrigger.setAttribute("aria-expanded", "true");
         };
         $("addFinanceCategory").onclick = async () => {
           const name = financeCategoryInput.value.trim();
           if (!name) return toast(label("សូមបញ្ចូលឈ្មោះ Category","Enter a category name"));
           const existing = [...financeCategory.options].find(option => option.value.toLowerCase() === name.toLowerCase());
-          if (existing) { financeCategory.value = existing.value; financeCategoryInput.value = existing.value; return; }
+          if (existing) { financeCategory.value = existing.value; financeCategoryInput.value = existing.value; renderFinanceCategoryMenu(); closeFinanceCategoryMenu(); return; }
           if (!financeCategoryTableReady) return toast(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
           const button = $("addFinanceCategory"); button.disabled = true;
           try {
@@ -2056,13 +2080,14 @@
             financeCategories.push(data);
             financeCategory.add(new Option(data.name, data.name));
             financeCategory.value = data.name; financeCategoryInput.value = data.name;
-            syncFinanceCategoryUi();
+            syncFinanceCategoryUi(); closeFinanceCategoryMenu();
           } catch (error) { fail(error); }
           finally { button.disabled = false; }
         };
         financeCategoryList.onclick = async event => {
+          event.stopPropagation();
           const pick = event.target.closest("[data-finance-category]");
-          if (pick) { financeCategory.value = pick.dataset.financeCategory; financeCategoryInput.value = pick.dataset.financeCategory; return; }
+          if (pick) { financeCategory.value = pick.dataset.financeCategory; financeCategoryInput.value = pick.dataset.financeCategory; renderFinanceCategoryMenu(); closeFinanceCategoryMenu(); return; }
           const remove = event.target.closest("[data-finance-delete-category]");
           if (!remove) return;
           const oldName = remove.dataset.financeDeleteCategory;
@@ -2080,6 +2105,14 @@
             toast(label("បានលុប Category ហើយ","Category deleted. Existing ledger records are preserved."));
           } catch (error) { fail(error); remove.disabled = false; }
         };
+        if (!document._yukkFinanceCategoryOutsideBound) {
+          document._yukkFinanceCategoryOutsideBound = true;
+          document.addEventListener("click", event => {
+            if (event.target?.closest?.("#financeCategoryTrigger, #financeCategoryList")) return;
+            closeFinanceCategoryMenu();
+          });
+        }
+        syncFinanceCategoryUi();
       }
       const currencyInput = $("financeCurrency");
       const amountInput = $("financeAmount");
