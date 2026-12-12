@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261212-barcode-category-autofill">
+  <link rel="stylesheet" href="styles.css?v=20261212-product-image-left-layout">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -242,18 +242,21 @@
 
       <div class="product-photo-field">
         <span class="product-photo-heading">Product Image</span>
-        <input id="pImage" class="product-photo-input" type="file" accept="image/*" aria-label="Choose product photo">
-        <label class="product-photo-picker" for="pImage">
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20m10-3 2-2 4 4"/></svg>
-          <span>Photo</span>
-          
-        </label>
-        <small class="muted product-photo-hint">JPG/PNG/WebP · max 8 MB · square auto-crop</small>
-        <div class="product-image-preview-stage">
-          <img id="pImagePreview" alt="Product preview" style="display:none;width:112px;height:112px;object-fit:cover;border-radius:12px">
-          <div id="pImageLoading" class="product-image-loading" role="status" aria-live="polite" hidden>
-            <span class="product-image-spinner" aria-hidden="true"></span>
-            <span id="pImageLoadingText">Searching product photo…</span>
+        <div class="product-photo-layout">
+          <div class="product-image-preview-stage">
+            <img id="pImagePreview" alt="Product preview" style="display:none;width:112px;height:112px;object-fit:cover;border-radius:12px">
+            <div id="pImageLoading" class="product-image-loading" role="status" aria-live="polite" hidden>
+              <span class="product-image-spinner" aria-hidden="true"></span>
+              <span id="pImageLoadingText">Searching product photo…</span>
+            </div>
+          </div>
+          <div class="product-photo-controls">
+            <input id="pImage" class="product-photo-input" type="file" accept="image/*" aria-label="Choose product photo">
+            <label class="product-photo-picker" for="pImage">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20m10-3 2-2 4 4"/></svg>
+              <span>Photo</span>
+            </label>
+            <small class="muted product-photo-hint">JPG/PNG/WebP · max 8 MB · square auto-crop</small>
           </div>
         </div>
       </div>
