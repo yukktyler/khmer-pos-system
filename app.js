@@ -1146,7 +1146,21 @@
         floatingToggle.setAttribute("aria-label", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
         floatingToggle.setAttribute("title", showOrder ? (lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products") : (lang === "km" ? "កន្ត្រក" : "Current Order"));
       }
-      if (!mobileOrderPage && view === "order") panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (mobileOrderPage) {
+        // iPhone Safari can retain the product-list scroll offset after the
+        // products view is hidden. Reset the page scroller before showing the
+        // full-screen Current Order panel so it always starts at the top.
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+          const mainArea = document.querySelector("#appShell .main-area");
+          const pageContent = document.querySelector("#appShell .page-content");
+          if (mainArea) mainArea.scrollTop = 0;
+          if (pageContent) pageContent.scrollTop = 0;
+          if (showOrder && panel) panel.scrollIntoView({ behavior: "auto", block: "start" });
+        });
+      } else if (view === "order") {
+        panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     };
     $("toggleCurrentOrder").onclick = () => setPosView("order");
     $("toggleCurrentOrderFloating").onclick = () => setPosView(posCurrentView === "order" ? "products" : "order");
