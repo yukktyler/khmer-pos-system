@@ -1617,6 +1617,22 @@
     return html5QrLibraryPromise;
   }
 
+  function setProductImageLoading(mode = "") {
+    const loading = $("pImageLoading");
+    const label = $("pImageLoadingText");
+    if (!loading || !label) return;
+    if (!mode) {
+      loading.hidden = true;
+      loading.dataset.mode = "";
+      return;
+    }
+    loading.dataset.mode = mode;
+    label.textContent = mode === "generate"
+      ? (lang === "km" ? "កំពុងបង្កើតរូប Product…" : "Generating product image…")
+      : (lang === "km" ? "កំពុងស្វែងរករូប Product…" : "Searching product photo…");
+    loading.hidden = false;
+  }
+
   // Normalize catalog or AI images to a clean square photo and feed the existing image input.
   async function setProductImageFromBlob(sourceBlob, requestId, barcode, source) {
     if (!sourceBlob?.type?.startsWith("image/") || sourceBlob.size > 8 * 1024 * 1024) throw new Error("Product image is not a supported image");
@@ -1705,9 +1721,11 @@
     let productImageUrl = "";
     let referenceOffer = null;
     const mayFillImage = !$("pImage").files?.[0] || $("pImage").dataset.autoSelected === "true";
+    if (mayFillImage) setProductImageLoading("search");
 
     try {
-      const response = await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(barcode), { headers: { Accept: "application/json" } });
+      try {
+        const response = await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(barcode), { headers: { Accept: "application/json" } });
       if (response.ok) {
         const data = await response.json();
         item = Array.isArray(data.items) ? data.items[0] : null;
@@ -1782,6 +1800,7 @@
     }
     let aiImageUnavailable = false;
     if (mayFillImage && productName && requestId === productBarcodeLookupSequence) {
+      setProductImageLoading("generate");
       try {
         await generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob);
         imageNote = referenceImageBlob
@@ -1804,6 +1823,9 @@
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
     } else {
       toast(lang === "km" ? "រកមិនឃើញព័ត៌មាន Barcode នេះទេ។ អ្នកអាចបញ្ចូលដោយដៃបាន។" : "Barcode not found. You can enter the product details manually.");
+    }
+    } finally {
+      if (requestId === productBarcodeLookupSequence) setProductImageLoading("");
     }
   }
 
@@ -2125,12 +2147,14 @@
     $("pBranch").innerHTML = branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
     $("pBranch").value = currentBranch || "";
     const preview = $("pImagePreview");
+    setProductImageLoading("");
     if (preview.dataset.objectUrl) { URL.revokeObjectURL(preview.dataset.objectUrl); delete preview.dataset.objectUrl; }
     preview.src = p?.image_url || ""; preview.style.display = p?.image_url ? "block" : "none";
     $("pImage").dataset.autoSelected = "false";
     $("pImage").dataset.imageSource = "";
     $("pImage").onchange = () => {
       const f = $("pImage").files?.[0];
+      setProductImageLoading("");
       $("pImage").dataset.autoSelected = "false";
       $("pImage").dataset.imageSource = "manual";
       if (!f) return;
