@@ -1327,6 +1327,9 @@
     if (discountTriggerLabel) discountTriggerLabel.textContent = discountPercent > 0
       ? `${discountPercent.toFixed(1)}%`
       : (lang === "km" ? "ជ្រើសរើសបញ្ចុះតម្លៃ" : "Select discount");
+    $("cartDiscountPopover")?.querySelectorAll("[data-discount-percent]").forEach(option => {
+      option.setAttribute("aria-selected", String(Math.abs(Number(option.dataset.discountPercent) - discountPercent) < 0.001));
+    });
     const grand = Math.max(0, subtotal - discountAmount);
 
     $("cartTotals").innerHTML = `
