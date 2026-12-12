@@ -303,3 +303,12 @@ assert.match(styles, /button, input, select \{ font: inherit; \}/);
 assert.doesNotMatch(styles, /YUKK POS — unified readable typography scale/);
 assert.doesNotMatch(styles, /User-approved compact form control typography: 13px/);
 assert.match(app, /field\.style\.setProperty\("font-size", "16px", "important"\)/);
+
+
+// Inventory toolbar layout: search + scan row, then export + transfer + inventory check row.
+assert.match(app, /inventory-toolbar-stack/);
+assert.match(app, /inventory-search-toolbar[\s\S]*?id="inventorySearch"[\s\S]*?id="inventoryBarcodeAdjust"[\s\S]*?inventory-actions-toolbar/);
+assert.match(app, /inventory-actions-toolbar[\s\S]*?id="exportInventory"[\s\S]*?id="stockTransfer"[\s\S]*?id="stockTake"/);
+assert.match(styles, /Inventory tools arranged in two intentional horizontal rows/);
+assert.match(styles, /\.inventory-search-toolbar > #inventorySearch/);
+assert.match(styles, /\.inventory-actions-toolbar > button/);
