@@ -1992,17 +1992,26 @@
       }
     }
 
-    // Known Cambodia retailer listing for this exact barcode. Prefer this grounded
-    // retailer match over empty/incomplete international catalog records.
-    const exactRetailerMatch = barcode === "8847113850045" ? {
-      title: "Healthy Plus 100% Soybean Oil 1L",
-      brand: "Healthy Plus",
-      category: "Food & Grocery",
-      size: "1L",
-      priceLabel: "Foodpanda listed price: $3.70 (reference only)",
-      sourceLabel: "View Foodpanda Cambodia listing",
-      sourceUrl: "https://www.foodpanda.com.kh/en/shop/lq06/chip-mong-supermarket-grand-phnom-penh/campaign/banner-6aec536856e8a640516a24aa"
-    } : null;
+    // Cambodia product matches confirmed from local retailer/user checks.
+    // These exact barcode records take priority over incomplete international catalog entries.
+    const cambodiaBarcodeMatches = {
+      "8847113850045": {
+        title: "Healthy Plus 100% Soybean Oil 1L",
+        brand: "Healthy Plus",
+        category: "Food & Grocery",
+        size: "1L",
+        priceLabel: "Foodpanda listed price: $3.70 (reference only)",
+        sourceLabel: "View Foodpanda Cambodia listing",
+        sourceUrl: "https://www.foodpanda.com.kh/en/shop/lq06/chip-mong-supermarket-grand-phnom-penh/campaign/banner-6aec536856e8a640516a24aa"
+      },
+      "8846000047773": {
+        title: "Hi-Tech Drinking Water 1.5L",
+        brand: "Hi-Tech",
+        category: "Beverages",
+        size: "1.5L"
+      }
+    };
+    const exactRetailerMatch = cambodiaBarcodeMatches[barcode] || null;
     if (exactRetailerMatch && mayFillName) {
       productName = exactRetailerMatch.title;
       productCategory = exactRetailerMatch.category;
