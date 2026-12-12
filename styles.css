@@ -12193,3 +12193,16 @@ body>.discount-pos-popover[data-floating="true"] .discount-pos-empty{padding:9px
     font-size:9px!important;
   }
 }
+
+
+/* Add New Product category picker — show five rows, scroll the rest, hide scrollbar. */
+#productDialog #productCategoryPopover.category-permission-popover{
+  max-height:min(210px,32vh)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#productDialog #productCategoryPopover.category-permission-popover::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
