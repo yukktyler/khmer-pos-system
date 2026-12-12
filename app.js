@@ -986,7 +986,14 @@
             <div id="cartTotals"></div>
             ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
             <label class="field-label">${t("payment_method")}</label>
-            <select id="payMethod" style="width:100%">
+            <div class="pos-payment-methods" id="posPaymentMethods" role="group" aria-label="Payment Method">
+              <button type="button" class="pos-payment-option active" data-payment-method="cash" aria-pressed="true">Cash</button>
+              <button type="button" class="pos-payment-option" data-payment-method="khqr" aria-pressed="false">KHQR / Bakong</button>
+              <button type="button" class="pos-payment-option" data-payment-method="aba payway" aria-pressed="false">ABA PAYWAY</button>
+              <button type="button" class="pos-payment-option" data-payment-method="bank transfer" aria-pressed="false">Bank Transfer</button>
+              <button type="button" class="pos-payment-option" data-payment-method="card" aria-pressed="false">Card</button>
+            </div>
+            <select id="payMethod" aria-hidden="true" tabindex="-1" style="display:none!important">
               <option value="cash">Cash (សាច់ប្រាក់)</option>
               <option value="khqr">KHQR / Bakong</option>
               <option value="aba payway">ABA PayWay</option>
@@ -1115,6 +1122,18 @@
     $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; if ($("cartDiscount")) $("cartDiscount").value = 0; drawCart(); };
     $("holdCart").onclick = saveHeldOrder;
     $("resumeCart").onclick = resumeHeldOrder;
+    const paymentSelect = $("payMethod");
+    const paymentButtons = $("posPaymentMethods");
+    paymentButtons?.addEventListener("click", event => {
+      const button = event.target.closest("[data-payment-method]");
+      if (!button || !paymentSelect) return;
+      paymentSelect.value = button.dataset.paymentMethod;
+      paymentButtons.querySelectorAll("[data-payment-method]").forEach(option => {
+        const selected = option === button;
+        option.classList.toggle("active", selected);
+        option.setAttribute("aria-pressed", String(selected));
+      });
+    });
     $("checkoutBtn").onclick = () => checkout().catch(fail);
     drawCart();
   }
