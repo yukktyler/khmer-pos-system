@@ -11895,3 +11895,17 @@ body{
     bottom: 28px !important;
   }
 }
+
+
+/* V5.9.32 — Match login language control to the home KH / EN switch and clarify Cloud reachability. */
+#loginScreen .login-lang-switch{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px!important;border:1px solid rgba(148,163,184,.18)!important;border-radius:999px!important;background:rgba(255,255,255,.52)!important;}
+#loginScreen .login-lang-switch .lang-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:34px!important;min-height:27px!important;padding:0 9px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#64748b!important;font-size:10px!important;font-weight:750!important;line-height:1!important;cursor:pointer!important;}
+#loginScreen .login-lang-switch .lang-btn.active{background:rgba(255,255,255,.94)!important;color:#087b60!important;box-shadow:0 3px 12px rgba(31,49,73,.09)!important;}
+:root[data-theme="dark"] #loginScreen .login-lang-switch{background:rgba(35,51,72,.58)!important;border-color:rgba(148,163,184,.16)!important;}
+:root[data-theme="dark"] #loginScreen .login-lang-switch .lang-btn{color:#cbd5e1!important;}
+:root[data-theme="dark"] #loginScreen .login-lang-switch .lang-btn.active{background:rgba(61,83,109,.78)!important;color:#8af0ca!important;}
+#connectionStatus.is-online{color:#078b70!important;}
+#connectionStatus.is-offline{color:#d97706!important;}
+#connectionStatus.is-checking{opacity:.72!important;}
+:root[data-theme="dark"] #connectionStatus.is-online{color:#6ee7b7!important;}
+:root[data-theme="dark"] #connectionStatus.is-offline{color:#fbbf24!important;}
