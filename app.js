@@ -2902,6 +2902,7 @@
       root.innerHTML = `<div class="notice">Admin or Owner access required.</div>`;
       return;
     }
+    const normalizeStaffSearchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
     root.innerHTML = `
       <div class="section-row">
         <div>
@@ -2916,7 +2917,7 @@
             ${svgIcon("search")}
             <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="${lang === "km" ? "ស្វែងរកឈ្មោះបុគ្គលិក ឬ Username" : "Search staff by name or username"}">
           </label>
-          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" data-no-auto-icon aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}"><span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
+          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" data-no-auto-icon aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}"><svg class="staff-search-clear-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
         </div>
         <div class="table-wrap staff-fullwidth-wrap">
           <table class="data-table staff-fullwidth-table">
@@ -2929,7 +2930,7 @@
                   : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
                 const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
-                  <tr data-staff-search="${esc([u.full_name || "", u.username || "", u.role || ""].join(" ").toLowerCase())}">
+                  <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || ""].join(" ")))}">
                     <td><b>${esc(u.full_name || "User")}</b></td>
                     <td>${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
@@ -2947,6 +2948,7 @@
                   </tr>
                 `;
               }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
+              <tr id="staffSearchNoResults" hidden><td colspan="6" class="empty">${lang === "km" ? "រកមិនឃើញបុគ្គលិកដែលត្រូវនឹងការស្វែងរកទេ" : "No matching staff found"}</td></tr>
             </tbody>
           </table>
         </div>
@@ -2956,10 +2958,15 @@
     const staffSearch = $("staffSearch");
     const clearStaffSearch = $("clearStaffSearch");
     const filterStaffRows = () => {
-      const query = (staffSearch?.value || "").trim().toLocaleLowerCase();
+      const query = normalizeStaffSearchText(staffSearch?.value || "");
+      let matchCount = 0;
       root.querySelectorAll("tr[data-staff-search]").forEach(row => {
-        row.hidden = query !== "" && !row.dataset.staffSearch.includes(query);
+        const matches = query === "" || normalizeStaffSearchText(row.dataset.staffSearch || "").includes(query);
+        row.hidden = !matches;
+        if (matches) matchCount += 1;
       });
+      const noResultsRow = $("staffSearchNoResults");
+      if (noResultsRow) noResultsRow.hidden = query === "" || matchCount > 0;
       if (clearStaffSearch) clearStaffSearch.hidden = !query;
     };
     staffSearch?.addEventListener("input", filterStaffRows);
