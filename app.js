@@ -108,7 +108,7 @@
       nav_branches: "សាខាហាង",
       nav_staff: "បុគ្គលិក និងសិទ្ធិ",
       nav_settings: "ការកំណត់",
-      cloud_online: "ភ្ជាប់ Cloud",
+      cloud_online: "ភ្ជាប់ Cloud", cloud_offline: "គ្មាន Internet", cloud_unavailable: "Cloud មិនអាចភ្ជាប់បាន", cloud_checking: "កំពុងពិនិត្យ Cloud...",
       loading_data: "កំពុងទាញយកទិន្នន័យ...",
       prod_name: "ឈ្មោះទំនិញ",
       prod_sku: "បាកូដ / SKU",
@@ -171,7 +171,7 @@
       nav_branches: "Branches",
       nav_staff: "Staff & Roles",
       nav_settings: "Settings",
-      cloud_online: "CLOUD",
+      cloud_online: "Online", cloud_offline: "Offline", cloud_unavailable: "Cloud Unavailable", cloud_checking: "Checking Cloud…",
       loading_data: "Loading cloud data...",
       prod_name: "Product Name",
       prod_sku: "Barcode / SKU",
@@ -513,6 +513,38 @@
     if (profile) render();
   }
 
+  let cloudConnectionState = "checking";
+  function renderConnectionStatus() {
+    const status = $("connectionStatus");
+    if (!status) return;
+    const key = cloudConnectionState === "online" ? "cloud_online" : cloudConnectionState === "offline" ? "cloud_offline" : cloudConnectionState === "unavailable" ? "cloud_unavailable" : "cloud_checking";
+    status.textContent = "● " + (I18N[lang]?.[key] || I18N.en[key] || "Checking Cloud…");
+    status.classList.toggle("is-online", cloudConnectionState === "online");
+    status.classList.toggle("is-offline", cloudConnectionState !== "online");
+    status.classList.toggle("is-checking", cloudConnectionState === "checking");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+  }
+  async function checkCloudConnection() {
+    if (!navigator.onLine) { cloudConnectionState = "offline"; renderConnectionStatus(); return; }
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { cloudConnectionState = "unavailable"; renderConnectionStatus(); return; }
+    cloudConnectionState = "checking"; renderConnectionStatus();
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 7000);
+    try {
+      const response = await fetch(cfg.supabaseUrl.replace(/\\/$/, "") + "/auth/v1/health", {
+        method: "GET", cache: "no-store", signal: controller.signal,
+        headers: { apikey: cfg.supabaseAnonKey }
+      });
+      cloudConnectionState = response.ok ? "online" : "unavailable";
+    } catch (_) {
+      cloudConnectionState = navigator.onLine ? "unavailable" : "offline";
+    } finally {
+      window.clearTimeout(timeout);
+      renderConnectionStatus();
+    }
+  }
+
   function applyLanguage(newLang) {
     lang = newLang;
     document.documentElement.lang = lang;
@@ -525,6 +557,7 @@
       btn.classList.toggle("active", btn.dataset.lang === lang);
     });
     applyCurrency();
+    renderConnectionStatus();
     document.documentElement.lang = lang;
     applyUiTranslations(document);
     if (profile) {
@@ -3082,13 +3115,10 @@
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker registration failed", err));
     }
-    const updateConnectionStatus = () => {
-      const status = $("connectionStatus");
-      if (status) status.textContent = navigator.onLine ? (lang === "km" ? "● ភ្ជាប់ Cloud" : "● Online") : (lang === "km" ? "● គ្មាន Internet" : "● Offline");
-    };
-    updateConnectionStatus();
-    window.addEventListener("offline", () => { updateConnectionStatus(); toast(lang === "km" ? "គ្មានការតភ្ជាប់ Internet" : "You are offline"); });
-    window.addEventListener("online", () => { updateConnectionStatus(); toast(lang === "km" ? "បានភ្ជាប់ Internet វិញ" : "Connection restored"); });
+    checkCloudConnection();
+    window.addEventListener("offline", () => { checkCloudConnection(); toast(lang === "km" ? "គ្មានការតភ្ជាប់ Internet" : "You are offline"); });
+    window.addEventListener("online", () => { checkCloudConnection(); toast(lang === "km" ? "បានភ្ជាប់ Internet វិញ" : "Connection restored"); });
+    window.setInterval(checkCloudConnection, 45000);
 
     // Language switchers
     document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
