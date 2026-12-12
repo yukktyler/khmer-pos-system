@@ -113,7 +113,7 @@ assert.ok(productFormMarkup.indexOf("product-price-usd-row") < productFormMarkup
 assert.match(productFormMarkup, /<span>Cost ៛<\/span>[\s\S]*?id="pCostKhr"[\s\S]*?<span>Price ៛<\/span>[\s\S]*?id="pPriceKhr"/);
 assert.match(productFormMarkup, /<span>Cost \$<\/span>[\s\S]*?id="pCostUsd"[\s\S]*?<span>Price \$<\/span>[\s\S]*?id="pPriceUsd"/);
 assert.match(productFormMarkup, /id="pStock"[\s\S]*?id="pMin"/);
-assert.match(productFormMarkup, /<div class="product-photo-layout">[\\s\\S]*?<div class="product-image-preview-stage">[\\s\\S]*?id="pImagePreview"[\\s\\S]*?<div class="product-photo-controls">[\\s\\S]*?id="pImage" class="product-photo-input" type="file"/, "Product image preview must be placed to the left of upload controls");
+assert.ok(/<div class="product-photo-layout">[\s\S]*?<div class="product-image-preview-stage">[\s\S]*?id="pImagePreview"[\s\S]*?<div class="product-photo-controls">[\s\S]*?id="pImage" class="product-photo-input" type="file"/.test(productFormMarkup), "Product image preview must be placed to the left of upload controls");
 assert.match(styles, /#productDialog \.product-photo-layout\\{[\\s\\S]*?flex-flow:row nowrap!important/);
 assert.match(styles, /#productDialog \.product-photo-layout \.product-image-preview-stage\\{[\\s\\S]*?flex:0 0 112px!important/);
 assert.match(productFormMarkup, /<label class="product-photo-picker" for="pImage">[\s\S]*?<svg[\s\S]*?<span>Photo<\/span>/, "Photo picker must use an SVG icon and Photo label");
