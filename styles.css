@@ -12893,7 +12893,7 @@ body *::-webkit-scrollbar-thumb {
 /* Product image preview on the right, upload controls on the left. */
 #productDialog .product-photo-layout{
   display:flex!important;
-  flex-flow:row nowrap!important;
+  flex-flow:row-reverse nowrap!important;
   align-items:center!important;
   gap:12px!important;
   width:100%!important;
