@@ -180,3 +180,4 @@ assert.match(app, /discountPresetPopover\.contains\(event\.target\)/, "Scrolling
 assert.match(styles, /body>\.discount-preset-popover\[data-floating="true"\][\s\S]*?overflow-y:auto!important/);
 assert.match(app, /keepMenuOpen: true/, "Removing a discount preset must keep the saved-presets popup open");
 assert.match(app, /triggerLabel\.textContent = `Saved discount presets/);
+assert.match(app, /controls\.forEach\(control => \{ control\.disabled = false; \}\);\s*\} else if \(page === "settings" \|\| page === "pos"\)/, "Add New controls must be re-enabled after deleting a preset");
