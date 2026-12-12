@@ -11690,3 +11690,93 @@ body{
     transform:translateX(0)!important;
   }
 }
+
+
+/* V5.9.28 — CLEAN iOS 28 Liquid Glass sidebar, adaptive light and dark themes. */
+#appShell .sidebar{
+  background:rgba(247,250,253,.76)!important;
+  color:#1d2a3b!important;
+  border-right:1px solid rgba(255,255,255,.82)!important;
+  box-shadow:8px 0 32px rgba(30,48,70,.055),inset -1px 0 rgba(255,255,255,.52)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(185%)!important;
+  backdrop-filter:blur(30px) saturate(185%)!important;
+}
+#appShell .sidebar .brand b{color:#1c293a!important}
+#appShell .sidebar .brand small{color:#078b70!important}
+#appShell .sidebar .branch-box{
+  background:rgba(255,255,255,.56)!important;
+  border:1px solid rgba(148,163,184,.20)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.88),0 5px 16px rgba(31,49,73,.035)!important;
+}
+#appShell .sidebar .branch-box label{color:#728197!important}
+#appShell .sidebar .branch-box select{
+  color:#26364a!important;
+  background:rgba(255,255,255,.72)!important;
+  border:1px solid rgba(148,163,184,.20)!important;
+}
+#appShell #mainNav .nav-link{
+  color:#536277!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+#appShell #mainNav .nav-link:hover{
+  color:#1e3447!important;
+  background:rgba(255,255,255,.62)!important;
+  border-color:rgba(255,255,255,.78)!important;
+}
+#appShell #mainNav .nav-link.active{
+  color:#087b60!important;
+  background:linear-gradient(110deg,rgba(16,185,129,.15),rgba(13,148,136,.09))!important;
+  border-color:rgba(16,185,129,.16)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.82),0 3px 10px rgba(16,135,105,.055)!important;
+}
+#appShell #mainNav .nav-link .nav-ico,
+#appShell #mainNav .nav-link .nav-ico svg{color:currentColor!important}
+#appShell .sidebar-bottom{border-top-color:rgba(148,163,184,.20)!important}
+#appShell .sidebar-bottom,
+#appShell .sidebar-bottom .user-info,
+#appShell .sidebar-bottom .user-info b{color:#536277!important}
+#appShell .sidebar-bottom button{
+  color:#526176!important;
+  background:rgba(255,255,255,.58)!important;
+  border-color:rgba(148,163,184,.20)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.84),0 3px 10px rgba(31,49,73,.04)!important;
+}
+:root[data-theme="dark"] #appShell .sidebar{
+  background:rgba(10,18,31,.78)!important;
+  color:#e5edf7!important;
+  border-right-color:rgba(148,163,184,.16)!important;
+  box-shadow:10px 0 38px rgba(0,0,0,.20),inset -1px 0 rgba(255,255,255,.035)!important;
+}
+:root[data-theme="dark"] #appShell .sidebar .brand b{color:#e5edf7!important}
+:root[data-theme="dark"] #appShell .sidebar .brand small{color:#6ee7b7!important}
+:root[data-theme="dark"] #appShell .sidebar .branch-box{
+  background:rgba(24,38,57,.58)!important;
+  border-color:rgba(148,163,184,.16)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+}
+:root[data-theme="dark"] #appShell .sidebar .branch-box label{color:#9aabc0!important}
+:root[data-theme="dark"] #appShell .sidebar .branch-box select{
+  color:#e5edf7!important;background:rgba(8,17,30,.72)!important;
+  border-color:rgba(148,163,184,.18)!important;
+}
+:root[data-theme="dark"] #appShell #mainNav .nav-link{color:#aab8ca!important}
+:root[data-theme="dark"] #appShell #mainNav .nav-link:hover{
+  color:#f1f6fc!important;background:rgba(255,255,255,.07)!important;
+  border-color:rgba(255,255,255,.08)!important;
+}
+:root[data-theme="dark"] #appShell #mainNav .nav-link.active{
+  color:#8af0ca!important;
+  background:linear-gradient(110deg,rgba(16,185,129,.22),rgba(13,148,136,.13))!important;
+  border-color:rgba(110,231,183,.17)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="dark"] #appShell .sidebar-bottom{border-top-color:rgba(148,163,184,.16)!important}
+:root[data-theme="dark"] #appShell .sidebar-bottom,
+:root[data-theme="dark"] #appShell .sidebar-bottom .user-info,
+:root[data-theme="dark"] #appShell .sidebar-bottom .user-info b{color:#b8c5d5!important}
+:root[data-theme="dark"] #appShell .sidebar-bottom button{
+  color:#d5dfeb!important;background:rgba(35,51,72,.58)!important;
+  border-color:rgba(148,163,184,.16)!important;
+}
