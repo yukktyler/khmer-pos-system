@@ -967,18 +967,28 @@
           <div class="section-row pos-order-header">
             <button type="button" class="pos-back-products" id="backToProducts" aria-label="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}" title="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}">${svgIcon("arrow-left")}</button>
             <h2>${t("current_order")}</h2>
+          </div>
+          <div class="pos-order-section-title">${lang === "km" ? "មុខទំនិញក្នុងការបញ្ជាទិញ" : "Order Items"}</div>
+          <div id="cartLines"></div>
+          <div class="pos-order-controls">
+            <div class="pos-order-section-title">${lang === "km" ? "ការគ្រប់គ្រងការបញ្ជាទិញ" : "Order Controls"}</div>
             <div class="row-actions">
-              <button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}</button>
-              <button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}</button>
-              <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button>
+              <button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}<span>Hold</span></button>
+              <button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}<span>Resume</span></button>
+              <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}<span>Clear</span></button>
+            </div>
+            <div class="pos-currency-row">
+              <span class="pos-currency-label">${lang === "km" ? "រូបិយប័ណ្ណ" : "Currency"}</span>
+              <div class="pos-currency-slot"></div>
             </div>
           </div>
-          <div id="cartLines"></div>
-          ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}\n          <div class="discount-row">
+          <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
+          <div class="discount-row">
             <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
             <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" value="${Number(discountPercent || 0).toFixed(1)}"><span>%</span></div>
           </div>
           <div id="cartTotals"></div>
+          ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
           <label class="field-label">${t("payment_method")}</label>
           <select id="payMethod" style="width:100%">
             <option value="cash">Cash (សាច់ប្រាក់)</option>
@@ -992,11 +1002,11 @@
       </div>
     `;
 
-    // Restore the original placement: currency selector beside Hold / Resume / Clear.
+    // Design 01: place the shared currency selector directly below Hold / Resume / Clear.
     const posCurrencyToggle = $("currencyToggle");
-    const posOrderActions = root.querySelector(".pos-order-header .row-actions");
-    if (posCurrencyToggle && posOrderActions) {
-      posOrderActions.appendChild(posCurrencyToggle);
+    const posCurrencySlot = root.querySelector(".pos-currency-slot");
+    if (posCurrencyToggle && posCurrencySlot) {
+      posCurrencySlot.appendChild(posCurrencyToggle);
       posCurrencyToggle.hidden = false;
       applyCurrency();
     }
