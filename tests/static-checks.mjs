@@ -134,6 +134,9 @@ assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/)
 assert.match(app, /function lookupProductDetailsByBarcode/);
 assert.match(app, /api\.upcitemdb\.com\/prod\/trial\/lookup/);
 assert.ok(app.includes("world.openfoodfacts.org"), "Product lookup must retain the food catalog source");
+assert.ok(app.includes("/api/v3/product/"), "Barcode lookup must include the universal Open Facts v3 endpoint");
+assert.ok(app.includes("product_type=all"), "Barcode lookup must search across all Open Facts product types");
+assert.ok(app.includes("Beauty & Personal Care"), "Universal catalog results must map beauty product types");
 assert.match(app, /dataset\.barcodeAutofilled/);
 assert.match(app, /lookupProductDetailsByBarcode\(\$\("pSku"\)\.value\)/);
 assert.match(app, /180 \* 24 \* 60 \* 60/);
@@ -348,6 +351,8 @@ assert.match(styles, /\.inventory-actions-toolbar > button/);
 
 // Add New Product barcode lookup searches category-specific product catalogs and preserves scanned codes when no catalog match exists.
 assert.ok(app.includes("world.openfoodfacts.org"));
+assert.ok(app.includes("product_type=all"), "Universal barcode lookup must cover food, beauty, pet food and general products");
+assert.ok(app.includes("https://world.openfoodfacts.org/api/v3/product/"), "Universal v3 barcode lookup must be attempted before category-specific catalog fallbacks");
 assert.ok(app.includes("world.openbeautyfacts.org"));
 assert.ok(app.includes("world.openproductsfacts.org"));
 assert.ok(app.includes("world.openpetfoodfacts.org"));
