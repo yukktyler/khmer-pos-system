@@ -191,3 +191,7 @@ assert.match(styles, /body>\.discount-pos-popover\[data-floating="true"\] \.disc
 assert.match(app, /keepMenuOpen: true/, "Removing a discount preset must keep the saved-presets popup open");
 assert.match(app, /triggerLabel\.textContent = `Saved discount presets/);
 assert.match(app, /controls\.forEach\(control => \{ control\.disabled = false; \}\);\s*\} else if \(page === "settings" \|\| page === "pos"\)/, "Add New controls must be re-enabled after deleting a preset");
+
+
+// Mobile Main Menu must layer above the full-page Current Order view.
+assert.match(styles, /#appShell > #sidebar,[\\s\\S]*?z-index:2147483001!important[\\s\\S]*?transform:translateX\\(0\\)!important/);
