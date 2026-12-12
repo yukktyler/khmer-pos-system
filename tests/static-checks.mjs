@@ -143,6 +143,7 @@ assert.match(app, /<input id="cartDiscount" type="number"/);
 assert.doesNotMatch(app, /<select id="cartDiscount"/);
 assert.match(app, /discount-preset-add-outside/);
 assert.match(app, /id="addDiscountPreset"/);
+assert.ok(app.indexOf("discount-preset-add-outside") < app.indexOf("discount-preset-control"), "Add New discount input must appear before Saved discount presets");
 assert.match(app, /data-remove-discount/);
 assert.match(app, /discountPresetPopover\.style\.setProperty\("position", "fixed", "important"\)/);
 assert.match(app, /triggerRect\.top - menuHeight - 6/);
