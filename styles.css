@@ -9165,3 +9165,16 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   max-height:var(--yukk-control-height,40px)!important;
   align-self:stretch!important;
 }
+
+/* Finance Category picker — match the Add New Product category control. */
+.finance-category-control.product-category-control{display:flex;align-items:center;gap:7px;position:relative;min-width:0}
+.finance-category-control #financeCategoryInput{flex:1 1 auto;min-width:0}
+.finance-category-control .finance-category-save{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;padding:0}
+.finance-category-control .category-picker-trigger{flex:0 0 38px;width:38px;min-width:38px;min-height:38px;padding:8px;justify-content:center;border-radius:10px}
+.finance-category-control .category-picker-trigger svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#financeCategoryList.category-permission-popover{width:100%;max-height:min(220px,32vh);margin:0}
+#financeCategoryList .category-permission-row{width:100%;box-sizing:border-box}
+:root[data-theme="dark"] .finance-category-control .category-picker-trigger{background:#111b2b;border-color:#35465e;color:var(--ink,#e5edf7)}
+@media(max-width:680px){
+ .finance-category-control .finance-category-save,.finance-category-control .category-picker-trigger{flex-basis:36px;width:36px;min-width:36px;height:38px}
+}
