@@ -55,7 +55,7 @@
   let cart = [];
   let discountAmount = 0;
   let discountPercent = 0;
-  let posSettings = { discount_enabled: true, customer_enabled: true };
+  let posSettings = { discount_enabled: true, customer_enabled: true, discount_presets: [] };
   let page = "dashboard";
   let html5QrScanner = null;
   let scanTargetMode = "pos"; // "pos" or "product"
@@ -502,7 +502,7 @@
     });
     const step = displayCurrency === "KHR" ? "1" : "0.01";
     ["pCostUsd", "pPriceUsd", "pCostKhr", "pPriceKhr"].forEach(id => { if ($(id)) $(id).step = id.endsWith("Khr") ? "1" : "0.01"; });
-    if ($("cartDiscount")) { $("cartDiscount").step = "0.1"; $("cartDiscount").max = "100"; }
+
   }
 
   function setDisplayCurrency(next) {
@@ -981,7 +981,7 @@
             <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
             ${posSettings.discount_enabled ? `<div class="discount-row">
               <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
-              <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" value="${Number(discountPercent || 0).toFixed(1)}"><span>%</span></div>
+              <div class="discount-percent-control"><select id="cartDiscount" aria-label="${lang === "km" ? "ជ្រើសរើសភាគរយបញ្ចុះតម្លៃ" : "Select discount"}"><option value="" ${Number(discountPercent || 0) <= 0 ? "selected" : ""}>${lang === "km" ? "ជ្រើសរើស" : "Select"}</option>${(posSettings.discount_presets || []).map(value => `<option value="${Number(value).toFixed(1)}" ${Math.abs(Number(discountPercent) - Number(value)) < 0.001 ? "selected" : ""}>${Number(value).toFixed(1)}%</option>`).join("")}${Number(discountPercent) > 0 && !(posSettings.discount_presets || []).some(value => Math.abs(Number(value) - Number(discountPercent)) < 0.001) ? `<option value="${Number(discountPercent).toFixed(1)}" selected>${lang === "km" ? "Order ដែលបានរក្សាទុក" : "Saved order"} · ${Number(discountPercent).toFixed(1)}%</option>` : ""}</select><span>%</span></div>
             </div>` : ""}
             <div id="cartTotals"></div>
             ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
@@ -1114,12 +1114,12 @@
       if (id) addToCart(id);
     };
 
-    $("cartDiscount")?.addEventListener("input", () => {
+    $("cartDiscount")?.addEventListener("change", () => {
       discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
       drawCart();
     });
 
-    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; if ($("cartDiscount")) $("cartDiscount").value = 0; drawCart(); };
+    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; if ($("cartDiscount")) $("cartDiscount").value = ""; drawCart(); };
     $("holdCart").onclick = saveHeldOrder;
     $("resumeCart").onclick = resumeHeldOrder;
     const paymentSelect = $("payMethod");
@@ -1195,7 +1195,7 @@
     discountPercent = posSettings.discount_enabled ? Math.max(0, Math.min(100, Number(discountPercent) || 0)) : 0;
     discountAmount = subtotal * discountPercent / 100;
     const discountInput = $("cartDiscount");
-    if (discountInput && document.activeElement !== discountInput) discountInput.value = discountPercent.toFixed(1);
+    if (discountInput && document.activeElement !== discountInput) discountInput.value = discountPercent > 0 ? discountPercent.toFixed(1) : "";
     const grand = Math.max(0, subtotal - discountAmount);
 
     $("cartTotals").innerHTML = `
@@ -2745,15 +2745,23 @@
     }
   }
 
+  function normalizeDiscountPresets(values) {
+    if (!Array.isArray(values)) return [];
+    return [...new Set(values.map(Number)
+      .filter(value => Number.isFinite(value) && value > 0 && value <= 100)
+      .map(value => Math.round(value * 10) / 10))]
+      .sort((a, b) => a - b).slice(0, 20);
+  }
+
   async function loadPosSettings() {
     posSettings = { discount_enabled: true, customer_enabled: true };
     if (!profile || profile.role === "owner" || !["admin", "cashier"].includes(profile.role)) return;
     const adminId = await getExchangeRateAdminId();
     if (!adminId) return;
     const { data, error } = await cloud.from("admin_pos_settings")
-      .select("discount_enabled,customer_enabled").eq("admin_id", adminId).maybeSingle();
+      .select("discount_enabled,customer_enabled,discount_presets").eq("admin_id", adminId).maybeSingle();
     if (error) throw error;
-    if (data) posSettings = { ...posSettings, ...data };
+    if (data) posSettings = { ...posSettings, ...data, discount_presets: normalizeDiscountPresets(data.discount_presets) };
   }
 
   async function savePosSetting(key, enabled) {
@@ -2765,7 +2773,7 @@
     try {
       const { error } = await cloud.from("admin_pos_settings").upsert({
         admin_id: profile.id, discount_enabled: posSettings.discount_enabled,
-        customer_enabled: posSettings.customer_enabled, updated_by: profile.id,
+        customer_enabled: posSettings.customer_enabled, discount_presets: posSettings.discount_presets, updated_by: profile.id,
         updated_at: new Date().toISOString()
       }, { onConflict: "admin_id" });
       if (error) throw error;
@@ -2778,6 +2786,52 @@
       console.error(error);
       toast(error.message || (lang === "km" ? "រក្សាទុកការកំណត់មិនបាន" : "Could not save settings"));
     }
+  }
+
+  async function saveDiscountPresets(nextValues) {
+    if (profile?.role !== "admin") return;
+    const next = normalizeDiscountPresets(nextValues);
+    if (next.length > 20) return toast("You can save up to 20 discount presets.");
+    const previous = [...(posSettings.discount_presets || [])];
+    const controls = document.querySelectorAll("#discountPresetInput, #addDiscountPreset, [data-remove-discount]");
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      const { error } = await cloud.from("admin_pos_settings").upsert({
+        admin_id: profile.id,
+        discount_enabled: posSettings.discount_enabled,
+        customer_enabled: posSettings.customer_enabled,
+        discount_presets: next,
+        updated_by: profile.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "admin_id" });
+      if (error) throw error;
+      posSettings.discount_presets = next;
+      toast("Discount presets saved");
+      if (page === "settings" || page === "pos") render();
+    } catch (error) {
+      posSettings.discount_presets = previous;
+      controls.forEach(control => { control.disabled = false; });
+      console.error(error);
+      toast(error.message || "Could not save discount presets");
+    }
+  }
+
+  async function addDiscountPreset() {
+    const input = $("discountPresetInput");
+    const value = Number(input?.value);
+    if (!input || !Number.isFinite(value) || value <= 0 || value > 100) {
+      toast("Enter a discount from 0.1% to 100%.");
+      return;
+    }
+    const rounded = Math.round(value * 10) / 10;
+    const current = posSettings.discount_presets || [];
+    if (current.some(item => Math.abs(Number(item) - rounded) < 0.001)) {
+      toast("This discount preset already exists.");
+      input.focus();
+      return;
+    }
+    if (current.length >= 20) return toast("You can save up to 20 discount presets.");
+    await saveDiscountPresets([...current, rounded]);
   }
 
   // 10. SETTINGS PAGE
@@ -2794,6 +2848,15 @@
           <label class="pos-setting-row"><span><b>Customer</b><small>Show the customer selector in checkout</small></span><input type="checkbox" class="pos-setting-toggle" data-pos-setting="customer_enabled" ${posSettings.customer_enabled ? "checked" : ""} ${canManagePosSettings ? "" : "disabled"}></label>
         </div>
         <p class="muted pos-settings-note">${canManagePosSettings ? "These settings apply to this Admin business and its staff." : "Only the Admin can change these settings."}</p>
+        <div class="discount-presets-manager">
+          <div class="discount-presets-heading"><b>Discount Presets</b><small>Cashiers can select only these saved percentages in POS.</small></div>
+          ${canManagePosSettings ? `<div class="discount-preset-add-row"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Enter percentage" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add</span></button></div>` : ""}
+          <div class="discount-preset-list" id="discountPresetList">
+            ${(posSettings.discount_presets || []).map(value => canManagePosSettings
+              ? `<button type="button" class="discount-preset-chip" data-remove-discount="${Number(value)}" aria-label="Remove ${Number(value)} percent discount"><span>${Number(value).toFixed(1)}%</span>${svgIcon("x")}</button>`
+              : `<span class="discount-preset-chip readonly">${Number(value).toFixed(1)}%</span>`).join("") || `<span class="muted discount-preset-empty">No discount presets saved yet.</span>`}
+          </div>
+        </div>
       </div>` : ""}
       <div class="panel exchange-rate-panel">
         <div class="section-row"><div><h2>${t("exchange_rate_title")}</h2><p class="muted">${t("exchange_rate_desc")}</p></div></div>
@@ -2875,6 +2938,11 @@
     applyTheme();
     $("saveExchangeRate")?.addEventListener("click", saveExchangeRate);
     root.querySelectorAll("[data-pos-setting]").forEach(control => control.addEventListener("change", () => savePosSetting(control.dataset.posSetting, control.checked)));
+    $("addDiscountPreset")?.addEventListener("click", () => addDiscountPreset().catch(fail));
+    root.querySelectorAll("[data-remove-discount]").forEach(button => button.addEventListener("click", () => {
+      const value = Number(button.dataset.removeDiscount);
+      saveDiscountPresets((posSettings.discount_presets || []).filter(item => Math.abs(Number(item) - value) >= 0.001)).catch(fail);
+    }));
     loadLogs();
   }
 
