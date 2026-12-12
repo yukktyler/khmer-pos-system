@@ -100,6 +100,22 @@ assert.match(app, /\$\("pPriceKhr"\)\.value = p \?/);
 assert.match(app, /\$\("pStock"\)\.value = p \?/);
 assert.match(app, /\$\("pMin"\)\.value = p \?/);
 
+const productFormMarkup = html.slice(html.indexOf('<div class="form-grid product-fields-grid">'), html.indexOf('<div class="modal-actions">', html.indexOf('<div class="form-grid product-fields-grid">')));
+assert.ok(productFormMarkup.indexOf("product-name-barcode-row") < productFormMarkup.indexOf("product-category-field"), "Product Name and Barcode must share the first horizontal row before Category");
+assert.ok(productFormMarkup.indexOf("product-category-field") < productFormMarkup.indexOf("product-price-khr-row"), "Category must appear before pricing");
+assert.ok(productFormMarkup.indexOf("product-price-khr-row") < productFormMarkup.indexOf("product-price-usd-row"), "KHR cost and price must appear together before USD cost and price");
+assert.ok(productFormMarkup.indexOf("product-price-usd-row") < productFormMarkup.indexOf("product-stock-row"), "Stock and Minimum Stock must follow both price rows");
+assert.match(productFormMarkup, /<span>Cost ៛<\/span>[\s\S]*?id="pCostKhr"[\s\S]*?<span>Price ៛<\/span>[\s\S]*?id="pPriceKhr"/);
+assert.match(productFormMarkup, /<span>Cost \$<\/span>[\s\S]*?id="pCostUsd"[\s\S]*?<span>Price \$<\/span>[\s\S]*?id="pPriceUsd"/);
+assert.match(productFormMarkup, /id="pStock"[\s\S]*?id="pMin"/);
+assert.match(productFormMarkup, /id="pImage" class="product-photo-input" type="file"/);
+assert.match(productFormMarkup, /<label class="product-photo-picker" for="pImage">[\s\S]*?<svg[\s\S]*?<span>Photo<\/span>/, "Photo picker must use an SVG icon and Photo label");
+assert.match(html, /id="cancelProduct"/);
+assert.match(html, /class="btn primary product-modal-action" type="submit"/);
+assert.match(styles, /\.product-name-barcode-row,[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+assert.match(styles, /\.product-photo-picker/);
+assert.match(styles, /\.modal-actions \.product-modal-action[\s\S]*?flex:1 1 0/);
+
 assert.match(app, /function lookupProductDetailsByBarcode/);
 assert.match(app, /api\.upcitemdb\.com\/prod\/trial\/lookup/);
 assert.ok(app.includes("world.openfoodfacts.org"), "Product lookup must retain the food catalog source");
