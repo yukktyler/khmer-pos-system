@@ -1617,6 +1617,52 @@
     return html5QrLibraryPromise;
   }
 
+  // Download catalog images, normalize them to a clean square product photo, and feed the existing image input.
+  async function setProductImageFromUrl(rawUrl, requestId, barcode, source) {
+    const url = String(rawUrl || "").trim();
+    if (!/^https?:\/\//i.test(url)) throw new Error("Invalid product image URL");
+    const response = await fetch(url, { mode: "cors", credentials: "omit", signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("Product image download failed");
+    const sourceBlob = await response.blob();
+    if (!sourceBlob.type.startsWith("image/") || sourceBlob.size > 8 * 1024 * 1024) throw new Error("Product image is not a supported image");
+    const sourceUrl = URL.createObjectURL(sourceBlob);
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Product image could not be decoded"));
+        img.src = sourceUrl;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 800; canvas.height = 800;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image canvas is unavailable");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, 800, 800);
+      const scale = Math.min(720 / image.naturalWidth, 720 / image.naturalHeight);
+      const width = Math.round(image.naturalWidth * scale);
+      const height = Math.round(image.naturalHeight * scale);
+      context.drawImage(image, Math.round((800 - width) / 2), Math.round((800 - height) / 2), width, height);
+      const cleanBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      if (!cleanBlob) throw new Error("Clean product image could not be created");
+      if (requestId !== productBarcodeLookupSequence || $("pSku").value.trim() !== barcode) return;
+      const file = new File([cleanBlob], "product-" + barcode.replace(/[^a-z0-9_-]/gi, "") + ".jpg", { type: "image/jpeg" });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      $("pImage").files = transfer.files;
+      $("pImage").dataset.autoSelected = "true";
+      $("pImage").dataset.imageSource = source;
+      const preview = $("pImagePreview");
+      if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+      preview.dataset.objectUrl = URL.createObjectURL(cleanBlob);
+      preview.src = preview.dataset.objectUrl;
+      preview.alt = source === "ai" ? "AI-generated product image preview" : "Clean catalog product image preview";
+      preview.style.display = "block";
+    } finally {
+      URL.revokeObjectURL(sourceUrl);
+    }
+  }
+
   // Look up a newly scanned product without changing the Add New Product form layout.
   // UPCitemdb provides product titles and recent retailer offers; Open Food Facts is a name-only fallback.
   async function lookupProductDetailsByBarcode(rawBarcode) {
@@ -1627,7 +1673,9 @@
     const mayFillName = !nameInput.value.trim() || nameInput.dataset.barcodeAutofilled === "true";
     let item = null;
     let productName = "";
+    let productImageUrl = "";
     let referenceOffer = null;
+    const mayFillImage = !$("pImage").files?.[0] || $("pImage").dataset.autoSelected === "true";
 
     try {
       const response = await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(barcode), { headers: { Accept: "application/json" } });
@@ -1644,6 +1692,7 @@
       productName = String(item.title || "").trim();
       const brand = String(item.brand || "").trim();
       if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
+      productImageUrl = (Array.isArray(item.images) ? item.images : []).find(url => /^https?:\/\//i.test(String(url))) || String(item.image || "");
       const recentOffers = (Array.isArray(item.offers) ? item.offers : []).filter(offer => {
         const price = Number(offer.price);
         const currency = String(offer.currency || "").toUpperCase();
@@ -1656,18 +1705,21 @@
     }
 
     // Fallback catalog is useful for food and grocery barcodes; it does not provide retail prices.
-    if (!productName) {
+    if (!productName || !productImageUrl) {
       try {
-        const fallback = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,brands,quantity", { headers: { Accept: "application/json" } });
+        const fallback = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,brands,quantity,image_front_url,image_url", { headers: { Accept: "application/json" } });
         if (fallback.ok) {
           const data = await fallback.json();
           if (data.status === 1 && data.product) {
             const product = data.product;
-            productName = String(product.product_name_en || product.product_name || "").trim();
-            const brand = String(product.brands || "").split(",")[0].trim();
-            const quantity = String(product.quantity || "").trim();
-            if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
-            if (productName && quantity && !productName.toLowerCase().includes(quantity.toLowerCase())) productName += " " + quantity;
+            if (!productName) {
+              productName = String(product.product_name_en || product.product_name || "").trim();
+              const brand = String(product.brands || "").split(",")[0].trim();
+              const quantity = String(product.quantity || "").trim();
+              if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
+              if (productName && quantity && !productName.toLowerCase().includes(quantity.toLowerCase())) productName += " " + quantity;
+            }
+            productImageUrl = productImageUrl || String(product.image_front_url || product.image_url || "");
           }
         }
       } catch (error) {
@@ -1691,11 +1743,23 @@
       }
     }
 
+    let imageNote = "";
+    if (mayFillImage && productImageUrl && requestId === productBarcodeLookupSequence) {
+      try {
+        await setProductImageFromUrl(productImageUrl, requestId, barcode, "catalog");
+        imageNote = lang === "km" ? " · បានដាក់រូប Product ពិតដោយស្វ័យប្រវត្តិ" : " · Real product image added automatically";
+      } catch (error) {
+        console.warn("Catalog product image could not be prepared:", error);
+      }
+    }
     if (productName) {
       const priceNote = referenceOffer
         ? (lang === "km" ? " · បានបំពេញតម្លៃយោង សូមពិនិត្យតម្លៃលក់ក្នុងស្រុក" : " · Reference offer price filled; verify your local selling price")
         : (lang === "km" ? " · មិនមានតម្លៃលក់យោងទេ សូមបញ្ចូលតម្លៃដោយដៃ" : " · No reliable offer price; enter your selling price manually");
-      toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote);
+      const imageFallbackNote = !imageNote && mayFillImage
+        ? (lang === "km" ? " · រកមិនឃើញរូបពិតទេ សូមបញ្ចូលរូបដោយដៃ" : " · No catalog image found; add an image manually")
+        : "";
+      toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
     } else {
       toast(lang === "km" ? "រកមិនឃើញព័ត៌មាន Barcode នេះទេ។ អ្នកអាចបញ្ចូលដោយដៃបាន។" : "Barcode not found. You can enter the product details manually.");
     }
@@ -2005,8 +2069,21 @@
     $("pStock").value = p ? qty(p.id) : 0;
     $("pBranch").innerHTML = branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
     $("pBranch").value = currentBranch || "";
-    const preview = $("pImagePreview"); preview.src = p?.image_url || ""; preview.style.display = p?.image_url ? "block" : "none";
-    $("pImage").onchange = () => { const f = $("pImage").files?.[0]; if (!f) return; preview.src = URL.createObjectURL(f); preview.style.display = "block"; };
+    const preview = $("pImagePreview");
+    if (preview.dataset.objectUrl) { URL.revokeObjectURL(preview.dataset.objectUrl); delete preview.dataset.objectUrl; }
+    preview.src = p?.image_url || ""; preview.style.display = p?.image_url ? "block" : "none";
+    $("pImage").dataset.autoSelected = "false";
+    $("pImage").dataset.imageSource = "";
+    $("pImage").onchange = () => {
+      const f = $("pImage").files?.[0];
+      $("pImage").dataset.autoSelected = "false";
+      $("pImage").dataset.imageSource = "manual";
+      if (!f) return;
+      if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+      preview.dataset.objectUrl = URL.createObjectURL(f);
+      preview.src = preview.dataset.objectUrl;
+      preview.style.display = "block";
+    };
     $("productDialog").showModal();
   }
 

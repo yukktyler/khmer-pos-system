@@ -212,3 +212,9 @@ assert.ok(styles.includes("transform:translateX(0)!important"), "Mobile Main Men
 assert.match(styles, /@media\s*\(min-width:\s*681px\)[\s\S]*?#pageContent\[data-page="pos"\] \.pos-cart-toggle[\s\S]*?display:\s*none!important/s);
 assert.match(styles, /#pageContent\[data-page="pos"\] \.pos-cart-floating[\s\S]*?display:\s*none!important/s);
 assert.match(styles, /@media\(max-width:680px\)\{\.pos-cart-floating/);
+
+assert.match(app, /function setProductImageFromUrl/);
+assert.match(app, /item\\.images/);
+assert.match(app, /image_front_url/);
+assert.match(app, /context\\.fillStyle = "#ffffff"/);
+assert.match(app, /pImage\\"\\)\\.files = transfer\\.files/);
