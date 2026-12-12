@@ -114,6 +114,8 @@ assert.match(html, /id="cancelProduct"/);
 assert.match(html, /class="btn primary product-modal-action" type="submit"/);
 assert.match(styles, /\.product-name-barcode-row,[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(styles, /\.product-photo-picker/);
+assert.match(styles, /#productDialog \.product-photo-picker\{[\s\S]*?flex-direction:row!important[\s\S]*?min-height:42px!important[\s\S]*?height:42px!important/, "Photo picker must match the compact height of other form controls and align icon/text horizontally");
+assert.match(styles, /#productDialog \.product-photo-picker \.ui-icon\{[\s\S]*?width:18px!important/);
 assert.match(styles, /\.modal-actions \.product-modal-action[\s\S]*?flex:1 1 0/);
 
 assert.match(app, /function lookupProductDetailsByBarcode/);
