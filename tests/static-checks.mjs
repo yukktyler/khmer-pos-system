@@ -118,7 +118,7 @@ assert.match(styles, /#toast\[popover\]:popover-open\.show/);
 
 assert.match(html, /id="inventoryBarcodeDialog"/, "Inventory barcode stock movement dialog must exist");
 assert.match(html, /id="inventoryBarcodeInput"/);
-assert.match(styles, /#inventoryBarcodeDialog input[\\s\\S]*?font-size:16px!important/, "Inventory barcode inputs must avoid iOS focus zoom on mobile");
+assert.match(styles, /#inventoryBarcodeDialog input[\s\S]*?font-size:16px!important/, "Inventory barcode inputs must avoid iOS focus zoom on mobile");
 assert.match(styles, /-webkit-text-size-adjust:100%!important/);
 assert.match(html, /id="inventoryCameraScan"/);
 assert.match(app, /inventoryBarcodeCallback\?\.\(decodedText\)/, "Camera barcode scans must route to Inventory");
