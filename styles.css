@@ -9642,3 +9642,14 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     font-size:11px!important;
   }
 }
+
+
+/* V5.8.97 — Align desktop Current Order top edge with the barcode scan row. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page):not(:has(.cart-panel.is-hidden)) > .cart-panel{
+    grid-row:1 / span 3!important;
+    top:0!important;
+    align-self:start!important;
+    margin-top:0!important;
+  }
+}
