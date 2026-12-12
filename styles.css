@@ -9859,3 +9859,13 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     margin-top:8px!important;margin-bottom:0!important;
   }
 }
+
+
+/* V5.9.02 — Increase iPhone Current Order card height to use more of the available screen. */
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    height:clamp(260px,calc(100dvh - 160px),620px)!important;
+    max-height:calc(100dvh - 160px)!important;
+    min-height:260px!important;
+  }
+}
