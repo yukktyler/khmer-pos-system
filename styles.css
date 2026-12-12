@@ -12943,3 +12943,11 @@ body *::-webkit-scrollbar-thumb {
 #cartTotals .total-line.grand b{
   color:var(--primary,#0d9b75)!important;
 }
+
+
+/* V5.9.77 — Raise the iPhone Current Order panel closer to the app header. */
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden){
+    top:58px!important;
+  }
+}
