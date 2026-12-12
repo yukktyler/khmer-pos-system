@@ -377,7 +377,7 @@ assert.ok(app.includes('priceLabel: "Foodpanda listed price: $3.70 (reference on
 assert.ok(app.includes('View Foodpanda Cambodia listing'), "Exact retailer match must link to the Foodpanda listing");
 assert.ok(app.includes('if (match.priceLabel)'), "Retailer reference price must be shown in the inline product match card");
 assert.ok(app.includes('if (match.sourceUrl)'), "Inline product match card must link to its retailer source");
-assert.ok(app.includes('never overwrite the store selling price'), "Retailer reference price must not overwrite the store selling price");
+assert.ok(app.includes("Foodpanda listed price $3.70 is reference only"), "Retailer reference price must remain informational and must not overwrite store pricing");
 assert.match(html, /id="barcodeSuggestions"[^>]*hidden/, "Barcode suggestion panel must exist without changing the default form layout");
 assert.match(styles, /Inline product match cards for barcode fallback results/);
 assert.match(styles, /\.barcode-match-card/);
