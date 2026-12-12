@@ -11307,3 +11307,370 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     display:inline!important;margin:0!important;white-space:nowrap!important;
   }
 }
+
+
+/* =========================================================
+   YUKK POS V5.9.26 — GLOBAL CLEAN iOS 28 LIQUID GLASS SYSTEM
+   Presentation-only: preserve existing markup and application logic.
+   ========================================================= */
+:root{
+  --ios-glass-bg:rgba(255,255,255,.70);
+  --ios-glass-bg-strong:rgba(255,255,255,.86);
+  --ios-glass-border:rgba(255,255,255,.78);
+  --ios-glass-line:rgba(148,163,184,.20);
+  --ios-glass-shadow:0 12px 34px rgba(31,49,73,.075),inset 0 1px rgba(255,255,255,.88);
+  --ios-glass-shadow-soft:0 5px 18px rgba(31,49,73,.055),inset 0 1px rgba(255,255,255,.78);
+  --ios-radius-xl:24px;
+  --ios-radius-lg:19px;
+  --ios-radius-md:14px;
+  --ios-control:44px;
+  --ios-primary-glow:0 7px 18px color-mix(in srgb,var(--primary) 22%,transparent);
+}
+html{scroll-behavior:smooth;scrollbar-color:rgba(120,138,160,.35) transparent}
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.055),transparent 34%),
+    radial-gradient(ellipse at 100% 12%,rgba(56,189,248,.045),transparent 30%),
+    var(--bg)!important;
+  letter-spacing:-.012em;
+}
+#appShell{isolation:isolate}
+#appShell .main-area{min-width:0;background:transparent!important}
+#appShell .topbar{
+  position:sticky!important;top:0!important;z-index:12!important;
+  min-height:62px!important;
+  background:rgba(255,255,255,.68)!important;
+  border-bottom:1px solid rgba(148,163,184,.16)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(180%)!important;
+  backdrop-filter:blur(26px) saturate(180%)!important;
+  box-shadow:0 4px 18px rgba(31,49,73,.035)!important;
+}
+#appShell .topbar h1{
+  font-weight:760!important;letter-spacing:-.045em!important;
+}
+#appShell .page-content{
+  background:transparent!important;
+  padding:clamp(15px,2vw,28px)!important;
+}
+#appShell .sidebar{
+  position:relative!important;
+  background:rgba(15,25,40,.94)!important;
+  border-right:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:10px 0 34px rgba(20,35,55,.08)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+  backdrop-filter:blur(28px) saturate(155%)!important;
+}
+#appShell .brand{padding-bottom:20px!important}
+#appShell .brand b{letter-spacing:-.035em!important}
+#appShell .branch-box{
+  border:1px solid rgba(255,255,255,.10)!important;
+  border-radius:16px!important;background:rgba(255,255,255,.065)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045)!important;
+  padding:11px!important;
+}
+#appShell .branch-box select{
+  min-height:40px!important;border-radius:11px!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  background:rgba(255,255,255,.09)!important;
+}
+#appShell nav{gap:5px!important;padding:2px!important}
+#appShell .nav-link{
+  min-height:43px!important;padding:10px 12px!important;
+  border:1px solid transparent!important;border-radius:13px!important;
+  color:rgba(226,232,240,.72)!important;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease!important;
+}
+#appShell .nav-link:hover{
+  background:rgba(255,255,255,.085)!important;color:#fff!important;
+}
+#appShell .nav-link.active{
+  background:linear-gradient(115deg,rgba(16,185,129,.30),rgba(13,148,136,.20))!important;
+  border-color:rgba(110,231,183,.20)!important;color:#eafff7!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 15px rgba(0,0,0,.10)!important;
+}
+#appShell .sidebar-bottom{
+  border-top-color:rgba(255,255,255,.10)!important;
+}
+#appShell .user-avatar{border-radius:13px!important;box-shadow:0 5px 14px rgba(0,0,0,.16)!important}
+#appShell .sidebar-bottom button{border-radius:11px!important}
+#appShell .panel,
+#appShell .stat-card,
+#appShell .branch-card,
+#appShell .activity-dashboard,
+#appShell .dashboard-recent-panel,
+#appShell .dashboard-low-stock-panel{
+  border:1px solid var(--ios-glass-border)!important;
+  border-radius:var(--ios-radius-xl)!important;
+  background:var(--ios-glass-bg)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(170%)!important;
+  backdrop-filter:blur(24px) saturate(170%)!important;
+  box-shadow:var(--ios-glass-shadow)!important;
+}
+#appShell .panel{padding:clamp(15px,1.5vw,22px)!important}
+#appShell .stat-card{
+  padding:17px!important;border-radius:20px!important;
+  box-shadow:var(--ios-glass-shadow-soft)!important;
+}
+#appShell .stat-value{font-weight:780!important;letter-spacing:-.045em!important}
+#appShell .section-row h2,
+#appShell .panel h2,
+#appShell .page-content h2,
+#appShell .page-content h3{
+  letter-spacing:-.035em!important;font-weight:740!important;
+}
+#appShell .toolbar,
+#appShell .activity-toolbar,
+#appShell .filter-bar{
+  gap:9px!important;
+}
+#appShell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#appShell select,
+#appShell textarea{
+  border:1px solid rgba(148,163,184,.24)!important;
+  border-radius:13px!important;
+  background:rgba(255,255,255,.72)!important;
+  box-shadow:inset 0 1px 2px rgba(31,49,73,.035)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease!important;
+}
+#appShell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+#appShell select:focus,#appShell textarea:focus{
+  outline:0!important;border-color:var(--primary)!important;
+  background:rgba(255,255,255,.94)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent),inset 0 1px rgba(255,255,255,.8)!important;
+}
+#appShell input[type="checkbox"],#appShell input[type="radio"]{accent-color:var(--primary)}
+#appShell .btn,
+#appShell button.btn,
+#appShell .icon-btn,
+#appShell .mobile-menu{
+  border-radius:13px!important;
+  transition:transform .16s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease!important;
+}
+#appShell .btn:not(.primary):not(.danger):not(.success){
+  border-color:rgba(148,163,184,.22)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.62),0 2px 7px rgba(31,49,73,.035)!important;
+}
+#appShell .btn.primary{
+  box-shadow:var(--ios-primary-glow),inset 0 1px rgba(255,255,255,.22)!important;
+  font-weight:720!important;
+}
+#appShell .btn:active,#appShell .icon-btn:active,#appShell .nav-link:active{
+  transform:scale(.975)!important;
+}
+#appShell .icon-btn{
+  background:rgba(255,255,255,.68)!important;
+  border:1px solid rgba(148,163,184,.20)!important;
+  box-shadow:var(--ios-glass-shadow-soft)!important;
+}
+#appShell .data-table,
+#appShell .table-wrap,
+#appShell .activity-table-wrap,
+#appShell .staff-table-scroll{
+  border:1px solid rgba(148,163,184,.18)!important;
+  border-radius:17px!important;overflow:auto!important;
+  background:rgba(255,255,255,.48)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+  backdrop-filter:blur(16px) saturate(150%)!important;
+}
+#appShell .data-table th,
+#appShell .activity-table th{
+  background:rgba(235,242,248,.78)!important;
+  color:var(--muted)!important;font-weight:720!important;
+  letter-spacing:.045em!important;
+}
+#appShell .data-table td,#appShell .data-table th,
+#appShell .activity-table td,#appShell .activity-table th{
+  border-color:rgba(148,163,184,.15)!important;
+}
+#appShell .data-table tbody tr,
+#appShell .activity-table tbody tr{transition:background .16s ease!important}
+#appShell .data-table tbody tr:hover,
+#appShell .activity-table tbody tr:hover{background:rgba(16,185,129,.045)!important}
+#appShell .product-tile{
+  border:1px solid rgba(148,163,184,.18)!important;
+  border-radius:19px!important;background:rgba(255,255,255,.78)!important;
+  box-shadow:var(--ios-glass-shadow-soft)!important;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+#appShell .product-tile:active{transform:scale(.985)!important}
+#appShell .product-management-row{
+  border-radius:16px!important;
+  border-color:rgba(148,163,184,.18)!important;
+  background:rgba(255,255,255,.70)!important;
+  box-shadow:var(--ios-glass-shadow-soft)!important;
+}
+#appShell .badge,#appShell .status,#appShell .pill{
+  border-radius:999px!important;
+}
+#appShell .toast{
+  border:1px solid rgba(255,255,255,.56)!important;
+  border-radius:17px!important;
+  -webkit-backdrop-filter:blur(24px) saturate(175%)!important;
+  backdrop-filter:blur(24px) saturate(175%)!important;
+  box-shadow:0 14px 38px rgba(20,35,55,.16)!important;
+}
+#appShell footer{
+  background:rgba(255,255,255,.58)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(170%)!important;
+  backdrop-filter:blur(22px) saturate(170%)!important;
+  border-top-color:rgba(148,163,184,.17)!important;
+}
+#appShell dialog{
+  border:1px solid rgba(255,255,255,.76)!important;
+  border-radius:25px!important;
+  background:rgba(250,252,255,.88)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+  backdrop-filter:blur(30px) saturate(175%)!important;
+  box-shadow:0 28px 90px rgba(15,30,50,.24),inset 0 1px rgba(255,255,255,.9)!important;
+}
+#appShell dialog::backdrop{
+  background:rgba(15,25,40,.34)!important;
+  -webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important;
+}
+#appShell .modal-head{
+  border-bottom-color:rgba(148,163,184,.17)!important;
+}
+#loginScreen{
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(16,185,129,.26),transparent 38%),
+    radial-gradient(ellipse at 90% 90%,rgba(56,189,248,.17),transparent 38%),
+    linear-gradient(145deg,#eaf5f1,#eaf0f7 55%,#edf2f8)!important;
+}
+#loginScreen .login-card{
+  border:1px solid rgba(255,255,255,.82)!important;
+  border-radius:28px!important;
+  background:rgba(255,255,255,.72)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+  backdrop-filter:blur(30px) saturate(175%)!important;
+  box-shadow:0 28px 80px rgba(31,49,73,.16),inset 0 1px rgba(255,255,255,.95)!important;
+}
+#loginScreen input{
+  min-height:48px!important;border-radius:14px!important;
+  border:1px solid rgba(148,163,184,.22)!important;background:rgba(255,255,255,.78)!important;
+}
+#loginScreen .lang-chip{
+  border-radius:999px!important;background:rgba(255,255,255,.52)!important;
+  border-color:rgba(148,163,184,.18)!important;
+}
+#loginScreen .lang-chip.active{
+  background:rgba(255,255,255,.94)!important;
+  box-shadow:0 3px 12px rgba(31,49,73,.09)!important;
+}
+:root[data-theme="dark"]{
+  --ios-glass-bg:rgba(17,29,46,.78);
+  --ios-glass-bg-strong:rgba(20,34,53,.90);
+  --ios-glass-border:rgba(148,163,184,.17);
+  --ios-glass-line:rgba(148,163,184,.15);
+  --ios-glass-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045);
+  --ios-glass-shadow-soft:0 7px 20px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
+}
+:root[data-theme="dark"] body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.075),transparent 34%),
+    radial-gradient(ellipse at 100% 12%,rgba(56,189,248,.055),transparent 30%),
+    var(--bg)!important;
+}
+:root[data-theme="dark"] #appShell .topbar{
+  background:rgba(8,16,29,.76)!important;border-bottom-color:rgba(148,163,184,.13)!important;
+}
+:root[data-theme="dark"] #appShell .panel,
+:root[data-theme="dark"] #appShell .stat-card,
+:root[data-theme="dark"] #appShell .branch-card,
+:root[data-theme="dark"] #appShell .activity-dashboard,
+:root[data-theme="dark"] #appShell .dashboard-recent-panel,
+:root[data-theme="dark"] #appShell .dashboard-low-stock-panel{
+  background:var(--ios-glass-bg)!important;border-color:var(--ios-glass-border)!important;
+}
+:root[data-theme="dark"] #appShell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] #appShell select,
+:root[data-theme="dark"] #appShell textarea{
+  background:rgba(7,15,27,.66)!important;border-color:rgba(148,163,184,.19)!important;
+  color:var(--ink)!important;box-shadow:inset 0 1px rgba(255,255,255,.025)!important;
+}
+:root[data-theme="dark"] #appShell input:focus,
+:root[data-theme="dark"] #appShell select:focus,
+:root[data-theme="dark"] #appShell textarea:focus{
+  background:rgba(18,34,53,.94)!important;
+}
+:root[data-theme="dark"] #appShell .btn:not(.primary):not(.danger):not(.success),
+:root[data-theme="dark"] #appShell .icon-btn{
+  background:rgba(35,51,72,.70)!important;border-color:rgba(148,163,184,.17)!important;
+  color:var(--ink)!important;box-shadow:inset 0 1px rgba(255,255,255,.045),0 3px 10px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="dark"] #appShell .data-table,
+:root[data-theme="dark"] #appShell .table-wrap,
+:root[data-theme="dark"] #appShell .activity-table-wrap,
+:root[data-theme="dark"] #appShell .staff-table-scroll{
+  background:rgba(14,25,41,.72)!important;border-color:rgba(148,163,184,.16)!important;
+}
+:root[data-theme="dark"] #appShell .data-table th,
+:root[data-theme="dark"] #appShell .activity-table th{
+  background:rgba(31,47,68,.88)!important;color:#a9b8ca!important;
+}
+:root[data-theme="dark"] #appShell .data-table td,
+:root[data-theme="dark"] #appShell .data-table th,
+:root[data-theme="dark"] #appShell .activity-table td,
+:root[data-theme="dark"] #appShell .activity-table th{
+  border-color:rgba(148,163,184,.13)!important;
+}
+:root[data-theme="dark"] #appShell .product-tile,
+:root[data-theme="dark"] #appShell .product-management-row{
+  background:rgba(19,32,50,.82)!important;border-color:rgba(148,163,184,.16)!important;
+}
+:root[data-theme="dark"] #appShell footer{
+  background:rgba(8,16,29,.72)!important;border-top-color:rgba(148,163,184,.13)!important;
+}
+:root[data-theme="dark"] #appShell dialog{
+  background:rgba(15,27,44,.94)!important;border-color:rgba(148,163,184,.18)!important;
+  color:var(--ink)!important;box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.045)!important;
+}
+:root[data-theme="dark"] #appShell dialog::backdrop{background:rgba(0,0,0,.55)!important}
+:root[data-theme="dark"] #loginScreen{
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(16,185,129,.17),transparent 38%),
+    radial-gradient(ellipse at 90% 90%,rgba(56,189,248,.10),transparent 38%),
+    #080f1b!important;
+}
+:root[data-theme="dark"] #loginScreen .login-card{
+  background:rgba(17,29,46,.84)!important;border-color:rgba(148,163,184,.17)!important;
+  color:#e7eef8!important;box-shadow:0 28px 80px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.05)!important;
+}
+:root[data-theme="dark"] #loginScreen .login-card p,
+:root[data-theme="dark"] #loginScreen .login-card small,
+:root[data-theme="dark"] #loginScreen .login-card label{color:#aab8ca!important}
+:root[data-theme="dark"] #loginScreen .lang-chip{color:#cbd5e1!important;background:rgba(35,51,72,.72)!important}
+:root[data-theme="dark"] #loginScreen .lang-chip.active{background:rgba(61,83,109,.78)!important}
+@media(hover:hover){
+  #appShell .panel:hover,#appShell .stat-card:hover{
+    border-color:rgba(16,185,129,.18)!important;
+  }
+  #appShell .product-tile:hover{
+    transform:translateY(-2px)!important;border-color:color-mix(in srgb,var(--primary) 28%,transparent)!important;
+    box-shadow:0 12px 28px rgba(31,49,73,.10),inset 0 1px rgba(255,255,255,.86)!important;
+  }
+}
+@media(max-width:960px){
+  #appShell .sidebar{box-shadow:14px 0 40px rgba(10,20,35,.20)!important}
+  #appShell .page-content{padding:16px!important}
+}
+@media(max-width:680px){
+  #appShell .topbar{
+    min-height:58px!important;height:58px!important;padding-inline:13px!important;
+  }
+  #appShell .topbar h1{font-size:16px!important}
+  #appShell .page-content{padding:12px!important}
+  #appShell .panel{padding:13px!important;border-radius:19px!important;margin-bottom:12px!important}
+  #appShell .stat-card{padding:12px!important;border-radius:17px!important}
+  #appShell .btn{border-radius:12px!important}
+  #appShell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #appShell select{border-radius:12px!important}
+  #appShell .data-table,#appShell .table-wrap,
+  #appShell .activity-table-wrap,#appShell .staff-table-scroll{border-radius:14px!important}
+  #loginScreen{padding:14px!important}
+  #loginScreen .login-card{padding:23px!important;border-radius:24px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #appShell *,#appShell *::before,#appShell *::after{
+    scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;
+  }
+}
