@@ -10645,3 +10645,41 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     pointer-events:auto!important;
   }
 }
+
+
+/* V5.9.15 — Restore the original semantic button colors in the clean iOS toolbar. */
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.hold{
+  color:#087f5b!important;background:#e8f7f0!important;border:1px solid #c8ead9!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.resume{
+  color:#315f9d!important;background:#edf4ff!important;border:1px solid #d5e4fa!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.clear{
+  color:#c24141!important;background:#fff0f0!important;border:1px solid #f5d4d4!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.hold:hover{
+  color:#066b4d!important;background:#d9f1e5!important;border-color:#b5e2cb!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.resume:hover{
+  color:#244d82!important;background:#dfeaff!important;border-color:#c4d9f7!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.clear:hover{
+  color:#a83232!important;background:#ffe4e4!important;border-color:#efc1c1!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn.active{
+  color:#047857!important;background:#fff!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.10),inset 0 0 0 1px rgba(255,255,255,.9)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.hold{
+  color:#6ee7b7!important;background:#12372e!important;border-color:#245b49!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.resume{
+  color:#93c5fd!important;background:#172b45!important;border-color:#29486d!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action.clear{
+  color:#fca5a5!important;background:#3b2027!important;border-color:#63313b!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn.active{
+  color:#6ee7b7!important;background:#26374d!important;
+  box-shadow:inset 0 0 0 1px rgba(110,231,183,.10),0 2px 7px rgba(0,0,0,.18)!important;
+}
