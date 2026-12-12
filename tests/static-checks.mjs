@@ -20,6 +20,7 @@ const stockHistory = read('supabase/migrations/20261211_v5_8_64_preserve_stock_m
 const financePaymentIsolation = read('supabase/migrations/20261211_v5_8_65_finance_payment_tenant_isolation.sql');
 const activityLogIsolation = read('supabase/migrations/20261211_v5_8_66_activity_log_tenant_isolation.sql');
 const discountPresetsMigration = read('supabase/migrations/20261212130000_admin_discount_presets.sql');
+const inventoryBarcodeMigration = read('supabase/migrations/20261212100727_inventory_barcode_stock_in_out.sql');
 
 execFileSync('node', ['--check', new URL('app.js', root).pathname]);
 execFileSync('node', ['--check', new URL('cloud-client.js', root).pathname]);
@@ -113,6 +114,21 @@ assert.match(styles, /:root\[data-theme="dark"\] #toast\.toast/);
 assert.match(styles, /#toast\.toast::before/);
 assert.match(styles, /env\(safe-area-inset-bottom\)/);
 assert.match(styles, /#toast\[popover\]:popover-open\.show/);
+
+assert.match(html, /id="inventoryBarcodeDialog"/, "Inventory barcode stock movement dialog must exist");
+assert.match(html, /id="inventoryBarcodeInput"/);
+assert.match(html, /id="inventoryCameraScan"/);
+assert.match(app, /inventoryBarcodeCallback\?\.\(decodedText\)/, "Camera barcode scans must route to Inventory");
+assert.match(app, /startBarcodeScanner\("inventory"\)/);
+assert.match(app, /admin_record_stock_movement/);
+assert.match(app, /p_movement_type: movementType/);
+assert.match(app, /data-inventory-movement="stock_in"/);
+assert.match(app, /data-inventory-movement="stock_out"/);
+assert.match(styles, /\.inventory-barcode-dialog[\s\S]*?backdrop-filter:blur\(30px\) saturate\(175%\)!important/);
+assert.match(inventoryBarcodeMigration, /p_movement_type NOT IN \('stock_in', 'stock_out'\)/);
+assert.match(inventoryBarcodeMigration, /pending QR payments/);
+assert.match(inventoryBarcodeMigration, /REVOKE ALL ON FUNCTION public\.admin_record_stock_movement/);
+assert.match(inventoryBarcodeMigration, /GRANT EXECUTE ON FUNCTION public\.admin_record_stock_movement[\s\S]*?TO authenticated/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);

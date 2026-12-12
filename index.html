@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261212-clean-glass-alert">
+  <link rel="stylesheet" href="styles.css?v=20261212-inventory-barcode">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -283,6 +283,53 @@
   </div>
 </dialog>
 
+<!-- INVENTORY BARCODE STOCK MOVEMENT -->
+<dialog id="inventoryBarcodeDialog" class="inventory-barcode-dialog">
+  <form id="inventoryBarcodeForm" class="inventory-barcode-form">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">INVENTORY · BARCODE</div>
+        <h2>Stock In / Stock Out</h2>
+      </div>
+      <button type="button" class="icon-btn" id="inventoryBarcodeClose" aria-label="Close"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <label class="inventory-barcode-field">
+      <span>Barcode / SKU</span>
+      <div class="inventory-barcode-input-row">
+        <input id="inventoryBarcodeInput" type="text" autocomplete="off" placeholder="Scan or type barcode, then press Enter">
+        <button type="button" class="btn outline" id="inventoryCameraScan" aria-label="Open camera scanner"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10M12 7v10"/></svg><span>Camera</span></button>
+      </div>
+      <small class="muted">USB/Bluetooth scanners work directly in the barcode field.</small>
+    </label>
+    <p id="inventoryBarcodeStatus" class="inventory-barcode-status" role="status" hidden></p>
+    <section id="inventoryBarcodeProduct" class="inventory-barcode-product" hidden>
+      <div class="inventory-barcode-product-info">
+        <b id="inventoryBarcodeProductName">—</b>
+        <small id="inventoryBarcodeProductSku">—</small>
+      </div>
+      <div class="inventory-barcode-current">
+        <small>Current Stock</small>
+        <b id="inventoryBarcodeCurrentStock">0</b>
+      </div>
+    </section>
+    <input type="hidden" id="inventoryMovementType" value="stock_in">
+    <div class="inventory-movement-label">Movement Type</div>
+    <div class="inventory-movement-toggle" role="group" aria-label="Stock movement type">
+      <button type="button" class="active" data-inventory-movement="stock_in" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Stock In</span></button>
+      <button type="button" data-inventory-movement="stock_out" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg><span>Stock Out</span></button>
+    </div>
+    <div class="inventory-barcode-fields">
+      <label><span>Quantity</span><input id="inventoryMovementQuantity" type="number" min="1" step="1" inputmode="numeric" value="1" required></label>
+      <label><span>Note / Reference (optional)</span><input id="inventoryMovementNote" type="text" maxlength="160" placeholder="e.g. New delivery / Damaged items"></label>
+    </div>
+    <div id="inventoryBarcodeAfterStock" class="inventory-barcode-after">Stock after movement: —</div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="inventoryBarcodeCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="inventoryBarcodeSave" disabled>Confirm Stock Movement</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- STAFF / USER CREATION MODAL -->
 <dialog id="staffDialog">
   <form id="staffForm">
@@ -382,7 +429,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261212-clean-glass-alert"></script>
+<script src="app.js?v=20261212-inventory-barcode"></script>
 
 </body>
 </html>

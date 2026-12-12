@@ -12316,3 +12316,57 @@ body.dark #productForm .product-image-loading{
   #toast[popover]:popover-open{bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px))!important}
 }
 @media(prefers-reduced-motion:reduce){#toast.toast{transition:none!important}}
+
+
+/* V5.9.47 — Inventory barcode stock-in / stock-out workflow. */
+.inventory-barcode-dialog{
+  width:min(520px,calc(100vw - 24px))!important;max-height:min(92dvh,760px)!important;
+  overflow-y:auto!important;border:1px solid rgba(255,255,255,.76)!important;
+  border-radius:25px!important;background:rgba(250,252,255,.9)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(175%)!important;backdrop-filter:blur(30px) saturate(175%)!important;
+  box-shadow:0 28px 90px rgba(15,30,50,.24),inset 0 1px rgba(255,255,255,.9)!important;
+}
+.inventory-barcode-form{padding:22px!important;display:grid;gap:15px;min-width:0}
+.inventory-barcode-form .modal-head{margin:0;padding-bottom:13px}
+.inventory-barcode-form .modal-head h2{font-size:19px}
+.inventory-barcode-field,.inventory-barcode-fields label{display:grid;gap:7px;min-width:0;color:var(--muted);font-size:12px;font-weight:700}
+.inventory-barcode-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.inventory-barcode-input-row input,.inventory-barcode-fields input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.78);color:var(--ink)}
+.inventory-barcode-input-row button{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.inventory-barcode-input-row .ui-icon,.inventory-movement-toggle .ui-icon{width:17px;height:17px}
+.inventory-barcode-field small{font-size:10px}
+.inventory-barcode-status{margin:0;padding:11px 13px;border-radius:12px;background:rgba(245,158,11,.1);color:#a16207;font-size:12px}
+.inventory-barcode-product{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid rgba(16,185,129,.2);border-radius:15px;background:rgba(16,185,129,.07);min-width:0}
+.inventory-barcode-product-info{display:grid;gap:4px;min-width:0}
+.inventory-barcode-product-info b{font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+.inventory-barcode-product-info small,.inventory-barcode-current small{font-size:10px;color:var(--muted)}
+.inventory-barcode-current{display:grid;gap:4px;text-align:right;flex:0 0 auto}
+.inventory-barcode-current b{font-size:21px;line-height:1.1;color:var(--primary)}
+.inventory-movement-label{font-size:12px;font-weight:750;color:var(--muted);margin-bottom:-8px}
+.inventory-movement-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border:1px solid rgba(148,163,184,.2);border-radius:15px;background:rgba(148,163,184,.09)}
+.inventory-movement-toggle button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font-size:13px;font-weight:750}
+.inventory-movement-toggle button.active{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.3);color:#047857;box-shadow:0 2px 8px rgba(16,185,129,.08)}
+.inventory-movement-toggle button[data-inventory-movement="stock_out"].active{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.22);color:#b91c1c}
+.inventory-barcode-fields{display:grid;grid-template-columns:minmax(100px,.65fr) minmax(0,1.35fr);gap:10px}
+.inventory-barcode-after{padding:11px 13px;border-radius:12px;background:rgba(16,185,129,.09);color:#047857;font-size:12px;font-weight:750}
+.inventory-barcode-after.is-invalid{background:rgba(239,68,68,.09);color:#b91c1c}
+.inventory-barcode-form .modal-actions{margin-top:0;padding-top:13px}
+.inventory-barcode-form .modal-actions button{min-height:43px}
+:root[data-theme="dark"] .inventory-barcode-dialog{background:rgba(15,27,44,.95)!important;border-color:rgba(148,163,184,.2)!important;color:var(--ink)!important;box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.045)!important}
+:root[data-theme="dark"] .inventory-barcode-input-row input,:root[data-theme="dark"] .inventory-barcode-fields input{background:rgba(8,17,30,.86)!important;border-color:#35465e!important;color:var(--ink)!important}
+:root[data-theme="dark"] .inventory-barcode-product{background:rgba(16,185,129,.09);border-color:rgba(16,185,129,.2)}
+:root[data-theme="dark"] .inventory-movement-toggle{background:rgba(8,17,30,.55);border-color:rgba(148,163,184,.15)}
+:root[data-theme="dark"] .inventory-movement-toggle button.active{color:#6ee7b7}
+:root[data-theme="dark"] .inventory-movement-toggle button[data-inventory-movement="stock_out"].active{color:#fda4af}
+:root[data-theme="dark"] .inventory-barcode-after{background:rgba(16,185,129,.12);color:#6ee7b7}
+:root[data-theme="dark"] .inventory-barcode-after.is-invalid{background:rgba(239,68,68,.13);color:#fda4af}
+@media(max-width:680px){
+  .inventory-barcode-form{padding:17px!important;gap:13px}
+  .inventory-barcode-dialog{border-radius:21px!important;max-height:calc(100dvh - 24px)!important}
+  .inventory-barcode-form .modal-head h2{font-size:17px}
+  .inventory-barcode-input-row{grid-template-columns:minmax(0,1fr) auto}
+  .inventory-barcode-input-row button{padding:8px 10px!important;font-size:11px!important}
+  .inventory-barcode-fields{grid-template-columns:minmax(90px,.6fr) minmax(0,1.4fr);gap:8px}
+  .inventory-barcode-form .modal-actions{gap:8px}
+  .inventory-barcode-form .modal-actions button{font-size:11px!important;padding:8px!important}
+}

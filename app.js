@@ -58,7 +58,8 @@
   let posSettings = { discount_enabled: true, customer_enabled: true, discount_presets: [] };
   let page = "dashboard";
   let html5QrScanner = null;
-  let scanTargetMode = "pos"; // "pos" or "product"
+  let scanTargetMode = "pos"; // "pos", "product", or "inventory"
+  let inventoryBarcodeCallback = null;
   let productBarcodeLookupSequence = 0;
   let activeAbaPayment = null;
   let abaPaymentPollTimer = null;
@@ -1855,6 +1856,8 @@
         } else if (scanTargetMode === "product") {
           $("pSku").value = decodedText.trim();
           lookupProductDetailsByBarcode(decodedText).catch(error => console.warn("Product barcode lookup failed:", error));
+        } else if (scanTargetMode === "inventory") {
+          inventoryBarcodeCallback?.(decodedText);
         }
       },
       () => {}
@@ -2204,7 +2207,7 @@
     const canEdit = canAdjust || canTransfer;
     const rows = branchInventory();
     root.innerHTML = `
-      <div class="toolbar inventory-toolbar"><input id="inventorySearch" placeholder="Search product / SKU"><button class="btn outline" id="exportInventory">Export CSV</button>${canTransfer ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button>` : ""}${canAdjust ? `<button type="button" class="btn outline inventory-check-btn" id="stockTake"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a2 2 0 0 1 2 2v15H6V6a2 2 0 0 1 2-2Z"/><path d="M9 4V2h6v2m-6 8 2 2 5-5m-5 9h5"/></svg><span>${lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"}</span></button>` : ""}<span class="inventory-toolbar-actions" hidden></span></div>
+      <div class="toolbar inventory-toolbar"><input id="inventorySearch" placeholder="Search product / SKU">${canAdjust ? `<button type="button" class="btn primary inventory-scan-btn" id="inventoryBarcodeAdjust"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10M12 7v10"/></svg><span>${lang === "km" ? "ស្កេនបាកូដ" : "Scan Barcode"}</span></button>` : ""}<button class="btn outline" id="exportInventory">Export CSV</button>${canTransfer ? `<button class="btn outline" id="stockTransfer">Stock Transfer</button>` : ""}${canAdjust ? `<button type="button" class="btn outline inventory-check-btn" id="stockTake"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a2 2 0 0 1 2 2v15H6V6a2 2 0 0 1 2-2Z"/><path d="M9 4V2h6v2m-6 8 2 2 5-5m-5 9h5"/></svg><span>${lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Inventory Check"}</span></button>` : ""}<span class="inventory-toolbar-actions" hidden></span></div>
       <div class="notice">${canEdit
         ? (lang === "km" ? "ការកែតម្រូវស្តុកត្រូវបានកត់ត្រាដោយស្វ័យប្រវត្តិទៅក្នុង stock_movements។" : "Stock adjustments are protected by RLS and logged in stock_movements.")
         : t("staff_only_notice")}</div>
@@ -2278,13 +2281,145 @@
         catch (err) { fail(err); b.disabled = false; }
       });
     }
-    const history = stockMovements.filter(m => m.branch_id === currentBranch);
+    if (canAdjust) {
+      const dialog = $("inventoryBarcodeDialog");
+      const barcodeInput = $("inventoryBarcodeInput");
+      const productPreview = $("inventoryBarcodeProduct");
+      const status = $("inventoryBarcodeStatus");
+      const productName = $("inventoryBarcodeProductName");
+      const productSku = $("inventoryBarcodeProductSku");
+      const currentStock = $("inventoryBarcodeCurrentStock");
+      const movementTypeInput = $("inventoryMovementType");
+      const quantityInput = $("inventoryMovementQuantity");
+      const noteInput = $("inventoryMovementNote");
+      const afterStock = $("inventoryBarcodeAfterStock");
+      const saveButton = $("inventoryBarcodeSave");
+      let selectedInventoryProduct = null;
+
+      const updateInventoryMovementPreview = () => {
+        const amount = Number(quantityInput.value);
+        const validAmount = Number.isInteger(amount) && amount > 0;
+        const current = selectedInventoryProduct ? qty(selectedInventoryProduct.id) : 0;
+        const delta = movementTypeInput.value === "stock_in" ? amount : -amount;
+        const next = current + delta;
+        afterStock.textContent = lang === "km"
+          ? `ស្តុកក្រោយកែប្រែ៖ ${validAmount ? next.toLocaleString() : "—"}`
+          : `Stock after movement: ${validAmount ? next.toLocaleString() : "—"}`;
+        const invalid = !validAmount || next < 0;
+        afterStock.classList.toggle("is-invalid", invalid);
+        saveButton.disabled = !selectedInventoryProduct || invalid;
+      };
+
+      const setInventoryMovementType = (type) => {
+        movementTypeInput.value = type;
+        dialog.querySelectorAll("[data-inventory-movement]").forEach(button => {
+          const active = button.dataset.inventoryMovement === type;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        updateInventoryMovementPreview();
+      };
+
+      const resolveInventoryBarcode = (rawBarcode) => {
+        const barcode = String(rawBarcode || "").trim();
+        if (!barcode) return;
+        barcodeInput.value = barcode;
+        const product = products.find(item => String(item.sku || "").trim().toLowerCase() === barcode.toLowerCase());
+        if (!product) {
+          selectedInventoryProduct = null;
+          productPreview.hidden = true;
+          status.hidden = false;
+          status.textContent = lang === "km" ? "រកមិនឃើញមុខទំនិញដែលមានបាកូដនេះទេ។" : "No product found for this barcode.";
+          updateInventoryMovementPreview();
+          toast(lang === "km" ? "រកមិនឃើញមុខទំនិញ" : "Product not found");
+          return;
+        }
+        selectedInventoryProduct = product;
+        const available = qty(product.id);
+        productName.textContent = product.name || "—";
+        productSku.textContent = product.sku || barcode;
+        currentStock.textContent = available.toLocaleString();
+        productPreview.hidden = false;
+        status.hidden = true;
+        updateInventoryMovementPreview();
+        quantityInput.focus();
+        quantityInput.select();
+      };
+
+      inventoryBarcodeCallback = resolveInventoryBarcode;
+      $("inventoryBarcodeAdjust").onclick = () => {
+        selectedInventoryProduct = null;
+        barcodeInput.value = "";
+        quantityInput.value = "1";
+        noteInput.value = "";
+        productPreview.hidden = true;
+        status.hidden = true;
+        setInventoryMovementType("stock_in");
+        dialog.showModal();
+        barcodeInput.focus();
+      };
+      $("inventoryCameraScan").onclick = () => startBarcodeScanner("inventory");
+      barcodeInput.onkeydown = event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          resolveInventoryBarcode(barcodeInput.value);
+        }
+      };
+      barcodeInput.oninput = () => {
+        if (selectedInventoryProduct && barcodeInput.value.trim().toLowerCase() !== String(selectedInventoryProduct.sku || "").trim().toLowerCase()) {
+          selectedInventoryProduct = null;
+          productPreview.hidden = true;
+          updateInventoryMovementPreview();
+        }
+      };
+      dialog.querySelectorAll("[data-inventory-movement]").forEach(button => {
+        button.onclick = () => setInventoryMovementType(button.dataset.inventoryMovement);
+      });
+      quantityInput.oninput = updateInventoryMovementPreview;
+      $("inventoryBarcodeCancel").onclick = () => dialog.close();
+      dialog.onclose = () => {
+        if (scanTargetMode === "inventory" && $("scannerDialog").open) stopBarcodeScanner();
+        inventoryBarcodeCallback = null;
+      };
+      $("inventoryBarcodeForm").onsubmit = async event => {
+        event.preventDefault();
+        if (!selectedInventoryProduct) return toast(lang === "km" ? "សូមស្កេនបាកូដមុខទំនិញជាមុន" : "Scan a product barcode first");
+        const quantity = Number(quantityInput.value);
+        const movementType = movementTypeInput.value;
+        if (!Number.isInteger(quantity) || quantity <= 0) return toast(lang === "km" ? "សូមបញ្ចូលចំនួនគត់ធំជាងសូន្យ" : "Enter a positive whole number");
+        if (movementType === "stock_out" && quantity > qty(selectedInventoryProduct.id)) {
+          return toast(lang === "km" ? "ស្តុកមិនគ្រប់គ្រាន់" : "Insufficient stock");
+        }
+        saveButton.disabled = true;
+        try {
+          const { error } = await cloud.rpc("admin_record_stock_movement", {
+            p_branch_id: currentBranch,
+            p_product_id: selectedInventoryProduct.id,
+            p_movement_type: movementType,
+            p_quantity: quantity,
+            p_note: noteInput.value.trim() || null
+          });
+          if (error) throw error;
+          const savedName = selectedInventoryProduct.name;
+          dialog.close();
+          await refresh();
+          render();
+          toast(lang === "km"
+            ? (movementType === "stock_in" ? `បានបញ្ចូលស្តុក ${quantity} · ${savedName}` : `បានដកស្តុក ${quantity} · ${savedName}`)
+            : (movementType === "stock_in" ? `Stock in saved: +${quantity} · ${savedName}` : `Stock out saved: −${quantity} · ${savedName}`));
+        } catch (error) {
+          fail(error);
+          saveButton.disabled = false;
+        }
+      };
+    }
+        const history = stockMovements.filter(m => m.branch_id === currentBranch);
     const inventoryValue = rows.reduce((sum, x) => sum + Number(x.quantity || 0) * Number(x.products?.cost_price || 0), 0);
     root.insertAdjacentHTML("beforeend", `
       ${hasPermission("finance.view") ? `<div class="stat-card" style="margin-top:16px"><div class="stat-top"><span>Inventory Value · ${esc(branchName())}</span><span class="stat-icon">${currencySymbol()}</span></div><div class="stat-value">${money(inventoryValue)}</div><div class="stat-foot">Quantity × Cost Price</div></div>` : ""}
       <div class="panel" style="margin-top:18px"><div class="section-row"><h2>Inventory History</h2><div class="row-actions"><input id="movementSearch" placeholder="Filter movement history"><button class="btn outline" id="exportMovements">Export CSV</button></div></div>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Reference</th></tr></thead><tbody>
-          ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
+          ${history.map(m => { const product = products.find(p => p.id === m.product_id); return `<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(product?.name || m.product_id)}</td><td>${esc(({stock_in: lang === "km" ? "ស្តុកចូល" : "Stock In", stock_out: lang === "km" ? "ស្តុកចេញ" : "Stock Out"})[m.movement_type] || m.movement_type || "adjustment")}</td><td>${Number(m.quantity_delta) > 0 ? "+" : ""}${m.quantity_delta}</td><td>${esc(m.reference || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`}
         </tbody></table></div>
       </div>`);
     $("exportMovements").onclick = () => exportCsv("yukk-stock-movements.csv", [["Date","Product","Movement","Quantity Delta","Reference"], ...history.map(m => [m.created_at, products.find(p => p.id === m.product_id)?.name, m.movement_type, m.quantity_delta, m.reference])]);
