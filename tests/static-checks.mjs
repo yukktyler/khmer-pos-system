@@ -144,6 +144,9 @@ assert.doesNotMatch(app, /<select id="cartDiscount"/);
 assert.match(app, /discount-preset-add-outside/);
 assert.match(app, /id="addDiscountPreset"/);
 assert.match(app, /data-remove-discount/);
+assert.match(app, /discountPresetPopover\.style\.setProperty\("position", "fixed", "important"\)/);
+assert.match(app, /triggerRect\.top - menuHeight - 6/);
+assert.match(styles, /\.discount-preset-control\{[\s\S]*?z-index:100001!important/);
 assert.match(app, /discount_presets: next/);
 assert.match(app, /discountPercent\s*\}\);/);
 
