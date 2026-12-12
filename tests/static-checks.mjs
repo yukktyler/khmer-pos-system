@@ -214,7 +214,7 @@ assert.match(styles, /#pageContent\[data-page="pos"\] \.pos-cart-floating[\s\S]*
 assert.match(styles, /@media\(max-width:680px\)\{\.pos-cart-floating/);
 
 assert.match(app, /function setProductImageFromUrl/);
-assert.match(app, /item\\.images/);
+assert.ok(app.includes("item.images"));
 assert.match(app, /image_front_url/);
-assert.match(app, /context\\.fillStyle = "#ffffff"/);
-assert.match(app, /pImage\\"\\)\\.files = transfer\\.files/);
+assert.ok(app.includes('context.fillStyle = "#ffffff"'));
+assert.ok(app.includes('$("pImage").files = transfer.files'));
