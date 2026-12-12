@@ -405,3 +405,6 @@ assert.match(html, /id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 
 // Grand Total consistently uses the YUKK green accent in both themes.
 assert.ok(styles.includes("#cartTotals .total-line.grand,\n#cartTotals .total-line.grand b{\n  color:var(--primary,#0d9b75)!important;"));
 assert.ok(!styles.includes("color:var(--ink,#111827)!important;"));
+
+// iPhone Current Order panel starts directly below the 58px app header.
+assert.match(styles, /V5\.9\.77[\s\S]*?\.pos-layout\.current-order-page > \.cart-panel:not\(\.is-hidden\)\{\s*top:58px!important;/);
