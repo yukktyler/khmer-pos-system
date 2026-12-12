@@ -1757,6 +1757,45 @@
       referenceOffer = recentOffers[0] || null;
     }
 
+    // Universal Open Products Facts lookup: product_type=all routes the barcode to
+    // the matching Food, Beauty, Pet Food, or general Products catalog automatically.
+    // Keep the existing UPCitemdb and per-catalog lookups as complementary fallbacks.
+    if (!productName || !productImageUrl || !productCategory) {
+      try {
+        const fields = "product_name,product_name_en,generic_name,brands,quantity,categories,categories_tags,categories_hierarchy,main_category,main_category_en,product_type,image_front_url,image_url";
+        const universalUrl = "https://world.openfoodfacts.org/api/v3/product/" + encodeURIComponent(barcode)
+          + "?product_type=all&fields=" + encodeURIComponent(fields);
+        const response = await fetch(universalUrl, { headers: { Accept: "application/json" } });
+        if (response.ok) {
+          const data = await response.json();
+          const product = data?.product;
+          if (data?.status === 1 && product) {
+            if (!productName) {
+              let candidateName = String(product.product_name_en || product.product_name || product.generic_name || "").trim();
+              const brand = String(product.brands || "").split(",")[0].trim();
+              const quantity = String(product.quantity || "").trim();
+              if (candidateName && brand && !candidateName.toLowerCase().includes(brand.toLowerCase())) candidateName = brand + " " + candidateName;
+              if (candidateName && quantity && !candidateName.toLowerCase().includes(quantity.toLowerCase())) candidateName += " " + quantity;
+              if (candidateName) productName = candidateName;
+            }
+            if (!productImageUrl) productImageUrl = String(product.image_front_url || product.image_url || "");
+            if (!productCategory) {
+              const taxonomy = Array.isArray(product.categories_hierarchy) && product.categories_hierarchy.length
+                ? product.categories_hierarchy[product.categories_hierarchy.length - 1]
+                : (Array.isArray(product.categories_tags) && product.categories_tags.length
+                  ? product.categories_tags[product.categories_tags.length - 1]
+                  : (product.main_category_en || product.main_category || (Array.isArray(product.categories) ? product.categories[product.categories.length - 1] : product.categories)));
+              const productType = String(data.product_type || product.product_type || "").toLowerCase();
+              const typeCategory = ({ beauty: "Beauty & Personal Care", food: "Food & Grocery", petfood: "Pet Supplies" })[productType] || "";
+              productCategory = String(taxonomy || typeCategory).trim();
+            }
+          }
+        }
+      } catch (error) {
+        console.warn("Universal barcode catalog lookup unavailable:", error);
+      }
+    }
+
     // Search multiple community-maintained catalogs, not only food products.
     // These catalogs cover different categories, but no public catalog contains every product worldwide.
     if (!productName || !productImageUrl || !productCategory) {
