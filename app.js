@@ -1127,12 +1127,14 @@
             <b class="cart-item-name">${esc(p.name)}</b>
             <div class="cart-item-unit-price">${money(priceOf(p))}</div>
           </div>
-          <b class="cart-item-total">${money(priceOf(p) * c.quantity)}</b>
-          <div class="qty-control cart-item-actions">
-            <button type="button" aria-label="Decrease quantity" title="Decrease quantity" data-q="${p.id}" data-d="-1">${svgIcon("minus")}</button>
-            <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
-            <button type="button" aria-label="Increase quantity" title="Increase quantity" data-q="${p.id}" data-d="1">${svgIcon("plus")}</button>
-            <button type="button" class="mini danger" title="Remove" aria-label="Remove item" data-remove="${p.id}">${svgIcon("trash")}</button>
+          <div class="cart-item-summary">
+            <b class="cart-item-total">${money(priceOf(p) * c.quantity)}</b>
+            <div class="qty-control cart-item-actions">
+              <button type="button" aria-label="Decrease quantity" title="Decrease quantity" data-q="${p.id}" data-d="-1">${svgIcon("minus")}</button>
+              <input aria-label="Quantity" class="cart-qty-input" type="number" min="1" max="${qty(p.id)}" value="${c.quantity}" data-qty-input="${p.id}">
+              <button type="button" aria-label="Increase quantity" title="Increase quantity" data-q="${p.id}" data-d="1">${svgIcon("plus")}</button>
+              <button type="button" class="mini danger" title="Remove" aria-label="Remove item" data-remove="${p.id}">${svgIcon("trash")}</button>
+            </div>
           </div>
         </div>
       `;
