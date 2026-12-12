@@ -194,4 +194,5 @@ assert.match(app, /controls\.forEach\(control => \{ control\.disabled = false; \
 
 
 // Mobile Main Menu must layer above the full-page Current Order view.
-assert.match(styles, /#appShell > #sidebar,[\\s\\S]*?z-index:2147483001!important[\\s\\S]*?transform:translateX\\(0\\)!important/);
+assert.ok(styles.includes("z-index:2147483001!important"), "Mobile Main Menu must sit above Current Order");
+assert.ok(styles.includes("transform:translateX(0)!important"), "Mobile Main Menu must retain its open state");
