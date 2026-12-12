@@ -974,6 +974,10 @@
               <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button>
             </div>
           </div>
+          <div class="pos-currency-row">
+            <span class="pos-currency-label">${lang === "km" ? "រូបិយប័ណ្ណ" : "Currency"}</span>
+            <div class="pos-currency-slot" id="posCurrencySlot"></div>
+          </div>
           <div class="pos-order-section-title">${lang === "km" ? "មុខទំនិញក្នុងការបញ្ជាទិញ" : "Order Items"}</div>
           <div id="cartLines"></div>
           <div class="pos-order-footer">
@@ -998,11 +1002,11 @@
       </div>
     `;
 
-    // Restore original toolbar: Hold / Resume / Clear and currency selector share one row.
+    // Keep Hold / Resume / Clear together; place the currency selector directly below.
     const posCurrencyToggle = $("currencyToggle");
-    const posOrderActions = root.querySelector(".pos-order-header .row-actions");
-    if (posCurrencyToggle && posOrderActions) {
-      posOrderActions.appendChild(posCurrencyToggle);
+    const posCurrencySlot = $("posCurrencySlot");
+    if (posCurrencyToggle && posCurrencySlot) {
+      posCurrencySlot.appendChild(posCurrencyToggle);
       posCurrencyToggle.hidden = false;
       applyCurrency();
     }
