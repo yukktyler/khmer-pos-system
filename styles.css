@@ -9076,3 +9076,62 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 :root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals .total-line.grand,:root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals .total-line.grand b{color:#34d399!important}
 :root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header{border-bottom-color:var(--line)!important}
 :root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header h2{color:var(--ink)!important}
+
+
+/* YUKK POS — iOS 27/28 Liquid Glass basket icon sizing */
+.pos-cart-toggle{
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 40px!important;
+  width:40px!important;min-width:40px!important;max-width:40px!important;
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  padding:0!important;
+  border:1px solid rgba(148,163,184,.28)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(226,232,240,.38))!important;
+  color:var(--primary,#059669)!important;
+  box-shadow:0 5px 16px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.82)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.55)!important;
+  backdrop-filter:blur(20px) saturate(1.55)!important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+}
+.pos-cart-toggle svg,.pos-cart-toggle .ui-icon{
+  display:block!important;
+  width:20px!important;height:20px!important;
+  min-width:20px!important;min-height:20px!important;
+  flex:0 0 20px!important;
+}
+.pos-cart-toggle:active{transform:scale(.96)!important}
+.pos-cart-toggle.active{
+  border-color:rgba(16,185,129,.42)!important;
+  background:linear-gradient(145deg,rgba(209,250,229,.82),rgba(167,243,208,.48))!important;
+  box-shadow:0 5px 18px rgba(16,185,129,.13),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.pos-cart-count{
+  top:-4px!important;right:-4px!important;
+  min-width:17px!important;height:17px!important;
+  padding:0 4px!important;border:2px solid var(--card,#fff)!important;
+  font-size:9px!important;font-weight:800!important;
+}
+:root[data-theme="dark"] .pos-cart-toggle{
+  border-color:rgba(148,163,184,.24)!important;
+  background:linear-gradient(145deg,rgba(51,65,85,.78),rgba(30,41,59,.58))!important;
+  color:#6ee7b7!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+:root[data-theme="dark"] .pos-cart-toggle.active{
+  border-color:rgba(52,211,153,.42)!important;
+  background:linear-gradient(145deg,rgba(6,78,59,.78),rgba(15,118,110,.42))!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-cart-toggle{
+    flex-basis:38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+    border-radius:14px!important;
+  }
+  #pageContent[data-page="pos"] .pos-cart-toggle svg,
+  #pageContent[data-page="pos"] .pos-cart-toggle .ui-icon{
+    width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;flex-basis:19px!important;
+  }
+}
