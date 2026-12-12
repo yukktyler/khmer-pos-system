@@ -347,3 +347,8 @@ assert.match(styles, /#appShell,[\s\S]*?overflow-x:clip!important/);
 assert.match(styles, /overscroll-behavior-x:none!important/);
 assert.match(styles, /scrollbar-width:none!important/);
 assert.match(styles, /::-webkit-scrollbar[\s\S]*?display:none!important/);
+
+
+// Add Product dialog itself must suppress horizontal touch panning and contain overflow.
+assert.match(styles, /#productDialog\{[\s\S]*?overflow-x:clip!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
+assert.match(styles, /#productDialog #productForm\{[\s\S]*?max-width:100%!important[\s\S]*?overflow-x:clip!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
