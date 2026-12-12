@@ -9553,3 +9553,92 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     height:20px!important;
   }
 }
+
+
+/* V5.8.96 — Currency selector sits beside Current Order actions and mirrors the language segmented control. */
+#pageContent[data-page="pos"] .pos-order-header .row-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:6px!important;
+  margin-left:auto!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:auto!important;
+  min-width:82px!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:3px!important;
+  margin:0!important;
+  border:1px solid var(--line)!important;
+  border-radius:999px!important;
+  background:rgba(148,163,184,.10)!important;
+  box-shadow:none!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle .currency-btn{
+  display:inline-flex!important;
+  flex:1 1 0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:34px!important;
+  width:auto!important;
+  height:32px!important;
+  min-height:32px!important;
+  padding:4px 8px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:var(--muted)!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  line-height:1!important;
+  box-shadow:none!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle .currency-btn.active{
+  background:var(--card,#fff)!important;
+  color:var(--primary)!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.10)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle{
+  background:rgba(148,163,184,.10)!important;
+  border-color:var(--line)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle .currency-btn.active{
+  background:#2b3d52!important;
+  color:#6ee7b7!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-order-header .row-actions{
+    flex:1 1 100%!important;
+    width:100%!important;
+    max-width:none!important;
+    justify-content:space-between!important;
+    gap:5px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > .current-order-action{
+    flex:1 1 0!important;
+    min-width:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle{
+    flex:0 0 82px!important;
+    width:82px!important;
+    min-width:82px!important;
+    height:38px!important;
+    min-height:38px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle .currency-btn{
+    min-width:30px!important;
+    height:30px!important;
+    min-height:30px!important;
+    padding:3px 6px!important;
+    font-size:11px!important;
+  }
+}
