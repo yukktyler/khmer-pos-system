@@ -2826,7 +2826,7 @@
     const next = normalizeDiscountPresets(nextValues);
     if (next.length > 20) return toast("You can save up to 20 discount presets.");
     const previous = [...(posSettings.discount_presets || [])];
-    const controls = document.querySelectorAll("#discountPresetInput, #addDiscountPreset, [data-remove-discount]");
+    const controls = document.querySelectorAll("#discountPresetInput, #addDiscountPreset, #discountPresetTrigger, [data-remove-discount]");
     controls.forEach(control => { control.disabled = true; });
     try {
       const { error } = await cloud.from("admin_pos_settings").upsert({
@@ -2883,11 +2883,18 @@
         <p class="muted pos-settings-note">${canManagePosSettings ? "These settings apply to this Admin business and its staff." : "Only the Admin can change these settings."}</p>
         <div class="discount-presets-manager">
           <div class="discount-presets-heading"><b>Discount Presets</b><small>Cashiers can select only these saved percentages in POS.</small></div>
-          ${canManagePosSettings ? `<div class="discount-preset-add-row"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Enter percentage" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add</span></button></div>` : ""}
-          <div class="discount-preset-list" id="discountPresetList">
-            ${(posSettings.discount_presets || []).map(value => canManagePosSettings
-              ? `<button type="button" class="discount-preset-chip" data-remove-discount="${Number(value)}" aria-label="Remove ${Number(value)} percent discount"><span>${Number(value).toFixed(1)}%</span>${svgIcon("x")}</button>`
-              : `<span class="discount-preset-chip readonly">${Number(value).toFixed(1)}%</span>`).join("") || `<span class="muted discount-preset-empty">No discount presets saved yet.</span>`}
+          <div class="discount-preset-control">
+            <button type="button" class="category-picker-trigger discount-preset-trigger" id="discountPresetTrigger" aria-expanded="false">
+              <span>${(posSettings.discount_presets || []).length ? (posSettings.discount_presets || []).map(value => Number(value).toFixed(1) + "%").join(" · ") : "Manage discount presets"}</span>${svgIcon("chevron-down")}
+            </button>
+            <div class="category-permission-popover discount-preset-popover" id="discountPresetPopover" style="display:none" role="listbox">
+              <div class="discount-preset-list" id="discountPresetList">
+                ${(posSettings.discount_presets || []).map(value => canManagePosSettings
+                  ? `<div class="category-permission-row"><span class="category-permission-name discount-preset-value">${Number(value).toFixed(1)}%</span><button type="button" class="category-delete-icon" data-remove-discount="${Number(value)}" aria-label="Remove ${Number(value)} percent discount" title="Remove discount">${svgIcon("trash")}</button></div>`
+                  : `<div class="category-permission-row"><span class="category-permission-name discount-preset-value">${Number(value).toFixed(1)}%</span></div>`).join("") || `<div class="category-empty-state discount-preset-empty">No discount presets saved yet.</div>`}
+              </div>
+              ${canManagePosSettings ? `<div class="discount-preset-add-row"><input id="discountPresetInput" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Enter percentage" aria-label="New discount percentage"><button type="button" class="btn primary" id="addDiscountPreset">${svgIcon("plus")}<span>Add</span></button></div>` : ""}
+            </div>
           </div>
         </div>
       </div>` : ""}
@@ -2971,6 +2978,33 @@
     applyTheme();
     $("saveExchangeRate")?.addEventListener("click", saveExchangeRate);
     root.querySelectorAll("[data-pos-setting]").forEach(control => control.addEventListener("change", () => savePosSetting(control.dataset.posSetting, control.checked)));
+    const discountPresetTrigger = $("discountPresetTrigger");
+    const discountPresetPopover = $("discountPresetPopover");
+    if (discountPresetTrigger && discountPresetPopover) {
+      const closeDiscountPresetMenu = () => {
+        discountPresetTrigger.setAttribute("aria-expanded", "false");
+        discountPresetPopover.style.setProperty("display", "none", "important");
+      };
+      discountPresetTrigger.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const opening = discountPresetTrigger.getAttribute("aria-expanded") !== "true";
+        closeDiscountPresetMenu();
+        if (!opening) return;
+        discountPresetPopover.style.setProperty("position", "absolute", "important");
+        discountPresetPopover.style.setProperty("z-index", "10000", "important");
+        discountPresetPopover.style.setProperty("display", "flex", "important");
+        discountPresetPopover.style.setProperty("left", "0", "important");
+        discountPresetPopover.style.setProperty("top", "calc(100% + 5px)", "important");
+        discountPresetPopover.style.setProperty("width", "100%", "important");
+        discountPresetPopover.style.setProperty("max-height", "min(260px, 38vh)", "important");
+        discountPresetTrigger.setAttribute("aria-expanded", "true");
+      });
+      document.addEventListener("click", event => {
+        if (!discountPresetPopover.contains(event.target) && !discountPresetTrigger.contains(event.target)) closeDiscountPresetMenu();
+      });
+      discountPresetPopover.addEventListener("click", event => event.stopPropagation());
+    }
     $("addDiscountPreset")?.addEventListener("click", () => addDiscountPreset().catch(fail));
     root.querySelectorAll("[data-remove-discount]").forEach(button => button.addEventListener("click", () => {
       const value = Number(button.dataset.removeDiscount);
