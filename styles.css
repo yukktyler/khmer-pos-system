@@ -11789,7 +11789,7 @@ body{
   padding:0!important;border:0!important;border-radius:0!important;outline:0!important;
   appearance:none!important;-webkit-appearance:none!important;
   background:transparent!important;color:inherit!important;box-shadow:none!important;
-  font:600 12px/1.2 inherit!important;text-align:left!important;cursor:pointer!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;text-align:left!important;cursor:pointer!important;
 }
 #pageContent[data-page="pos"] .discount-percent-control select:focus{
   outline:0!important;border:0!important;box-shadow:none!important;
