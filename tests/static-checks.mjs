@@ -367,3 +367,13 @@ assert.match(styles, /::-webkit-scrollbar[\s\S]*?display:none!important/);
 // Add Product dialog itself must suppress horizontal touch panning and contain overflow.
 assert.match(styles, /#productDialog\{[\s\S]*?overflow-x:clip!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
 assert.match(styles, /#productDialog #productForm\{[\s\S]*?max-width:100%!important[\s\S]*?overflow-x:clip!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
+
+/* Staff & Roles search must filter names/usernames reliably, expose empty results, and keep the mobile search/Clear controls aligned. */
+assert.ok(app.includes('const normalizeStaffSearchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g, " ").trim();'));
+assert.ok(app.includes('data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || ""].join(" ")))}"'));
+assert.match(app, /row\.hidden = !matches/);
+assert.match(app, /staffSearchNoResults/);
+assert.match(app, /staff-search-clear-icon/);
+assert.match(styles, /Staff & Roles search: keep the search field and SVG Clear action aligned on phones/);
+assert.match(styles, /toolbar\.staff-search-toolbar[\s\S]*?flex-wrap:nowrap!important/);
+assert.match(styles, /toolbar\.staff-search-toolbar \.staff-search-clear[\s\S]*?width:auto!important/);
