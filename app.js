@@ -2885,7 +2885,7 @@
           <div class="discount-presets-heading"><b>Discount Presets</b><small>Cashiers can select only these saved percentages in POS.</small></div>
           <div class="discount-preset-control">
             <button type="button" class="category-picker-trigger discount-preset-trigger" id="discountPresetTrigger" aria-expanded="false">
-              <span>${(posSettings.discount_presets || []).length ? (posSettings.discount_presets || []).map(value => Number(value).toFixed(1) + "%").join(" · ") : "Manage discount presets"}</span>${svgIcon("chevron-down")}
+              <span>${(posSettings.discount_presets || []).length ? (posSettings.discount_presets || []).map(value => Number(value).toFixed(1) + "%").join(" · ") : "Manage discount presets"}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="category-permission-popover discount-preset-popover" id="discountPresetPopover" style="display:none" role="listbox">
               <div class="discount-preset-list" id="discountPresetList">
