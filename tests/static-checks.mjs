@@ -360,6 +360,7 @@ assert.match(app, /function renderBarcodeSuggestions\(barcode, visible\)/, "Unma
 assert.match(app, /renderBarcodeSuggestions\(barcode, true\)/, "Search suggestions must appear when no exact catalog name is found");
 assert.match(app, /renderBarcodeSuggestions\(barcode, false\)/, "Search suggestions must hide after a catalog match or a new lookup");
 assert.match(app, /No exact barcode record was found/, "Unverified search suggestions must be clearly labelled");
+assert.match(app, /const activeCode = panel\.dataset\.barcode \|\| code/, "Search links must follow the latest scanned barcode even after repeated scans");
 assert.ok(app.includes("https://myproduct.guru/search?q="), "ProductGuru name/barcode search must be available as a suggestion source");
 assert.match(html, /id="barcodeSuggestions"[^>]*hidden/, "Barcode suggestion panel must exist without changing the default form layout");
 assert.match(styles, /Safe online barcode fallback: suggestions are external searches, never verified auto-fill data/);
