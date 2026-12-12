@@ -12989,3 +12989,13 @@ body *::-webkit-scrollbar-thumb {
   background:var(--surface)!important;text-decoration:none!important;font-weight:650!important;
 }
 #productDialog .barcode-suggestion-links a:focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px!important}
+
+/* Inline product match cards for barcode fallback results. */
+#productDialog .barcode-match-list{display:grid!important;gap:8px!important;margin:10px 0!important;min-width:0!important}
+#productDialog .barcode-match-card{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:9px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important}
+#productDialog .barcode-match-image{width:58px!important;height:58px!important;flex:0 0 58px!important;object-fit:contain!important;border-radius:9px!important;background:#fff!important}
+#productDialog .barcode-match-details{display:grid!important;gap:4px!important;min-width:0!important;flex:1!important}
+#productDialog .barcode-match-title{font-weight:650!important;overflow-wrap:anywhere!important}
+#productDialog .barcode-match-meta{color:var(--muted)!important;font-size:12px!important;overflow-wrap:anywhere!important}
+#productDialog .barcode-match-select{justify-self:start!important;min-height:32px!important;padding:5px 10px!important;font-size:12px!important}
+@media(max-width:420px){#productDialog .barcode-match-image{width:48px!important;height:48px!important;flex-basis:48px!important}#productDialog .barcode-match-card{gap:8px!important;padding:8px!important}}
