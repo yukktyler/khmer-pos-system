@@ -1173,6 +1173,50 @@
     });
   }
 
+  async function cancelAbaPayment() {
+    const current = activeAbaPayment;
+    if (!current) return;
+    const button = $("cancelAbaPayment");
+    if (button) button.disabled = true;
+    if ($("abaPaymentStatus")) {
+      $("abaPaymentStatus").textContent = lang === "km"
+        ? "កំពុងពិនិត្យការទូទាត់ និងបោះបង់ QR..."
+        : "Checking payment status and cancelling QR...";
+    }
+    try {
+      const { data, error } = await cloud.functions.invoke("aba-payway-cancel", {
+        body: { payment_transaction_id: current.payment_transaction_id }
+      });
+      if (error) throw error;
+      if (data?.paid || data?.status === "paid") {
+        await finishAbaPayment(current);
+        return;
+      }
+      if (data?.status === "cancelled" || data?.status === "expired" || data?.status === "failed") {
+        activeAbaPayment = null;
+        if (abaPaymentPollTimer) clearTimeout(abaPaymentPollTimer);
+        abaPaymentPollTimer = null;
+        if ($("abaPaymentDialog")?.open) $("abaPaymentDialog").close();
+        await refresh();
+        toast(lang === "km"
+          ? "បានបោះបង់ QR ហើយ។ Stock ត្រូវបានដោះការកក់វិញ។"
+          : "QR cancelled. Reserved stock has been released.");
+        return;
+      }
+      throw new Error(data?.error || "QR cancellation was not confirmed");
+    } catch (error) {
+      console.warn("ABA PayWay cancellation:", error);
+      if ($("abaPaymentStatus")) {
+        $("abaPaymentStatus").textContent = lang === "km"
+          ? "មិនអាចបោះបង់បានទេ។ ប្រព័ន្ធនឹងបន្តពិនិត្យការទូទាត់។"
+          : "Cancellation could not be confirmed. Payment monitoring will continue.";
+      }
+      toast(error?.message || (lang === "km" ? "បោះបង់ QR មិនបានទេ" : "Could not cancel QR"));
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   async function finishAbaPayment(payment) {
     if (!payment || activeAbaPayment?.payment_transaction_id !== payment.payment_transaction_id) return;
     activeAbaPayment = null;
@@ -2872,6 +2916,7 @@
 
     // ABA PayWay QR Modal
     $("closeAbaPayment").onclick = () => $("abaPaymentDialog").close();
+    $("cancelAbaPayment").onclick = () => cancelAbaPayment().catch(fail);
     $("abaPaymentDialog").addEventListener("cancel", () => {
       // Closing the dialog does not cancel the provider transaction; status polling continues.
     });
