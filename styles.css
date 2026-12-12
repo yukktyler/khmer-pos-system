@@ -11967,3 +11967,24 @@ body{
 :root[data-theme="dark"] #pageContent[data-page="settings"] .discount-preset-add-row input{
   background:rgba(8,17,30,.82);border-color:rgba(148,163,184,.20);color:#e5edf7;
 }
+
+
+/* Floating Current Order shortcut — appears only after the toolbar icon scrolls away. */
+.pos-cart-floating[hidden]{display:none!important}
+.pos-cart-floating{
+  position:fixed!important;
+  right:max(18px,env(safe-area-inset-right))!important;
+  bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;
+  z-index:1200!important;
+  width:54px!important;height:54px!important;
+  display:grid!important;place-items:center!important;
+  border:1px solid color-mix(in srgb,var(--primary,#059669) 35%,transparent)!important;
+  border-radius:18px!important;
+  background:var(--panel,#fff)!important;color:var(--primary,#059669)!important;
+  box-shadow:0 8px 26px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.7)!important;
+  cursor:pointer;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+}
+.pos-cart-floating>.ui-icon,.pos-cart-floating>svg{width:25px!important;height:25px!important}
+.pos-cart-floating .pos-cart-count{top:-5px;right:-5px}
+:root[data-theme="dark"] .pos-cart-floating{background:rgba(25,34,45,.92)!important;border-color:rgba(110,231,183,.3)!important;box-shadow:0 8px 26px rgba(0,0,0,.42)!important}
+@media(max-width:680px){.pos-cart-floating{right:max(16px,env(safe-area-inset-right))!important;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px))!important;width:52px!important;height:52px!important;border-radius:17px!important}}
