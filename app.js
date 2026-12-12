@@ -992,11 +992,18 @@
       </div>
     `;
 
-    // Place the shared USD/KHR selector beside Hold / Resume / Clear.
+    // Keep the currency selector in its own row directly below Hold / Resume / Clear.
     const posCurrencyToggle = $("currencyToggle");
+    const posOrderHeader = root.querySelector(".pos-order-header");
     const posOrderActions = root.querySelector(".pos-order-header .row-actions");
-    if (posCurrencyToggle && posOrderActions) {
-      posOrderActions.appendChild(posCurrencyToggle);
+    if (posCurrencyToggle && posOrderHeader && posOrderActions) {
+      const currencyRow = document.createElement("div");
+      currencyRow.className = "pos-currency-row";
+      const currencyLabel = document.createElement("span");
+      currencyLabel.className = "pos-currency-label";
+      currencyLabel.textContent = lang === "km" ? "រូបិយប័ណ្ណ" : "Currency";
+      currencyRow.append(currencyLabel, posCurrencyToggle);
+      posOrderActions.insertAdjacentElement("afterend", currencyRow);
       posCurrencyToggle.hidden = false;
       applyCurrency();
     }
