@@ -297,16 +297,9 @@ assert.match(app, /referenceImageBlob/);
 assert.match(app, /referenceImageMimeType/);
 
 
-// Typography regression: enforce a readable, consistent scale after legacy responsive rules.
-assert.match(styles, /YUKK POS — unified readable typography scale/);
-assert.match(styles, /#pageContent \.pos-product-card \.tile-info b\{font-size:13px!important/);
-assert.match(styles, /#pageContent #cartLines \.cart-item-name\{font-size:13px!important/);
-assert.match(styles, /#pageContent \.data-table td\{font-size:13px!important/);
-assert.match(styles, /@media only screen and \(max-width:680px\)[\s\S]*?#pageContent \.pos-product-card \.tile-info small\{font-size:11px!important/);
-assert.match(styles, /#pageContent \.toolbar\.inventory-toolbar > \*,[\s\S]*?\{font-size:10px!important/);
-
-
-// Input typography: all editable fields use the requested compact 13px scale.
-assert.match(styles, /User-approved compact form control typography: 13px/);
-assert.match(styles, /\[role="textbox"\]\{\s*font-size:13px!important/);
-assert.match(app, /field\.style\.setProperty\("font-size", "13px", "important"\)/);
+// Typography restore: use the original per-component font sizing from before global normalization.
+assert.match(styles, /font: 14px -apple-system/);
+assert.match(styles, /button, input, select \{ font: inherit; \}/);
+assert.doesNotMatch(styles, /YUKK POS — unified readable typography scale/);
+assert.doesNotMatch(styles, /User-approved compact form control typography: 13px/);
+assert.match(app, /field\.style\.setProperty\("font-size", "16px", "important"\)/);
