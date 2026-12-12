@@ -8701,3 +8701,274 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #cartLines .cart-item-actions button svg,
   #cartLines .cart-item-actions button .ui-icon{width:12px!important;height:12px!important}
 }
+
+
+/* =========================================================
+   YUKK POS — iOS 27/28 Current Order clean glass refresh
+   Scoped to the iPhone Current Order view only.
+   Keeps all checkout controls and existing JS behavior.
+   ========================================================= */
+@media (max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .pos-products-view{
+    display:none!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    display:block!important;
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    max-height:none!important;
+    height:auto!important;
+    overflow:visible!important;
+    margin:0!important;
+    padding:16px!important;
+    border:1px solid rgba(148,163,184,.19)!important;
+    border-radius:24px!important;
+    background:rgba(255,255,255,.88)!important;
+    box-shadow:0 12px 36px rgba(27,45,70,.075),inset 0 1px 0 rgba(255,255,255,.92)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(1.35)!important;
+    backdrop-filter:blur(22px) saturate(1.35)!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header{
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr) auto!important;
+    align-items:center!important;
+    gap:10px!important;
+    padding:0 0 14px!important;
+    margin:0 0 14px!important;
+    border-bottom:1px solid rgba(148,163,184,.22)!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header h2{
+    min-width:0!important;
+    margin:0!important;
+    font-size:clamp(17px,4.7vw,21px)!important;
+    line-height:1.2!important;
+    letter-spacing:-.045em!important;
+    font-weight:780!important;
+    color:var(--ink)!important;
+    white-space:nowrap!important;
+  }
+  #pageContent[data-page="pos"] .pos-back-products{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:7px!important;
+    min-width:0!important;
+    height:42px!important;
+    padding:0 11px!important;
+    border:1px solid rgba(148,163,184,.25)!important;
+    border-radius:13px!important;
+    background:rgba(255,255,255,.82)!important;
+    color:var(--ink)!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    white-space:nowrap!important;
+    box-shadow:0 2px 8px rgba(30,50,75,.035)!important;
+  }
+  #pageContent[data-page="pos"] .pos-back-products svg,
+  #pageContent[data-page="pos"] .pos-back-products .ui-icon{
+    width:16px!important;height:16px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:5px!important;
+    min-width:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .current-order-action{
+    display:grid!important;
+    place-items:center!important;
+    flex:0 0 38px!important;
+    width:38px!important;min-width:38px!important;max-width:38px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+    padding:0!important;border-radius:12px!important;
+    box-shadow:none!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .current-order-action svg,
+  #pageContent[data-page="pos"] .pos-order-header .current-order-action .ui-icon{
+    width:17px!important;height:17px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header #currencyToggle{
+    flex:0 0 74px!important;width:74px!important;min-width:74px!important;
+    height:38px!important;min-height:38px!important;padding:3px!important;
+    border-radius:12px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header #currencyToggle .currency-btn{
+    min-width:0!important;flex:1 1 0!important;height:30px!important;min-height:30px!important;
+    padding:0 3px!important;border-radius:9px!important;font-size:11px!important;
+  }
+
+  #pageContent[data-page="pos"] #cartLines{
+    display:grid!important;
+    gap:8px!important;
+    min-width:0!important;
+  }
+  #pageContent[data-page="pos"] #cartLines>.empty{
+    display:grid!important;
+    place-items:center!important;
+    min-height:112px!important;
+    padding:22px 14px!important;
+    border:1px dashed rgba(148,163,184,.34)!important;
+    border-radius:17px!important;
+    background:rgba(248,250,252,.72)!important;
+    color:var(--muted)!important;
+    font-size:14px!important;
+    text-align:center!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-line{
+    grid-template-columns:42px minmax(0,1fr) auto!important;
+    gap:9px!important;
+    padding:10px!important;
+    border:1px solid rgba(148,163,184,.17)!important;
+    border-radius:15px!important;
+    background:rgba(248,250,252,.68)!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-image{
+    width:42px!important;height:42px!important;border-radius:11px!important;
+    background:rgba(13,155,117,.07)!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-name{
+    font-size:12px!important;line-height:1.35!important;font-weight:700!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-unit-price{
+    font-size:10px!important;color:var(--muted)!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-summary{gap:6px!important}
+  #pageContent[data-page="pos"] #cartLines .cart-item-total{
+    font-size:12px!important;font-weight:800!important;color:var(--ink)!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-actions{
+    grid-template-columns:repeat(4,25px)!important;
+    grid-auto-rows:27px!important;gap:3px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-actions button,
+  #pageContent[data-page="pos"] #cartLines .cart-item-actions input.cart-qty-input{
+    width:25px!important;min-width:25px!important;max-width:25px!important;
+    height:27px!important;min-height:27px!important;max-height:27px!important;
+    border-radius:8px!important;
+  }
+
+  #pageContent[data-page="pos"] .field-label{
+    display:block!important;
+    margin:16px 0 7px!important;
+    color:var(--muted)!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    letter-spacing:.005em!important;
+  }
+  #pageContent[data-page="pos"] #posCustomer,
+  #pageContent[data-page="pos"] #payMethod{
+    display:block!important;
+    width:100%!important;
+    height:48px!important;min-height:48px!important;
+    padding:0 14px!important;
+    border:1px solid rgba(148,163,184,.25)!important;
+    border-radius:15px!important;
+    background-color:rgba(255,255,255,.86)!important;
+    color:var(--ink)!important;
+    font-size:14px!important;
+    box-shadow:0 1px 2px rgba(20,35,55,.025)!important;
+  }
+  #pageContent[data-page="pos"] .discount-row{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:12px!important;
+    margin-top:14px!important;
+    padding:14px 0!important;
+    border-top:1px solid rgba(148,163,184,.2)!important;
+  }
+  #pageContent[data-page="pos"] .discount-row>.muted{
+    font-size:13px!important;font-weight:700!important;color:var(--muted)!important;
+  }
+  #pageContent[data-page="pos"] .discount-percent-control{gap:7px!important}
+  #pageContent[data-page="pos"] .discount-percent-control input{
+    width:78px!important;height:44px!important;min-height:44px!important;
+    padding:0 10px!important;text-align:right!important;
+    border:1px solid rgba(148,163,184,.25)!important;border-radius:13px!important;
+    background:rgba(255,255,255,.9)!important;font-size:14px!important;
+  }
+  #pageContent[data-page="pos"] .discount-percent-control span{
+    font-size:13px!important;font-weight:700!important;color:var(--muted)!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals{
+    margin:2px 0 16px!important;
+    padding:14px 15px!important;
+    border:1px solid rgba(148,163,184,.22)!important;
+    border-radius:18px!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(247,250,252,.88))!important;
+    box-shadow:0 3px 12px rgba(20,35,55,.025)!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals .total-line{
+    padding:7px 0!important;font-size:12px!important;color:var(--muted)!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals .total-line.grand{
+    margin-top:7px!important;padding-top:13px!important;
+    border-top:1px solid rgba(148,163,184,.24)!important;
+    color:var(--primary)!important;font-size:16px!important;font-weight:800!important;
+  }
+  #pageContent[data-page="pos"] #cartTotals .total-line.grand b{
+    color:var(--primary)!important;font-size:19px!important;font-weight:850!important;
+    font-variant-numeric:tabular-nums!important;
+  }
+  #pageContent[data-page="pos"] #checkoutBtn{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;height:52px!important;min-height:52px!important;
+    margin:12px 0 0!important;padding:0 16px!important;
+    border:1px solid rgba(5,150,105,.22)!important;border-radius:15px!important;
+    background:linear-gradient(180deg,#10a982,#078866)!important;
+    color:#fff!important;font-size:14px!important;font-weight:800!important;
+    letter-spacing:-.01em!important;
+    box-shadow:0 8px 18px rgba(5,150,105,.17),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  }
+  #pageContent[data-page="pos"] #checkoutBtn:active{
+    transform:translateY(1px)!important;box-shadow:0 4px 10px rgba(5,150,105,.15)!important;
+  }
+  #pageContent[data-page="pos"] .cart-panel button,
+  #pageContent[data-page="pos"] .cart-panel select,
+  #pageContent[data-page="pos"] .cart-panel input{
+    -webkit-tap-highlight-color:transparent!important;
+  }
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+  background:rgba(20,29,43,.91)!important;
+  border-color:rgba(148,163,184,.16)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header{
+  border-bottom-color:rgba(148,163,184,.17)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-back-products,
+:root[data-theme="dark"] #pageContent[data-page="pos"] #posCustomer,
+:root[data-theme="dark"] #pageContent[data-page="pos"] #payMethod,
+:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control input{
+  background:rgba(30,41,59,.88)!important;
+  border-color:rgba(148,163,184,.2)!important;
+  color:var(--ink)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartLines>.empty,
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartLines .cart-line{
+  background:rgba(30,41,59,.48)!important;
+  border-color:rgba(148,163,184,.16)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] #cartTotals{
+  background:linear-gradient(145deg,rgba(30,41,59,.9),rgba(20,29,43,.92))!important;
+  border-color:rgba(148,163,184,.17)!important;
+}
+@media(max-width:390px){
+  #pageContent[data-page="pos"] .pos-order-header{gap:7px!important}
+  #pageContent[data-page="pos"] .pos-back-products{height:38px!important;padding:0 8px!important;font-size:11px!important}
+  #pageContent[data-page="pos"] .pos-order-header .current-order-action{flex-basis:34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
+  #pageContent[data-page="pos"] .pos-order-header #currencyToggle{flex-basis:66px!important;width:66px!important;min-width:66px!important;height:34px!important;min-height:34px!important}
+  #pageContent[data-page="pos"] .pos-order-header #currencyToggle .currency-btn{height:26px!important;min-height:26px!important}
+}
