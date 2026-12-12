@@ -315,9 +315,9 @@ assert.match(styles, /\.inventory-actions-toolbar > button/);
 
 
 // Add New Product barcode lookup searches category-specific product catalogs and preserves scanned codes when no catalog match exists.
-assert.match(app, /world\\.openfoodfacts\\.org/);
-assert.match(app, /world\\.openbeautyfacts\\.org/);
-assert.match(app, /world\\.openproductsfacts\\.org/);
-assert.match(app, /world\\.openpetfoodfacts\\.org/);
-assert.match(app, /Promise\\.allSettled\\(catalogHosts/);
-assert.match(app, /Barcode scanned and preserved/);
+assert.ok(app.includes("world.openfoodfacts.org"));
+assert.ok(app.includes("world.openbeautyfacts.org"));
+assert.ok(app.includes("world.openproductsfacts.org"));
+assert.ok(app.includes("world.openpetfoodfacts.org"));
+assert.ok(app.includes("Promise.allSettled(catalogHosts"));
+assert.ok(app.includes("Barcode scanned and preserved"));
