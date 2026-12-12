@@ -1759,7 +1759,7 @@
 
     // Search multiple community-maintained catalogs, not only food products.
     // These catalogs cover different categories, but no public catalog contains every product worldwide.
-    if (!productName || !productImageUrl) {
+    if (!productName || !productImageUrl || !productCategory) {
       const catalogHosts = [
         "https://world.openfoodfacts.org",
         "https://world.openbeautyfacts.org",
