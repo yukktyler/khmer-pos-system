@@ -9157,3 +9157,14 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
  #pageContent[data-page="pos"] .pos-back-products{flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important}
  #pageContent[data-page="pos"] .pos-back-products svg,#pageContent[data-page="pos"] .pos-back-products .ui-icon{width:18px!important;height:18px!important;flex-basis:18px!important}
 }
+
+
+/* Inventory toolbar — search field and all three action buttons share one exact height. */
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,
+#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{
+  box-sizing:border-box!important;
+  height:var(--yukk-control-height,40px)!important;
+  min-height:var(--yukk-control-height,40px)!important;
+  max-height:var(--yukk-control-height,40px)!important;
+  align-self:stretch!important;
+}
