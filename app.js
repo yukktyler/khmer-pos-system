@@ -59,6 +59,7 @@
   let page = "dashboard";
   let html5QrScanner = null;
   let scanTargetMode = "pos"; // "pos" or "product"
+  let productBarcodeLookupSequence = 0;
   let activeAbaPayment = null;
   let abaPaymentPollTimer = null;
 
@@ -1602,6 +1603,90 @@
     return html5QrLibraryPromise;
   }
 
+  // Look up a newly scanned product without changing the Add New Product form layout.
+  // UPCitemdb provides product titles and recent retailer offers; Open Food Facts is a name-only fallback.
+  async function lookupProductDetailsByBarcode(rawBarcode) {
+    const barcode = String(rawBarcode || "").trim();
+    if (!barcode || $("productId").value) return;
+    const requestId = ++productBarcodeLookupSequence;
+    const nameInput = $("pName");
+    const mayFillName = !nameInput.value.trim() || nameInput.dataset.barcodeAutofilled === "true";
+    let item = null;
+    let productName = "";
+    let referenceOffer = null;
+
+    try {
+      const response = await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(barcode), { headers: { Accept: "application/json" } });
+      if (response.ok) {
+        const data = await response.json();
+        item = Array.isArray(data.items) ? data.items[0] : null;
+      }
+    } catch (error) {
+      console.warn("UPC barcode lookup unavailable:", error);
+    }
+
+    if (requestId !== productBarcodeLookupSequence || $("productId").value || $("pSku").value.trim() !== barcode) return;
+    if (item) {
+      productName = String(item.title || "").trim();
+      const brand = String(item.brand || "").trim();
+      if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
+      const recentOffers = (Array.isArray(item.offers) ? item.offers : []).filter(offer => {
+        const price = Number(offer.price);
+        const currency = String(offer.currency || "").toUpperCase();
+        const updated = Number(offer.updated_t || 0);
+        const recent = !updated || (Date.now() / 1000 - updated) <= 180 * 24 * 60 * 60;
+        const available = !/out of stock|unavailable|discontinued/i.test(String(offer.availability || ""));
+        return Number.isFinite(price) && price > 0 && ["USD", "KHR"].includes(currency) && recent && available;
+      }).sort((a, b) => Number(b.updated_t || 0) - Number(a.updated_t || 0));
+      referenceOffer = recentOffers[0] || null;
+    }
+
+    // Fallback catalog is useful for food and grocery barcodes; it does not provide retail prices.
+    if (!productName) {
+      try {
+        const fallback = await fetch("https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,brands,quantity", { headers: { Accept: "application/json" } });
+        if (fallback.ok) {
+          const data = await fallback.json();
+          if (data.status === 1 && data.product) {
+            const product = data.product;
+            productName = String(product.product_name_en || product.product_name || "").trim();
+            const brand = String(product.brands || "").split(",")[0].trim();
+            const quantity = String(product.quantity || "").trim();
+            if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
+            if (productName && quantity && !productName.toLowerCase().includes(quantity.toLowerCase())) productName += " " + quantity;
+          }
+        }
+      } catch (error) {
+        console.warn("Fallback product lookup unavailable:", error);
+      }
+    }
+
+    if (requestId !== productBarcodeLookupSequence || $("productId").value || $("pSku").value.trim() !== barcode) return;
+    if (productName && mayFillName) {
+      nameInput.value = productName;
+      nameInput.dataset.barcodeAutofilled = "true";
+    }
+    if (referenceOffer) {
+      const amount = Number(referenceOffer.price);
+      if (String(referenceOffer.currency).toUpperCase() === "USD") {
+        $("pPriceUsd").value = amount.toFixed(2);
+        $("pPriceKhr").value = String(Math.round(amount * exchangeRate));
+      } else {
+        $("pPriceKhr").value = String(Math.round(amount));
+        $("pPriceUsd").value = (amount / exchangeRate).toFixed(2);
+      }
+    }
+
+    if (productName) {
+      const priceNote = referenceOffer
+        ? (lang === "km" ? " · បានបំពេញតម្លៃយោង សូមពិនិត្យតម្លៃលក់ក្នុងស្រុក" : " · Reference offer price filled; verify your local selling price")
+        : (lang === "km" ? " · មិនមានតម្លៃលក់យោងទេ សូមបញ្ចូលតម្លៃដោយដៃ" : " · No reliable offer price; enter your selling price manually");
+      toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote);
+    } else {
+      toast(lang === "km" ? "រកមិនឃើញព័ត៌មាន Barcode នេះទេ។ អ្នកអាចបញ្ចូលដោយដៃបាន។" : "Barcode not found. You can enter the product details manually.");
+    }
+  }
+
   // 3. CAMERA BARCODE SCANNER (html5-qrcode)
   async function startBarcodeScanner(mode) {
     scanTargetMode = mode;
@@ -1627,7 +1712,7 @@
           addProductByBarcode(decodedText);
         } else if (scanTargetMode === "product") {
           $("pSku").value = decodedText.trim();
-          toast(`Barcode: ${decodedText.trim()}`);
+          lookupProductDetailsByBarcode(decodedText).catch(error => console.warn("Product barcode lookup failed:", error));
         }
       },
       () => {}
@@ -1778,6 +1863,8 @@
     $("productId").value = p?.id || "";
     $("productModalTitle").textContent = p ? (lang === "km" ? "កែប្រែទំនិញ" : "Edit Product") : (lang === "km" ? "បន្ថែមទំនិញថ្មី" : "Add New Product");
     $("pName").value = p?.name || "";
+    $("pName").dataset.barcodeAutofilled = "false";
+    productBarcodeLookupSequence++;
     $("pSku").value = p?.sku || "";
     const categorySelect = $("pCategory");
     const categoryNames = [...new Set(products.map(x => String(x.category || "").trim()).filter(name => name && name.toLowerCase() !== "general"))].sort((a,b) => a.localeCompare(b));
@@ -3340,6 +3427,12 @@
     });
     $("closeProduct").onclick = $("cancelProduct").onclick = () => $("productDialog").close();
     $("scanForProductBtn").onclick = () => startBarcodeScanner("product");
+    $("pName").addEventListener("input", () => { $("pName").dataset.barcodeAutofilled = "false"; });
+    $("pSku").addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      lookupProductDetailsByBarcode($("pSku").value).catch(error => console.warn("Product barcode lookup failed:", error));
+    });
 
     // Scanner Modal
     $("closeScanner").onclick = stopBarcodeScanner;

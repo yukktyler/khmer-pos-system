@@ -71,6 +71,13 @@ assert.match(productTenants, /pos_create_payment_intent/);
 assert.match(productTenants, /pos_checkout/);
 assert.ok(app.includes("const productId = saved || payload.p_id"));
 assert.ok(!app.includes('.eq("sku", payload.p_sku)'));
+assert.match(app, /function lookupProductDetailsByBarcode/);
+assert.match(app, /api\.upcitemdb\.com\/prod\/trial\/lookup/);
+assert.match(app, /world\.openfoodfacts\.org\/api\/v2\/product/);
+assert.match(app, /dataset\.barcodeAutofilled/);
+assert.match(app, /lookupProductDetailsByBarcode\(\$\("pSku"\)\.value\)/);
+assert.match(app, /180 \* 24 \* 60 \* 60/);
+assert.match(app, /verify your local selling price/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
