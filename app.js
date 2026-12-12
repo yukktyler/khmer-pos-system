@@ -2377,6 +2377,7 @@
       });
       quantityInput.oninput = updateInventoryMovementPreview;
       $("inventoryBarcodeCancel").onclick = () => dialog.close();
+      $("inventoryBarcodeClose").onclick = () => dialog.close();
       dialog.onclose = () => {
         if (scanTargetMode === "inventory" && $("scannerDialog").open) stopBarcodeScanner();
         inventoryBarcodeCallback = null;

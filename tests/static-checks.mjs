@@ -120,6 +120,7 @@ assert.match(html, /id="inventoryBarcodeInput"/);
 assert.match(html, /id="inventoryCameraScan"/);
 assert.match(app, /inventoryBarcodeCallback\?\.\(decodedText\)/, "Camera barcode scans must route to Inventory");
 assert.match(app, /startBarcodeScanner\("inventory"\)/);
+assert.match(app, /inventoryBarcodeClose"\)\.onclick = \(\) => dialog\.close\(\)/, "Inventory barcode dialog close button must work");
 assert.match(app, /admin_record_stock_movement/);
 assert.match(app, /p_movement_type: movementType/);
 assert.match(app, /data-inventory-movement="stock_in"/);
