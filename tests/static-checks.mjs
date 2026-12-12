@@ -402,6 +402,6 @@ assert.match(styles, /toolbar\.staff-search-toolbar \.staff-search-clear[\s\S]*?
 assert.match(html, /id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"\/><\/svg><span>Cancel<\/span><\/button>/);
 
 
-// Grand Total uses natural theme text color rather than the green accent.
-assert.ok(styles.includes("#cartTotals .total-line.grand,\n#cartTotals .total-line.grand b{\n  color:var(--ink,#111827)!important;"));
-assert.ok(!styles.includes(".total-line.grand{color:#087b61!important}"));
+// Grand Total consistently uses the YUKK green accent in both themes.
+assert.ok(styles.includes("#cartTotals .total-line.grand,\n#cartTotals .total-line.grand b{\n  color:var(--primary,#0d9b75)!important;"));
+assert.ok(!styles.includes("color:var(--ink,#111827)!important;"));
