@@ -1,4 +1,4 @@
-const CACHE = "yukk-pos-v5.9.39-barcode-product-images";
+const CACHE = "yukk-pos-v5.9.40-barcode-image-ai";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
