@@ -3024,9 +3024,12 @@
     const discountPresetTrigger = $("discountPresetTrigger");
     const discountPresetPopover = $("discountPresetPopover");
     if (discountPresetTrigger && discountPresetPopover) {
+      const discountPresetHome = discountPresetPopover.parentElement;
       const closeDiscountPresetMenu = () => {
         discountPresetTrigger.setAttribute("aria-expanded", "false");
         discountPresetPopover.style.setProperty("display", "none", "important");
+        discountPresetPopover.removeAttribute("data-floating");
+        if (discountPresetHome && discountPresetPopover.parentElement !== discountPresetHome) discountPresetHome.appendChild(discountPresetPopover);
       };
       discountPresetTrigger.addEventListener("click", event => {
         event.preventDefault();
@@ -3034,9 +3037,12 @@
         const opening = discountPresetTrigger.getAttribute("aria-expanded") !== "true";
         closeDiscountPresetMenu();
         if (!opening) return;
+        // Portal to body so ancestor panels, stacking contexts and overflow cannot clip the menu.
+        document.body.appendChild(discountPresetPopover);
+        discountPresetPopover.setAttribute("data-floating", "true");
         const triggerRect = discountPresetTrigger.getBoundingClientRect();
         discountPresetPopover.style.setProperty("position", "fixed", "important");
-        discountPresetPopover.style.setProperty("z-index", "100000", "important");
+        discountPresetPopover.style.setProperty("z-index", "2147483000", "important");
         discountPresetPopover.style.setProperty("display", "flex", "important");
         discountPresetPopover.style.setProperty("left", `${Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8))}px`, "important");
         discountPresetPopover.style.setProperty("width", `${Math.min(triggerRect.width, window.innerWidth - 16)}px`, "important");
@@ -3057,6 +3063,8 @@
         if (!discountPresetPopover.contains(event.target) && !discountPresetTrigger.contains(event.target)) closeDiscountPresetMenu();
       });
       discountPresetPopover.addEventListener("click", event => event.stopPropagation());
+      window.addEventListener("resize", closeDiscountPresetMenu);
+      window.addEventListener("scroll", closeDiscountPresetMenu, true);
     }
     $("addDiscountPreset")?.addEventListener("click", () => addDiscountPreset().catch(fail));
     root.querySelectorAll("[data-remove-discount]").forEach(button => button.addEventListener("click", () => {
