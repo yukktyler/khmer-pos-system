@@ -2747,6 +2747,7 @@
         updated_at: new Date().toISOString()
       }, { onConflict: "admin_id" });
       if (error) throw error;
+      controls.forEach(control => { control.disabled = false; });
       if (page === "pos") render();
       toast(lang === "km" ? "បានរក្សាទុក Current Order Settings" : "Current Order settings saved");
     } catch (error) {
