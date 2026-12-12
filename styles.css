@@ -12754,3 +12754,18 @@ body *::-webkit-scrollbar-thumb {
   min-width:0!important;
   max-width:100%!important;
 }
+
+
+/* iOS Safari: high-specificity focus rule prevents smaller component typography from triggering input auto-zoom. */
+@media only screen and (max-width:1024px){
+  body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+    select,
+    textarea,
+    [contenteditable="true"],
+    [role="textbox"]
+  ):focus{
+    font-size:16px!important;
+    -webkit-text-size-adjust:100%!important;
+  }
+}
