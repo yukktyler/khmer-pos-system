@@ -352,6 +352,11 @@ assert.match(styles, /\.inventory-actions-toolbar > button/);
 // Add New Product barcode lookup searches category-specific product catalogs and preserves scanned codes when no catalog match exists.
 assert.ok(app.includes("world.openfoodfacts.org"));
 assert.ok(app.includes("product_type=all"), "Universal barcode lookup must cover food, beauty, pet food and general products");
+assert.ok(app.includes("https://myproduct.guru/lookup/"), "ProductGuru broad retail barcode lookup must be included as an additional no-key fallback");
+assert.ok(app.includes("data?.found === true"), "ProductGuru results must be accepted only when the API confirms an exact product record");
+assert.ok(app.includes("data.category_name"), "ProductGuru category must be used when available");
+assert.ok(app.includes("ProductGuru barcode lookup unavailable"), "ProductGuru lookup failures must not break the product form");
+
 assert.ok(app.includes("https://world.openfoodfacts.org/api/v3/product/"), "Universal v3 barcode lookup must be attempted before category-specific catalog fallbacks");
 assert.ok(app.includes("world.openbeautyfacts.org"));
 assert.ok(app.includes("world.openproductsfacts.org"));
