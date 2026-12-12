@@ -12938,8 +12938,8 @@ body *::-webkit-scrollbar-thumb {
 }
 
 
-/* Grand Total follows the natural text color in both light and dark themes. */
+/* Grand Total uses the YUKK green accent in both light and dark themes. */
 #cartTotals .total-line.grand,
 #cartTotals .total-line.grand b{
-  color:var(--ink,#111827)!important;
+  color:var(--primary,#0d9b75)!important;
 }
