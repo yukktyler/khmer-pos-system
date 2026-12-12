@@ -12771,9 +12771,8 @@ body *::-webkit-scrollbar-thumb {
 }
 
 
-/* Mobile input sizing standard: keep editable text at 16px before and during focus.
-   Prevents iOS Safari auto-zoom and avoids a visible font-size jump on tap.
-   Scoped to form controls so labels, buttons, cards and navigation keep their design sizes. */
+/* Compact mobile form controls: 14px on Android, 16px on iOS to prevent Safari focus zoom.
+   Keep controls visually compact on every phone without disabling pinch zoom. */
 @media only screen and (max-width:1024px){
   html,body{
     -webkit-text-size-adjust:100%!important;
@@ -12783,8 +12782,23 @@ body *::-webkit-scrollbar-thumb {
   #loginScreen :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
   body>dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
   body>.discount-pos-popover :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]){
-    font-size:16px!important;
+    box-sizing:border-box!important;
+    min-height:38px!important;
+    padding:7px 10px!important;
+    font-size:14px!important;
+    line-height:1.35!important;
     -webkit-text-size-adjust:100%!important;
     text-size-adjust:100%!important;
+  }
+}
+/* iOS Safari auto-zooms editable fields below 16px; retain 16px text there only. */
+@supports (-webkit-touch-callout:none){
+  @media only screen and (max-width:1024px){
+    #appShell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
+    #loginScreen :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
+    body>dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
+    body>.discount-pos-popover :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]){
+      font-size:16px!important;
+    }
   }
 }
