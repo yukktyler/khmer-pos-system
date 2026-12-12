@@ -893,7 +893,7 @@
     if (currencyToggle) {
       const currencyPages = new Set(["inventory", "reports", "purchases", "returns", "shifts"]);
       const dashboardHasMoney = page === "dashboard" && !isOwner();
-      currencyToggle.hidden = page === "pos" || (!currencyPages.has(page) && !dashboardHasMoney);
+      currencyToggle.hidden = isOwner() || page === "pos" || (!currencyPages.has(page) && !dashboardHasMoney);
     }
     const root = $("pageContent");
     root.dataset.page = page;
