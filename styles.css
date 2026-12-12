@@ -9824,3 +9824,38 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     margin-top:8px!important;border-radius:10px!important;font-size:12px!important;
   }
 }
+
+
+/* V5.9.01 — Remove edge-to-edge Full Page mode; restore the compact Current Order card. */
+@media(max-width:680px){
+  html:has(#pageContent[data-page="pos"] .pos-layout.current-order-page),
+  body:has(#pageContent[data-page="pos"] .pos-layout.current-order-page),
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page){
+    height:auto!important;min-height:100dvh!important;overflow-x:clip!important;overflow-y:auto!important;
+  }
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page) .main-area{
+    height:auto!important;min-height:100dvh!important;overflow:visible!important;
+  }
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page) .main-area > .topbar{flex:0 0 auto!important}
+  #appShell:has(#pageContent[data-page="pos"] .pos-layout.current-order-page) .main-area > footer{display:block!important}
+  #pageContent[data-page="pos"]:has(.pos-layout.current-order-page){
+    display:block!important;flex:0 1 auto!important;width:100%!important;max-width:none!important;
+    min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;
+    padding:14px!important;overflow:visible!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page{
+    display:block!important;width:100%!important;max-width:none!important;min-height:0!important;
+    height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    display:block!important;box-sizing:border-box!important;width:100%!important;min-height:0!important;
+    height:auto!important;max-height:calc(100dvh - 190px)!important;margin:0!important;
+    padding:9px 10px 12px!important;border:1px solid var(--line)!important;border-radius:16px!important;
+    box-shadow:0 8px 24px rgba(15,23,42,.08)!important;overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel > #checkoutBtn{
+    position:sticky!important;bottom:0!important;z-index:5!important;width:100%!important;
+    margin-top:8px!important;margin-bottom:0!important;
+  }
+}
