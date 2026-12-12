@@ -2099,16 +2099,16 @@
       else { categorySelect.add(new Option(name, name)); categorySelect.value = name; }
       renderProductCategoryMenu();
     });
-    $("pCostUsd").value = Number(hasPermission("finance.view") ? (p?.cost_price_usd ?? p?.cost_price ?? 0) : 0).toFixed(2);
-    $("pCostKhr").value = String(Math.round(hasPermission("finance.view") ? (p?.cost_price_khr ?? 0) : 0));
+    $("pCostUsd").value = p ? Number(hasPermission("finance.view") ? (p.cost_price_usd ?? p.cost_price ?? 0) : 0).toFixed(2) : "";
+    $("pCostKhr").value = p ? String(Math.round(hasPermission("finance.view") ? (p.cost_price_khr ?? 0) : 0)) : "";
     $("pCostUsd").disabled = !hasPermission("finance.view");
     $("pCostKhr").disabled = !hasPermission("finance.view");
     $("pCostUsd").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
     $("pCostKhr").closest("label")?.classList.toggle("hidden", !hasPermission("finance.view"));
-    $("pPriceUsd").value = Number(p?.selling_price_usd ?? p?.selling_price ?? 1).toFixed(2);
-    $("pPriceKhr").value = String(Math.round(p?.selling_price_khr ?? 0));
-    $("pMin").value = p?.min_stock ?? 5;
-    $("pStock").value = p ? qty(p.id) : 0;
+    $("pPriceUsd").value = p ? Number(p.selling_price_usd ?? p.selling_price ?? 0).toFixed(2) : "";
+    $("pPriceKhr").value = p ? String(Math.round(p.selling_price_khr ?? 0)) : "";
+    $("pMin").value = p ? (p.min_stock ?? 5) : "";
+    $("pStock").value = p ? qty(p.id) : "";
     $("pBranch").innerHTML = branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
     $("pBranch").value = currentBranch || "";
     const preview = $("pImagePreview");
