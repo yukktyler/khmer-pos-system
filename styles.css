@@ -8972,3 +8972,68 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="pos"] .pos-order-header #currencyToggle{flex-basis:66px!important;width:66px!important;min-width:66px!important;height:34px!important;min-height:34px!important}
   #pageContent[data-page="pos"] .pos-order-header #currencyToggle .currency-btn{height:26px!important;min-height:26px!important}
 }
+
+
+/* iPhone Current Order — true full-width single-page layout */
+@media (max-width:680px){
+  .pos-layout.current-order-page{
+    display:block!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    gap:0!important;
+  }
+  .pos-layout.current-order-page > .pos-products-view{
+    display:none!important;
+    visibility:hidden!important;
+    width:0!important;
+    height:0!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .pos-layout.current-order-page > .cart-panel,
+  .pos-layout.current-order-page > .cart-panel.is-hidden{
+    display:block!important;
+    position:relative!important;
+    inset:auto!important;
+    float:none!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+  .pos-layout.current-order-page > .cart-panel{
+    min-height:calc(100dvh - 170px)!important;
+    padding:14px!important;
+    border-radius:0!important;
+    border-left:0!important;
+    border-right:0!important;
+    box-shadow:none!important;
+  }
+  .pos-layout.current-order-page .pos-order-header{
+    grid-template-columns:auto minmax(0,1fr) auto!important;
+  }
+  .pos-layout.current-order-page .pos-order-header h2{
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    font-size:clamp(16px,4.5vw,20px)!important;
+  }
+  .page-content:has(.pos-layout.current-order-page){
+    padding-left:0!important;
+    padding-right:0!important;
+    overflow-x:hidden!important;
+  }
+  .page-content:has(.pos-layout.current-order-page) > *{
+    max-width:none!important;
+  }
+}
+@media(max-width:390px){
+  .pos-layout.current-order-page > .cart-panel{padding:11px!important}
+  .pos-layout.current-order-page .pos-order-header{gap:6px!important}
+  .pos-layout.current-order-page .pos-order-header .row-actions{gap:3px!important}
+}
