@@ -120,8 +120,8 @@ assert.match(styles, /#productDialog \.product-photo-picker \.ui-icon\{[\s\S]*?w
 assert.match(styles, /\.modal-actions \.product-modal-action[\s\S]*?flex:1 1 0/);
 
 // Directly uploaded product photos must be AI-retouched using the original photo as reference.
-assert.match(app, /$("pImage")\.onchange = async \(\) =>/);
-assert.match(app, /generateProductImageWithAI\($("pName")\.value\.trim\(\), requestId, barcode, f\)/);
+assert.ok(app.includes('$("pImage").onchange = async () =>'), "Direct product photo uploads must trigger AI enhancement");
+assert.ok(app.includes('generateProductImageWithAI($("pName").value.trim(), requestId, barcode, f)'), "Uploaded photo must be sent to AI as the reference image");
 assert.match(app, /setProductImageLoading\("generate"\)/);
 assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
 assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
