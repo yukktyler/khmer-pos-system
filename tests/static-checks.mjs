@@ -350,6 +350,7 @@ assert.ok(app.includes("world.openbeautyfacts.org"));
 assert.ok(app.includes("world.openproductsfacts.org"));
 assert.ok(app.includes("world.openpetfoodfacts.org"));
 assert.ok(app.includes("Promise.allSettled(catalogHosts"));
+assert.ok(app.includes("if (!productName || !productImageUrl || !productCategory)"), "Catalog fallback must still search for category when name and image are already available");
 assert.ok(app.includes("Barcode scanned and preserved"));
 assert.ok(app.includes("productCategory = String(item.category || \"\").trim()"), "UPC catalog category must be read for barcode auto-fill");
 assert.ok(app.includes("categories,categories_tags,categories_hierarchy,main_category,main_category_en,product_type"), "Open Facts category taxonomy fields must be requested");
