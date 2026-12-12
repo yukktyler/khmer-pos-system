@@ -10721,3 +10721,40 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     border-radius:8px!important;font-size:8px!important;letter-spacing:-.04em!important;
   }
 }
+
+
+/* V5.9.17 — Natural payment colors with crisp inline SVG icons. */
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-option{
+  gap:4px!important;justify-content:center!important;border-width:1px!important;
+  font-size:9px!important;font-weight:700!important;
+}
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-option svg{
+  display:block!important;flex:0 0 14px!important;width:14px!important;height:14px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;opacity:.96!important;
+}
+#pageContent[data-page="pos"] .pos-order-footer .payment-cash{color:#15803d!important;background:#f0fdf4!important;border-color:#bbf7d0!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-khqr{color:#0f766e!important;background:#f0fdfa!important;border-color:#99f6e4!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-aba{color:#1d4ed8!important;background:#eff6ff!important;border-color:#bfdbfe!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-bank{color:#6d28d9!important;background:#f5f3ff!important;border-color:#ddd6fe!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-card{color:#475569!important;background:#f8fafc!important;border-color:#cbd5e1!important}
+#pageContent[data-page="pos"] .pos-order-footer .pos-payment-option.active{box-shadow:inset 0 0 0 1px currentColor,0 1px 3px rgba(15,23,42,.08)!important;filter:saturate(1.08)!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-cash.active{color:#166534!important;background:#dcfce7!important;border-color:#86efac!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-khqr.active{color:#115e59!important;background:#ccfbf1!important;border-color:#5eead4!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-aba.active{color:#1e40af!important;background:#dbeafe!important;border-color:#93c5fd!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-bank.active{color:#5b21b6!important;background:#ede9fe!important;border-color:#c4b5fd!important}
+#pageContent[data-page="pos"] .pos-order-footer .payment-card.active{color:#334155!important;background:#e2e8f0!important;border-color:#94a3b8!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-cash{color:#86efac!important;background:#123323!important;border-color:#226b42!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-khqr{color:#5eead4!important;background:#103532!important;border-color:#17645c!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-aba{color:#93c5fd!important;background:#142b4a!important;border-color:#28548b!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-bank{color:#c4b5fd!important;background:#2b2050!important;border-color:#58409a!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-card{color:#cbd5e1!important;background:#202b3b!important;border-color:#475569!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-cash.active{background:#17452c!important;border-color:#328454!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-khqr.active{background:#14504a!important;border-color:#23877c!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-aba.active{background:#1b3d68!important;border-color:#3972b8!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-bank.active{background:#3b2b70!important;border-color:#7555c5!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-footer .payment-card.active{background:#334155!important;border-color:#64748b!important}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option{gap:2px!important;font-size:8px!important;letter-spacing:-.035em!important}
+  #pageContent[data-page="pos"] .pos-order-footer .pos-payment-option svg{flex-basis:12px!important;width:12px!important;height:12px!important}
+}
