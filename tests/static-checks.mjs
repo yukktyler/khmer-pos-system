@@ -107,7 +107,11 @@ assert.match(app, /180 \* 24 \* 60 \* 60/);
 assert.match(app, /verify your local selling price/);
 assert.match(app, /el\.showPopover\(\)/);
 assert.match(app, /el\.hidePopover\(\)/);
-assert.match(html, /id="toast" popover="manual"/);
+assert.match(html, /id="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"/, "Toast must announce updates accessibly");
+assert.match(styles, /#toast\.toast\{[\s\S]*?backdrop-filter:blur\(28px\)[\s\S]*?border-radius:17px/);
+assert.match(styles, /:root\[data-theme="dark"\] #toast\.toast/);
+assert.match(styles, /#toast\.toast::before/);
+assert.match(styles, /env\(safe-area-inset-bottom\)/);
 assert.match(styles, /#toast\[popover\]:popover-open\.show/);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
