@@ -1721,11 +1721,16 @@
       const query = name ? (name + " " + activeCode + " Cambodia") : (activeCode + " product Cambodia");
       const productGuruQuery = name ? (name + " " + activeCode) : activeCode;
       const google = panel.querySelector('[data-barcode-search="google"]');
+      const shopping = panel.querySelector('[data-barcode-search="shopping"]');
+      const foodpanda = panel.querySelector('[data-barcode-search="foodpanda"]');
+      const grabmart = panel.querySelector('[data-barcode-search="grabmart"]');
       const guru = panel.querySelector('[data-barcode-search="guru"]');
-      const bing = panel.querySelector('[data-barcode-search="bing"]');
+      const retailerQuery = name ? (name + " " + activeCode) : activeCode;
       if (google) google.href = "https://www.google.com/search?q=" + encodeURIComponent(query);
+      if (shopping) shopping.href = "https://www.google.com/search?tbm=shop&q=" + encodeURIComponent(retailerQuery);
+      if (foodpanda) foodpanda.href = "https://www.google.com/search?q=" + encodeURIComponent("site:foodpanda.com.kh " + retailerQuery);
+      if (grabmart) grabmart.href = "https://www.google.com/search?q=" + encodeURIComponent("site:grab.com " + retailerQuery + " Cambodia");
       if (guru) guru.href = "https://myproduct.guru/search?q=" + encodeURIComponent(productGuruQuery);
-      if (bing) bing.href = "https://www.bing.com/search?q=" + encodeURIComponent(query);
     };
     panel.innerHTML = '<div class="barcode-suggestions-head">' + (matches.length
       ? (lang === "km" ? "ផលិតផលដែលអាចផ្គូផ្គងបាន" : "Possible product matches")
@@ -1807,9 +1812,11 @@
     }
     const links = document.createElement("div");
     links.className = "barcode-suggestion-links";
-    links.innerHTML = '<a data-barcode-search="google" target="_blank" rel="noopener noreferrer">Google Search</a>'
-      + '<a data-barcode-search="guru" target="_blank" rel="noopener noreferrer">ProductGuru</a>'
-      + '<a data-barcode-search="bing" target="_blank" rel="noopener noreferrer">Bing Search</a>';
+    links.innerHTML = '<a data-barcode-search="google" target="_blank" rel="noopener noreferrer">Google Web</a>'
+      + '<a data-barcode-search="shopping" target="_blank" rel="noopener noreferrer">Google Shopping</a>'
+      + '<a data-barcode-search="foodpanda" target="_blank" rel="noopener noreferrer">Foodpanda Cambodia</a>'
+      + '<a data-barcode-search="grabmart" target="_blank" rel="noopener noreferrer">GrabMart Cambodia</a>'
+      + '<a data-barcode-search="guru" target="_blank" rel="noopener noreferrer">ProductGuru</a>';
     panel.appendChild(links);
     updateLinks();
     if (!$("pName").dataset.barcodeSuggestionListener) {
