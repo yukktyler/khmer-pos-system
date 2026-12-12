@@ -8499,3 +8499,136 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
 #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{justify-content:center!important;align-items:center!important;gap:4px!important}
 #pageContent[data-page="inventory"] .toolbar.inventory-toolbar > .inventory-toolbar-actions[hidden]{display:none!important}
 @media(max-width:680px){#pageContent[data-page="inventory"] .toolbar.inventory-toolbar{gap:4px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch,#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > button{height:31px!important;min-height:31px!important;padding:3px 4px!important;border-radius:7px!important;font-size:8px!important;letter-spacing:-.15px!important}#pageContent[data-page="inventory"] .toolbar.inventory-toolbar > #inventorySearch{padding-left:22px!important}}
+
+
+/* YUKK POS — Current Order compact horizontal product row */
+#cartLines .cart-line{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) auto auto!important;
+  align-items:center!important;
+  column-gap:9px!important;
+  row-gap:0!important;
+  padding:10px!important;
+}
+#cartLines .cart-item-image{
+  grid-column:1!important;
+  grid-row:1!important;
+  display:grid!important;
+  place-items:center!important;
+  width:44px!important;
+  height:44px!important;
+  overflow:hidden!important;
+  border-radius:9px!important;
+}
+#cartLines .cart-item-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+#cartLines .cart-item-info{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+#cartLines .cart-item-name{
+  display:block!important;
+  max-width:100%!important;
+  font-size:12px!important;
+  line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+}
+#cartLines .cart-item-unit-price{
+  font-size:10px!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+  color:var(--muted)!important;
+}
+#cartLines .cart-item-total{
+  grid-column:3!important;
+  grid-row:1!important;
+  display:block!important;
+  justify-self:end!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#cartLines .cart-item-actions{
+  grid-column:4!important;
+  grid-row:1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex-wrap:nowrap!important;
+  gap:3px!important;
+  min-width:0!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+#cartLines .cart-item-actions button{
+  display:inline-flex!important;
+  flex:0 0 25px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:25px!important;
+  min-width:25px!important;
+  height:27px!important;
+  min-height:27px!important;
+  padding:0!important;
+  border-radius:7px!important;
+}
+#cartLines .cart-item-actions input.cart-qty-input{
+  flex:0 0 27px!important;
+  width:27px!important;
+  min-width:27px!important;
+  height:27px!important;
+  min-height:27px!important;
+  padding:0!important;
+  text-align:center!important;
+  font-size:11px!important;
+}
+#cartLines .cart-item-actions button[data-remove] svg,
+#cartLines .cart-item-actions button[data-remove] .ui-icon{
+  display:block!important;
+  width:14px!important;
+  height:14px!important;
+}
+@media(max-width:680px){
+  #cartLines .cart-line{
+    grid-template-columns:38px minmax(58px,1fr) auto auto!important;
+    column-gap:6px!important;
+    padding:8px!important;
+  }
+  #cartLines .cart-item-image{
+    width:38px!important;
+    height:38px!important;
+  }
+  #cartLines .cart-item-name{font-size:11px!important}
+  #cartLines .cart-item-unit-price{font-size:9px!important}
+  #cartLines .cart-item-total{font-size:11px!important}
+  #cartLines .cart-item-actions{gap:2px!important}
+  #cartLines .cart-item-actions button{
+    flex-basis:22px!important;
+    width:22px!important;
+    min-width:22px!important;
+    height:25px!important;
+    min-height:25px!important;
+  }
+  #cartLines .cart-item-actions input.cart-qty-input{
+    flex-basis:23px!important;
+    width:23px!important;
+    min-width:23px!important;
+    height:25px!important;
+    min-height:25px!important;
+    font-size:10px!important;
+  }
+}
