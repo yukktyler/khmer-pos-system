@@ -55,6 +55,7 @@
   let cart = [];
   let discountAmount = 0;
   let discountPercent = 0;
+  let posSettings = { discount_enabled: true, customer_enabled: true };
   let page = "dashboard";
   let html5QrScanner = null;
   let scanTargetMode = "pos"; // "pos" or "product"
@@ -976,12 +977,12 @@
           <div class="pos-order-section-title">${lang === "km" ? "មុខទំនិញក្នុងការបញ្ជាទិញ" : "Order Items"}</div>
           <div id="cartLines"></div>
           <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
-          <div class="discount-row">
+          ${posSettings.discount_enabled ? `<div class="discount-row">
             <span class="muted">${lang === "km" ? "បញ្ចុះតម្លៃ (%)" : "Discount (%)"}</span>
             <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" value="${Number(discountPercent || 0).toFixed(1)}"><span>%</span></div>
-          </div>
+          </div>` : ""}
           <div id="cartTotals"></div>
-          ${hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
+          ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
           <label class="field-label">${t("payment_method")}</label>
           <select id="payMethod" style="width:100%">
             <option value="cash">Cash (សាច់ប្រាក់)</option>
@@ -1053,7 +1054,7 @@
       $("posProducts").innerHTML = sections || `<div class="empty">${t("no_data")}</div>`;
     };
 
-    if (currentBranch && hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
+    if (currentBranch && posSettings.customer_enabled && hasPermission("customers.view")) { cloud.from("customers").select("id,name,phone").eq("branch_id",currentBranch).order("name").then(({data,error}) => { if (!error && $("posCustomer")) $("posCustomer").innerHTML = `<option value="">Walk-in Customer</option>` + (data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone ? " · "+esc(c.phone) : ""}</option>`).join(""); }); }
     // Fixed product density: 7 cards per row on computers; CSS switches to 2 on iPhone.
     $("posProducts").style.setProperty("--pos-card-columns", "7");
     drawProducts();
@@ -1103,12 +1104,12 @@
       if (id) addToCart(id);
     };
 
-    $("cartDiscount").oninput = () => {
+    $("cartDiscount")?.addEventListener("input", () => {
       discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
       drawCart();
-    };
+    });
 
-    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; $("cartDiscount").value = 0; drawCart(); };
+    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; if ($("cartDiscount")) $("cartDiscount").value = 0; drawCart(); };
     $("holdCart").onclick = saveHeldOrder;
     $("resumeCart").onclick = resumeHeldOrder;
     $("checkoutBtn").onclick = () => checkout().catch(fail);
@@ -1169,7 +1170,7 @@
     }).join("") || `<div class="empty">${t("cart_empty")}</div>`;
 
     const subtotal = cart.reduce((a, c) => a + priceOf(products.find(p => p.id === c.id)) * c.quantity, 0);
-    discountPercent = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+    discountPercent = posSettings.discount_enabled ? Math.max(0, Math.min(100, Number(discountPercent) || 0)) : 0;
     discountAmount = subtotal * discountPercent / 100;
     const discountInput = $("cartDiscount");
     if (discountInput && document.activeElement !== discountInput) discountInput.value = discountPercent.toFixed(1);
@@ -1177,7 +1178,7 @@
 
     $("cartTotals").innerHTML = `
       <div class="total-line"><span>${t("subtotal_label")}</span><span>${money(subtotal)}</span></div>
-      <div class="total-line"><span>${lang === "km" ? "បញ្ចុះតម្លៃ" : "Discount"} (${discountPercent.toFixed(1)}%)</span><span>−${money(discountAmount)}</span></div>
+      ${posSettings.discount_enabled ? `<div class="total-line"><span>${lang === "km" ? "បញ្ចុះតម្លៃ" : "Discount"} (${discountPercent.toFixed(1)}%)</span><span>−${money(discountAmount)}</span></div>` : ""}
       <div class="total-line grand"><span>${t("total_label")}</span><b>${money(grand)}</b></div>
     `;
 
@@ -1397,7 +1398,7 @@
       p_currency: displayCurrency
     });
     if (error) throw error;
-    const selectedCustomer = $("posCustomer")?.value || null;
+    const selectedCustomer = posSettings.customer_enabled ? ($("posCustomer")?.value || null) : null;
     if (selectedCustomer && hasPermission("customers.view")) { const linked = await cloud.rpc("yukk_attach_sale_customer", { p_sale_id: data.sale_id, p_customer_id: selectedCustomer }); if (linked.error) toast("Sale completed; customer link failed: " + linked.error.message); }
 
     const invoiceNo = data?.invoice_no || "INV-" + Date.now();
@@ -2722,11 +2723,55 @@
     }
   }
 
+  async function loadPosSettings() {
+    posSettings = { discount_enabled: true, customer_enabled: true };
+    if (!profile || profile.role === "owner" || !["admin", "cashier"].includes(profile.role)) return;
+    const adminId = await getExchangeRateAdminId();
+    if (!adminId) return;
+    const { data, error } = await cloud.from("admin_pos_settings")
+      .select("discount_enabled,customer_enabled").eq("admin_id", adminId).maybeSingle();
+    if (error) throw error;
+    if (data) posSettings = { ...posSettings, ...data };
+  }
+
+  async function savePosSetting(key, enabled) {
+    if (profile?.role !== "admin" || !["discount_enabled", "customer_enabled"].includes(key)) return;
+    const previous = { ...posSettings };
+    posSettings = { ...posSettings, [key]: Boolean(enabled) };
+    const controls = document.querySelectorAll(`[data-pos-setting="${key}"]`);
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      const { error } = await cloud.from("admin_pos_settings").upsert({
+        admin_id: profile.id, discount_enabled: posSettings.discount_enabled,
+        customer_enabled: posSettings.customer_enabled, updated_by: profile.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "admin_id" });
+      if (error) throw error;
+      if (page === "pos") render();
+      toast(lang === "km" ? "បានរក្សាទុក Current Order Settings" : "Current Order settings saved");
+    } catch (error) {
+      posSettings = previous;
+      controls.forEach(control => { control.checked = Boolean(posSettings[key]); control.disabled = false; });
+      console.error(error);
+      toast(error.message || (lang === "km" ? "រក្សាទុកការកំណត់មិនបាន" : "Could not save settings"));
+    }
+  }
+
   // 10. SETTINGS PAGE
   function settingsPage(root) {
     const canEditExchangeRate = profile?.role === "admin";
     const canViewExchangeRate = profile?.role === "admin" || profile?.role === "cashier";
+    const canManagePosSettings = profile?.role === "admin";
+    const canViewPosSettings = profile?.role === "admin" || profile?.role === "cashier";
     root.innerHTML = `
+      ${canViewPosSettings ? `<div class="panel current-order-settings-panel">
+        <div class="section-row"><div><h2>Current Order Settings</h2><p class="muted">Choose which features appear in Current Order</p></div></div>
+        <div class="pos-setting-list">
+          <label class="pos-setting-row"><span><b>Discount</b><small>Show the discount control in checkout</small></span><input type="checkbox" class="pos-setting-toggle" data-pos-setting="discount_enabled" ${posSettings.discount_enabled ? "checked" : ""} ${canManagePosSettings ? "" : "disabled"}></label>
+          <label class="pos-setting-row"><span><b>Customer</b><small>Show the customer selector in checkout</small></span><input type="checkbox" class="pos-setting-toggle" data-pos-setting="customer_enabled" ${posSettings.customer_enabled ? "checked" : ""} ${canManagePosSettings ? "" : "disabled"}></label>
+        </div>
+        <p class="muted pos-settings-note">${canManagePosSettings ? "These settings apply to this Admin business and its staff." : "Only the Admin can change these settings."}</p>
+      </div>` : ""}
       <div class="panel exchange-rate-panel">
         <div class="section-row"><div><h2>${t("exchange_rate_title")}</h2><p class="muted">${t("exchange_rate_desc")}</p></div></div>
         ${canViewExchangeRate ? `
@@ -2806,12 +2851,14 @@
     root.querySelectorAll("[data-theme-value]").forEach(button => { button.addEventListener("click", () => setThemePreference(button.dataset.themeValue)); });
     applyTheme();
     $("saveExchangeRate")?.addEventListener("click", saveExchangeRate);
+    root.querySelectorAll("[data-pos-setting]").forEach(control => control.addEventListener("change", () => savePosSetting(control.dataset.posSetting, control.checked)));
     loadLogs();
   }
 
   // App Lifecycle & Auth
   async function refresh() {
     await loadExchangeRate();
+    await loadPosSettings();
     // Load the signed-in user's overrides BEFORE loading data or deciding access.
     if (profile) {
       const { data, error } = await cloud.from("user_permissions")
