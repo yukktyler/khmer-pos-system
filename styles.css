@@ -9689,3 +9689,18 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     width:31px!important;height:31px!important;
   }
 }
+
+
+/* Keep complete product names visible in compact iPhone order rows. */
+@media(max-width:680px){
+  #appShell:has(.pos-layout.current-order-page) footer{display:none!important}
+  #pageContent[data-page="pos"] #cartLines .cart-item-name{
+    display:block!important;
+    overflow:visible!important;
+    -webkit-line-clamp:unset!important;
+    -webkit-box-orient:initial!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+  }
+}
