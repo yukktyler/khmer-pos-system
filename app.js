@@ -1017,8 +1017,17 @@
           <div id="cartLines"></div>
           <div class="pos-order-footer">
             <div class="pos-order-section-title pos-summary-title">${lang === "km" ? "សង្ខេបការបញ្ជាទិញ" : "Order Summary"}</div>
-            ${posSettings.discount_enabled ? `<div class="discount-row">
-              <div class="discount-percent-control"><input id="cartDiscount" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${Number(discountPercent) > 0 ? Number(discountPercent).toFixed(1) : ""}" aria-label="Discount percentage"><span>%</span></div>
+            ${posSettings.discount_enabled ? `<div class="discount-row discount-pos-row">
+              <div class="discount-percent-control discount-pos-control">
+                <button type="button" class="category-picker-trigger discount-pos-trigger" id="cartDiscountTrigger" aria-expanded="false" aria-haspopup="listbox">
+                  <span>${Number(discountPercent) > 0 ? `${Number(discountPercent).toFixed(1)}%` : (lang === "km" ? "ជ្រើសរើសបញ្ចុះតម្លៃ" : "Select discount")}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="category-permission-popover discount-pos-popover" id="cartDiscountPopover" style="display:none" role="listbox" aria-label="Saved discount percentages">
+                  <button type="button" class="category-permission-row discount-pos-option" data-discount-percent="0" role="option" aria-selected="${Number(discountPercent) === 0}"><span class="category-permission-name">${lang === "km" ? "មិនបញ្ចុះតម្លៃ" : "No discount"}</span></button>
+                  ${(posSettings.discount_presets || []).map(value => `<button type="button" class="category-permission-row discount-pos-option" data-discount-percent="${Number(value)}" role="option" aria-selected="${Math.abs(Number(discountPercent) - Number(value)) < 0.001}"><span class="category-permission-name">${Number(value).toFixed(1)}%</span></button>`).join("") || `<div class="category-empty-state discount-pos-empty">${lang === "km" ? "មិនទាន់មាន Discount ដែលបានរក្សាទុកទេ" : "No saved discounts yet"}</div>`}
+                </div>
+              </div>
             </div>` : ""}
             <div id="cartTotals"></div>
             ${posSettings.customer_enabled && hasPermission("customers.view") ? `<label class="field-label" for="posCustomer">Customer (optional)</label><select id="posCustomer" style="width:100%"><option value="">Walk-in Customer</option></select>` : ""}
@@ -1182,17 +1191,61 @@
       if (id) addToCart(id);
     };
 
-    $("cartDiscount")?.addEventListener("input", () => {
-      discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
-      drawCart();
-    });
-    $("cartDiscount")?.addEventListener("change", () => {
-      discountPercent = Math.max(0, Math.min(100, Number($("cartDiscount").value) || 0));
-      $("cartDiscount").value = discountPercent > 0 ? discountPercent.toFixed(1) : "";
-      drawCart();
-    });
+    const cartDiscountTrigger = $("cartDiscountTrigger");
+    const cartDiscountPopover = $("cartDiscountPopover");
+    if (cartDiscountTrigger && cartDiscountPopover) {
+      const discountPopoverHome = cartDiscountPopover.parentElement;
+      const closeCartDiscountMenu = () => {
+        cartDiscountTrigger.setAttribute("aria-expanded", "false");
+        cartDiscountPopover.style.setProperty("display", "none", "important");
+        cartDiscountPopover.removeAttribute("data-floating");
+        if (discountPopoverHome && cartDiscountPopover.parentElement !== discountPopoverHome) discountPopoverHome.appendChild(cartDiscountPopover);
+      };
+      cartDiscountTrigger.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const opening = cartDiscountTrigger.getAttribute("aria-expanded") !== "true";
+        closeCartDiscountMenu();
+        if (!opening) return;
+        document.body.appendChild(cartDiscountPopover);
+        cartDiscountPopover.setAttribute("data-floating", "true");
+        const triggerRect = cartDiscountTrigger.getBoundingClientRect();
+        cartDiscountPopover.style.setProperty("position", "fixed", "important");
+        cartDiscountPopover.style.setProperty("z-index", "2147483000", "important");
+        cartDiscountPopover.style.setProperty("display", "flex", "important");
+        cartDiscountPopover.style.setProperty("left", `${Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8))}px`, "important");
+        cartDiscountPopover.style.setProperty("width", `${Math.min(triggerRect.width, window.innerWidth - 16)}px`, "important");
+        cartDiscountPopover.style.setProperty("top", `${triggerRect.bottom + 6}px`, "important");
+        cartDiscountPopover.style.setProperty("bottom", "auto", "important");
+        const availableBelow = window.innerHeight - triggerRect.bottom - 16;
+        const availableAbove = triggerRect.top - 16;
+        const openBelow = availableBelow >= 100 || availableBelow >= availableAbove;
+        const availableHeight = Math.max(72, Math.min(260, window.innerHeight * 0.38, openBelow ? availableBelow : availableAbove));
+        cartDiscountPopover.style.setProperty("max-height", `${availableHeight}px`, "important");
+        if (!openBelow) {
+          const menuHeight = cartDiscountPopover.getBoundingClientRect().height;
+          cartDiscountPopover.style.setProperty("top", `${Math.max(8, triggerRect.top - menuHeight - 6)}px`, "important");
+        }
+        cartDiscountTrigger.setAttribute("aria-expanded", "true");
+      });
+      cartDiscountPopover.addEventListener("click", event => {
+        event.stopPropagation();
+        const option = event.target.closest("[data-discount-percent]");
+        if (!option) return;
+        discountPercent = Math.max(0, Math.min(100, Number(option.dataset.discountPercent) || 0));
+        closeCartDiscountMenu();
+        drawCart();
+      });
+      document.addEventListener("click", event => {
+        if (!cartDiscountPopover.contains(event.target) && !cartDiscountTrigger.contains(event.target)) closeCartDiscountMenu();
+      });
+      window.addEventListener("resize", closeCartDiscountMenu);
+      window.addEventListener("scroll", event => {
+        if (!cartDiscountPopover.contains(event.target)) closeCartDiscountMenu();
+      }, true);
+    }
 
-    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; if ($("cartDiscount")) $("cartDiscount").value = ""; drawCart(); };
+    $("clearCart").onclick = () => { cart = []; discountAmount = 0; discountPercent = 0; drawCart(); };
     $("holdCart").onclick = saveHeldOrder;
     $("resumeCart").onclick = resumeHeldOrder;
     const paymentSelect = $("payMethod");
@@ -1270,8 +1323,10 @@
     const subtotal = cart.reduce((a, c) => a + priceOf(products.find(p => p.id === c.id)) * c.quantity, 0);
     discountPercent = posSettings.discount_enabled ? Math.max(0, Math.min(100, Number(discountPercent) || 0)) : 0;
     discountAmount = subtotal * discountPercent / 100;
-    const discountInput = $("cartDiscount");
-    if (discountInput && document.activeElement !== discountInput) discountInput.value = discountPercent > 0 ? discountPercent.toFixed(1) : "";
+    const discountTriggerLabel = $("cartDiscountTrigger")?.querySelector("span");
+    if (discountTriggerLabel) discountTriggerLabel.textContent = discountPercent > 0
+      ? `${discountPercent.toFixed(1)}%`
+      : (lang === "km" ? "ជ្រើសរើសបញ្ចុះតម្លៃ" : "Select discount");
     const grand = Math.max(0, subtotal - discountAmount);
 
     $("cartTotals").innerHTML = `
