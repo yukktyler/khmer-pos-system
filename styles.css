@@ -12394,3 +12394,30 @@ body.dark #productForm .product-image-loading{
     -webkit-text-size-adjust:100%!important;
   }
 }
+
+/* POS Product Card — compact SVG Add Cart action aligned to the right. */
+#posProducts .pos-product-card>.pos-add-cart{
+  width:50%!important;
+  min-width:0!important;
+  justify-self:end!important;
+  justify-content:center!important;
+  align-self:end!important;
+  margin:4px 0 0 auto!important;
+  padding:7px 10px!important;
+}
+#posProducts .pos-product-card>.pos-add-cart>.ui-icon{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  flex:0 0 18px!important;
+  margin:0!important;
+}
+@media(max-width:680px){
+  #posProducts .pos-product-card>.pos-add-cart{
+    width:50%!important;
+    min-height:29px!important;
+    height:29px!important;
+    padding:5px!important;
+  }
+  #posProducts .pos-product-card>.pos-add-cart>.ui-icon{width:16px!important;height:16px!important;flex-basis:16px!important}
+}
