@@ -12945,9 +12945,27 @@ body *::-webkit-scrollbar-thumb {
 }
 
 
-/* V5.9.77 — Raise the iPhone Current Order panel closer to the app header. */
+/* V5.9.78 — Keep iPhone Current Order clear of the app footer with an internally scrolling card. */
 @media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page{
+    display:block!important;width:100%!important;min-height:0!important;
+    margin:0!important;padding:0!important;transform:none!important;
+  }
   #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden){
-    top:58px!important;
+    display:flex!important;position:fixed!important;flex-direction:column!important;
+    top:58px!important;right:10px!important;bottom:56px!important;left:10px!important;
+    width:auto!important;max-width:none!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;transform:none!important;float:none!important;
+    align-self:stretch!important;box-sizing:border-box!important;
+    overflow:hidden!important;visibility:visible!important;z-index:40!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden) > #cartLines{
+    flex:1 1 0!important;min-height:0!important;overflow-x:hidden!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden) > .pos-order-footer{
+    flex:0 0 auto!important;min-height:0!important;
   }
 }
