@@ -9135,3 +9135,25 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;flex-basis:19px!important;
   }
 }
+
+/* iOS 27/28 Current Order back-to-products: icon-only circular Liquid Glass */
+#pageContent[data-page="pos"] .pos-back-products{
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;
+ height:38px!important;min-height:38px!important;max-height:38px!important;
+ padding:0!important;gap:0!important;border:1px solid rgba(148,163,184,.28)!important;border-radius:50%!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(226,232,240,.4))!important;
+ color:var(--ink,#0f172a)!important;
+ box-shadow:0 5px 16px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.84)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(1.55)!important;backdrop-filter:blur(20px) saturate(1.55)!important;
+}
+#pageContent[data-page="pos"] .pos-back-products svg,#pageContent[data-page="pos"] .pos-back-products .ui-icon{display:block!important;width:19px!important;height:19px!important;flex:0 0 19px!important}
+#pageContent[data-page="pos"] .pos-back-products:active{transform:scale(.95)!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-back-products{
+ border-color:rgba(148,163,184,.24)!important;background:linear-gradient(145deg,rgba(51,65,85,.82),rgba(30,41,59,.62))!important;
+ color:#e2e8f0!important;box-shadow:0 6px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+@media(max-width:680px){
+ #pageContent[data-page="pos"] .pos-back-products{flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+ #pageContent[data-page="pos"] .pos-back-products svg,#pageContent[data-page="pos"] .pos-back-products .ui-icon{width:18px!important;height:18px!important;flex-basis:18px!important}
+}
