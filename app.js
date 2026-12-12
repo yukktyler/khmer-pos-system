@@ -841,6 +841,7 @@
   function setPage(next) {
     if (isOwner() && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
     if (PAGE_PERMISSION[next] && !hasPermission(PAGE_PERMISSION[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
+    if (next !== "pos") posCurrentView = "products";
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     updatePageHeader();
