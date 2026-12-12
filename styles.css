@@ -12018,3 +12018,22 @@ body{
 :root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control input#cartDiscount{
   background:rgba(8,17,30,.82);border-color:rgba(148,163,184,.2);color:#e5edf7;
 }
+
+
+/* iPhone Current Order: restore the full-page panel at the top of the viewport.
+   Override the legacy bottom offset; the panel must remain in normal document flow. */
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page{
+    display:block!important;width:100%!important;min-height:0!important;
+    margin:0!important;padding:0!important;transform:none!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page>.cart-panel:not(.is-hidden){
+    display:flex!important;position:relative!important;inset:auto!important;
+    top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+    float:none!important;align-self:stretch!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;transform:none!important;visibility:visible!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+}
