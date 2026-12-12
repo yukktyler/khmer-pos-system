@@ -12421,3 +12421,106 @@ body.dark #productForm .product-image-loading{
   }
   #posProducts .pos-product-card>.pos-add-cart>.ui-icon{width:16px!important;height:16px!important;flex-basis:16px!important}
 }
+
+
+/* YUKK POS — unified readable typography scale (all pages). */
+#pageContent .section-row h2,
+#pageContent > .section-row h2,
+#pageContent .panel > h2,
+#pageContent .page-title,
+#pageContent h2{font-size:17px!important;line-height:1.3!important}
+#pageContent h3{font-size:15px!important;line-height:1.35!important}
+#pageContent p,
+#pageContent label,
+#pageContent .field-label,
+#pageContent .form-grid label,
+#pageContent .muted,
+#pageContent .stat-top,
+#pageContent .stat-foot{font-size:13px!important;line-height:1.45!important}
+#pageContent .data-table th{font-size:11px!important;line-height:1.35!important}
+#pageContent .data-table td{font-size:13px!important;line-height:1.4!important}
+#pageContent .btn,
+#pageContent button.btn,
+#pageContent .mini{font-size:13px!important;line-height:1.25!important}
+#pageContent .pill{font-size:11px!important;line-height:1.25!important}
+#pageContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+#pageContent select,
+#pageContent textarea{font-size:14px;line-height:1.35}
+#pageContent .pos-product-card .tile-info b{font-size:13px!important;line-height:1.35!important}
+#pageContent .pos-product-card .tile-info small{font-size:11px!important;line-height:1.3!important}
+#pageContent .pos-product-meta .pos-product-price{font-size:14px!important;line-height:1.3!important}
+#pageContent .pos-product-meta .pos-stock-line>small{font-size:11px!important}
+#pageContent .pos-product-meta .pos-stock-line .pill{font-size:10px!important}
+#pageContent #cartLines .cart-item-name{font-size:13px!important;line-height:1.35!important}
+#pageContent #cartLines .cart-item-unit-price{font-size:11px!important;line-height:1.3!important}
+#pageContent #cartLines .cart-item-total{font-size:13px!important;line-height:1.3!important}
+#pageContent #cartTotals .total-line{font-size:13px!important;line-height:1.35!important}
+#pageContent #cartTotals .total-line.grand{font-size:15px!important}
+#pageContent #cartTotals .total-line.grand b{font-size:17px!important}
+#pageContent .toolbar.inventory-toolbar > *,
+#pageContent .report-filter-toolbar.inventory-toolbar > *{font-size:11px!important;line-height:1.2!important}
+#pageContent .permission-toggle,
+#pageContent .permission-panel summary{font-size:12px!important;line-height:1.35!important}
+
+/* Phone typography: remove legacy 6–10px text overrides without enlarging display figures. */
+@media only screen and (max-width:680px){
+  body{font-size:13px!important;line-height:1.45!important}
+  .topbar h1{font-size:16px!important;line-height:1.25!important}
+  .topbar .eyebrow{font-size:9px!important;line-height:1.2!important}
+  .top-actions{font-size:11px!important}
+  .live-dot,.lang-btn{font-size:10px!important}
+  #mainNav .nav-link{font-size:12px!important;line-height:1.35!important}
+  .brand b{font-size:15px!important}
+  .brand small{font-size:9px!important}
+  .branch-box label,.user-info b{font-size:11px!important}
+  .role-tag{font-size:9px!important}
+  #pageContent h2,
+  #pageContent .section-row h2,
+  #pageContent .panel > h2{font-size:16px!important;line-height:1.3!important}
+  #pageContent h3{font-size:14px!important;line-height:1.35!important}
+  #pageContent p,
+  #pageContent label,
+  #pageContent .field-label,
+  #pageContent .form-grid label,
+  #pageContent .muted,
+  #pageContent .stat-top,
+  #pageContent .stat-foot{font-size:12px!important;line-height:1.45!important}
+  #pageContent .eyebrow{font-size:10px!important}
+  #pageContent .stat-value{font-size:21px!important;line-height:1.2!important}
+  #pageContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+  #pageContent select,
+  #pageContent textarea{font-size:16px!important;line-height:1.35!important}
+  #pageContent .btn,
+  #pageContent button.btn{font-size:12px!important;line-height:1.25!important}
+  #pageContent .mini{font-size:11px!important;line-height:1.25!important}
+  #pageContent .data-table th{font-size:10px!important;line-height:1.3!important}
+  #pageContent .data-table td{font-size:12px!important;line-height:1.35!important}
+  #pageContent .pill{font-size:10px!important;line-height:1.25!important}
+  #pageContent .product-tile b,
+  #pageContent .pos-product-card .tile-info b{font-size:12px!important;line-height:1.35!important}
+  #pageContent .product-tile small,
+  #pageContent .pos-product-card .tile-info small{font-size:11px!important;line-height:1.3!important}
+  #pageContent .product-tile strong,
+  #pageContent .pos-product-meta .pos-product-price{font-size:14px!important;line-height:1.3!important}
+  #pageContent .pos-product-meta .pos-stock-line>small{font-size:10px!important}
+  #pageContent .pos-product-meta .pos-stock-line .pill{font-size:10px!important}
+  #pageContent #cartLines .cart-item-name{font-size:12px!important;line-height:1.35!important}
+  #pageContent #cartLines .cart-item-unit-price{font-size:11px!important;line-height:1.3!important}
+  #pageContent #cartLines .cart-item-total{font-size:12px!important;line-height:1.3!important}
+  #pageContent #cartTotals .total-line{font-size:12px!important;line-height:1.35!important}
+  #pageContent #cartTotals .total-line.grand{font-size:15px!important}
+  #pageContent #cartTotals .total-line.grand b{font-size:17px!important}
+  #pageContent .toolbar.inventory-toolbar > *,
+  #pageContent .report-filter-toolbar.inventory-toolbar > *{font-size:10px!important;line-height:1.2!important;letter-spacing:0!important}
+  #pageContent .permission-toggle,
+  #pageContent .permission-panel summary{font-size:11px!important;line-height:1.35!important}
+  .inventory-barcode-form label,
+  .inventory-barcode-form .inventory-movement-label{font-size:12px!important}
+  .inventory-barcode-field small,
+  .inventory-barcode-product-info small,
+  .inventory-barcode-current small{font-size:11px!important}
+  .inventory-barcode-input-row button,
+  .inventory-barcode-form .modal-actions button{font-size:12px!important}
+  .login-card p,.login-card label,.login-card small{font-size:12px!important}
+  footer,.toast{font-size:11px!important;line-height:1.4!important}
+}
