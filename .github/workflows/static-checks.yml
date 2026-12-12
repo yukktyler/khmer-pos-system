@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "styles.css"
+      - "manifest.webmanifest"
+      - "assets/**"
+      - "fonts/**"
       - "index.html"
       - "cloud-client.js"
       - "cloud-config.js"
