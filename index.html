@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261212-multi-category-barcode-catalogs">
+  <link rel="stylesheet" href="styles.css?v=20261212-add-product-form-layout">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -184,20 +184,21 @@
     <input type="hidden" id="productId">
 
     <div class="form-grid product-fields-grid">
-      <label>
-        <span data-i18n="prod_name">ឈ្មោះទំនិញ / Product Name</span>
-        <input id="pName" required placeholder="e.g. Iced Latte 16oz">
-      </label>
+      <div class="product-name-barcode-row">
+        <label>
+          <span data-i18n="prod_name">ឈ្មោះទំនិញ / Product Name</span>
+          <input id="pName" required placeholder="e.g. Iced Latte 16oz">
+        </label>
+        <label>
+          <span data-i18n="prod_sku">បាកូដ / SKU Barcode</span>
+          <div class="input-with-btn">
+            <input id="pSku" required placeholder="Scan or type barcode">
+            <button type="button" class="mini scan-trigger" id="scanForProductBtn" title="Scan Barcode" aria-label="Scan Barcode"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10M12 7v10"/></svg></button>
+          </div>
+        </label>
+      </div>
 
-      <label>
-        <span data-i18n="prod_sku">បាកូដ / SKU Barcode</span>
-        <div class="input-with-btn">
-          <input id="pSku" required placeholder="Scan or type barcode">
-          <button type="button" class="mini scan-trigger" id="scanForProductBtn" title="Scan Barcode"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10M12 7v10"/></svg></button>
-        </div>
-      </label>
-
-      <label>
+      <label class="product-category-field">
         <span data-i18n="prod_cat">ប្រភេទ / Category</span>
         <div class="product-category-control">
           <input id="pCategoryInput" type="text" list="productCategoryOptions" required placeholder="Type category name" aria-label="Product category">
@@ -208,37 +209,46 @@
         </div>
       </label>
 
-      <label>
-        <span>Cost Price · USD ($)</span>
-        <input id="pCostUsd" type="number" min="0" step="0.01" required>
-      </label>
-      <label>
-        <span>Cost Price · KHR (៛)</span>
-        <input id="pCostKhr" type="number" min="0" step="1" required>
-      </label>
-      <label>
-        <span>Selling Price · USD ($)</span>
-        <input id="pPriceUsd" type="number" min="0" step="0.01" required>
-      </label>
-      <label>
-        <span>Selling Price · KHR (៛)</span>
-        <input id="pPriceKhr" type="number" min="0" step="1" required>
-      </label>
+      <div class="product-pair-row product-price-khr-row">
+        <label>
+          <span>Cost ៛</span>
+          <input id="pCostKhr" type="number" min="0" step="1" required>
+        </label>
+        <label>
+          <span>Price ៛</span>
+          <input id="pPriceKhr" type="number" min="0" step="1" required>
+        </label>
+      </div>
+      <div class="product-pair-row product-price-usd-row">
+        <label>
+          <span>Cost $</span>
+          <input id="pCostUsd" type="number" min="0" step="0.01" required>
+        </label>
+        <label>
+          <span>Price $</span>
+          <input id="pPriceUsd" type="number" min="0" step="0.01" required>
+        </label>
+      </div>
+      <div class="product-pair-row product-stock-row">
+        <label>
+          <span data-i18n="prod_stock">ស្តុកក្នុងសាខា / Stock</span>
+          <input id="pStock" type="number" min="0" step="1" required>
+        </label>
+        <label>
+          <span data-i18n="prod_min">ស្តុកអប្បបរមា / Min Stock</span>
+          <input id="pMin" type="number" min="0" step="1" required>
+        </label>
+      </div>
 
-      <label>
-        <span data-i18n="prod_stock">ស្តុកក្នុងសាខា / Stock</span>
-        <input id="pStock" type="number" min="0" step="1" required>
-      </label>
-
-      <label>
-        <span data-i18n="prod_min">ស្តុកអប្បបរមា / Min Stock</span>
-        <input id="pMin" type="number" min="0" step="1" required>
-      </label>
-
-      <label class="span-2">
-        <span>Product Image (square auto-crop)</span>
-        <input id="pImage" type="file" accept="image/*">
-        <small class="muted">JPG/PNG/WebP · max 8 MB · crop 1:1</small>
+      <div class="product-photo-field">
+        <span class="product-photo-heading">Product Image</span>
+        <input id="pImage" class="product-photo-input" type="file" accept="image/*" aria-label="Choose product photo">
+        <label class="product-photo-picker" for="pImage">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20m10-3 2-2 4 4"/></svg>
+          <span>Photo</span>
+          <small>Tap to choose photo</small>
+        </label>
+        <small class="muted product-photo-hint">JPG/PNG/WebP · max 8 MB · square auto-crop</small>
         <div class="product-image-preview-stage">
           <img id="pImagePreview" alt="Product preview" style="display:none;width:112px;height:112px;object-fit:cover;border-radius:12px">
           <div id="pImageLoading" class="product-image-loading" role="status" aria-live="polite" hidden>
@@ -246,9 +256,9 @@
             <span id="pImageLoadingText">Searching product photo…</span>
           </div>
         </div>
-      </label>
+      </div>
 
-      <label class="span-2">
+      <label class="product-branch-field">
         <span data-i18n="prod_branch">សាខា / Target Branch</span>
         <select id="pBranch"></select>
       </label>
