@@ -9246,3 +9246,13 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     align-self:start!important;
   }
 }
+
+/* YUKK POS — Desktop card density: POS 5, Products 9 per row. */
+@media(min-width:961px){
+  #posProducts .pos-category-group > .pos-category-products{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+  #pageContent[data-page="products"] .product-category-group .product-management-list{
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;
+  }
+}
