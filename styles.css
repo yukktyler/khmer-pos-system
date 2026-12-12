@@ -10021,3 +10021,47 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     flex:0 0 100%!important;width:100%!important;margin:0 0 10px!important;
   }
 }
+
+/* V5.9.04 — Restore original inline currency selector placement beside order actions. */
+#pageContent[data-page="pos"] .pos-order-header .row-actions{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:flex-end!important;gap:5px!important;
+  width:auto!important;max-width:none!important;margin-left:auto!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions > .current-order-action{
+  flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle{
+  display:inline-flex!important;flex:0 0 76px!important;width:76px!important;min-width:76px!important;
+  height:34px!important;min-height:34px!important;padding:2px!important;margin:0!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+  border:1px solid var(--line)!important;border-radius:999px!important;
+}
+#pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle .currency-btn{
+  display:inline-flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
+  height:28px!important;min-height:28px!important;padding:2px 4px!important;
+  align-items:center!important;justify-content:center!important;border:0!important;
+  border-radius:999px!important;font-size:11px!important;line-height:1!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-order-header .row-actions{
+    display:flex!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;
+    flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;
+    align-items:center!important;gap:4px!important;margin:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > .current-order-action{
+    display:flex!important;flex:1 1 0!important;min-width:0!important;height:34px!important;
+    min-height:34px!important;padding:4px 3px!important;gap:3px!important;
+    justify-content:center!important;font-size:10px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > .current-order-action svg{
+    width:13px!important;height:13px!important;flex:0 0 13px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle{
+    flex:0 0 72px!important;width:72px!important;min-width:72px!important;
+    height:32px!important;min-height:32px!important;
+  }
+  #pageContent[data-page="pos"] .pos-order-header .row-actions > #currencyToggle .currency-btn{
+    height:26px!important;min-height:26px!important;font-size:10px!important;
+  }
+}
