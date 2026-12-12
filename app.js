@@ -1796,6 +1796,31 @@
       }
     }
 
+    // ProductGuru is an additional broad retail barcode index (EAN/UPC/GTIN).
+    // Its public JSON endpoint is CORS-enabled and does not require an API key.
+    // It does not provide product images or prices; only fill identity fields it actually returns.
+    if (!productName || !productCategory) {
+      try {
+        const response = await fetch("https://myproduct.guru/lookup/" + encodeURIComponent(barcode) + ".json", {
+          headers: { Accept: "application/json" }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data?.found === true) {
+            const candidateName = String(data.name || "").trim();
+            const brand = String(data.brand || "").trim();
+            if (!productName && candidateName) {
+              productName = candidateName;
+              if (brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
+            }
+            if (!productCategory) productCategory = String(data.category_name || "").trim();
+          }
+        }
+      } catch (error) {
+        console.warn("ProductGuru barcode lookup unavailable:", error);
+      }
+    }
+
     // Search multiple community-maintained catalogs, not only food products.
     // These catalogs cover different categories, but no public catalog contains every product worldwide.
     if (!productName || !productImageUrl || !productCategory) {
