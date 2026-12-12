@@ -254,7 +254,7 @@
     let node;
     while ((node = walker.nextNode())) {
       if (!node.nodeValue.trim()) continue;
-      node.nodeValue = node.nodeValue.replace(/^\\s*(?:[↻⟳⟲↓⬇⇩↑⬆⇧↗↘↙↖→←➜➤✚✛✕×✖✓✔⌕🔍🖨👁▣•]|\\+|[\\u{1F300}-\\u{1FAFF}])+\\s*/u, "");
+      node.nodeValue = node.nodeValue.replace(/^\s*(?:[↻⟳⟲↓⬇⇩↑⬆⇧↗↘↙↖→←➜➤✚✛✕×✖✓✔⌕🔍🖨👁▣•]|\+|[\u{1F300}-\u{1FAFF}])+\s*/u, "");
       break;
     }
   }
