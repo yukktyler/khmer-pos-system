@@ -221,7 +221,7 @@ assert.ok(app.includes('$("pImage").files = transfer.files'));
 
 const productImageFunction = read("supabase/functions/generate-product-image/index.ts");
 assert.match(app, /generateProductImageWithAI/);
-assert.match(app, /cloud\\.functions\\.invoke\\("generate-product-image"/);
+assert.ok(app.includes('cloud.functions.invoke("generate-product-image"'));
 assert.match(productImageFunction, /POLLINATIONS_API_KEY/);
-assert.match(productImageFunction, /Only Admin \\/ Owner/);
-assert.match(productImageFunction, /gen\\.pollinations\\.ai\\/image/);
+assert.ok(productImageFunction.includes("Only Admin / Owner"));
+assert.ok(productImageFunction.includes("gen.pollinations.ai/image"));
