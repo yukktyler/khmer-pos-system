@@ -120,6 +120,10 @@ assert.ok(html.includes('href="styles.css?v='), 'Stylesheet cache version is mis
 assert.ok(html.includes('src="app.js?v='), 'Application script cache version is missing');
 assert.ok(html.includes('<aside class="sidebar" id="sidebar">'));
 assert.ok(html.includes('<nav id="mainNav">'));
+
+assert.match(styles, /#sidebar,\s*#mainNav[\s\S]*?scrollbar-width:\s*none/i);
+assert.match(styles, /#sidebar::\-webkit-scrollbar,\s*#mainNav::\-webkit-scrollbar[\s\S]*?display:\s*none/i);
+
 assert.ok(html.includes('id="menuBtn"'));
 assert.ok(app.includes('$("menuBtn").onclick = () => $("sidebar").classList.toggle("open")'));
 assert.ok(app.includes('$("sidebar").classList.remove("open")'));
