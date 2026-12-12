@@ -9256,3 +9256,16 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     grid-template-columns:repeat(9,minmax(0,1fr))!important;
   }
 }
+
+
+/* YUKK POS FIX — enforce nine columns on computer/tablet-width layouts; outrank legacy three-column POS rules. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] #posProducts .pos-category-group > .pos-category-products{
+    display:grid!important;
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;
+  }
+  #pageContent[data-page="products"] .product-category-group .product-management-list{
+    display:grid!important;
+    grid-template-columns:repeat(9,minmax(0,1fr))!important;
+  }
+}
