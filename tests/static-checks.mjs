@@ -377,3 +377,6 @@ assert.match(app, /staff-search-clear-icon/);
 assert.match(styles, /Staff & Roles search: keep the search field and SVG Clear action aligned on phones/);
 assert.match(styles, /toolbar\.staff-search-toolbar[\s\S]*?flex-wrap:nowrap!important/);
 assert.match(styles, /toolbar\.staff-search-toolbar \.staff-search-clear[\s\S]*?width:auto!important/);
+
+// Stock In / Stock Out Cancel action uses a consistent accessible SVG close icon.
+assert.match(indexHtml, /id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"\/><\/svg><span>Cancel<\/span><\/button>/);

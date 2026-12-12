@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261212-staff-search-fix">
+  <link rel="stylesheet" href="styles.css?v=20261212-stock-movement-cancel-svg">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -334,7 +334,7 @@
     </div>
     <div id="inventoryBarcodeAfterStock" class="inventory-barcode-after">Stock after movement: —</div>
     <div class="modal-actions">
-      <button type="button" class="btn ghost" id="inventoryBarcodeCancel">Cancel</button>
+      <button type="button" class="btn ghost" id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Cancel</span></button>
       <button type="submit" class="btn primary" id="inventoryBarcodeSave" disabled>Confirm Stock Movement</button>
     </div>
   </form>
