@@ -245,7 +245,7 @@ assert.match(app, /low-stock-table/);
 assert.match(app, /const actionIcons =/);
 assert.match(app, /inventory-check-btn/);
 assert.match(app, /class="toolbar inventory-toolbar"/);
-assert.match(app, /class="inventory-toolbar-actions"/);
+assert.match(app, /class="inventory-toolbar-stack"/);
 
 
 assert.match(app, /low-stock-table/);
