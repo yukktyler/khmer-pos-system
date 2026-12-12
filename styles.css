@@ -11277,3 +11277,33 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="settings"] .exchange-rate-input-row input,
   #pageContent[data-page="settings"] .exchange-rate-input-row button{width:100%!important;flex-basis:100%!important}
 }
+
+
+/* V5.9.25 — Slim global footer across every page. */
+#appShell footer{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-height:30px!important;height:auto!important;
+  padding:5px clamp(14px,2vw,28px)!important;
+  margin:0!important;font-size:9px!important;line-height:1.25!important;
+  border-top:1px solid rgba(148,163,184,.18)!important;
+  background:rgba(255,255,255,.56)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+  backdrop-filter:blur(16px) saturate(150%)!important;
+}
+#appShell footer span{
+  float:none!important;display:inline!important;margin:0!important;
+  font-size:inherit!important;line-height:inherit!important;
+}
+:root[data-theme="dark"] #appShell footer{
+  background:rgba(10,18,31,.58)!important;
+  border-top-color:rgba(148,163,184,.14)!important;
+}
+@media(max-width:680px){
+  #appShell footer{
+    min-height:25px!important;padding:4px 10px!important;
+    gap:6px!important;font-size:8px!important;line-height:1.2!important;
+  }
+  #appShell footer span{
+    display:inline!important;margin:0!important;white-space:nowrap!important;
+  }
+}
