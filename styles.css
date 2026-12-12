@@ -12206,3 +12206,66 @@ body>.discount-pos-popover[data-floating="true"] .discount-pos-empty{padding:9px
   -webkit-overflow-scrolling:touch!important;
 }
 #productDialog #productCategoryPopover.category-permission-popover::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+
+/* Clean Liquid Glass loading state for automatic product photo lookup and AI generation. */
+#productForm .product-image-preview-stage{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:112px!important;
+  min-height:112px!important;
+  margin-top:8px!important;
+  vertical-align:top!important;
+  border-radius:16px!important;
+  background:rgba(128,140,150,.07)!important;
+}
+#productForm .product-image-preview-stage #pImagePreview{
+  display:block;
+  width:112px!important;
+  height:112px!important;
+  max-width:100%!important;
+  object-fit:cover!important;
+  border-radius:14px!important;
+}
+#productForm .product-image-loading{
+  position:absolute!important;
+  inset:0!important;
+  z-index:2!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  padding:10px!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  border-radius:16px!important;
+  background:rgba(248,250,252,.78)!important;
+  color:#263238!important;
+  font-size:10px!important;
+  font-weight:650!important;
+  text-align:center!important;
+  backdrop-filter:blur(16px) saturate(1.35)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.35)!important;
+}
+#productForm .product-image-loading[hidden]{display:none!important}
+#productForm .product-image-spinner{
+  display:block!important;
+  width:25px!important;
+  height:25px!important;
+  flex:0 0 25px!important;
+  border:2.5px solid rgba(22,163,74,.18)!important;
+  border-top-color:var(--primary,#16a34a)!important;
+  border-right-color:var(--primary,#16a34a)!important;
+  border-radius:50%!important;
+  animation:product-image-spin .72s linear infinite!important;
+}
+@keyframes product-image-spin{to{transform:rotate(360deg)}}
+:root[data-theme="dark"] #productForm .product-image-loading,
+body.dark #productForm .product-image-loading{
+  border-color:rgba(255,255,255,.12)!important;
+  background:rgba(24,29,35,.82)!important;
+  color:#f4f7f8!important;
+}
+@media(prefers-reduced-motion:reduce){#productForm .product-image-spinner{animation-duration:1.8s!important}}
