@@ -9297,3 +9297,49 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     gap:7px!important;
   }
 }
+
+
+/* YUKK POS — numbered Current Order rows */
+#pageContent[data-page="pos"] #cartLines .cart-line{
+  grid-template-columns:22px 42px minmax(0,1fr) auto!important;
+  column-gap:8px!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-number{
+  grid-column:1!important;
+  grid-row:1!important;
+  display:grid!important;
+  place-items:center!important;
+  width:22px!important;
+  height:24px!important;
+  border-radius:8px!important;
+  background:rgba(100,116,139,.10)!important;
+  color:var(--muted)!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-image{
+  grid-column:2!important;
+  grid-row:1!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-info{
+  grid-column:3!important;
+  grid-row:1!important;
+}
+#pageContent[data-page="pos"] #cartLines .cart-item-summary{
+  grid-column:4!important;
+  grid-row:1!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] #cartLines .cart-line{
+    grid-template-columns:20px 38px minmax(0,1fr) auto!important;
+    column-gap:6px!important;
+  }
+  #pageContent[data-page="pos"] #cartLines .cart-item-number{
+    width:20px!important;
+    height:22px!important;
+    font-size:9px!important;
+    border-radius:7px!important;
+  }
+}
