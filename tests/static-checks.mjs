@@ -175,3 +175,8 @@ assert.match(app, /class="inventory-toolbar-actions"/);
 assert.match(app, /low-stock-table/);
 assert.doesNotMatch(app, /lowStockFullscreenDialog|openLowStockFullscreen|closeLowStockFullscreen|low-stock-fullscreen-trigger/);
 
+
+assert.match(app, /discountPresetPopover\.contains\(event\.target\)/, "Scrolling inside discount presets must not close the menu");
+assert.match(styles, /body>\.discount-preset-popover\[data-floating="true"\][\s\S]*?overflow-y:auto!important/);
+assert.match(app, /keepMenuOpen: true/, "Removing a discount preset must keep the saved-presets popup open");
+assert.match(app, /triggerLabel\.textContent = `Saved discount presets/);
