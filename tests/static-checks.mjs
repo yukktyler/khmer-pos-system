@@ -61,6 +61,8 @@ const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_b
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
 assert.match(app, /OWNER_PAGES = new Set\(\["dashboard","staff","settings"\]\)/);
+assert.match(app, /currencyToggle\.hidden = isOwner\(\) \|\| page === "pos" \|\|/);
+assert.match(app, /posCurrencyToggle\.hidden = isOwner\(\)/, "Owner must never see the currency switch, including the POS toolbar");
 assert.match(app, /STAFF_PERMISSIONS/);
 assert.match(productTenants, /products_select_own_tenant/);
 assert.match(productTenants, /owner_admin_id is not distinct from v_tenant/);
