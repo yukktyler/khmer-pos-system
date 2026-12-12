@@ -968,9 +968,9 @@
             <button type="button" class="pos-back-products" id="backToProducts" aria-label="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}" title="${lang === "km" ? "ត្រឡប់ទៅមុខទំនិញ" : "Back to Products"}">${svgIcon("arrow-left")}</button>
             <h2>${t("current_order")}</h2>
             <div class="row-actions">
-              <button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}<span>Hold</span></button>
-              <button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}<span>Resume</span></button>
-              <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}<span>Clear</span></button>
+              <button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}</button>
+              <button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}</button>
+              <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button>
             </div>
           </div>
           <div class="pos-currency-row"><span class="pos-currency-label">${lang === "km" ? "រូបិយប័ណ្ណ" : "Currency"}</span></div>
