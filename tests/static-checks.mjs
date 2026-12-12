@@ -320,7 +320,8 @@ assert.match(styles, /font: 14px -apple-system/);
 assert.match(styles, /button, input, select \{ font: inherit; \}/);
 assert.doesNotMatch(styles, /YUKK POS — unified readable typography scale/);
 assert.doesNotMatch(styles, /User-approved compact form control typography: 13px/);
-assert.match(app, /field\.style\.setProperty\("font-size", "16px", "important"\)/);
+assert.match(app, /const isIOS = \/iPad|iPhone|iPod\//);
+assert.match(app, /isIOS \? "16px" : "14px"/);
 
 
 // Inventory toolbar layout: search + scan row, then export + transfer + inventory check row.
@@ -349,7 +350,7 @@ assert.match(styles, /text-size-adjust:100%!important/);
 
 // Focused mobile form controls must override compact component font sizes to prevent iOS Safari auto-zoom.
 assert.match(styles, /high-specificity focus rule prevents smaller component typography/);
-assert.match(styles, /body :is\(dialog,#appShell,#loginScreen\):is\(dialog,#appShell,#loginScreen\)[\s\S]*?:focus\{[\s\S]*?font-size:16px!important/);
+assert.match(styles, /body :is\(dialog,#appShell,#loginScreen\):is\(dialog,#appShell,#loginScreen\)[\s\S]*?:focus\{[\s\S]*?font-size:14px!important/);
 
 // Both language switchers display Khmer in Khmer script while retaining the km language key.
 assert.equal((html.match(/data-lang="km">ខ្មែរ<\/button>/g) || []).length, 2);
