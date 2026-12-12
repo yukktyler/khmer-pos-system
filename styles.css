@@ -10628,3 +10628,20 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
   #pageContent[data-page="pos"] .cart-panel>.pos-order-footer #payMethod{height:32px!important;min-height:32px!important}
   #pageContent[data-page="pos"] .cart-panel>.pos-order-footer #checkoutBtn{height:38px!important;min-height:38px!important;margin-top:7px!important}
 }
+
+
+
+/* V5.9.14 — iPhone: Current Order is a dedicated view, never part of the product/checkout screen. */
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page) > .cart-panel,
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel.is-hidden{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel:not(.is-hidden){
+    display:flex!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
