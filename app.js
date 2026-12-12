@@ -1717,9 +1717,13 @@
     const requestId = ++productBarcodeLookupSequence;
     const nameInput = $("pName");
     const mayFillName = !nameInput.value.trim() || nameInput.dataset.barcodeAutofilled === "true";
+    const categoryInput = $("pCategoryInput");
+    const categorySelect = $("pCategory");
+    const mayFillCategory = !categoryInput.value.trim() || categoryInput.dataset.barcodeAutofilled === "true";
     let item = null;
     let productName = "";
     let productImageUrl = "";
+    let productCategory = "";
     let referenceOffer = null;
     const mayFillImage = !$("pImage").files?.[0] || $("pImage").dataset.autoSelected === "true";
     if (mayFillImage) setProductImageLoading("search");
@@ -1738,6 +1742,7 @@
     if (requestId !== productBarcodeLookupSequence || $("productId").value || $("pSku").value.trim() !== barcode) return;
     if (item) {
       productName = String(item.title || "").trim();
+      productCategory = String(item.category || "").trim();
       const brand = String(item.brand || "").trim();
       if (productName && brand && !productName.toLowerCase().includes(brand.toLowerCase())) productName = brand + " " + productName;
       productImageUrl = (Array.isArray(item.images) ? item.images : []).find(url => /^https?:\/\//i.test(String(url))) || String(item.image || "");
@@ -1762,7 +1767,7 @@
         "https://world.openpetfoodfacts.org"
       ];
       const catalogResults = await Promise.allSettled(catalogHosts.map(async host => {
-        const response = await fetch(host + "/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,generic_name,brands,quantity,image_front_url,image_url", {
+        const response = await fetch(host + "/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=product_name,product_name_en,generic_name,brands,quantity,categories,categories_tags,categories_hierarchy,main_category,main_category_en,product_type,image_front_url,image_url", {
           headers: { Accept: "application/json" }
         });
         if (!response.ok) throw new Error("Catalog HTTP " + response.status);
@@ -1780,6 +1785,14 @@
           if (candidateName) productName = candidateName;
         }
         if (!productImageUrl) productImageUrl = String(product.image_front_url || product.image_url || "");
+        if (!productCategory) {
+          const taxonomy = Array.isArray(product.categories_hierarchy) && product.categories_hierarchy.length
+            ? product.categories_hierarchy[product.categories_hierarchy.length - 1]
+            : (Array.isArray(product.categories_tags) && product.categories_tags.length
+              ? product.categories_tags[product.categories_tags.length - 1]
+              : (product.main_category_en || product.main_category || (Array.isArray(product.categories) ? product.categories[product.categories.length - 1] : product.categories)));
+          productCategory = String(taxonomy || product.product_type || "").trim();
+        }
         if (productName && productImageUrl) break;
       }
     }
@@ -1789,6 +1802,49 @@
       nameInput.value = productName;
       nameInput.dataset.barcodeAutofilled = "true";
     }
+    // Use the barcode catalog's own taxonomy; prefer an existing store category, otherwise add a clean category label.
+    if (productCategory && mayFillCategory && requestId === productBarcodeLookupSequence) {
+      const taxonomyParts = String(productCategory).split(/[>\\/|,]/).map(part => part.trim()).filter(Boolean);
+      let categoryLeaf = taxonomyParts[taxonomyParts.length - 1] || "";
+      categoryLeaf = categoryLeaf.replace(/^[a-z]{2,3}:/i, "").replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
+      const titleCase = value => value.replace(/\\b[a-z]/g, letter => letter.toUpperCase());
+      const rules = [
+        { label: "Beverages", pattern: /beverage|drink|soda|soft drink|water|juice|coffee|tea|energy drink/i },
+        { label: "Food & Grocery", pattern: /food|grocery|snack|cereal|rice|pasta|bread|dairy|meat|seafood|fruit|vegetable|sauce|condiment/i },
+        { label: "Beauty & Personal Care", pattern: /beauty|cosmetic|skin care|skincare|hair care|shampoo|conditioner|makeup|personal care|perfume/i },
+        { label: "Health & Wellness", pattern: /health|wellness|vitamin|supplement|medical|pharmacy|medicine/i },
+        { label: "Household", pattern: /household|cleaning|laundry|detergent|home care/i },
+        { label: "Pet Supplies", pattern: /pet|animal|dog|cat|pet food/i },
+        { label: "Baby Products", pattern: /baby|infant|diaper|nappy/i },
+        { label: "Electronics", pattern: /electronic|computer|phone|mobile|audio|camera|accessory/i },
+        { label: "Clothing & Accessories", pattern: /clothing|apparel|fashion|shoe|footwear|accessor/i },
+        { label: "Office & Stationery", pattern: /office|stationery|paper|pen|notebook|school supply/i },
+        { label: "Toys & Games", pattern: /toy|game|puzzle/i },
+        { label: "Sports & Outdoors", pattern: /sport|outdoor|fitness|exercise|camping/i },
+        { label: "Automotive", pattern: /automotive|car part|vehicle|motorcycle/i },
+        { label: "Home & Kitchen", pattern: /home|kitchen|cookware|appliance|furniture/i }
+      ];
+      const rule = rules.find(entry => entry.pattern.test(categoryLeaf) || entry.pattern.test(productCategory));
+      const suggestedCategory = rule?.label || titleCase(categoryLeaf);
+      if (suggestedCategory) {
+        const existingCategories = [...categorySelect.options].map(option => option.value).filter(value => value && value.toLowerCase() !== "general");
+        const matchingCategory = existingCategories.find(value => value.toLowerCase() === suggestedCategory.toLowerCase())
+          || (rule ? existingCategories.find(value => rule.pattern.test(value)) : null)
+          || existingCategories.find(value => value.toLowerCase() === categoryLeaf.toLowerCase());
+        const selectedCategory = matchingCategory || suggestedCategory;
+        if (!matchingCategory && ![...categorySelect.options].some(option => option.value.toLowerCase() === selectedCategory.toLowerCase())) {
+          categorySelect.add(new Option(selectedCategory, selectedCategory));
+          const categoryOptions = $("productCategoryOptions");
+          if (categoryOptions && ![...categoryOptions.options].some(option => option.value.toLowerCase() === selectedCategory.toLowerCase())) {
+            categoryOptions.add(new Option(selectedCategory, selectedCategory));
+          }
+        }
+        categorySelect.value = selectedCategory;
+        categoryInput.value = selectedCategory;
+        categoryInput.dataset.barcodeAutofilled = "true";
+      }
+    }
+
     if (referenceOffer) {
       const amount = Number(referenceOffer.price);
       if (String(referenceOffer.currency).toUpperCase() === "USD") {
@@ -2028,7 +2084,7 @@
     categorySelect.value = selectedCategory && selectedCategory.toLowerCase() !== "general" ? selectedCategory : "General";
     const categoryInput = $("pCategoryInput");
     const categoryOptions = $("productCategoryOptions");
-    categoryInput.value = selectedCategory.toLowerCase() === "general" ? "" : selectedCategory;
+    categoryInput.value = selectedCategory.toLowerCase() === "general" ? "" : selectedCategory;\n    categoryInput.dataset.barcodeAutofilled = "false";
     categoryOptions.innerHTML = categoryNames.map(name => `<option value="${esc(name)}"></option>`).join("");
     const categoryTrigger = $("productCategoryTrigger");
     const categoryMenu = $("productCategoryPopover");
