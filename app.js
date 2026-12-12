@@ -532,7 +532,7 @@
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 7000);
     try {
-      const response = await fetch(cfg.supabaseUrl.replace(/\\/$/, "") + "/auth/v1/health", {
+      const response = await fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/auth/v1/health", {
         method: "GET", cache: "no-store", signal: controller.signal,
         headers: { apikey: cfg.supabaseAnonKey }
       });
