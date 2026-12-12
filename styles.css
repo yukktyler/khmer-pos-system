@@ -11055,3 +11055,52 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     height:42px!important;min-height:42px!important;border-radius:12px!important;
   }
 }
+
+
+/* V5.9.23 — Discount field matches the Product Category control. */
+#pageContent[data-page="pos"] .discount-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;
+}
+#pageContent[data-page="pos"] .discount-percent-control{
+  display:flex!important;align-items:center!important;gap:0!important;
+  width:112px!important;min-width:112px!important;height:40px!important;min-height:40px!important;
+  padding:0 11px!important;border:1px solid #dfe5ec!important;border-radius:11px!important;
+  background:#f8fafc!important;color:#172033!important;
+  box-shadow:inset 0 1px 1px rgba(15,23,42,.025)!important;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease!important;
+}
+#pageContent[data-page="pos"] .discount-percent-control:focus-within{
+  border-color:#0d9b75!important;background:#fff!important;
+  box-shadow:0 0 0 3px rgba(13,155,117,.12)!important;
+}
+#pageContent[data-page="pos"] .discount-percent-control input{
+  flex:1 1 auto!important;width:0!important;min-width:0!important;
+  height:100%!important;min-height:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;color:inherit!important;
+  box-shadow:none!important;text-align:right!important;font-size:12px!important;font-weight:600!important;
+}
+#pageContent[data-page="pos"] .discount-percent-control input:focus{
+  outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important;
+}
+#pageContent[data-page="pos"] .discount-percent-control span{
+  flex:0 0 auto!important;margin-left:7px!important;
+  color:#718096!important;font-size:12px!important;font-weight:650!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control{
+  background:#111b2b!important;border-color:#263449!important;color:#e5edf7!important;
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control:focus-within{
+  border-color:#25c795!important;background:#142235!important;
+  box-shadow:0 0 0 3px rgba(37,199,149,.14)!important;
+}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .discount-percent-control span{
+  color:#94a3b8!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .discount-percent-control{
+    width:104px!important;min-width:104px!important;height:38px!important;min-height:38px!important;
+  }
+}
