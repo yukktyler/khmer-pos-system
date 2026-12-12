@@ -12827,3 +12827,64 @@ body *::-webkit-scrollbar-thumb {
     padding:6px 10px!important;white-space:nowrap!important;
   }
 }
+
+
+/* V5.9.69 — Header currency and language segmented controls use identical geometry. */
+.topbar .top-actions > #currencyToggle.currency-toggle,
+.topbar .top-actions > #langToggle.lang-toggle{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  flex:0 0 88px!important;
+  width:88px!important;
+  min-width:88px!important;
+  max-width:88px!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:3px!important;
+  gap:2px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:999px!important;
+}
+.topbar .top-actions > #currencyToggle .currency-btn,
+.topbar .top-actions > #langToggle .lang-btn{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  flex:0 0 39px!important;
+  width:39px!important;
+  min-width:39px!important;
+  max-width:39px!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:999px!important;
+}
+@media(max-width:680px){
+  .topbar .top-actions > #currencyToggle.currency-toggle,
+  .topbar .top-actions > #langToggle.lang-toggle{
+    flex-basis:76px!important;
+    width:76px!important;
+    min-width:76px!important;
+    max-width:76px!important;
+    height:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    padding:2px!important;
+    gap:2px!important;
+  }
+  .topbar .top-actions > #currencyToggle .currency-btn,
+  .topbar .top-actions > #langToggle .lang-btn{
+    flex-basis:34px!important;
+    width:34px!important;
+    min-width:34px!important;
+    max-width:34px!important;
+    height:27px!important;
+    min-height:27px!important;
+    max-height:27px!important;
+    padding:0!important;
+  }
+}
