@@ -71,6 +71,18 @@ assert.match(productTenants, /pos_create_payment_intent/);
 assert.match(productTenants, /pos_checkout/);
 assert.ok(app.includes("const productId = saved || payload.p_id"));
 assert.ok(!app.includes('.eq("sku", payload.p_sku)'));
+// Add New Product numeric fields must start blank; editing an existing product restores saved values.
+for (const id of ["pCostUsd", "pCostKhr", "pPriceUsd", "pPriceKhr", "pStock", "pMin"]) {
+  const field = html.match(new RegExp('<input[^>]*\\bid="' + id + '"[^>]*>'))?.[0] || "";
+  assert.ok(field && !/\\bvalue=/.test(field), id + " must not have a hard-coded default value");
+}
+assert.match(app, /\$\("pCostUsd"\)\.value = p \?/);
+assert.match(app, /\$\("pCostKhr"\)\.value = p \?/);
+assert.match(app, /\$\("pPriceUsd"\)\.value = p \?/);
+assert.match(app, /\$\("pPriceKhr"\)\.value = p \?/);
+assert.match(app, /\$\("pStock"\)\.value = p \?/);
+assert.match(app, /\$\("pMin"\)\.value = p \?/);
+
 assert.match(app, /function lookupProductDetailsByBarcode/);
 assert.match(app, /api\.upcitemdb\.com\/prod\/trial\/lookup/);
 assert.match(app, /world\.openfoodfacts\.org\/api\/v2\/product/);
