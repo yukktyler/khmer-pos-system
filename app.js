@@ -1770,7 +1770,7 @@
         select.textContent = lang === "km" ? "ជ្រើសរើសផលិតផលនេះ" : "Use this match";
         select.addEventListener("click", async () => {
           if (panel.dataset.barcode !== code || $("pSku").value.trim() !== code) return;
-          const productName = [match.brand, match.title].filter(Boolean).join(" ").trim();
+          const productName = match.brand && String(match.title || "").toLowerCase().includes(String(match.brand).toLowerCase()) ? match.title : [match.brand, match.title].filter(Boolean).join(" ").trim();
           $("pName").value = productName || match.title || "";
           $("pName").dataset.barcodeAutofilled = "true";
           if (match.category) {
@@ -1993,7 +1993,7 @@
               brand,
               category: String(candidate.category || "").trim(),
               size: String(candidate.dimension || candidate.weight || candidate.model || "").trim(),
-              image: images.find(url => /^https?:\\/\\//i.test(String(url))) || String(candidate.image || "")
+              image: images.find(url => String(url).startsWith("https://") || String(url).startsWith("http://")) || String(candidate.image || "")
             };
           }).filter(Boolean).slice(0, 5);
         } else if (response.status === 429) {
