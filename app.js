@@ -1115,7 +1115,7 @@
                       <strong class="pos-product-price">${product.selling_price_khr != null ? dualPrice(product.selling_price_usd ?? product.selling_price, product.selling_price_khr) : money(priceOf(product))}</strong>
                       <span class="pos-stock-line"><small>Stock</small><span class="pill ${stock <= 0 ? "out" : stock <= product.min_stock ? "low" : ""}">${stock}</span></span>
                     </div>
-                    <button type="button" class="btn primary pos-add-cart" data-add="${product.id}" ${stock <= 0 ? "disabled" : ""}>${lang === "km" ? "បន្ថែមទៅកន្ត្រក" : "Add Cart"}</button>
+                    <button type="button" class="btn primary pos-add-cart" data-add="${product.id}" aria-label="${lang === "km" ? "បន្ថែមទៅកន្ត្រក" : "Add to Cart"}" title="${lang === "km" ? "បន្ថែមទៅកន្ត្រក" : "Add to Cart"}" ${stock <= 0 ? "disabled" : ""}>${svgIcon("cart")}</button>
                   </article>
                 `;
               }).join("")}
