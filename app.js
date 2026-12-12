@@ -249,6 +249,16 @@
 
 
   // Auto icons are reserved for compact icon-only actions. Primary actions keep clear text labels.
+  function stripLeadingButtonGlyph(button) {
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue.trim()) continue;
+      node.nodeValue = node.nodeValue.replace(/^\\s*(?:[↻⟳⟲↓⬇⇩↑⬆⇧↗↘↙↖→←➜➤✚✛✕×✖✓✔⌕🔍🖨👁▣•]|\\+|[\\u{1F300}-\\u{1FAFF}])+\\s*/u, "");
+      break;
+    }
+  }
+
   function ensureButtonSvgIcons(root = document) {
     const icons = {
       trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
@@ -271,8 +281,12 @@
       button.replaceChildren(svg);
       button.classList.add("print-icon-button");
     });
+    // If a button already has an SVG, remove any leftover decorative text glyph at the label start.
+    root.querySelectorAll("button").forEach(button => {
+      if (button.querySelector("svg")) stripLeadingButtonGlyph(button);
+    });
     root.querySelectorAll("button.mini:not([data-no-auto-icon])").forEach(button => {
-      if (button.querySelector("svg")) return;
+      if (button.querySelector("svg")) { stripLeadingButtonGlyph(button); return; }
       const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase().trim();
       let iconName = null;
       if (/delete|remove|trash|លុប|void/.test(hint)) iconName = "trash";
@@ -307,7 +321,7 @@
       view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
     };
     root.querySelectorAll("button.btn:not(.nav-link):not(.product-tile):not([data-no-auto-icon])").forEach(button => {
-      if (button.querySelector("svg")) return;
+      if (button.querySelector("svg")) { stripLeadingButtonGlyph(button); return; }
       const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.textContent].join(" ").toLowerCase().trim();
       let iconName = null;
       if (/export|download|csv|xlsx/.test(hint)) iconName = "download";
@@ -326,6 +340,7 @@
       svg.setAttribute("focusable", "false");
       svg.innerHTML = actionIcons[iconName];
       button.insertBefore(svg, button.firstChild);
+      stripLeadingButtonGlyph(button);
     });
   }
   ensureButtonSvgIcons();
