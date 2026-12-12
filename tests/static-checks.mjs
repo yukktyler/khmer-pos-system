@@ -240,6 +240,13 @@ assert.match(styles, /@media\s*\(min-width:\s*681px\)[\s\S]*?#pageContent\[data-
 assert.match(styles, /#pageContent\[data-page="pos"\] \.pos-cart-floating[\s\S]*?display:\s*none!important/s);
 assert.match(styles, /@media\(max-width:680px\)\{\.pos-cart-floating/);
 
+assert.match(html, /id="pImageLoading"/, "Product image area must include a loading status");
+assert.match(html, /class="product-image-spinner"/, "Product image loading must use a circular spinner");
+assert.match(app, /function setProductImageLoading/);
+assert.match(app, /setProductImageLoading\("search"\)/, "Barcode product image lookup must show loading");
+assert.match(app, /setProductImageLoading\("generate"\)/, "AI image generation must show loading");
+assert.match(app, /finally \{[\s\S]*?setProductImageLoading\(""/, "Product image loading must clear when lookup completes");
+assert.match(styles, /\.product-image-spinner[\s\S]*?border-radius:50%[\s\S]*?animation:product-image-spin/);
 assert.match(app, /function setProductImageFromUrl/);
 assert.ok(app.includes("item.images"));
 assert.match(app, /image_front_url/);
