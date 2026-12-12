@@ -341,6 +341,10 @@ assert.ok(app.includes("Promise.allSettled(catalogHosts"));
 assert.ok(app.includes("Barcode scanned and preserved"));
 
 
+// Focused mobile form controls must override compact component font sizes to prevent iOS Safari auto-zoom.
+assert.match(styles, /high-specificity focus rule prevents smaller component typography/);
+assert.match(styles, /body :is\(dialog,#appShell,#loginScreen\):is\(dialog,#appShell,#loginScreen\)[\s\S]*?:focus\{[\s\S]*?font-size:16px!important/);
+
 // Both language switchers display Khmer in Khmer script while retaining the km language key.
 assert.equal((html.match(/data-lang="km">ខ្មែរ<\/button>/g) || []).length, 2);
 assert.doesNotMatch(html, /data-lang="km">KH<\/button>/);
