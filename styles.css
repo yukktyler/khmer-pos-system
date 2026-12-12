@@ -12808,3 +12808,22 @@ body *::-webkit-scrollbar-thumb {
     }
   }
 }
+
+/* Staff & Roles search: keep the search field and SVG Clear action aligned on phones. */
+.staff-search-clear-icon{
+  width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+@media(max-width:680px){
+  #appShell .page-content .toolbar.staff-search-toolbar{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:center!important;gap:8px!important;
+  }
+  #appShell .page-content .toolbar.staff-search-toolbar .staff-search-field{
+    flex:1 1 auto!important;width:auto!important;min-width:0!important;grid-column:auto!important;
+  }
+  #appShell .page-content .toolbar.staff-search-toolbar .staff-search-clear{
+    flex:0 0 auto!important;width:auto!important;min-height:36px!important;
+    padding:6px 10px!important;white-space:nowrap!important;
+  }
+}
