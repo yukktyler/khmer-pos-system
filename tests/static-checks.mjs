@@ -7,6 +7,9 @@ const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
 const app = read('app.js');
 const html = read('index.html');
 const cfg = read('cloud-config.js');
+const sw = read('sw.js');
+const styles = read('styles.css');
+const manifest = read('manifest.webmanifest');
 const sql = read('supabase/migrations/20261209_v4_inventory_storage.sql');
 const permissions = read('permissions-v2-security.sql');
 const hardening = read('permissions-v3-hardening.sql');
@@ -110,6 +113,23 @@ assert.match(activityLogIsolation, /'owner_admin_id'/i);
 assert.match(activityLogIsolation, /yukk_get_activity_logs/i);
 assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
+
+// Front-end shell, mobile navigation, and cache integrity checks.
+assert.match(html, /<link[^>]+href="styles\\.css\\?v=[^"]+"/i);
+assert.match(html, /<script src="app\\.js\\?v=[^"]+"><\\/script>/i);
+assert.match(html, /<aside class="sidebar" id="sidebar">/);
+assert.match(html, /<nav id="mainNav">/);
+assert.match(html, /id="menuBtn"/);
+assert.match(app, /\$\("menuBtn"\)\.onclick\s*=\s*\(\)\s*=>\s*\$\("sidebar"\)\.classList\.toggle\("open"\)/);
+assert.match(app, /\$\("sidebar"\)\.classList\.remove\("open"\)/);
+assert.match(styles, /@media\\s*\\(max-width:\\s*680px\\)/);
+assert.match(styles, /#appShell \\.sidebar\\.open\\s*\\{[^}]*transform:\\s*translateX\\(0\\)/s);
+assert.match(styles, /:root\\[data-theme="dark"\\] #appShell \\.sidebar/);
+assert.match(manifest, /"start_url"/);
+const cachePaths = [...sw.matchAll(/"(\\.\\/[^"\\]+)"/g)].map(match => match[1]);
+for (const path of cachePaths) {
+  assert.ok(fs.existsSync(new URL(path.replace(/^\\.\\//, ''), root)), `Service worker precache file is missing: ${path}`);
+}
 
 assert.match(app, /print-icon-button/);
 assert.match(read('styles.css'), /Current Order: show three product rows, then scroll within the item list/);
