@@ -9506,3 +9506,19 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     box-shadow:0 8px 24px rgba(15,23,42,.08)!important;
   }
 }
+
+
+/* V5.8.94 — Keep Current Order fixed in view on desktop as well as iPhone. */
+@media(min-width:681px){
+  #pageContent[data-page="pos"] .pos-layout:not(.current-order-page):not(:has(.cart-panel.is-hidden)) > .cart-panel{
+    position:sticky!important;
+    top:88px!important;
+    align-self:start!important;
+    height:auto!important;
+    max-height:calc(100dvh - 104px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+}
