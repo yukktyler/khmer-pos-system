@@ -42,6 +42,10 @@ assert.match(styles, /#productDialog #productCategoryPopover\.category-permissio
 assert.match(styles, /\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:40px!important[\s\S]*?border-radius:999px!important/);
 assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:39px!important[\s\S]*?min-height:30px!important[\s\S]*?border-radius:999px!important/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:32px!important/);
+assert.match(styles, /#currencyToggle\.currency-toggle,\s*\.topbar \.top-actions > #langToggle\.lang-toggle\{[\s\S]*?flex:0 0 88px!important[\s\S]*?width:88px!important[\s\S]*?height:40px!important/);
+assert.match(styles, /#currencyToggle \.currency-btn,\s*\.topbar \.top-actions > #langToggle \.lang-btn\{[\s\S]*?flex:0 0 39px!important[\s\S]*?width:39px!important[\s\S]*?height:30px!important/);
+assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#currencyToggle\.currency-toggle,\s*\.topbar \.top-actions > #langToggle\.lang-toggle\{[\s\S]*?width:76px!important[\s\S]*?height:32px!important/);
+assert.match(styles, /#currencyToggle \.currency-btn,\s*\.topbar \.top-actions > #langToggle \.lang-btn\{[\s\S]*?width:34px!important[\s\S]*?height:27px!important/);
 assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:34px!important[\s\S]*?min-height:27px!important/);
 
 assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
