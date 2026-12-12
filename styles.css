@@ -12765,7 +12765,7 @@ body *::-webkit-scrollbar-thumb {
     [contenteditable="true"],
     [role="textbox"]
   ):focus{
-    font-size:16px!important;
+    font-size:14px!important;
     -webkit-text-size-adjust:100%!important;
   }
 }
@@ -12798,6 +12798,12 @@ body *::-webkit-scrollbar-thumb {
     #loginScreen :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
     body>dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
     body>.discount-pos-popover :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]){
+      font-size:16px!important;
+    }
+    body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+      select,textarea,[contenteditable="true"],[role="textbox"]
+    ):focus{
       font-size:16px!important;
     }
   }
