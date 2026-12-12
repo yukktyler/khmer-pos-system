@@ -1709,9 +1709,8 @@
     return applied;
   }
 
-  // Offer safe, user-reviewed online search links when no exact barcode record exists.
-  // Search results are never treated as verified product data or auto-filled into the form.
-  function renderBarcodeSuggestions(barcode, visible) {
+  // Show possible online matches as reviewable cards; never treat search results as verified barcode data.
+  function renderBarcodeSuggestions(barcode, visible, matches = []) {
     const panel = $("barcodeSuggestions");
     if (!panel) return;
     if (!visible) { panel.hidden = true; panel.innerHTML = ""; return; }
@@ -1719,22 +1718,99 @@
     const updateLinks = () => {
       const name = String($("pName")?.value || "").trim();
       const activeCode = panel.dataset.barcode || code;
-      const googleQuery = name ? (name + " " + activeCode + " Cambodia") : (activeCode + " product Cambodia");
+      const query = name ? (name + " " + activeCode + " Cambodia") : (activeCode + " product Cambodia");
       const productGuruQuery = name ? (name + " " + activeCode) : activeCode;
       const google = panel.querySelector('[data-barcode-search="google"]');
       const guru = panel.querySelector('[data-barcode-search="guru"]');
       const bing = panel.querySelector('[data-barcode-search="bing"]');
-      if (google) google.href = "https://www.google.com/search?q=" + encodeURIComponent(googleQuery);
+      if (google) google.href = "https://www.google.com/search?q=" + encodeURIComponent(query);
       if (guru) guru.href = "https://myproduct.guru/search?q=" + encodeURIComponent(productGuruQuery);
-      if (bing) bing.href = "https://www.bing.com/search?q=" + encodeURIComponent(googleQuery);
+      if (bing) bing.href = "https://www.bing.com/search?q=" + encodeURIComponent(query);
     };
-    panel.innerHTML = '<div class="barcode-suggestions-head">' + (lang === "km" ? "រកឃើញតាមការស្វែងរក Online" : "Find possible online matches") + '</div>'
-      + '<p>' + (lang === "km" ? "មិនទាន់មានទិន្នន័យដែលផ្ទៀងផ្ទាត់តាម Barcode នេះទេ។ លទ្ធផលខាងក្រោមគ្រាន់តែជាការណែនាំប៉ុណ្ណោះ—សូមផ្ទៀងផ្ទាត់ឈ្មោះ ម៉ាក និងទំហំ មុនបញ្ចូល។" : "No exact barcode record was found. These are search suggestions only—verify the product name, brand and size before using any result.") + '</p>'
-      + '<div class="barcode-suggestion-links"><a data-barcode-search="google" target="_blank" rel="noopener noreferrer">Google Search</a>'
-      + '<a data-barcode-search="guru" target="_blank" rel="noopener noreferrer">ProductGuru</a>'
-      + '<a data-barcode-search="bing" target="_blank" rel="noopener noreferrer">Bing Search</a></div>';
+    panel.innerHTML = '<div class="barcode-suggestions-head">' + (matches.length
+      ? (lang === "km" ? "ផលិតផលដែលអាចផ្គូផ្គងបាន" : "Possible product matches")
+      : (lang === "km" ? "ស្វែងរកផលិតផល Online" : "Find possible online matches")) + '</div>'
+      + '<p>' + (lang === "km"
+        ? "លទ្ធផលទាំងនេះមិនមែនជាការផ្ទៀងផ្ទាត់ Barcode ទេ។ សូមពិនិត្យឈ្មោះ ម៉ាក និងទំហំ មុនជ្រើសរើស។"
+        : "These are possible matches, not verified barcode records. Check the product name, brand and size before selecting.") + '</p>';
     panel.hidden = false;
     panel.dataset.barcode = code;
+    if (matches.length) {
+      const list = document.createElement("div");
+      list.className = "barcode-match-list";
+      matches.forEach((match, index) => {
+        const card = document.createElement("article");
+        card.className = "barcode-match-card";
+        if (match.image) {
+          const image = document.createElement("img");
+          image.className = "barcode-match-image";
+          image.src = match.image;
+          image.alt = "";
+          image.loading = "lazy";
+          image.referrerPolicy = "no-referrer";
+          image.onerror = () => { image.hidden = true; };
+          card.appendChild(image);
+        }
+        const details = document.createElement("div");
+        details.className = "barcode-match-details";
+        const title = document.createElement("div");
+        title.className = "barcode-match-title";
+        title.textContent = match.title || (lang === "km" ? "មិនស្គាល់ឈ្មោះផលិតផល" : "Unnamed product");
+        details.appendChild(title);
+        const meta = [match.brand, match.category, match.size].filter(Boolean).join(" · ");
+        if (meta) {
+          const note = document.createElement("div");
+          note.className = "barcode-match-meta";
+          note.textContent = meta;
+          details.appendChild(note);
+        }
+        const select = document.createElement("button");
+        select.type = "button";
+        select.className = "btn secondary barcode-match-select";
+        select.textContent = lang === "km" ? "ជ្រើសរើសផលិតផលនេះ" : "Use this match";
+        select.addEventListener("click", async () => {
+          if (panel.dataset.barcode !== code || $("pSku").value.trim() !== code) return;
+          const productName = [match.brand, match.title].filter(Boolean).join(" ").trim();
+          $("pName").value = productName || match.title || "";
+          $("pName").dataset.barcodeAutofilled = "true";
+          if (match.category) {
+            const categoryInput = $("pCategoryInput");
+            const categorySelect = $("pCategory");
+            const category = String(match.category).split(/[>\\/|,]/).map(part => part.trim()).filter(Boolean).pop() || match.category;
+            if (![...categorySelect.options].some(option => option.value.toLowerCase() === category.toLowerCase())) {
+              categorySelect.add(new Option(category, category));
+            }
+            categorySelect.value = category;
+            categoryInput.value = category;
+            categoryInput.dataset.barcodeAutofilled = "true";
+          }
+          if (match.image && !$("pImage").files?.[0]) {
+            setProductImageLoading("search");
+            try {
+              await setProductImageFromUrl(match.image, productBarcodeLookupSequence, code, "catalog");
+            } catch (error) {
+              console.warn("Suggested product image could not be imported:", error);
+            } finally {
+              if (panel.dataset.barcode === code) setProductImageLoading("");
+            }
+          }
+          renderBarcodeSuggestions(code, false);
+          toast(lang === "km"
+            ? "បានជ្រើសរើសផលិតផលដែលអាចផ្គូផ្គងបាន។ សូមពិនិត្យព័ត៌មានមុន Save។"
+            : "Possible match selected. Verify all product details before saving.");
+        });
+        details.appendChild(select);
+        card.appendChild(details);
+        list.appendChild(card);
+      });
+      panel.appendChild(list);
+    }
+    const links = document.createElement("div");
+    links.className = "barcode-suggestion-links";
+    links.innerHTML = '<a data-barcode-search="google" target="_blank" rel="noopener noreferrer">Google Search</a>'
+      + '<a data-barcode-search="guru" target="_blank" rel="noopener noreferrer">ProductGuru</a>'
+      + '<a data-barcode-search="bing" target="_blank" rel="noopener noreferrer">Bing Search</a>';
+    panel.appendChild(links);
     updateLinks();
     if (!$("pName").dataset.barcodeSuggestionListener) {
       $("pName").addEventListener("input", updateLinks);
@@ -1894,6 +1970,40 @@
       }
     }
 
+    // Search UPCitemdb by the scanned digits when exact barcode catalogs have no record.
+    // The free search endpoint needs no key but is rate-limited; results remain suggestions only.
+    let onlineMatches = [];
+    if (!productName) {
+      try {
+        const response = await fetch("https://api.upcitemdb.com/prod/trial/search?s=" + encodeURIComponent(barcode), {
+          headers: { Accept: "application/json" }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          const seen = new Set();
+          onlineMatches = (Array.isArray(data.items) ? data.items : []).map(candidate => {
+            const title = String(candidate.title || "").trim();
+            const brand = String(candidate.brand || "").trim();
+            const key = (brand + " " + title).toLowerCase();
+            if (!title || seen.has(key)) return null;
+            seen.add(key);
+            const images = Array.isArray(candidate.images) ? candidate.images : [];
+            return {
+              title,
+              brand,
+              category: String(candidate.category || "").trim(),
+              size: String(candidate.dimension || candidate.weight || candidate.model || "").trim(),
+              image: images.find(url => /^https?:\\/\\//i.test(String(url))) || String(candidate.image || "")
+            };
+          }).filter(Boolean).slice(0, 5);
+        } else if (response.status === 429) {
+          console.warn("UPCitemdb search rate limit reached; external search links remain available.");
+        }
+      } catch (error) {
+        console.warn("UPCitemdb online product search unavailable:", error);
+      }
+    }
+
     if (requestId !== productBarcodeLookupSequence || $("productId").value || $("pSku").value.trim() !== barcode) return;
     if (productName && mayFillName) {
       nameInput.value = productName;
@@ -1986,7 +2096,7 @@
       renderBarcodeSuggestions(barcode, false);
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
     } else {
-      renderBarcodeSuggestions(barcode, true);
+      renderBarcodeSuggestions(barcode, true, onlineMatches);
       toast(lang === "km" ? "បានស្កេន Barcode ហើយ ប៉ុន្តែមិនទាន់មានព័ត៌មានក្នុង Catalog ទេ។ Barcode ត្រូវបានរក្សាទុក អ្នកអាចបញ្ចូលឈ្មោះ និងព័ត៌មានដោយដៃបាន។" : "Barcode scanned and preserved, but no catalog details were found. You can enter the product information manually.");
     }
     } finally {
