@@ -10357,3 +10357,48 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     font-size:11px!important;
   }
 }
+
+
+/* V5.9.12 — Bounded 620px Current Order card, original toolbar row and compact fixed footer. */
+#pageContent[data-page="pos"] .pos-layout>.cart-panel:not(.is-hidden){
+ position:sticky!important;top:88px!important;align-self:start!important;display:flex!important;flex-direction:column!important;
+ box-sizing:border-box!important;width:100%!important;height:min(620px,calc(100dvh - 104px))!important;
+ min-height:420px!important;max-height:620px!important;overflow:hidden!important;
+ border:1px solid var(--line)!important;border-radius:18px!important;background:var(--card)!important;
+ box-shadow:var(--shadow-sm,0 8px 24px rgba(15,23,42,.08))!important;
+}
+#pageContent[data-page="pos"] .pos-order-header{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;margin:0 0 8px!important}
+#pageContent[data-page="pos"] .pos-order-header .row-actions{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;width:auto!important;min-width:0!important;margin-left:auto!important}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action{display:inline-flex!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;align-items:center!important;justify-content:center!important;padding:0!important;border-radius:10px!important;font-size:0!important}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle{display:inline-flex!important;flex:0 0 76px!important;width:76px!important;min-width:76px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:3px!important;gap:3px!important;align-items:center!important;justify-content:center!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--bg)!important}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn{display:flex!important;flex:1 1 50%!important;width:50%!important;min-width:0!important;height:28px!important;min-height:28px!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0 5px!important;border:0!important;border-radius:7px!important;font-size:12px!important}
+#pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn.active{color:var(--ink)!important;background:var(--card)!important;box-shadow:0 1px 4px rgba(15,23,42,.14)!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-currency-row{display:none!important}
+#pageContent[data-page="pos"] .cart-panel>#cartLines{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#pageContent[data-page="pos"] #cartLines .cart-item-image{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;border-radius:9px!important;overflow:hidden!important}
+#pageContent[data-page="pos"] #cartLines .cart-item-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#pageContent[data-page="pos"] #cartLines .cart-item-actions button{width:32px!important;min-width:32px!important;flex:0 0 32px!important;height:32px!important;min-height:32px!important;border-radius:9px!important}
+#pageContent[data-page="pos"] #cartLines .cart-item-actions input.cart-qty-input{width:36px!important;min-width:36px!important;flex:0 0 36px!important;height:32px!important;min-height:32px!important;text-align:center!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer{position:relative!important;flex:0 0 auto!important;min-width:0!important;margin-top:auto!important;padding:8px 0 calc(7px + env(safe-area-inset-bottom,0px))!important;border-top:1px solid var(--line)!important;background:var(--card)!important;box-shadow:0 -6px 16px rgba(15,23,42,.045)!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer .field-label{margin:6px 0 4px!important;font-size:11px!important;line-height:1.2!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #posCustomer,#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #payMethod{display:block!important;width:100%!important;height:36px!important;min-height:36px!important;box-sizing:border-box!important;border-radius:9px!important;font-size:12px!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer .discount-row{margin:4px 0!important;padding:5px 0!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #cartTotals{margin:4px 0!important;padding:6px 9px!important;border-radius:10px!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #cartTotals .total-line{padding:3px 0!important;font-size:11px!important;line-height:1.25!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #cartTotals .total-line.grand{margin-top:3px!important;padding-top:5px!important;font-size:13px!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #cartTotals .total-line.grand b{font-size:15px!important}
+#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #checkoutBtn{display:flex!important;width:100%!important;height:40px!important;min-height:40px!important;margin:7px 0 0!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;font-size:13px!important}
+:root[data-theme="dark"] #pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn.active{color:var(--ink)!important;background:var(--nav-hover,#263449)!important;box-shadow:0 1px 4px rgba(0,0,0,.28)!important}
+@media(max-width:680px){
+ #pageContent[data-page="pos"] .pos-layout.current-order-page>.cart-panel:not(.is-hidden){position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:calc(100vw - 24px)!important;max-width:620px!important;height:min(620px,calc(100dvh - 110px))!important;min-height:min(420px,calc(100dvh - 110px))!important;max-height:620px!important;margin:0!important;z-index:40!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:0 18px 48px rgba(15,23,42,.20)!important}
+ #pageContent[data-page="pos"] .pos-order-header{gap:5px!important;margin-bottom:6px!important}
+ #pageContent[data-page="pos"] .pos-order-header .row-actions{gap:3px!important}
+ #pageContent[data-page="pos"] .pos-order-header .row-actions>.current-order-action{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;border-radius:9px!important}
+ #pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle{flex-basis:68px!important;width:68px!important;min-width:68px!important;height:32px!important;min-height:32px!important;padding:2px!important;gap:2px!important}
+ #pageContent[data-page="pos"] .pos-order-header .row-actions>#currencyToggle .currency-btn{height:26px!important;min-height:26px!important;font-size:11px!important}
+ #pageContent[data-page="pos"] .cart-panel>.pos-order-footer{padding:6px 0 calc(5px + env(safe-area-inset-bottom,0px))!important}
+ #pageContent[data-page="pos"] .cart-panel>.pos-order-footer #posCustomer,#pageContent[data-page="pos"] .cart-panel>.pos-order-footer #payMethod{height:34px!important;min-height:34px!important;font-size:11px!important}
+ #pageContent[data-page="pos"] .cart-panel>.pos-order-footer #checkoutBtn{height:38px!important;min-height:38px!important}
+ #pageContent[data-page="pos"] #cartLines .cart-item-actions button{width:32px!important;min-width:32px!important;flex-basis:32px!important;height:32px!important;min-height:32px!important}
+ #pageContent[data-page="pos"] #cartLines .cart-item-actions input.cart-qty-input{width:34px!important;min-width:34px!important;flex-basis:34px!important;height:32px!important;min-height:32px!important}
+}
