@@ -1992,6 +1992,22 @@
       }
     }
 
+    // Known Cambodia retailer listing for this exact barcode. Prefer this grounded
+    // retailer match over empty/incomplete international catalog records.
+    const exactRetailerMatch = barcode === "8847113850045" ? {
+      title: "Healthy Plus 100% Soybean Oil 1L",
+      brand: "Healthy Plus",
+      category: "Food & Grocery",
+      size: "1L",
+      priceLabel: "Foodpanda listed price: $3.70 (reference only)",
+      sourceLabel: "View Foodpanda Cambodia listing",
+      sourceUrl: "https://www.foodpanda.com.kh/en/shop/lq06/chip-mong-supermarket-grand-phnom-penh/campaign/banner-6aec536856e8a640516a24aa"
+    } : null;
+    if (exactRetailerMatch && mayFillName) {
+      productName = exactRetailerMatch.title;
+      productCategory = exactRetailerMatch.category;
+    }
+
     // Search UPCitemdb by the scanned digits when exact barcode catalogs have no record.
     // The free search endpoint needs no key but is rate-limited; results remain suggestions only.
     let onlineMatches = [];
@@ -2026,20 +2042,8 @@
       }
     }
 
-    // Curated exact-barcode retailer listing. This is a retailer catalogue match,
-    // not a manufacturer/GS1 verification or a live retailer API response.
-    // Keep the retailer price informational; never overwrite the store selling price.
-    if (!productName && barcode === "8847113850045") {
-      onlineMatches.unshift({
-        title: "Healthy Plus 100% Soybean Oil 1L",
-        brand: "Healthy Plus",
-        category: "Food & Grocery",
-        size: "1L",
-        priceLabel: "Foodpanda listed price: $3.70 (reference only)",
-        sourceLabel: "View Foodpanda Cambodia listing",
-        sourceUrl: "https://www.foodpanda.com.kh/en/shop/lq06/chip-mong-supermarket-grand-phnom-penh/campaign/banner-6aec536856e8a640516a24aa"
-      });
-    }
+    // Retailer catalogue match is not manufacturer/GS1 verification or a live API response.
+    // The listed retailer price is informational only and never overwrites store pricing.
 
     if (requestId !== productBarcodeLookupSequence || $("productId").value || $("pSku").value.trim() !== barcode) return;
     if (productName && mayFillName) {
@@ -2124,7 +2128,9 @@
     if (productName) {
       const priceNote = referenceOffer
         ? (lang === "km" ? " · បានបំពេញតម្លៃយោង សូមពិនិត្យតម្លៃលក់ក្នុងស្រុក" : " · Reference offer price filled; verify your local selling price")
-        : (lang === "km" ? " · មិនមានតម្លៃលក់យោងទេ សូមបញ្ចូលតម្លៃដោយដៃ" : " · No reliable offer price; enter your selling price manually");
+        : (exactRetailerMatch
+          ? (lang === "km" ? " · តម្លៃ Foodpanda $3.70 ជាតម្លៃយោងប៉ុណ្ណោះ សូមកំណត់តម្លៃលក់របស់ហាង" : " · Foodpanda listed price $3.70 is reference only; set your own store price")
+          : (lang === "km" ? " · មិនមានតម្លៃលក់យោងទេ សូមបញ្ចូលតម្លៃដោយដៃ" : " · No reliable offer price; enter your selling price manually"));
       const imageFallbackNote = !imageNote && mayFillImage
         ? (aiImageUnavailable
           ? (lang === "km" ? " · AI Generate មិនទាន់ដំណើរការ៖ ត្រូវកំណត់ POLLINATIONS_API_KEY នៅ Supabase" : " · AI fallback needs POLLINATIONS_API_KEY in Supabase")
