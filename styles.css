@@ -9653,3 +9653,36 @@ button.print-icon-button>.ui-icon{width:18px!important;height:18px!important;min
     margin-top:0!important;
   }
 }
+
+
+/* V5.8.98 — Restore reliable iPhone Current Order scrolling and keep checkout reachable. */
+@media(max-width:680px){
+  #pageContent[data-page="pos"] .pos-layout.current-order-page{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    min-height:0!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel{
+    display:block!important;
+    box-sizing:border-box!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:100%!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:scroll!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    scroll-padding-bottom:76px!important;
+  }
+  #pageContent[data-page="pos"] .pos-layout.current-order-page > .cart-panel > #checkoutBtn{
+    position:sticky!important;
+    bottom:0!important;
+    z-index:5!important;
+    display:flex!important;
+    width:100%!important;
+    margin-top:12px!important;
+    margin-bottom:0!important;
+  }
+}
