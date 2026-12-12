@@ -2084,7 +2084,8 @@
     categorySelect.value = selectedCategory && selectedCategory.toLowerCase() !== "general" ? selectedCategory : "General";
     const categoryInput = $("pCategoryInput");
     const categoryOptions = $("productCategoryOptions");
-    categoryInput.value = selectedCategory.toLowerCase() === "general" ? "" : selectedCategory;\n    categoryInput.dataset.barcodeAutofilled = "false";
+    categoryInput.value = selectedCategory.toLowerCase() === "general" ? "" : selectedCategory;
+    categoryInput.dataset.barcodeAutofilled = "false";
     categoryOptions.innerHTML = categoryNames.map(name => `<option value="${esc(name)}"></option>`).join("");
     const categoryTrigger = $("productCategoryTrigger");
     const categoryMenu = $("productCategoryPopover");
