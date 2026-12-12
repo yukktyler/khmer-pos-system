@@ -44,9 +44,8 @@ Deno.serve(async (req: Request) => {
   let body: { productName?: string; barcode?: string; referenceImageBase64?: string; referenceImageMimeType?: string };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const productName = String(body.productName || "").trim().slice(0, 180);
-  if (!productName) return json({ error: "Product name is required" }, 400);
-
   const referenceBase64 = String(body.referenceImageBase64 || "");
+  if (!productName && !referenceBase64) return json({ error: "Product name is required when generating without a reference image" }, 400);
   let imageResponse: Response;
   if (referenceBase64) {
     const inputMime = String(body.referenceImageMimeType || "image/jpeg").toLowerCase();
