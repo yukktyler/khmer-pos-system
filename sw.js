@@ -1,5 +1,5 @@
-const CACHE = "yukk-pos-v5.9.89-ai-photo-compression";
-const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./styles.css?v=20261213-ai-photo-compression-v12", "./app.js?v=20261213-ai-photo-compression-v12", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
+const CACHE = "yukk-pos-v5.9.90-product-photo-style";
+const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./styles.css?v=20261213-product-photo-style-v13", "./app.js?v=20261213-product-photo-style-v13", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", event => {
