@@ -339,11 +339,15 @@ assert.match(productImageFunction, /POLLINATIONS_API_KEY/);
 assert.ok(productImageFunction.includes("Only Admin / Owner"));
 assert.ok(productImageFunction.includes("gen.pollinations.ai/image"));
 assert.ok(productImageFunction.includes("gen.pollinations.ai/v1/images/edits"));
-assert.ok(productImageFunction.includes("black-forest-labs/flux.1-kontext-pro"));
+assert.ok(productImageFunction.includes("black-forest-labs/flux.2-klein-4b"));
 assert.ok(productImageFunction.includes("referenceImageBase64"));
 assert.ok(productImageFunction.includes("preserve the product identity and physical packaging exactly"));
 assert.match(app, /referenceImageBlob/);
 assert.match(app, /referenceImageMimeType/);
+assert.match(app, /async function prepareProductPhotoForAI/);
+assert.match(app, /canvas\.toBlob\(resolve, "image\/jpeg", 0\.78\)/, "Large photos must be compressed before AI requests");
+assert.match(app, /imageInput\.dataset\.deferAiEnhancement = "true"/, "Camera photo enhancement must wait until recognition finishes");
+assert.match(app, /enhancementRequestId = productBarcodeLookupSequence/, "Camera enhancement must run after the recognition request sequence completes");
 
 
 // Typography restore: use the original per-component font sizing from before global normalization.
