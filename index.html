@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261213-branches-global-layout-v22">
+  <link rel="stylesheet" href="styles.css?v=20261213-header-brand-logo-v23">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -131,8 +131,11 @@
     <header class="topbar">
       <button class="mobile-menu" id="menuBtn" aria-label="Open menu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 
-      <div>
-        <div class="eyebrow" id="pageEyebrow">YUKK POS · MULTI-BRANCH</div>
+      <div class="topbar-heading">
+        <div class="topbar-brand">
+          <img src="assets/yukk-pos-icon.svg" alt="YUKK POS" width="27" height="27">
+          <span>YUKK POS SYSTEM</span>
+        </div>
         <h1 id="pageTitle">Dashboard</h1>
       </div>
 
@@ -449,7 +452,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261213-branches-global-layout-v22"></script>
+<script src="app.js?v=20261213-header-brand-logo-v23"></script>
 
 </body>
 </html>
