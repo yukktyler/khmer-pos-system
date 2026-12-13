@@ -34,23 +34,19 @@ execFileSync('node', ['--check', new URL('cloud-config.js', root).pathname]);
 execFileSync('node', ['--check', new URL('sw.js', root).pathname]);
 
 
-/* Header currency selector must match the header language selector dimensions and segmented styling. */
-assert.match(html, /<div class="currency-toggle" id="currencyToggle"/);
+/* Currency control is scoped to Current Order, never the global header. */
+assert.doesNotMatch(html, /id="currencyToggle"/);
 assert.match(html, /<div class="lang-toggle" id="langToggle">/);
+assert.match(app, /pos-order-header[\s\S]*?row-actions[\s\S]*?id="currencyToggle"[\s\S]*?data-currency="KHR"[\s\S]*?data-currency="USD"/);
+assert.doesNotMatch(app, /currencyHome|posCurrencyToggle/);
+assert.match(app, /document\.addEventListener\("click", event => \{[\s\S]*?closest\("#currencyToggle \[data-currency\]"\)[\s\S]*?setDisplayCurrency/);
+assert.match(styles, /#pageContent \.cart-panel \.pos-order-header \.row-actions #currencyToggle/);
 assert.match(app, /const renderProductCategoryMenu = \(searchTerm = ""\)/, "Product category popup must support live search");
 assert.match(app, /allNames\.filter\(name => name\.toLocaleLowerCase\(\)\.includes\(query\)\)/, "Typing in Category must filter existing categories");
 assert.match(app, /renderProductCategoryMenu\(typed\)/, "Category search must update while typing");
 assert.match(app, /categoryMenu\.onpointerdown = event => \{[\s\S]*?event\.preventDefault\(\)/, "Selecting a category must not trigger input blur");
 assert.match(styles, /#productDialog #productCategoryPopover\.category-permission-popover\{[\s\S]*?max-height:min\(210px,32vh\)!important[\s\S]*?scrollbar-width:none!important/);
 assert.match(styles, /#productDialog #productCategoryPopover\.category-permission-popover::-webkit-scrollbar\{display:none!important/);
-assert.match(styles, /\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:40px!important[\s\S]*?border-radius:999px!important/);
-assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:39px!important[\s\S]*?min-height:30px!important[\s\S]*?border-radius:999px!important/);
-assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.topbar \.top-actions > #currencyToggle\.currency-toggle\{[\s\S]*?min-height:32px!important/);
-assert.match(styles, /#currencyToggle\.currency-toggle,\s*\.topbar \.top-actions > #langToggle\.lang-toggle\{[\s\S]*?flex:0 0 88px!important[\s\S]*?width:88px!important[\s\S]*?height:40px!important/);
-assert.match(styles, /#currencyToggle \.currency-btn,\s*\.topbar \.top-actions > #langToggle \.lang-btn\{[\s\S]*?flex:0 0 39px!important[\s\S]*?width:39px!important[\s\S]*?height:30px!important/);
-assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#currencyToggle\.currency-toggle,\s*\.topbar \.top-actions > #langToggle\.lang-toggle\{[\s\S]*?width:76px!important[\s\S]*?height:32px!important/);
-assert.match(styles, /#currencyToggle \.currency-btn,\s*\.topbar \.top-actions > #langToggle \.lang-btn\{[\s\S]*?width:34px!important[\s\S]*?height:27px!important/);
-assert.match(styles, /\.topbar \.top-actions > #currencyToggle \.currency-btn\{[\s\S]*?min-width:34px!important[\s\S]*?min-height:27px!important/);
 
 assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
 assert.match(app, /invokeAuthenticatedFunction\("manage-user"/);
@@ -87,8 +83,12 @@ const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_b
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
 assert.match(app, /OWNER_PAGES = new Set\(\["dashboard","staff","settings"\]\)/);
-assert.match(app, /currencyToggle\.hidden = isOwner\(\) \|\| page === "pos" \|\|/);
-assert.match(app, /posCurrencyToggle\.hidden = isOwner\(\)/, "Owner must never see the currency switch, including the POS toolbar");
+assert.match(app, /let myPermissionsLoaded = false/);
+assert.match(app, /if \(!myPermissionsLoaded\) return false/);
+assert.match(app, /el\.hidden = !allowed/);
+assert.match(app, /el\.setAttribute\("aria-hidden", allowed \? "false" : "true"\)/);
+assert.match(styles, /#mainNav \.nav-link\[hidden\]\{display:none!important\}/);
+assert.match(app, /if \(PAGE_PERMISSION\[next\] && !hasPermission\(PAGE_PERMISSION\[next\]\)\)/, "Direct page navigation must still enforce permissions");
 assert.match(app, /STAFF_PERMISSIONS/);
 assert.match(productTenants, /products_select_own_tenant/);
 assert.match(productTenants, /owner_admin_id is not distinct from v_tenant/);
@@ -131,7 +131,8 @@ assert.match(styles, /\.modal-actions \.product-modal-action[\s\S]*?flex:1 1 0/)
 
 // Directly uploaded product photos must be AI-retouched using the original photo as reference.
 assert.ok(app.includes('$("pImage").onchange = async () =>'), "Direct product photo uploads must trigger AI enhancement");
-assert.ok(app.includes('generateProductImageWithAI($("pName").value.trim(), requestId, barcode, f)'), "Uploaded photo must be sent to AI as the reference image");
+assert.ok(app.includes('generateProductImageWithAI($("pName").value.trim(), requestId, barcode)'), "Uploaded photos must not be sent back as an image-generation reference");
+assert.doesNotMatch(app, /referenceImageBase64|referenceImageMimeType/);
 assert.match(app, /setProductImageLoading\("generate"\)/);
 assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
 assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
@@ -366,17 +367,17 @@ assert.ok(app.includes('cloud.functions.invoke("generate-product-image"'));
 assert.ok(productImageFunction.includes("CLOUDFLARE_API_TOKEN"), "AI image generation must use the Cloudflare Workers AI token");
 assert.ok(productImageFunction.includes("Only Admin / Owner"));
 assert.ok(productImageFunction.includes("@cf/black-forest-labs/flux-2-klein-4b"));
-assert.ok(productImageFunction.includes("input_image_0"), "AI image editing must submit the reference product photo");
-assert.ok(productImageFunction.includes("black-forest-labs/flux-2-klein-4b"));
-assert.ok(productImageFunction.includes("referenceImageBase64"));
-assert.ok(productImageFunction.includes("preserve the product identity and physical packaging exactly"));
+assert.ok(!productImageFunction.includes("input_image_0"), "AI generation must not reuse an existing image as model input");
+assert.ok(!productImageFunction.includes("referenceImageBase64"), "AI generation endpoint must not accept previous generated images as references");
+assert.ok(productImageFunction.includes("text-generation"), "AI generation must create a fresh text-to-image result");
+assert.ok(productImageFunction.includes("Barcode identifier for product disambiguation only"), "Barcode must inform product identity without being rendered");
+assert.ok(productImageFunction.includes("Recognized original packaging details"), "Recognized original packaging details must guide fresh generation");
 assert.ok(imageRecognitionFunction.includes("packaging_type"), "AI visual recognition must classify physical packaging type");
 assert.ok(imageRecognitionFunction.includes("packaging_material"), "AI visual recognition must identify packaging material");
 assert.ok(imageRecognitionFunction.includes("cap_or_closure"), "AI visual recognition must identify visible cap or closure details");
 assert.ok(app.includes("packagingDetails"), "Recognized package details must be passed to AI image enhancement");
 assert.ok(imageGenerationFunction.includes("natural studio contact shadow"), "AI product images must use a realistic product-specific studio grounding shadow");
 assert.match(app, /referenceImageBlob/);
-assert.match(app, /referenceImageMimeType/);
 assert.match(app, /async function prepareProductPhotoForAI/);
 assert.match(app, /canvas\.toBlob\(resolve, "image\/jpeg", 0\.78\)/, "Large photos must be compressed before AI requests");
 assert.ok(app.includes('$("pImage").dataset.deferAiEnhancement = "true"'), "Camera photo enhancement must wait until recognition finishes");
@@ -499,11 +500,9 @@ assert.ok(!styles.includes("color:var(--ink,#111827)!important;"));
 assert.match(styles, /V5\.9\.78[\s\S]*?position:fixed!important;[\s\S]*?top:58px!important;right:10px!important;bottom:56px!important;left:10px!important;/);
 assert.match(styles, /current-order-page > \.cart-panel:not\(\.is-hidden\) > #cartLines\{[\s\S]*?overflow-y:auto!important/);
 
-assert.match(app, /prepareProductPhotoForAI\(referenceImageBlob, 480\)/, "Cloudflare FLUX reference images must be resized below 512px");
-assert.ok(imageGenerationFunction.includes("AUTO-UPRIGHT ORIENTATION"), "AI product photo enhancement must detect and correct sideways or upside-down package orientation");
-assert.ok(imageGenerationFunction.includes("0 to 180 degrees"), "AI product photo enhancement must support 0-180 degree orientation correction");
-assert.ok(imageGenerationFunction.includes("true top points upward and its base is level"), "AI product must finish upright with a level base");
-assert.ok(imageGenerationFunction.includes("Correct in-plane rotation only"), "Auto-upright correction must not distort product geometry or perspective");
+assert.match(app, /async function generateProductImageWithAI\(productName, requestId, barcode, packagingDetails = null\)/, "Fresh image generation must accept only product identity and packaging details");
+assert.doesNotMatch(app, /referenceImageBlob, 480|referenceImageBase64|referenceImageMimeType/, "Previous generated images must never be supplied as generation references");
+assert.ok(imageGenerationFunction.includes("natural studio contact shadow toward the lower-right"), "Fresh AI product images must keep a realistic studio grounding shadow");
 
 
 // OpenAI hosted web image search must return reviewable source-linked candidates, not silently generate fake packaging.
@@ -558,19 +557,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-ui-permissions-currency-ai-branch-v33"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-ui-permissions-currency-ai-branch-v33"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-yukk-ui-permissions-currency-ai-branch-v33"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -596,21 +595,21 @@ assert.match(styles, /branch-action-deactivate \.ui-icon\{color:#dc2626!importan
 assert.match(styles, /branch-action-edit \.ui-icon\{color:#2563eb!important\}/);
 
 
-// Restore the default header and make Add Branch a Current Order-style floating SVG action.
+// Branch Management uses a top-right Add New Branch toolbar button and equal-height pill actions.
 assert.match(html, /id="pageEyebrow">YUKK POS · MULTI-BRANCH/);
 assert.match(html, /<h1 id="pageTitle">Dashboard<\/h1>/);
-assert.match(app, /branch-add-floating pos-cart-floating" id="addBranch"[\s\S]*?\$\{svgIcon\("plus"\)\}/);
-assert.doesNotMatch(app, /branch-action-add|Add New Branch<\/span>/);
-assert.ok(styles.includes("Add New Branch intentionally inherits the exact shared .pos-cart-floating design."), "Add New Branch must use the shared Current Order floating button design");
-assert.doesNotMatch(styles, /#pageContent \.branch-add-floating\{/ , "No separate Add New Branch button styling may override Current Order");
+assert.match(app, /section-row branch-page-toolbar[\s\S]*?branch-add-button[\s\S]*?id="addBranch"[\s\S]*?\$\{svgIcon\("basket"\)\}[\s\S]*?Add New Branch/);
+assert.doesNotMatch(app, /branch-add-floating|pos-cart-floating[^\n]*id="addBranch"/);
+assert.match(styles, /\.branch-page-toolbar\{[\s\S]*?justify-content:flex-end!important/);
+assert.match(styles, /\.branch-add-button\{[\s\S]*?height:36px!important[\s\S]*?border-radius:9999px!important/);
+assert.match(styles, /\.branch-card \.branch-actions > button\{[\s\S]*?height:36px!important[\s\S]*?border-radius:9999px!important/);
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Header and branch FAB cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-ui-permissions-currency-ai-branch-v33"), "App cache version must be refreshed");
 assert.match(app, /document\.addEventListener\("pointerdown", event => \{[\s\S]*?mobileSidebar\?\.classList\.contains\("open"\)[\s\S]*?event\.target\.closest\("#sidebar"\)[\s\S]*?closeMobileSidebar\(\)/, "Tapping the page outside an open mobile Main Menu must close it");
 assert.match(app, /document\.addEventListener\("keydown", event => \{\s*if \(event\.key === "Escape"\) closeMobileSidebar\(\)/, "Escape must close the mobile Main Menu");
 assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:54px!important;[\s\S]*?border-radius:18px!important/);
-assert.ok(app.includes("branch-add-floating pos-cart-floating"), "Add New Branch must share Current Order floating button styling");
 
 
 // Branches must always appear in creation order: oldest first, newest last.
@@ -626,7 +625,7 @@ assert.match(app, /data-current-branch/);
 assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
-assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Current Branch popup cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-ui-permissions-currency-ai-branch-v33"), "Current Branch popup cache version must be refreshed");
 
 
 // Phase 1 security remediation: privileged AI endpoints must reject inactive accounts.
