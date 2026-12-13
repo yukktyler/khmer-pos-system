@@ -1729,9 +1729,10 @@
 
   // AI generation runs server-side so the provider key never enters browser code.
   // A real catalog photo is sent as a reference so the edit preserves the actual package.
-  async function generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob = null) {
+  async function generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob = null, packagingDetails = null) {
     if (!cloud?.functions?.invoke) throw new Error("Image generation service unavailable");
     const body = { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) };
+    if (packagingDetails && typeof packagingDetails === "object") body.packagingDetails = packagingDetails;
     if (referenceImageBlob instanceof Blob) {
       referenceImageBlob = await prepareProductPhotoForAI(referenceImageBlob);
       const buffer = new Uint8Array(await referenceImageBlob.arrayBuffer());
@@ -2674,27 +2675,38 @@
         $("pSku").dispatchEvent(new Event("input", { bubbles: true }));
         await lookupProductDetailsByBarcode(barcode, { preserveDetectedFields: true }).catch(error => console.warn("Photo product lookup failed:", error));
         if (visualProduct?.product_name) {
-          toast((lang === "km" ? "AI ស្គាល់៖ " : "AI identified: ") + $("pName").value + (lang === "km" ? " · បានរកឃើញ Barcode " : " · Barcode ") + barcode);
+          toast((lang === "km" ? "AI ស្គាល់៖ " : "AI identified: ") + $("pName").value + packagingLabel + (lang === "km" ? " · បានរកឃើញ Barcode " : " · Barcode ") + barcode);
         }
       } else if (visualProduct?.product_name) {
         const confidence = Number(visualProduct.confidence || 0);
         toast((lang === "km" ? "AI ស្គាល់ផលិតផល៖ " : "AI identified product: ") + $("pName").value +
           (confidence > 0 && confidence < 0.55
             ? (lang === "km" ? " · សូមពិនិត្យឈ្មោះឡើងវិញ" : " · Please verify the suggested name")
-            : (lang === "km" ? " · រក Barcode មិនឃើញ សូមស្កេន ឬបញ្ចូលដោយដៃ" : " · Barcode not readable; scan or enter it manually")));
+            : (lang === "km" ? " · រក Barcode មិនឃើញ សូមស្កេន ឬបញ្ចូលដោយដៃ" : " · Barcode not readable; scan or enter it manually")) + packagingLabel);
       } else {
         toast(lang === "km"
           ? "AI មិនអាចស្គាល់ផលិតផលពីរូបនេះបានទេ។ សូមថតឱ្យឃើញម៉ាក និងអក្សរលើកញ្ចប់ច្បាស់ៗ។"
           : "AI could not identify this product. Retake the photo with the brand and package text clearly visible.");
       }
 
+      const packagingDetails = visualProduct ? {
+        type: String(visualProduct.packaging_type || "unknown"),
+        material: String(visualProduct.packaging_material || "unknown"),
+        shape: String(visualProduct.packaging_shape || ""),
+        color: String(visualProduct.packaging_color || ""),
+        closure: String(visualProduct.cap_or_closure || ""),
+        net_quantity: String(visualProduct.net_quantity || "")
+      } : null;
+      const packagingLabel = packagingDetails && packagingDetails.type !== "unknown"
+        ? (lang === "km" ? " · ប្រភេទកញ្ចប់៖ " : " · Packaging: ") + packagingDetails.type + (packagingDetails.material !== "unknown" ? " / " + packagingDetails.material : "")
+        : "";
       // Run image enhancement only after recognition finishes; never send two full-size photos at once.
       const imageInput = $("pImage");
       const enhancementRequestId = productBarcodeLookupSequence;
       imageInput.dataset.autoSelected = "true";
       setProductImageLoading("generate");
       try {
-        const enhanced = await generateProductImageWithAI($("pName").value.trim(), enhancementRequestId, $("pSku").value.trim(), capturedPhoto);
+        const enhanced = await generateProductImageWithAI($("pName").value.trim(), enhancementRequestId, $("pSku").value.trim(), capturedPhoto, packagingDetails);
         if (enhanced && enhancementRequestId === productBarcodeLookupSequence) {
           imageInput.dataset.imageSource = "ai";
           toast(lang === "km" ? "បានស្គាល់ និងកែលម្អរូបផលិតផលរួចរាល់" : "Product recognized and photo enhanced");
