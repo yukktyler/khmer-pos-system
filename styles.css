@@ -13649,3 +13649,67 @@ body *::-webkit-scrollbar-thumb {
 /* Staff & Role V2 Concept 03 — directory + details */
 .staff-v2-page{display:flex;flex-direction:column;gap:13px;min-width:0}.staff-v2-header,.staff-v2-directory-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.staff-v2-header h2{font-size:21px;margin:3px 0}.staff-v2-header small,.staff-v2-directory-head small,.staff-v2-details header small{color:var(--muted);font-size:10px}.staff-v2-header p{margin:0;font-size:11px}.staff-v2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.staff-v2-stats>div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.staff-v2-stats small{font-size:10px;color:var(--muted)}.staff-v2-stats b{font-size:20px}.staff-v2-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.9fr);gap:11px;align-items:start}.staff-v2-directory,.staff-v2-details{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px;min-width:0;overflow:hidden}.staff-v2-directory-head h3,.staff-v2-details h3{font-size:14px;margin:0}.staff-v2-search{width:100%;height:36px;min-height:36px;margin:10px 0 7px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:11px}.staff-v2-filters{display:flex;gap:6px;margin-bottom:8px}.staff-v2-filters select{flex:1;min-width:0;height:31px;min-height:31px;padding:4px 6px;font-size:10px;border:1px solid var(--line);border-radius:7px}.staff-v2-filters .btn{min-height:31px;padding:4px 9px;font-size:10px}.staff-v2-table{width:100%;border-collapse:collapse;font-size:10px;min-width:600px}.staff-v2-table th{text-align:left;background:var(--bg);color:var(--muted);padding:8px 6px;font-size:9px}.staff-v2-table td{padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.staff-v2-table tr{cursor:pointer}.staff-v2-table tr.selected,.staff-v2-table tr:hover{background:var(--primary-soft)}.staff-v2-table td:first-child b{font-size:10px}.staff-v2-table td span.active,.staff-v2-table td span.inactive,.staff-v2-profile span.active,.staff-v2-profile span.inactive{padding:3px 7px;border-radius:20px;font-size:9px;background:#dcfce7;color:#15803d}.staff-v2-table td span.inactive,.staff-v2-profile span.inactive{background:#ffe4e6;color:#be123c}.staff-v2-table td button{border:1px solid var(--line);border-radius:6px;background:var(--card)}.staff-v2-table-wrap{overflow:auto}.staff-v2-pagination{display:flex;justify-content:space-between;align-items:center;padding-top:8px;font-size:10px;color:var(--muted)}.staff-v2-pagination button{border:1px solid var(--line);background:var(--card);border-radius:6px;width:25px;height:25px}.staff-v2-details{position:sticky;top:10px}.staff-v2-details header{display:flex;justify-content:space-between;align-items:center}.staff-v2-profile{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px}.staff-v2-profile small,.staff-v2-profile span{color:var(--muted);font-size:10px}.staff-v2-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border-bottom:1px solid var(--line)}.staff-v2-tabs button{border:0;background:transparent;padding:9px 2px;font-size:10px;color:var(--muted);border-bottom:2px solid transparent}.staff-v2-tabs button.active{color:var(--primary);border-color:var(--primary);font-weight:700}.staff-v2-count{font-size:10px;font-weight:700}.staff-v2-permissions{max-height:330px;overflow:auto}.staff-v2-permissions label{display:flex;justify-content:space-between;align-items:center;padding:7px 3px;border-bottom:1px solid var(--line);font-size:10px}.staff-v2-permissions label span{display:flex;flex-direction:column;gap:2px}.staff-v2-permissions small{font-size:8px;color:var(--muted)}.staff-v2-permissions input{width:30px;height:17px;min-height:17px;accent-color:#2563eb}.staff-v2-info p,.staff-v2-activity article{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:10px}.staff-v2-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}.staff-v2-actions .btn{min-height:30px;padding:5px;font-size:10px}.staff-v2-back{display:none}
 @media(max-width:680px){.staff-v2-header h2{font-size:18px}.staff-v2-stats{gap:6px}.staff-v2-stats>div{padding:8px}.staff-v2-stats b{font-size:17px}.staff-v2-workspace{display:block}.staff-v2-directory{padding:9px}.staff-v2-filters{flex-wrap:wrap}.staff-v2-filters select{flex-basis:calc(50% - 4px)}.staff-v2-table{min-width:0}.staff-v2-table thead{display:none}.staff-v2-table,.staff-v2-table tbody,.staff-v2-table tr,.staff-v2-table td{display:block;width:100%}.staff-v2-table tbody tr{position:relative;padding:8px 34px 8px 6px;border-bottom:1px solid var(--line);min-height:58px}.staff-v2-table td{display:none;border:0;padding:2px 0;white-space:normal}.staff-v2-table td:first-child,.staff-v2-table td:nth-child(2),.staff-v2-table td:nth-child(3),.staff-v2-table td:nth-child(5){display:inline-block;width:auto;margin-right:6px}.staff-v2-table td:first-child{display:block}.staff-v2-table td:nth-child(4){display:block;color:var(--muted);font-size:9px}.staff-v2-table td:last-child{display:block;position:absolute;right:6px;top:15px;width:auto}.staff-v2-details{display:none;position:static}.staff-v2-details.mobile-open{display:block}.staff-v2-page:has(.staff-v2-details.mobile-open) .staff-v2-directory{display:none}.staff-v2-back{display:block;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 9px}.staff-v2-permissions{max-height:none}}
+
+
+/* Staff & Role — CLEAN iOS 28 Liquid Glass compact controls */
+#appShell .staff-v2-directory{
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(239,246,255,.58))!important;
+  border:1px solid rgba(255,255,255,.78)!important;
+  border-radius:18px!important;
+  box-shadow:0 10px 28px rgba(75,105,150,.09),inset 0 1px rgba(255,255,255,.92)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+  backdrop-filter:blur(22px) saturate(165%)!important;
+}
+#appShell .staff-v2-search{
+  display:block!important;width:100%!important;height:34px!important;min-height:34px!important;
+  margin:10px 0 7px!important;padding:0 11px!important;
+  border:1px solid rgba(148,163,184,.25)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.66)!important;color:var(--ink)!important;
+  font:500 10px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans Khmer",sans-serif!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.9),0 2px 7px rgba(60,90,130,.045)!important;
+}
+#appShell .staff-v2-search::placeholder{font-size:10px!important;color:var(--muted)!important;opacity:.88}
+#appShell .staff-v2-filters{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:center!important;gap:7px!important;margin:0 0 9px!important;
+}
+#appShell .staff-v2-filters select,
+#appShell .staff-v2-filters .btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:0 8px!important;border-radius:11px!important;
+  font:500 10px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans Khmer",sans-serif!important;
+  letter-spacing:0!important;white-space:nowrap!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.88),0 3px 9px rgba(60,90,130,.055)!important;
+}
+#appShell .staff-v2-filters select{
+  appearance:none!important;-webkit-appearance:none!important;
+  border:1px solid rgba(148,163,184,.25)!important;
+  background:rgba(255,255,255,.66)!important;color:var(--ink)!important;
+}
+#appShell .staff-v2-filters .btn{
+  border:1px solid rgba(148,163,184,.23)!important;
+  background:rgba(255,255,255,.72)!important;color:var(--ink)!important;
+}
+#appShell .staff-v2-search:focus,
+#appShell .staff-v2-filters select:focus-visible,
+#appShell .staff-v2-filters .btn:focus-visible{
+  outline:2px solid rgba(59,130,246,.22)!important;outline-offset:1px!important;
+}
+:root[data-theme="dark"] #appShell .staff-v2-directory{
+  background:linear-gradient(145deg,rgba(24,39,60,.84),rgba(15,27,45,.78))!important;
+  border-color:rgba(148,163,184,.17)!important;
+}
+:root[data-theme="dark"] #appShell .staff-v2-search,
+:root[data-theme="dark"] #appShell .staff-v2-filters select,
+:root[data-theme="dark"] #appShell .staff-v2-filters .btn{
+  background:rgba(13,25,42,.72)!important;border-color:rgba(148,163,184,.19)!important;
+  color:var(--ink)!important;box-shadow:inset 0 1px rgba(255,255,255,.04)!important;
+}
+@media(max-width:680px){
+  #appShell .staff-v2-directory{padding:10px!important;border-radius:16px!important}
+  #appShell .staff-v2-search{height:34px!important;min-height:34px!important;margin:9px 0 7px!important}
+  #appShell .staff-v2-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #appShell .staff-v2-filters select,
+  #appShell .staff-v2-filters .btn{height:34px!important;min-height:34px!important;font-size:10px!important}
+}
