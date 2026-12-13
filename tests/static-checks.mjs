@@ -346,7 +346,7 @@ assert.match(app, /referenceImageBlob/);
 assert.match(app, /referenceImageMimeType/);
 assert.match(app, /async function prepareProductPhotoForAI/);
 assert.match(app, /canvas\.toBlob\(resolve, "image\/jpeg", 0\.78\)/, "Large photos must be compressed before AI requests");
-assert.match(app, /imageInput\.dataset\.deferAiEnhancement = "true"/, "Camera photo enhancement must wait until recognition finishes");
+assert.ok(app.includes('$("pImage").dataset.deferAiEnhancement = "true"'), "Camera photo enhancement must wait until recognition finishes");
 assert.match(app, /enhancementRequestId = productBarcodeLookupSequence/, "Camera enhancement must run after the recognition request sequence completes");
 
 
