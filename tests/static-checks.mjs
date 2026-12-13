@@ -667,4 +667,4 @@ assert.ok(checkoutIdempotencyMigration.includes("private.pos_checkout_idempotenc
 assert.ok(checkoutIdempotencyMigration.includes("pg_advisory_xact_lock"), "Concurrent checkout retries must serialize on the idempotency key");
 assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was already used for a different request"), "Reusing a key for a different cart must be rejected");
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
-assert.ok(sw.includes("yukk-pos-v5.9.95-app-v4.1-v34"), "Service worker cache must be refreshed for the new UI client");
+assert.ok(sw.includes("yukk-pos-v5.9.96-main-menu-permissions-v35"), "Service worker cache must be refreshed for the new UI client");
