@@ -252,7 +252,7 @@ assert.match(styles, /#sidebar,\s*#mainNav[\s\S]*?scrollbar-width:\s*none/i);
 assert.match(styles, /#sidebar::\-webkit-scrollbar,\s*#mainNav::\-webkit-scrollbar[\s\S]*?display:\s*none/i);
 
 assert.ok(html.includes('id="menuBtn"'));
-assert.ok(app.includes('$("menuBtn").onclick = () => $("sidebar").classList.toggle("open")'));
+assert.ok(app.includes('$("menuBtn").onclick = event => {') && app.includes("closeMobileSidebar"), "Mobile menu toggle must support outside-tap dismissal");
 assert.ok(app.includes('$("sidebar").classList.remove("open")'));
 assert.match(styles, /@media\s*\(max-width:\s*680px\)/);
 assert.match(styles, /#appShell \.sidebar\.open\s*\{[^}]*transform:\s*translateX\(0\)/s);
