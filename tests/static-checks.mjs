@@ -490,18 +490,19 @@ assert.match(styles, /::-webkit-scrollbar[\s\S]*?display:none!important/);
 assert.match(styles, /#productDialog\{[\s\S]*?overflow-x:clip!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
 assert.match(styles, /#productDialog #productForm\{[\s\S]*?max-width:100%!important[\s\S]*?overflow-x:clip!important[\s\S]*?touch-action:pan-y pinch-zoom!important/);
 
-/* Staff & Roles search must filter names/usernames reliably, expose empty results, and keep the mobile search/Clear controls aligned. */
+/* Staff & Role V2 Concept 03: responsive directory, details tabs and role-scoped permission updates. */
 assert.ok(app.includes("const normalizeStaffSearchText = value =>"), "Staff search must normalize user input");
-assert.ok(app.includes('data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || "", assignedNames, ...assignedIds.map(id => branchName(id))].join(" ")))}"'));
-assert.match(app, /row\.hidden = !visibleRows\.has\(row\)/, "Filtered accounts must be hidden outside the active pagination slice");
-assert.match(app, /staffSearchNoResults/);
-assert.ok(app.includes("staff-permission-fullpage"), "Permission Management must open as a full-page panel");
-assert.ok(app.includes("Permission Management"), "Full-page permissions panel must have a clear heading");
+assert.match(app, /staff-v2-workspace/);
+assert.match(app, /Staff Directory/);
+assert.match(app, /Staff Details/);
+assert.match(app, /data-sv-tab="permissions"/);
+assert.match(app, /data-sv-tab="info"/);
+assert.match(app, /data-sv-tab="activity"/);
+assert.match(app, /yukk_get_activity_logs/);
+assert.match(app, /data-sv-permission/);
 assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission changes must retain secure Supabase RPCs");
-assert.match(app, /staff-search-clear-icon/);
-assert.match(styles, /Staff & Roles search: keep the search field and SVG Clear action aligned on phones/);
-assert.match(styles, /toolbar\.staff-search-toolbar[\s\S]*?flex-wrap:nowrap!important/);
-assert.match(styles, /toolbar\.staff-search-toolbar \.staff-search-clear[\s\S]*?width:auto!important/);
+assert.match(styles, /Staff & Role V2 Concept 03/);
+assert.match(styles, /staff-v2-details\\.mobile-open/);
 
 // Stock In / Stock Out Cancel action uses a consistent accessible SVG close icon.
 assert.match(html, /id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"\/><\/svg><span>Cancel<\/span><\/button>/);
