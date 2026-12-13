@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
   let result: any;
   try {
     const raw = typeof content === "string" ? content : JSON.stringify(content || {});
-    result = JSON.parse(raw.replace(/^﻿/, "").replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, ""));
+    result = JSON.parse(raw.trim().replace(/^\uFEFF/, ""));
   } catch {
     return json({ error: "AI could not return structured product details" }, 502);
   }
