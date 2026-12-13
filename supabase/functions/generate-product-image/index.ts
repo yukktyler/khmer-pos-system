@@ -62,8 +62,11 @@ Deno.serve(async (req: Request) => {
       "Do not redesign, replace, reinterpret, simplify, or invent the package, bottle, box, label, cap, logo, brand name, typography, barcode, colors, proportions, or printed artwork.",
       "Keep all visible text and brand marks in their original positions and appearance; do not add any new text or logos.",
       "Keep the same product, same package, same quantity and same viewpoint. Do not create extra products or props.",
-      "Only clean the background to pure white, improve natural studio lighting, realistic detail, sharpness and subtle contact shadow.",
-      "Photorealistic commercial product photography, accurate natural colors, centered full product, square 1:1 composition."
+      "Match a premium real ecommerce studio packshot: pure white seamless background with generous clean white space, no props, no visible floor line and no reflections.",
+      "Keep the package perfectly upright, straight-on and front-facing, centered horizontally and vertically, with the entire product visible and naturally grounded.",
+      "Create a soft realistic contact shadow directly beneath the product, slightly extending behind and toward the lower-right, with a gentle feathered edge and very light natural falloff; the product must not look like it is floating.",
+      "Use large diffused softbox lighting, even exposure, accurate natural package colors, crisp readable original label details and realistic material texture.",
+      "Photorealistic commercial product photography, not CGI, not an illustration, not a cutout with a hard outline; square 1:1 composition matching a clean white-background retail catalog photograph."
     ].join(" ");
     const form = new FormData();
     const ext = inputMime === "image/png" ? "png" : inputMime === "image/webp" ? "webp" : "jpg";
