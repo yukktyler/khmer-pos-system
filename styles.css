@@ -14036,3 +14036,41 @@ body { font-size: var(--type-body); }
  #appShell .staff-v2-switch>span{width:6px!important;min-width:6px!important;height:6px!important;min-height:6px!important}
  #appShell .staff-v2-switch.is-on>span{transform:translateX(8px)!important}
 }
+
+
+/* Approved Staff & Role final refinements: unnumbered modal sections and one-row filters. */
+#appShell .staff-v2-filters{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:center!important;
+  gap:6px!important;
+}
+#appShell .staff-v2-filters select{
+  min-width:0!important;
+  width:100%!important;
+  height:32px!important;
+  min-height:32px!important;
+  padding:0 6px!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+.staff-v7-section-title{
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.025em;
+  color:var(--ink);
+}
+@media(max-width:680px){
+  #appShell .staff-v2-filters{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:5px!important;
+  }
+  #appShell .staff-v2-filters select{
+    height:32px!important;
+    min-height:32px!important;
+    padding:0 4px!important;
+    font-size:9px!important;
+    letter-spacing:-.015em!important;
+  }
+}

@@ -3803,15 +3803,15 @@
           <dialog id="staffV7Dialog" class="staff-v7-dialog">
             <form id="staffV7Form" class="staff-v7-form">
               <header class="staff-v7-head"><div><h3>Staff Details</h3><small>Account profile and access control</small></div><button type="button" class="staff-v7-close" id="staffV7Close" aria-label="Close staff details"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
-              <div><div class="staff-v7-section-title">01 — Personal Information</div><div class="staff-v7-fields">
+              <div><div class="staff-v7-section-title">Personal Information</div><div class="staff-v7-fields">
                 <label><span>Full Name</span><input id="staffV7FullName" name="full_name" required maxlength="120" value="${esc(user?.full_name||"")}" autocomplete="name"></label>
                 <label><span>Username</span><input id="staffV7Username" name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" value="${esc(user?.username||"")}" autocomplete="username"></label>
               </div></div>
-              <div><div class="staff-v7-section-title">02 — Permissions</div><details class="staff-v7-dropdown">
+              <div><div class="staff-v7-section-title">Permissions</div><details class="staff-v7-dropdown">
                 <summary><span><b>Choose Permissions</b><small>${permissions.filter(([key])=>enabled(key)).length} permissions enabled</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
                 <div class="staff-v7-permissions">${permissions.map(([key,label])=>'<div class="staff-v2-permission"><span class="staff-v2-permission-name">'+esc(label)+'</span><button type="button" class="staff-v2-switch '+(enabled(key)?"is-on":"")+'" role="switch" aria-label="Toggle '+esc(label)+'" aria-checked="'+(enabled(key)?"true":"false")+'" data-sv-permission="'+esc(key)+'"><span></span></button></div>').join("")}</div>
               </details></div>
-              <div><div class="staff-v7-section-title">03 — Account Actions</div><div class="staff-v7-account-actions">
+              <div><div class="staff-v7-section-title">Account Actions</div><div class="staff-v7-account-actions">
                 <button type="button" class="staff-v7-action reset" data-sv-reset="${esc(user?.id||"")}"><span><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><b>Reset Password</b></span><small>Change staff account password</small></button>
                 <button type="button" class="staff-v7-action delete" data-sv-delete="${esc(user?.id||"")}"><span><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg><b>Delete Account</b></span><small>Permanently remove this staff account</small></button>
               </div></div>
