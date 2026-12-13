@@ -13204,3 +13204,73 @@ body *::-webkit-scrollbar-thumb {
   #pageContent .branch-card .branch-actions > button{border-radius:9999px!important}
   #pageContent .branch-card .branch-actions > button .ui-icon{width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important}
 }
+
+/* YUKK POS shared page design system — Branches page reference. */
+#pageContent{min-width:0}
+#pageContent .page-intro{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:16px!important;min-width:0!important;margin:0 0 20px!important;padding:0 0 18px!important;
+  border-bottom:1px solid rgba(148,163,184,.22)!important;
+}
+#pageContent .page-intro>div{min-width:0!important}
+#pageContent .page-intro h2{
+  margin:0!important;color:var(--ink,#172033)!important;font-size:clamp(22px,2.2vw,30px)!important;
+  line-height:1.2!important;font-weight:780!important;letter-spacing:-.045em!important;
+}
+#pageContent .page-intro p{
+  margin:9px 0 0!important;color:#8793a4!important;font-size:clamp(12px,1.2vw,16px)!important;
+  line-height:1.45!important;font-weight:450!important;
+}
+#pageContent .panel,#pageContent .stat-card,#pageContent .branch-card,
+#pageContent .content-card,#pageContent .table-wrap,#pageContent .product-category-group,
+#pageContent .product-selection-toolbar,#pageContent .permission-panel{
+  border-radius:20px!important;
+}
+#pageContent .panel,#pageContent .stat-card,#pageContent .branch-card,#pageContent .content-card{
+  border:1px solid rgba(226,232,240,.82)!important;
+  box-shadow:0 8px 26px rgba(31,48,74,.055),inset 0 1px 0 rgba(255,255,255,.86)!important;
+}
+#pageContent .panel{padding:20px!important;margin:0 0 16px!important}
+#pageContent .section-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#pageContent .section-row h2,#pageContent .panel h2{
+  color:var(--ink,#172033)!important;font-size:16px!important;font-weight:740!important;letter-spacing:-.025em!important;
+}
+#pageContent .toolbar{
+  display:flex;align-items:center;gap:9px!important;flex-wrap:wrap;
+  margin:0 0 15px!important;padding:12px!important;border:1px solid rgba(226,232,240,.82)!important;
+  border-radius:17px!important;background:rgba(255,255,255,.68)!important;
+  box-shadow:0 5px 18px rgba(31,48,74,.035)!important;
+}
+#pageContent .toolbar>input:not([type="file"]),#pageContent .toolbar>select{
+  min-height:40px!important;border-radius:12px!important;
+}
+#pageContent .btn,#pageContent .mini{
+  min-height:38px;border-radius:12px!important;font-weight:680!important;
+}
+#pageContent .table-wrap{
+  overflow:auto!important;border:1px solid rgba(226,232,240,.82)!important;
+  background:rgba(255,255,255,.76)!important;box-shadow:0 6px 22px rgba(31,48,74,.04)!important;
+}
+#pageContent .data-table th{font-weight:750!important;letter-spacing:.035em!important}
+#pageContent .data-table td{vertical-align:middle}
+#pageContent .empty{padding:24px!important;text-align:center!important;color:var(--muted,#8793a4)!important}
+:root[data-theme="dark"] #pageContent .page-intro{border-bottom-color:rgba(148,163,184,.16)!important}
+:root[data-theme="dark"] #pageContent .page-intro p{color:#91a0b4!important}
+:root[data-theme="dark"] #pageContent .panel,:root[data-theme="dark"] #pageContent .stat-card,
+:root[data-theme="dark"] #pageContent .branch-card,:root[data-theme="dark"] #pageContent .content-card,
+:root[data-theme="dark"] #pageContent .table-wrap,:root[data-theme="dark"] #pageContent .toolbar{
+  background:rgba(17,27,43,.88)!important;border-color:rgba(71,85,105,.42)!important;
+  box-shadow:0 8px 25px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025)!important;
+}
+:root[data-theme="dark"] #pageContent .section-row h2,:root[data-theme="dark"] #pageContent .panel h2{color:#e7edf6!important}
+@media(max-width:680px){
+  #pageContent .page-intro{gap:10px!important;margin:0 0 13px!important;padding:0 0 13px!important}
+  #pageContent .page-intro h2{font-size:25px!important;letter-spacing:-.04em!important}
+  #pageContent .page-intro p{margin-top:7px!important;font-size:13px!important}
+  #pageContent .panel{padding:14px!important;margin-bottom:11px!important;border-radius:17px!important}
+  #pageContent .stat-card,#pageContent .branch-card,#pageContent .content-card,#pageContent .table-wrap{border-radius:17px!important}
+  #pageContent .toolbar{gap:7px!important;margin-bottom:11px!important;padding:9px!important;border-radius:14px!important}
+  #pageContent .toolbar>input:not([type="file"]),#pageContent .toolbar>select{min-height:38px!important}
+  #pageContent .btn,#pageContent .mini{min-height:35px;border-radius:11px!important}
+  #pageContent .section-row h2,#pageContent .panel h2{font-size:14px!important}
+}
