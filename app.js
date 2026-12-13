@@ -3320,7 +3320,7 @@
                   <td><button type="button" class="mini" data-print-sale="${s.id}">${svgIcon("print")}<span>Print</span></button></td>
                   ${profile?.role === "admin" ? `<td>${s.payment_status !== "void" ? `<button class="mini danger" data-void-sale="${s.id}">${lang === "km" ? "បោះបង់" : "Void"}</button>` : `<span class="muted">—</span>`}</td>` : ""}
                 </tr>
-              `).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
+              `).join("") || `<tr><td colspan="4" class="empty">${t("no_data")}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -3776,7 +3776,7 @@
         </div>
         <div class="table-wrap staff-fullwidth-wrap">
           <table class="data-table staff-fullwidth-table">
-            <thead><tr><th>FULL NAME</th><th>USERNAME</th><th>ROLE</th><th>ASSIGNED BRANCHES</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+            <thead><tr><th>ACCOUNT</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
             <tbody>
               ${staffList.map(u => {
                 const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
@@ -3786,10 +3786,14 @@
                 const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
                   <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || "", assignedNames, ...assignedIds.map(id => branchName(id))].join(" ")))}" data-staff-role="${esc(u.role || "")}" data-staff-branches="${esc(assignedIds.join(","))}">
-                    <td data-label="${lang === "km" ? "ឈ្មោះពេញ" : "FULL NAME"}"><b>${esc(u.full_name || "User")}</b></td>
-                    <td data-label="USERNAME">${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
+                    <td data-label="ACCOUNT">
+                      <div class="staff-account-details">
+                        <b>${esc(u.full_name || "User")}</b>
+                        <span class="staff-account-username" data-label="USERNAME">${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</span>
+                        <span class="staff-account-branch" data-label="${lang === "km" ? "សាខាដែលបានកំណត់" : "ASSIGNED BRANCHES"}">${esc(assignedNames)}</span>
+                      </div>
+                    </td>
                     <td data-label="ROLE"><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
-                    <td data-label="${lang === "km" ? "សាខាដែលបានកំណត់" : "ASSIGNED BRANCHES"}">${esc(assignedNames)}</td>
                     <td data-label="STATUS"><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
                     <td class="staff-actions-cell" data-label="ACTIONS">
                       ${u.role === "owner" ? "—" : `<div class="staff-action-row" role="group" aria-label="Staff actions">
@@ -3803,9 +3807,17 @@
                   </tr>
                 `;
               }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
-              <tr id="staffSearchNoResults" hidden><td colspan="6" class="empty">${lang === "km" ? "រកមិនឃើញបុគ្គលិកដែលត្រូវនឹងការស្វែងរកទេ" : "No matching staff found"}</td></tr>
+              <tr id="staffSearchNoResults" hidden><td colspan="4" class="empty">${lang === "km" ? "រកមិនឃើញបុគ្គលិកដែលត្រូវនឹងការស្វែងរកទេ" : "No matching staff found"}</td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="staff-pagination" id="staffPagination" aria-label="Administrator list pagination">
+          <span class="staff-pagination-summary" id="staffPaginationSummary">Showing 0–0 of 0</span>
+          <div class="staff-pagination-controls">
+            <button type="button" id="staffPagePrev" aria-label="Previous page" disabled>‹</button>
+            <span id="staffPageIndicator">1 / 1</span>
+            <button type="button" id="staffPageNext" aria-label="Next page" disabled>›</button>
+          </div>
         </div>
       </div>
     `;
@@ -3814,16 +3826,28 @@
     const clearStaffSearch = $("clearStaffSearch");
     const roleFilter = $("staffRoleFilter");
     const branchFilter = $("staffBranchFilter");
-    const filterStaffRows = () => {
+    const pageSize = 8;
+    let currentPage = 1;
+    const pagePrev = $("staffPagePrev");
+    const pageNext = $("staffPageNext");
+    const pageIndicator = $("staffPageIndicator");
+    const pageSummary = $("staffPaginationSummary");
+    const filterStaffRows = (resetPage = true) => {
+      if (resetPage) currentPage = 1;
       const query = normalizeStaffSearchText(staffSearch?.value || "");
       const role = roleFilter?.value || "";
       const branch = branchFilter?.value || "";
-      let matchCount = 0;
-      root.querySelectorAll("tr[data-staff-search]").forEach(row => {
-        const matches = (!query || normalizeStaffSearchText(row.dataset.staffSearch || "").includes(query)) && (!role || row.dataset.staffRole === role) && (!branch || (row.dataset.staffBranches || "").split(",").includes(branch));
-        row.hidden = !matches;
-        if (matches) matchCount += 1;
-      });
+      const matchingRows = [...root.querySelectorAll("tr[data-staff-search]")].filter(row =>
+        (!query || normalizeStaffSearchText(row.dataset.staffSearch || "").includes(query)) &&
+        (!role || row.dataset.staffRole === role) &&
+        (!branch || (row.dataset.staffBranches || "").split(",").includes(branch))
+      );
+      const matchCount = matchingRows.length;
+      const pageCount = Math.max(1, Math.ceil(matchCount / pageSize));
+      currentPage = Math.min(currentPage, pageCount);
+      const pageStart = (currentPage - 1) * pageSize;
+      const visibleRows = new Set(matchingRows.slice(pageStart, pageStart + pageSize));
+      root.querySelectorAll("tr[data-staff-search]").forEach(row => { row.hidden = !visibleRows.has(row); });
       const noResultsRow = $("staffSearchNoResults");
       if (noResultsRow) {
         const noMatches = matchCount === 0 && Boolean(query || role || branch);
@@ -3833,10 +3857,20 @@
       if (clearStaffSearch) clearStaffSearch.hidden = !query;
       const count = root.querySelector(".staff-record-count");
       if (count) count.textContent = matchCount + " records";
+      if (pageIndicator) pageIndicator.textContent = currentPage + " / " + pageCount;
+      if (pageSummary) {
+        const first = matchCount ? pageStart + 1 : 0;
+        const last = Math.min(pageStart + pageSize, matchCount);
+        pageSummary.textContent = "Showing " + first + "–" + last + " of " + matchCount;
+      }
+      if (pagePrev) pagePrev.disabled = currentPage <= 1;
+      if (pageNext) pageNext.disabled = currentPage >= pageCount;
     };
-    staffSearch?.addEventListener("input", filterStaffRows);
-    roleFilter?.addEventListener("change", filterStaffRows);
-    branchFilter?.addEventListener("change", filterStaffRows);
+    staffSearch?.addEventListener("input", () => filterStaffRows());
+    roleFilter?.addEventListener("change", () => filterStaffRows());
+    branchFilter?.addEventListener("change", () => filterStaffRows());
+    pagePrev?.addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); filterStaffRows(false); });
+    pageNext?.addEventListener("click", () => { currentPage += 1; filterStaffRows(false); });
     clearStaffSearch?.addEventListener("click", () => {
       if (!staffSearch) return;
       staffSearch.value = "";
