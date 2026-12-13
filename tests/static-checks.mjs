@@ -594,22 +594,13 @@ assert.match(styles, /branch-action-deactivate \.ui-icon\{color:#dc2626!importan
 assert.match(styles, /branch-action-edit \.ui-icon\{color:#2563eb!important\}/);
 
 
-// Every application page receives the shared Branches-inspired page intro and card layout.
-assert.match(app, /const pageSubtitles = \{/);
+// Shared page title stays, while page subtitle text is removed.
 assert.match(app, /intro\.className = "page-intro"/);
-assert.match(app, /pageIntro\.classList\.add\("page-intro"\)/);
+assert.match(app, /pageIntro\.querySelector\("\.muted"\)\?\.remove\(\)/);
+assert.doesNotMatch(app, /const pageSubtitles = \{/);
 assert.match(styles, /#pageContent \.page-intro\{[\s\S]*?border-bottom:1px solid/);
 assert.match(styles, /#pageContent \.panel,#pageContent \.stat-card,#pageContent \.branch-card/);
-assert.match(styles, /:root\[data-theme="dark"\] #pageContent \.page-intro/);
 assert.ok(html.includes("20261213-branch-modal-v24"), "Shared page layout cache version must be refreshed");
-
-
-// Global header displays the YUKK POS logo and system name instead of the eyebrow subtitle.
-assert.match(html, /class="topbar-brand"[\s\S]*?assets\/yukk-pos-icon\.svg[\s\S]*?YUKK POS SYSTEM/);
-assert.match(html, /<h1 id="pageTitle">Dashboard<\/h1>/);
-assert.doesNotMatch(html, /id="pageEyebrow"/);
-assert.ok(styles.includes("#appShell .topbar .topbar-brand img{") && styles.includes("object-fit:contain!important;"), "Header logo must use contained sizing");
-assert.ok(html.includes("20261213-branch-modal-v24"), "Header branding CSS cache version must be refreshed");
 
 
 // Restore the original global header, remove page subtitles, and use a product-style Add Branch modal.
