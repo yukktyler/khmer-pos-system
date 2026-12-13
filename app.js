@@ -3746,7 +3746,8 @@
   // 9. STAFF & ROLE MANAGEMENT (Connected to Edge Function)
   function staffPage(root) {
     if (!isAdminOrOwner()) { root.innerHTML = '<div class="notice">Admin or Owner access required.</div>'; return; }
-    const norm = value => String(value || "").toLowerCase().trim();
+    const normalizeStaffSearchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g, " ").trim();
+    const norm = normalizeStaffSearchText;
     const users = staffList.filter(user => user.role !== "owner");
     let selectedId = users[0]?.id || null, tab = "permissions", mobileDetail = false, query = "", role = "", branch = "", status = "", pageNo = 1, activity = [], activityFor = "";
     const pageSize = 8;
