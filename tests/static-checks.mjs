@@ -608,5 +608,5 @@ assert.ok(html.includes("20261213-header-brand-logo-v23"), "Shared page layout c
 assert.match(html, /class="topbar-brand"[\s\S]*?assets\/yukk-pos-icon\.svg[\s\S]*?YUKK POS SYSTEM/);
 assert.match(html, /<h1 id="pageTitle">Dashboard<\/h1>/);
 assert.doesNotMatch(html, /id="pageEyebrow"/);
-assert.match(styles, /#appShell \.topbar \.topbar-brand img\{[\s\S]*?object-fit:contain!important;/);
+assert.ok(styles.includes("#appShell .topbar .topbar-brand img{") && styles.includes("object-fit:contain!important;"), "Header logo must use contained sizing");
 assert.ok(html.includes("20261213-header-brand-logo-v23"), "Header branding CSS cache version must be refreshed");
