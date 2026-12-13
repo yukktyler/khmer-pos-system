@@ -1726,6 +1726,39 @@
     return data;
   }
 
+  // If the package photo does not show its barcode, search a product catalog by the AI-read name.
+  // Only accept a close, unambiguous title match; never guess a barcode from a weak match.
+  async function findBarcodeForVisualProduct(product) {
+    const terms = [product?.brand, product?.product_name, product?.variant, product?.size].map(value => String(value || "").trim()).filter(Boolean);
+    const query = [...new Set(terms)].join(" ").slice(0, 180);
+    if (!query) return "";
+    try {
+      const response = await fetch("https://api.upcitemdb.com/prod/trial/search?s=" + encodeURIComponent(query), {
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) return "";
+      const data = await response.json();
+      const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const expected = normalize(terms.join(" "));
+      const expectedTokens = new Set(expected.split(/\s+/).filter(token => token.length > 1));
+      const matches = (Array.isArray(data.items) ? data.items : []).map(item => {
+        const title = normalize([item.brand, item.title, item.dimension, item.weight].filter(Boolean).join(" "));
+        const tokens = new Set(title.split(/\s+/).filter(token => token.length > 1));
+        const overlap = [...expectedTokens].filter(token => tokens.has(token)).length;
+        const score = expectedTokens.size ? overlap / expectedTokens.size : 0;
+        const code = String(item.upc || item.ean || "").replace(/\D/g, "");
+        return { code, score, title: String(item.title || "") };
+      }).filter(item => item.code && [8, 12, 13, 14].includes(item.code.length)).sort((x, y) => y.score - x.score);
+      const best = matches[0];
+      const runnerUp = matches[1];
+      if (!best || best.score < 0.72 || (runnerUp && best.score - runnerUp.score < 0.12)) return "";
+      return best.code;
+    } catch (error) {
+      console.warn("Product-name barcode catalog search unavailable:", error);
+      return "";
+    }
+  }
+
   // Show possible online matches as reviewable cards; never treat search results as verified barcode data.
   function renderBarcodeSuggestions(barcode, visible, matches = []) {
     const panel = $("barcodeSuggestions");
@@ -2532,7 +2565,10 @@
       }
       const decodedBarcode = await barcodeRead;
       const aiBarcode = String(visualProduct?.barcode || "").replace(/\D/g, "");
-      const barcode = decodedBarcode || ([8, 12, 13, 14].includes(aiBarcode.length) ? aiBarcode : "");
+      let barcode = decodedBarcode || ([8, 12, 13, 14].includes(aiBarcode.length) ? aiBarcode : "");
+      if (!barcode && visualProduct?.product_name) {
+        barcode = await findBarcodeForVisualProduct(visualProduct);
+      }
 
       if (visualProduct?.product_name) {
         const brand = String(visualProduct.brand || "").trim();
