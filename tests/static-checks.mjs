@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branch-pill-buttons-v20"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-branch-semantic-svg-v21"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branch-pill-buttons-v20"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-branch-semantic-svg-v21"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-branch-pill-buttons-v20"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-branch-semantic-svg-v21"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -582,3 +582,13 @@ assert.ok(app.includes('blob = file;\n      extension = "png";\n      contentTyp
 
 // Branch action buttons must remain fully pill-shaped on every viewport.
 assert.match(styles, /#pageContent \.branch-card \.branch-actions > button\{\s*border-radius:9999px!important;/, "Branch action buttons must use fully rounded pill corners");
+
+
+// Branch action controls use semantic SVG icons and matching color classes.
+assert.match(app, /branch-action-switch[\s\S]*?svgIcon\("branch"\)/);
+assert.match(app, /branch-action-edit[\s\S]*?svgIcon\("edit"\)/);
+assert.match(app, /branch-action-deactivate[\s\S]*?svgIcon\("ban"\)/);
+assert.match(app, /branch-action-activate[\s\S]*?svgIcon\("check"\)/);
+assert.match(styles, /branch-action-activate \.ui-icon\{color:#059669!important\}/);
+assert.match(styles, /branch-action-deactivate \.ui-icon\{color:#dc2626!important\}/);
+assert.match(styles, /branch-action-edit \.ui-icon\{color:#2563eb!important\}/);
