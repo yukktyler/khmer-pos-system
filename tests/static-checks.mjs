@@ -551,3 +551,9 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent\[data-page
 assert.match(styles, /#productDialog #productForm \.product-image-preview-stage\{[\s\S]*?border-radius:10px!important;[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
 assert.match(styles, /#productDialog #productForm \.product-image-preview-stage #pImagePreview\{[\s\S]*?border-radius:inherit!important;[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #productForm \.product-image-preview-stage,[\s\S]*?clip-path:inset\(0 round 8px\)!important;/);
+
+
+// Product card photos themselves must be clipped to rounded corners on mobile and desktop.
+assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
+assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
+assert.ok(html.includes("20261213-rounded-product-photos-v16"), "Product image corner CSS cache version must be refreshed");
