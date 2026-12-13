@@ -149,6 +149,7 @@ assert.match(styles, /:root\[data-theme="dark"\] #toast\.toast/);
 assert.match(styles, /#toast\.toast::before/);
 assert.match(styles, /env\(safe-area-inset-bottom\)/);
 assert.match(styles, /#toast\[popover\]:popover-open\.show/);
+assert.match(app, /el\._toastTimer = setTimeout\([\s\S]*?\}, 5000\);/, "Toast alerts must remain visible for exactly five seconds");
 
 assert.match(html, /id="inventoryBarcodeDialog"/, "Inventory barcode stock movement dialog must exist");
 assert.match(html, /id="inventoryBarcodeInput"/);
