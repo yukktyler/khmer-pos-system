@@ -53,6 +53,7 @@
   }
   let currentBranch = null;
   let cart = [];
+  let checkoutAttempt = null;
   let discountAmount = 0;
   let discountPercent = 0;
   let posSettings = { discount_enabled: true, customer_enabled: true, discount_presets: [] };
@@ -1592,14 +1593,28 @@
       return;
     }
 
+    const requestFingerprint = JSON.stringify({
+      branch_id: currentBranch,
+      payment_method: method,
+      currency: displayCurrency,
+      discount: savedDiscount,
+      items: rpcItems.map(item => ({ product_id: item.product_id, quantity: item.quantity }))
+        .sort((a, b) => a.product_id.localeCompare(b.product_id))
+    });
+    if (!checkoutAttempt || checkoutAttempt.fingerprint !== requestFingerprint) {
+      checkoutAttempt = { fingerprint: requestFingerprint, key: crypto.randomUUID() };
+    }
+
     const { data, error } = await cloud.rpc("pos_checkout", {
       p_branch_id: currentBranch,
       p_payment_method: method,
       p_items: rpcItems,
       p_discount: discountAmount,
-      p_currency: displayCurrency
+      p_currency: displayCurrency,
+      p_idempotency_key: checkoutAttempt.key
     });
     if (error) throw error;
+    checkoutAttempt = null;
     const selectedCustomer = posSettings.customer_enabled ? ($("posCustomer")?.value || null) : null;
     if (selectedCustomer && hasPermission("customers.view")) { const linked = await cloud.rpc("yukk_attach_sale_customer", { p_sale_id: data.sale_id, p_customer_id: selectedCustomer }); if (linked.error) toast("Sale completed; customer link failed: " + linked.error.message); }
 

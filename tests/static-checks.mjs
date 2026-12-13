@@ -9,6 +9,7 @@ const imageGenerationFunction = read('supabase/functions/generate-product-image/
 const imageRecognitionFunction = read('supabase/functions/identify-product-from-image/index.ts');
 const productImageSearchFunction = read('supabase/functions/search-product-images/index.ts');
 const phase1SecurityMigration = read('supabase/migrations/20261213124140_phase1_financial_integrity_hardening.sql');
+const checkoutIdempotencyMigration = read('supabase/migrations/20261213124725_pos_checkout_idempotency.sql');
 const html = read('index.html');
 const cfg = read('cloud-config.js');
 const sw = read('sw.js');
@@ -557,19 +558,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branch-fab-unified-v31"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branch-fab-unified-v31"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-branch-fab-unified-v31"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -605,7 +606,7 @@ assert.doesNotMatch(styles, /#pageContent \.branch-add-floating\{/ , "No separat
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-branch-fab-unified-v31"), "Header and branch FAB cache version must be refreshed");
+assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Header and branch FAB cache version must be refreshed");
 assert.match(app, /document\.addEventListener\("pointerdown", event => \{[\s\S]*?mobileSidebar\?\.classList\.contains\("open"\)[\s\S]*?event\.target\.closest\("#sidebar"\)[\s\S]*?closeMobileSidebar\(\)/, "Tapping the page outside an open mobile Main Menu must close it");
 assert.match(app, /document\.addEventListener\("keydown", event => \{\s*if \(event\.key === "Escape"\) closeMobileSidebar\(\)/, "Escape must close the mobile Main Menu");
 assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:54px!important;[\s\S]*?border-radius:18px!important/);
@@ -625,7 +626,7 @@ assert.match(app, /data-current-branch/);
 assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
-assert.ok(html.includes("20261213-branch-fab-unified-v31"), "Current Branch popup cache version must be refreshed");
+assert.ok(html.includes("20261213-pos-checkout-idempotency-v32"), "Current Branch popup cache version must be refreshed");
 
 
 // Phase 1 security remediation: privileged AI endpoints must reject inactive accounts.
@@ -645,3 +646,14 @@ assert.ok(!imageRecognitionFunction.includes("gen.pollinations.ai"), "Stale Poll
 assert.ok(phase1SecurityMigration.includes("v_cost_khr"), "KHR cost must be gated by finance.view");
 assert.ok(phase1SecurityMigration.includes("cost_price_khr=case when public.has_permission('finance.view') then v_cost_khr else cost_price_khr end"), "Unauthorized edits must preserve the existing KHR cost");
 assert.ok(phase1SecurityMigration.includes("p_closing_cash is null or p_closing_cash < 0"), "Cashier shift close must reject NULL and negative cash");
+
+
+// Standard POS checkout must reuse the same idempotency key for retries of an unchanged cart.
+assert.ok(app.includes("let checkoutAttempt = null;"), "Checkout attempt state must persist while a request is retried");
+assert.ok(app.includes("p_idempotency_key: checkoutAttempt.key"), "Standard POS checkout must send the stable idempotency key");
+assert.ok(app.includes("checkoutAttempt = null;"), "Successful checkout must clear the previous attempt key");
+assert.ok(checkoutIdempotencyMigration.includes("private.pos_checkout_idempotency"), "Checkout idempotency records must remain in the private schema");
+assert.ok(checkoutIdempotencyMigration.includes("pg_advisory_xact_lock"), "Concurrent checkout retries must serialize on the idempotency key");
+assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was already used for a different request"), "Reusing a key for a different cart must be rejected");
+assert.ok(checkoutIdempotencyMigration.includes("p_currency, gen_random_uuid()"), "Legacy checkout calls must remain backward compatible");
+assert.ok(sw.includes("yukk-pos-v5.9.93-pos-checkout-idempotency"), "Service worker cache must be refreshed for the new checkout client");
