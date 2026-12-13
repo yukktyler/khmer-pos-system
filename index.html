@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261212-cambodia-barcode-matches-v6">
+  <link rel="stylesheet" href="styles.css?v=20261213-product-camera-v7">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -255,9 +255,14 @@
             <input id="pImage" class="product-photo-input" type="file" accept="image/*" aria-label="Choose product photo">
             <label class="product-photo-picker" for="pImage">
               <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20m10-3 2-2 4 4"/></svg>
-              <span>Photo</span>
+              <span>Gallery</span>
             </label>
-            <small class="muted product-photo-hint">JPG/PNG/WebP · max 8 MB · square auto-crop</small>
+            <input id="pImageCamera" class="product-photo-input" type="file" accept="image/*" capture="environment" aria-label="Take product photo">
+            <label class="product-photo-picker" for="pImageCamera">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span>Camera</span>
+            </label>
+            <small class="muted product-photo-hint">Take a photo or choose from Gallery · JPG/PNG/WebP · max 8 MB · square auto-crop</small>
           </div>
         </div>
       </div>
@@ -443,7 +448,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261212-cambodia-barcode-matches-v6"></script>
+<script src="app.js?v=20261213-product-camera-v7"></script>
 
 </body>
 </html>
