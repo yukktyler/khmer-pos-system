@@ -539,3 +539,9 @@ assert.match(app, /data-number-insert="0"/, "KHR quick-entry accessory must incl
 assert.match(app, /field\.dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/, "Quick keys must trigger the normal input update flow");
 assert.match(styles, /\.yukk-number-accessory[\s\S]*?backdrop-filter:blur\(28px\)/, "Numeric accessory must use a Liquid Glass blur treatment");
 assert.match(styles, /\.yukk-number-accessory \.yukk-number-done/, "Numeric accessory must provide a Done action");
+
+
+// Product photos retain the familiar rounded corners from the original cards.
+assert.match(styles, /#pageContent\[data-page="pos"\] #posProducts \.pos-product-card \.tile-image,[\s\S]*?border-radius:10px!important;[\s\S]*?overflow:hidden!important;/, "POS product photos must retain the original rounded corners");
+assert.match(styles, /#pageContent\[data-page="products"\] \.product-category-group \.product-management-image img\{\s*border-radius:inherit!important;/, "Product management photos must inherit the rounded image frame");
+assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent\[data-page="products"\] \.product-category-group \.product-management-image\{\s*border-radius:8px!important;/, "Mobile product photos must keep the compact rounded corners");
