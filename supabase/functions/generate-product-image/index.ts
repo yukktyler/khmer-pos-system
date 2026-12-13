@@ -52,7 +52,7 @@ async function callCloudflareImageModel(form: FormData, accountId: string, provi
     if (isSafetyBlock) {
       return { failure: json({
         code: "SAFETY_FILTER_BLOCKED",
-        error: "Cloudflare's safety filter blocked this image request. Try a different, clear product photo. This request was not retried.",
+        error: "Cloudflare's safety filter blocked this product description. Adjust the product details and try again. This request was not retried.",
       }, 422) };
     }
 
@@ -65,7 +65,7 @@ async function callCloudflareImageModel(form: FormData, accountId: string, provi
     const code = providerResponse.status === 429 ? "PROVIDER_RATE_LIMIT" : "PROVIDER_ERROR";
     const message = providerResponse.status === 429
       ? "The AI image service is busy. Please wait a moment and try again."
-      : "The AI image service rejected the request (HTTP " + providerResponse.status + "). Please try again or use a different photo.";
+      : "The AI image service rejected the request (HTTP " + providerResponse.status + "). Please try again or simplify the product details.";
     return { failure: json({ code, error: message, providerStatus: providerResponse.status }, providerResponse.status === 429 ? 429 : 502) };
   }
   return { failure: json({ code: "PROVIDER_ERROR", error: "The AI image service could not complete the request. Please try again." }, 502) };
