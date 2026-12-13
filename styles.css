@@ -13354,3 +13354,7 @@ body *::-webkit-scrollbar-thumb {
   }
   #pageContent .cart-panel .pos-order-header .row-actions #currencyToggle .currency-btn{height:26px!important;min-height:26px!important}
 }
+
+/* Keep permission-hidden Main Menu items hidden despite the stronger app-shell flex display rules. */
+#appShell #mainNav .nav-link[hidden],
+#appShell #mainNav .nav-link.hidden{display:none!important}
