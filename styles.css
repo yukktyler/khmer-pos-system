@@ -13470,3 +13470,46 @@ body *::-webkit-scrollbar-thumb {
 .staff-action-popover .permission-toggle span{min-width:0!important;overflow-wrap:anywhere!important}
 .staff-action-popover .permission-toggle input{flex:0 0 auto!important;width:18px!important;height:18px!important}
 @media(max-width:680px){.staff-action-popover .permission-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+
+/* YUKK POS V3 — compact full-page permission management */
+.staff-permission-fullpage{
+  display:none;
+  flex-direction:column;
+  gap:12px;
+  padding:clamp(14px,2.2vw,24px)!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  background:var(--bg,#f5f7fa)!important;
+  color:var(--ink,#172033)!important;
+  box-sizing:border-box!important;
+}
+.staff-permission-fullpage[style*="display: flex"]{display:flex!important}
+.staff-permission-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100%,1040px);margin:0 auto;padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--card,#fff)}
+.staff-permission-title{font-size:clamp(15px,2vw,19px);font-weight:800;line-height:1.25}
+.staff-permission-account{margin-top:3px;color:var(--muted,#64748b);font-size:11px}
+.staff-permission-close{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid var(--line,#e5e7eb);border-radius:9px;background:var(--surface,#f8fafc);color:inherit}
+.staff-permission-close svg{width:16px;height:16px}
+.staff-permission-count{width:min(100%,1040px);margin:0 auto;color:var(--muted,#64748b);font-size:11px;font-weight:650}
+.staff-permission-fullpage .permission-grid{width:min(100%,1040px);margin:0 auto;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:0!important;max-height:none!important;overflow:visible!important}
+.staff-permission-fullpage .permission-toggle{min-width:0;min-height:36px!important;padding:6px 9px!important;gap:8px!important;border:1px solid var(--line,#e5e7eb)!important;border-radius:9px!important;background:var(--card,#fff)!important;font-size:11px!important;line-height:1.3}
+.staff-permission-fullpage .permission-toggle span{min-width:0;overflow-wrap:anywhere}
+.staff-permission-fullpage .permission-toggle input{width:16px!important;height:16px!important;min-height:16px!important;flex:0 0 16px!important}
+.staff-username-copy{max-width:150px;min-width:0}
+.staff-username-copy code{display:inline-block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.staff-fullwidth-table td:nth-child(4){min-width:130px;max-width:220px;white-space:normal;overflow-wrap:anywhere}
+.staff-fullwidth-table td:nth-child(2){min-width:100px;max-width:160px}
+@media(max-width:680px){
+ .staff-permission-fullpage{gap:9px;padding:10px!important}
+ .staff-permission-fullpage .permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ .staff-permission-fullpage .permission-toggle{min-height:34px!important;padding:5px 7px!important;font-size:10px!important}
+ .staff-permission-heading{padding:10px 11px}
+ .staff-permission-close{width:30px;height:30px;flex-basis:30px}
+ .staff-fullwidth-table td:nth-child(4){min-width:115px;max-width:170px}
+ .staff-username-copy{max-width:110px}
+ .staff-username-copy code{max-width:82px}
+}
+:root[data-theme="dark"] .staff-permission-fullpage{background:#0b1220!important}
+:root[data-theme="dark"] .staff-permission-heading,
+:root[data-theme="dark"] .staff-permission-fullpage .permission-toggle{background:#111b2b!important;border-color:#263449!important;color:#e5edf7!important}
