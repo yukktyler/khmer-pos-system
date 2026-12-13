@@ -3786,12 +3786,12 @@
                 const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
                   <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || "", assignedNames, ...assignedIds.map(id => branchName(id))].join(" ")))}" data-staff-role="${esc(u.role || "")}" data-staff-branches="${esc(assignedIds.join(","))}">
-                    <td><b>${esc(u.full_name || "User")}</b></td>
-                    <td>${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
-                    <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
-                    <td>${esc(assignedNames)}</td>
-                    <td><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
-                    <td class="staff-actions-cell">
+                    <td data-label="${lang === "km" ? "ឈ្មោះពេញ" : "FULL NAME"}"><b>${esc(u.full_name || "User")}</b></td>
+                    <td data-label="USERNAME">${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
+                    <td data-label="ROLE"><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
+                    <td data-label="${lang === "km" ? "សាខាដែលបានកំណត់" : "ASSIGNED BRANCHES"}">${esc(assignedNames)}</td>
+                    <td data-label="STATUS"><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
+                    <td class="staff-actions-cell" data-label="ACTIONS">
                       ${u.role === "owner" ? "—" : `<div class="staff-action-row" role="group" aria-label="Staff actions">
                         <button type="button" class="staff-action-btn" data-user-edit="${u.id}" aria-label="Edit staff" title="Edit">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>'}</button>
                         <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
