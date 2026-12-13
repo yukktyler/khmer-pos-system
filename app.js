@@ -2372,7 +2372,8 @@
     } else if (mayFillImage && (productName || barcode) && requestId === productBarcodeLookupSequence) {
       setProductImageLoading("search");
       try {
-        const imageResults = await searchProductImagesWithAI(productName, barcode, requestId);
+        const imageSearchName = productName || nameInput.value.trim();
+        const imageResults = await searchProductImagesWithAI(imageSearchName, barcode, requestId);
         if (imageResults.length) imageNote = lang === "km"
           ? " · រកឃើញរូប Internet — សូមជ្រើសរើសរូបត្រឹមត្រូវខាងក្រោម"
           : " · Web photos found — choose the exact product image below";
