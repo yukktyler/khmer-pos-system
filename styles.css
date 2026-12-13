@@ -13294,28 +13294,7 @@ body *::-webkit-scrollbar-thumb {
 
 
 
-/* Branch creation uses the same floating action placement as Current Order. */
-#pageContent .branch-add-floating{
-  position:fixed!important;
-  right:max(18px,env(safe-area-inset-right))!important;
-  bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;
-  z-index:1200!important;
-  width:54px!important;height:54px!important;
-  display:grid!important;place-items:center!important;
-  padding:0!important;
-  border:1px solid color-mix(in srgb,var(--primary,#059669) 35%,transparent)!important;
-  border-radius:18px!important;
-  background:var(--panel,#fff)!important;color:var(--primary,#059669)!important;
-  box-shadow:0 8px 26px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.7)!important;
-  cursor:pointer;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
-}
-#pageContent .branch-add-floating>.ui-icon,#pageContent .branch-add-floating>svg{width:25px!important;height:25px!important;stroke:currentColor!important;fill:none!important}
-:root[data-theme="dark"] #pageContent .branch-add-floating{background:rgba(25,34,45,.92)!important;border-color:rgba(110,231,183,.3)!important;box-shadow:0 8px 26px rgba(0,0,0,.42)!important}
-#pageContent .branch-add-floating:active{transform:scale(.96)!important}
-@media(max-width:680px){
-  #pageContent .branch-add-floating{right:max(16px,env(safe-area-inset-right))!important;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px))!important;width:52px!important;height:52px!important;border-radius:17px!important}
-}
-
+/* Add New Branch intentionally inherits the exact shared .pos-cart-floating design. */
 
 /* Current Branch selector: compact category-style anchored popup menu. */
 .branch-box .current-branch-picker{position:relative;width:100%}
