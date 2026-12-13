@@ -13358,3 +13358,47 @@ body *::-webkit-scrollbar-thumb {
 /* Keep permission-hidden Main Menu items hidden despite the stronger app-shell flex display rules. */
 #appShell #mainNav .nav-link[hidden],
 #appShell #mainNav .nav-link.hidden{display:none!important}
+
+
+/* YUKK POS Main Menu compact-row layout v37. */
+#appShell #mainNav{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;
+  min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  padding:10px 12px 16px!important;box-sizing:border-box!important;
+}
+#appShell #mainNav .nav-link{
+  display:flex!important;flex:0 0 46px!important;align-items:center!important;
+  justify-content:flex-start!important;gap:12px!important;width:100%!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+  margin:0!important;padding:0 14px!important;box-sizing:border-box!important;
+  border:1px solid transparent!important;border-radius:12px!important;
+  font-size:13px!important;line-height:1.2!important;font-weight:650!important;
+  white-space:nowrap!important;text-align:left!important;overflow:hidden!important;
+}
+#appShell #mainNav .nav-link>span:last-child{
+  display:block!important;min-width:0!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#appShell #mainNav .nav-link .nav-ico{
+  display:flex!important;flex:0 0 20px!important;align-items:center!important;
+  justify-content:center!important;width:20px!important;min-width:20px!important;
+  height:20px!important;font-size:0!important;
+}
+#appShell #mainNav .nav-link .nav-ico svg{
+  display:block!important;width:19px!important;height:19px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#appShell #mainNav .nav-link.active{border-color:rgba(37,199,149,.14)!important}
+#appShell #mainNav .nav-link:focus-visible{
+  outline:2px solid #25c795!important;outline-offset:2px!important;
+}
+@media(max-width:680px){
+  #appShell #mainNav{gap:6px!important;padding:10px 12px 16px!important}
+  #appShell #mainNav .nav-link{
+    flex-basis:46px!important;height:46px!important;min-height:46px!important;
+    max-height:46px!important;padding:0 13px!important;font-size:13px!important;
+    border-radius:12px!important;
+  }
+}
