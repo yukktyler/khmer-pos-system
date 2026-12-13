@@ -2,6 +2,7 @@
   "name": "YUKK POS",
   "short_name": "YUKK POS",
   "description": "YUKK POS multi-branch sales and inventory system",
+  "version": "4.1.0",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
