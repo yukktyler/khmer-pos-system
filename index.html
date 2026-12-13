@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261213-current-branch-popup-v27">
+  <link rel="stylesheet" href="styles.css?v=20261213-current-branch-popup-v28">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,7 +79,7 @@
       <div class="current-branch-picker">
         <select id="branchSelect" class="current-branch-native" aria-hidden="true" tabindex="-1"></select>
         <button type="button" class="current-branch-trigger" id="currentBranchTrigger" aria-haspopup="listbox" aria-expanded="false">
-          <span class="current-branch-trigger-copy"><small>Current Branch</small><strong id="currentBranchLabel">Select branch</strong></span>
+          <span class="current-branch-trigger-copy"><strong id="currentBranchLabel">Select branch</strong></span>
           <svg class="current-branch-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="current-branch-menu" id="currentBranchMenu" role="listbox" aria-label="Current Branch" hidden></div>
@@ -476,7 +476,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261213-current-branch-popup-v27"></script>
+<script src="app.js?v=20261213-current-branch-popup-v28"></script>
 
 </body>
 </html>
