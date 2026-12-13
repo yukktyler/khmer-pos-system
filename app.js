@@ -572,8 +572,9 @@
   function isOwner() { return profile?.role === "owner"; }
   function isAdminOrOwner() { return profile?.role === "owner" || profile?.role === "admin"; }
 
-  function toast(message) {
+  function toast(message, status = "success") {
     const el = $("toast");
+    el.dataset.status = status === "error" ? "error" : "success";
     el.textContent = translateUiString(message);
     if (typeof el.showPopover === "function") {
       try { if (!el.matches(":popover-open")) el.showPopover(); } catch (error) { console.warn("Toast popover unavailable:", error); }
@@ -595,7 +596,7 @@
 
   function fail(error) {
     console.error(error);
-    toast(error?.message || (lang === "km" ? "មានបញ្ហា សូមព្យាយាមម្ដងទៀត" : "An error occurred"));
+    toast(error?.message || (lang === "km" ? "មានបញ្ហា សូមព្យាយាមម្ដងទៀត" : "An error occurred"), "error");
   }
 
   function esc(v) {
@@ -1942,12 +1943,38 @@
       $("pName").dataset.barcodeSuggestionListener = "true";
     }
   }
+  // Clear stale values whenever a different barcode is scanned in Add New Product.
+  // Photo recognition can preserve its already-detected name/category and camera reference photo.
+  function clearProductFieldsForBarcodeScan({ preserveDetectedFields = false } = {}) {
+    if (!preserveDetectedFields) {
+      $("pName").value = "";
+      $("pName").dataset.barcodeAutofilled = "false";
+      $("pCategoryInput").value = "";
+      $("pCategoryInput").dataset.barcodeAutofilled = "false";
+      $("pImage").value = "";
+      $("pImage").dataset.autoSelected = "false";
+      $("pImage").dataset.imageSource = "";
+      const preview = $("pImagePreview");
+      if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+      delete preview.dataset.objectUrl;
+      preview.removeAttribute("src");
+      preview.style.display = "none";
+    }
+    $("pCategory").value = "General";
+    for (const id of ["pCostUsd", "pCostKhr", "pPriceUsd", "pPriceKhr", "pStock", "pMin"]) {
+      $(id).value = "";
+    }
+    const suggestions = $("barcodeSuggestions");
+    if (suggestions) { suggestions.innerHTML = ""; suggestions.hidden = true; }
+  }
+
   // Look up a newly scanned product without changing the Add New Product form layout.
   // UPCitemdb provides product titles and recent retailer offers; Open Food Facts is a name-only fallback.
-  async function lookupProductDetailsByBarcode(rawBarcode) {
+  async function lookupProductDetailsByBarcode(rawBarcode, { preserveDetectedFields = false } = {}) {
     const barcode = String(rawBarcode || "").trim();
     if (!barcode || $("productId").value) return;
     const requestId = ++productBarcodeLookupSequence;
+    clearProductFieldsForBarcodeScan({ preserveDetectedFields });
     renderBarcodeSuggestions(barcode, false);
     const nameInput = $("pName");
     const mayFillName = !nameInput.value.trim() || nameInput.dataset.barcodeAutofilled === "true";
@@ -2645,7 +2672,7 @@
       if (barcode) {
         $("pSku").value = barcode;
         $("pSku").dispatchEvent(new Event("input", { bubbles: true }));
-        await lookupProductDetailsByBarcode(barcode).catch(error => console.warn("Photo product lookup failed:", error));
+        await lookupProductDetailsByBarcode(barcode, { preserveDetectedFields: true }).catch(error => console.warn("Photo product lookup failed:", error));
         if (visualProduct?.product_name) {
           toast((lang === "km" ? "AI ស្គាល់៖ " : "AI identified: ") + $("pName").value + (lang === "km" ? " · បានរកឃើញ Barcode " : " · Barcode ") + barcode);
         }
@@ -2715,7 +2742,7 @@
         if (requestId === productBarcodeLookupSequence) {
           imageInput.dataset.autoSelected = "false";
           imageInput.dataset.imageSource = "manual";
-          toast((lang === "km" ? "មិនអាច Generate រូបបានទេ៖ " : "Image enhancement failed: ") + (error?.message || "Unknown error"));
+          toast((lang === "km" ? "មិនអាច Generate រូបបានទេ៖ " : "Image enhancement failed: ") + (error?.message || "Unknown error"), "error");
         }
       } finally {
         if (requestId === productBarcodeLookupSequence) setProductImageLoading("");
