@@ -13827,3 +13827,24 @@ body *::-webkit-scrollbar-thumb {
   #appShell .staff-v2-filters select#svBranch,
   #appShell .staff-v2-filters select#svStatus{font-size:9px!important}
 }
+
+
+/* Staff Details horizontal facts, three-column permission switches, compact SVG actions */
+#appShell .staff-v2-profile-grid,#appShell .staff-v2-info-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;gap:7px!important;margin:9px 0!important;min-width:0!important}
+#appShell .staff-v2-profile-grid>div,#appShell .staff-v2-info-grid>div{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;min-width:0!important;padding:8px 7px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:rgba(255,255,255,.38)!important}
+#appShell .staff-v2-profile-grid small,#appShell .staff-v2-info-grid small{color:var(--muted)!important;font-size:8px!important;line-height:1.1!important;font-weight:650!important;letter-spacing:.035em!important}
+#appShell .staff-v2-profile-grid b,#appShell .staff-v2-info-grid b{display:block!important;min-width:0!important;font-size:10px!important;line-height:1.25!important;font-weight:650!important;overflow-wrap:anywhere!important;white-space:normal!important}
+#appShell .staff-v2-profile-grid b.active{color:#16a34a!important}#appShell .staff-v2-profile-grid b.inactive{color:#e11d48!important}
+#appShell .staff-v2-permissions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;max-height:390px!important;overflow-y:auto!important}
+#appShell .staff-v2-permission{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;min-width:0!important;min-height:42px!important;padding:6px 7px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:rgba(255,255,255,.34)!important}
+#appShell .staff-v2-permission-name{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important;font-size:9px!important;font-weight:650!important;line-height:1.15!important;overflow-wrap:anywhere!important}
+#appShell .staff-v2-permission-name small{font-size:7px!important;color:var(--muted)!important;font-weight:450!important}
+#appShell .staff-v2-switch{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;flex:0 0 29px!important;width:29px!important;min-width:29px!important;height:17px!important;min-height:17px!important;padding:2px!important;border:0!important;border-radius:999px!important;background:#aeb7c4!important;cursor:pointer!important;transition:background .18s ease!important}
+#appShell .staff-v2-switch>span{display:block!important;width:13px!important;height:13px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.2)!important;transform:translateX(0)!important;transition:transform .18s ease!important}
+#appShell .staff-v2-switch.is-on{background:#20b66b!important}#appShell .staff-v2-switch.is-on>span{transform:translateX(12px)!important}#appShell .staff-v2-switch:disabled{opacity:.55!important;cursor:wait!important}
+#appShell .staff-v2-actions{display:flex!important;align-items:center!important;gap:7px!important}
+#appShell .staff-v2-icon-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:9px!important;background:rgba(255,255,255,.48)!important;color:var(--ink)!important;cursor:pointer!important}
+#appShell .staff-v2-icon-btn .ui-icon,#appShell .staff-v2-back .ui-icon{width:15px!important;height:15px!important;display:block!important}
+#appShell .staff-v2-icon-btn.danger{color:#dc2626!important}
+#appShell .staff-v2-back{width:29px!important;height:29px!important;min-height:29px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+@media(max-width:680px){#appShell .staff-v2-profile-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}#appShell .staff-v2-profile-grid>div{padding:7px 4px!important}#appShell .staff-v2-profile-grid b{font-size:9px!important}#appShell .staff-v2-permissions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}#appShell .staff-v2-permission{padding:5px 4px!important;gap:3px!important;min-height:40px!important}#appShell .staff-v2-permission-name{font-size:8px!important}#appShell .staff-v2-permission-name small{font-size:6.5px!important}#appShell .staff-v2-switch{transform:scale(.92);transform-origin:right center}#appShell .staff-v2-icon-btn{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important}}
