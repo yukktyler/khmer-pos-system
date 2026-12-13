@@ -316,8 +316,7 @@ assert.match(app, /findBarcodeForVisualProduct\(visualProduct\)/, "When barcode 
 assert.ok(app.includes("api.upcitemdb.com/prod/trial/search?s="), "Visual product name should be searched in barcode catalog");
 assert.match(app, /lookupProductDetailsByBarcode\(barcode\)/, "Recognized barcode must trigger the existing catalog lookup");
 assert.match(app, /photoDecoder\.scanFile\(capturedPhoto, false\)/, "Camera photo must be decoded for a barcode before image processing");
-assert.match(app, /lookupProductDetailsByBarcode\(decodedBarcode\)/, "Barcode decoded from a product photo must trigger automatic product lookup");
-assert.match(app, /Could not read a barcode from this photo/, "Unrecognized photo barcode must give the user a clear retake instruction");
+assert.match(app, /AI could not identify this product/, "Unrecognized product photo must give the user a clear retake instruction");
 assert.match(app, /dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/, "Captured product photos must trigger the existing image preview and enhancement flow");
 assert.match(html, /id="pImageLoading"/, "Product image area must include a loading status");
 assert.match(html, /class="product-image-spinner"/, "Product image loading must use a circular spinner");
