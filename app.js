@@ -1685,13 +1685,54 @@
     return await setProductImageFromBlob(await response.blob(), requestId, barcode, source);
   }
 
+  // Compress a camera/gallery photo once before sending it to AI services.
+  // Keep the original file as the user's fallback/product photo; only the AI request uses this JPEG.
+  const aiPreparedPhotoCache = new WeakMap();
+  async function prepareProductPhotoForAI(sourceBlob) {
+    if (!(sourceBlob instanceof Blob)) throw new Error("Product photo is missing");
+    if (aiPreparedPhotoCache.has(sourceBlob)) return await aiPreparedPhotoCache.get(sourceBlob);
+    const task = (async () => {
+      const sourceUrl = URL.createObjectURL(sourceBlob);
+      try {
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("Product photo could not be decoded"));
+          img.src = sourceUrl;
+        });
+        const maxSide = 1280;
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Photo compression is unavailable");
+        context.drawImage(image, 0, 0, width, height);
+        let compressed = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.78));
+        if (!compressed) throw new Error("Product photo could not be compressed");
+        if (compressed.size > 1400 * 1024) {
+          compressed = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.62));
+        }
+        if (!compressed || compressed.size > 1800 * 1024) throw new Error("Product photo is still too large after compression");
+        return compressed;
+      } finally {
+        URL.revokeObjectURL(sourceUrl);
+      }
+    })();
+    aiPreparedPhotoCache.set(sourceBlob, task);
+    try { return await task; }
+    catch (error) { aiPreparedPhotoCache.delete(sourceBlob); throw error; }
+  }
+
   // AI generation runs server-side so the provider key never enters browser code.
   // A real catalog photo is sent as a reference so the edit preserves the actual package.
   async function generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob = null) {
     if (!cloud?.functions?.invoke) throw new Error("Image generation service unavailable");
     const body = { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) };
     if (referenceImageBlob instanceof Blob) {
-      if (referenceImageBlob.size > 5 * 1024 * 1024) throw new Error("Reference product image is too large");
+      referenceImageBlob = await prepareProductPhotoForAI(referenceImageBlob);
       const buffer = new Uint8Array(await referenceImageBlob.arrayBuffer());
       let binary = "";
       for (let offset = 0; offset < buffer.length; offset += 0x8000) binary += String.fromCharCode(...buffer.subarray(offset, offset + 0x8000));
@@ -1699,7 +1740,19 @@
       body.referenceImageMimeType = referenceImageBlob.type || "image/jpeg";
     }
     const { data, error } = await cloud.functions.invoke("generate-product-image", { body });
-    if (error) throw error;
+    if (error) {
+      let detail = "";
+      const response = error.context;
+      if (response && typeof response.clone === "function") {
+        try {
+          const payload = await response.clone().json();
+          detail = String(payload?.error || payload?.message || "");
+        } catch {
+          try { detail = (await response.clone().text()).slice(0, 240); } catch {}
+        }
+      }
+      throw new Error(detail || error.message || "Image service request failed");
+    }
     if (!data?.imageBase64 || !data?.mimeType) throw new Error(data?.error || "AI image generation returned no image");
     const binary = atob(data.imageBase64);
     const bytes = new Uint8Array(binary.length);
@@ -1713,8 +1766,8 @@
   // The Pollinations key remains in Supabase secrets and is never exposed to the browser.
   async function identifyProductFromPhoto(photo) {
     if (!(photo instanceof Blob) || !cloud?.functions?.invoke) throw new Error("AI product recognition is unavailable");
-    if (photo.size > 5 * 1024 * 1024) throw new Error("Product photo is too large (maximum 5 MB)");
-    const mimeType = ["image/jpeg", "image/png", "image/webp"].includes(photo.type) ? photo.type : "image/jpeg";
+    photo = await prepareProductPhotoForAI(photo);
+    const mimeType = "image/jpeg";
     const bytes = new Uint8Array(await photo.arrayBuffer());
     let binary = "";
     for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
@@ -2541,6 +2594,7 @@
       // Preserve the single camera photo as the product image immediately.
       const transfer = new DataTransfer();
       transfer.items.add(capturedPhoto);
+      $("pImage").dataset.deferAiEnhancement = "true";
       $("pImage").files = transfer.files;
       $("pImage").dispatchEvent(new Event("change", { bubbles: true }));
 
@@ -2606,6 +2660,27 @@
           ? "AI មិនអាចស្គាល់ផលិតផលពីរូបនេះបានទេ។ សូមថតឱ្យឃើញម៉ាក និងអក្សរលើកញ្ចប់ច្បាស់ៗ។"
           : "AI could not identify this product. Retake the photo with the brand and package text clearly visible.");
       }
+
+      // Run image enhancement only after recognition finishes; never send two full-size photos at once.
+      const imageInput = $("pImage");
+      const enhancementRequestId = productBarcodeLookupSequence;
+      imageInput.dataset.autoSelected = "true";
+      setProductImageLoading("generate");
+      try {
+        const enhanced = await generateProductImageWithAI($("pName").value.trim(), enhancementRequestId, $("pSku").value.trim(), capturedPhoto);
+        if (enhanced && enhancementRequestId === productBarcodeLookupSequence) {
+          imageInput.dataset.imageSource = "ai";
+          toast(lang === "km" ? "បានស្គាល់ និងកែលម្អរូបផលិតផលរួចរាល់" : "Product recognized and photo enhanced");
+        }
+      } catch (error) {
+        if (enhancementRequestId === productBarcodeLookupSequence) {
+          imageInput.dataset.autoSelected = "false";
+          imageInput.dataset.imageSource = "manual";
+          toast((lang === "km" ? "មិនអាចកែលម្អរូបបានទេ៖ " : "Image enhancement failed: ") + (error?.message || "Unknown error"));
+        }
+      } finally {
+        if (enhancementRequestId === productBarcodeLookupSequence) setProductImageLoading("");
+      }
     };
     $("pImage").onchange = async () => {
       const imageInput = $("pImage");
@@ -2619,6 +2694,11 @@
       preview.src = preview.dataset.objectUrl;
       preview.alt = "Uploaded product image preview";
       preview.style.display = "block";
+
+      if (imageInput.dataset.deferAiEnhancement === "true") {
+        imageInput.dataset.deferAiEnhancement = "false";
+        return;
+      }
 
       // Automatically retouch directly uploaded photos while preserving the exact package.
       const requestId = ++productBarcodeLookupSequence;
