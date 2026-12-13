@@ -55,7 +55,10 @@ Deno.serve(async (req: Request) => {
     "Read any printed barcode digits only if they are genuinely visible and legible. Never guess or invent a barcode. Return null if unreadable.",
     "Prefer the full commercial product name including brand, variant/flavour and package size. Read Khmer and English packaging text where possible.",
     "Choose one category from: Food & Grocery, Beverages, Personal Care, Skincare, Household, Health & Wellness, Baby, Pet Supplies, Electronics, Other.",
-    "Return only a JSON object with keys: product_name, brand, variant, size, category, barcode, confidence, visible_text, search_terms.",
+    "Identify the physical packaging as carefully as the product. Classify packaging_type as one of: bottle, can, box, carton, pouch, jar, tube, sachet, bag, tray, wrapper, blister, bucket, other, unknown.",
+    "Also identify packaging_material as one of: plastic, glass, metal, paper_cardboard, flexible_film, mixed, other, unknown; packaging_shape, packaging_color, cap_or_closure, and net_quantity when visibly supported.",
+    "Do not confuse product category with packaging type. A drink can be packaged in a bottle, can, carton or pouch. Do not infer hidden material or closure; use unknown or empty text when uncertain.",
+    "Return only a JSON object with keys: product_name, brand, variant, size, category, barcode, packaging_type, packaging_material, packaging_shape, packaging_color, cap_or_closure, net_quantity, confidence, visible_text, search_terms.",
     "Use empty strings for unknown text, null for an unreadable barcode, confidence as a number from 0 to 1, visible_text as a short array, search_terms as a short array of useful exact catalog search phrases.",
     "If multiple products appear, identify the main centered product and state ambiguity in visible_text. Do not fabricate details, prices, ingredients, or claims."
   ].join(" ");
@@ -106,6 +109,12 @@ Deno.serve(async (req: Request) => {
     size: String(result.size || "").trim().slice(0, 60),
     category: String(result.category || "Other").trim().slice(0, 60),
     barcode,
+    packaging_type: ["bottle", "can", "box", "carton", "pouch", "jar", "tube", "sachet", "bag", "tray", "wrapper", "blister", "bucket", "other"].includes(String(result.packaging_type || "").toLowerCase()) ? String(result.packaging_type).toLowerCase() : "unknown",
+    packaging_material: ["plastic", "glass", "metal", "paper_cardboard", "flexible_film", "mixed", "other"].includes(String(result.packaging_material || "").toLowerCase()) ? String(result.packaging_material).toLowerCase() : "unknown",
+    packaging_shape: String(result.packaging_shape || "").trim().slice(0, 80),
+    packaging_color: String(result.packaging_color || "").trim().slice(0, 80),
+    cap_or_closure: String(result.cap_or_closure || "").trim().slice(0, 80),
+    net_quantity: String(result.net_quantity || "").trim().slice(0, 60),
     confidence: Math.max(0, Math.min(1, Number(result.confidence) || 0)),
     visible_text: Array.isArray(result.visible_text) ? result.visible_text.slice(0, 12).map((v: unknown) => String(v).slice(0, 100)) : [],
     search_terms: Array.isArray(result.search_terms) ? result.search_terms.slice(0, 6).map((v: unknown) => String(v).slice(0, 100)) : []
