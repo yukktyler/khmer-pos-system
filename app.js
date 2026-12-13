@@ -4639,5 +4639,72 @@
   document.addEventListener("touchstart", event => applyMobileInputZoomGuard(event.target), { capture: true, passive: true });
   document.addEventListener("focusin", event => applyMobileInputZoomGuard(event.target), true);
 
-  boot().catch(fail);
+
+  // Native mobile number pads + a small KHR quick-entry accessory.
+  const isKhrAmountField = field => {
+    if (!field || field.tagName !== "INPUT") return false;
+    if (["pCostKhr", "pPriceKhr"].includes(field.id)) return true;
+    return field.id === "financeAmount" && document.getElementById("financeCurrency")?.value === "KHR";
+  };
+  const configureNumericInput = field => {
+    if (!(field instanceof HTMLInputElement) || field.type !== "number") return;
+    const integerOnly = Number(field.step || 1) >= 1 && !String(field.step).includes(".");
+    field.inputMode = integerOnly ? "numeric" : "decimal";
+    field.setAttribute("enterkeyhint", "done");
+    field.setAttribute("pattern", integerOnly ? "[0-9]*" : "[0-9]*[.,]?[0-9]*");
+  };
+  document.querySelectorAll('input[type="number"]').forEach(configureNumericInput);
+  const numericAccessory = document.createElement("div");
+  numericAccessory.className = "yukk-number-accessory";
+  numericAccessory.hidden = true;
+  numericAccessory.setAttribute("role", "toolbar");
+  numericAccessory.setAttribute("aria-label", "Quick number keys");
+  numericAccessory.innerHTML = '<span class="yukk-number-accessory-label">KHR QUICK KEYS</span><button type="button" data-number-insert="00">00</button><button type="button" data-number-insert="0">0</button><button type="button" class="yukk-number-done" data-number-done>Done</button>';
+  document.body.appendChild(numericAccessory);
+  let activeNumericField = null;
+  const updateNumericAccessoryPosition = () => {
+    if (!window.visualViewport) return;
+    const inset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+    document.documentElement.style.setProperty("--yukk-keyboard-inset", inset + "px");
+  };
+  document.addEventListener("focusin", event => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement)) return;
+    configureNumericInput(field);
+    activeNumericField = field;
+    const showQuickKeys = isKhrAmountField(field) && window.matchMedia("(max-width: 1024px)").matches;
+    numericAccessory.hidden = !showQuickKeys;
+    if (showQuickKeys) updateNumericAccessoryPosition();
+  }, true);
+  document.addEventListener("focusout", event => {
+    if (event.target !== activeNumericField) return;
+    window.setTimeout(() => {
+      if (!numericAccessory.contains(document.activeElement)) {
+        numericAccessory.hidden = true;
+        activeNumericField = null;
+      }
+    }, 80);
+  }, true);
+  numericAccessory.addEventListener("pointerdown", event => {
+    if (event.target.closest("button")) event.preventDefault();
+  });
+  numericAccessory.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || !activeNumericField) return;
+    if (button.hasAttribute("data-number-done")) {
+      numericAccessory.hidden = true;
+      activeNumericField.blur();
+      return;
+    }
+    const value = button.dataset.numberInsert;
+    if (!/^0{1,2}$/.test(value)) return;
+    const field = activeNumericField;
+    field.value = String(field.value || "") + value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  window.visualViewport?.addEventListener("resize", updateNumericAccessoryPosition);
+  window.visualViewport?.addEventListener("scroll", updateNumericAccessoryPosition);
+
+    boot().catch(fail);
 })();
