@@ -2484,9 +2484,40 @@
     $("pImage").dataset.imageSource = "";
     const productCameraInput = $("pImageCamera");
     productCameraInput.value = "";
-    productCameraInput.onchange = () => {
+    productCameraInput.onchange = async () => {
       const capturedPhoto = productCameraInput.files?.[0];
       if (!capturedPhoto) return;
+
+      // Read the barcode directly from the captured product photo before using
+      // the same photo as the product image. html5-qrcode's scanFile uses the
+      // same decoder as the live camera scanner.
+      try {
+        await loadHtml5Qrcode();
+        const photoDecoder = new Html5Qrcode("qrReader");
+        let decodedBarcode = "";
+        try {
+          decodedBarcode = String(await photoDecoder.scanFile(capturedPhoto, false) || "").trim();
+        } finally {
+          await photoDecoder.clear().catch(() => {});
+        }
+        if (decodedBarcode) {
+          $("pSku").value = decodedBarcode;
+          $("pSku").dispatchEvent(new Event("input", { bubbles: true }));
+          toast((lang === "km" ? "អាន Barcode ពីរូបថតបាន៖ " : "Barcode read from photo: ") + decodedBarcode);
+          lookupProductDetailsByBarcode(decodedBarcode).catch(error => console.warn("Photo barcode lookup failed:", error));
+        } else {
+          toast(lang === "km"
+            ? "មិនអាចអាន Barcode ពីរូបថតបានទេ។ សូមថតឱ្យ Barcode ច្បាស់ និងត្រង់ ឬស្កេនម្ដងទៀត។"
+            : "Could not read a barcode from this photo. Retake it with the barcode clear and straight, or scan again.");
+        }
+      } catch (error) {
+        console.warn("Barcode photo decoding unavailable:", error);
+        toast(lang === "km"
+          ? "មិនអាចអាន Barcode ពីរូបថតបានទេ។ សូមប្រើ Scan Barcode ឬបញ្ចូលលេខដោយដៃ។"
+          : "Could not decode the barcode from this photo. Use Scan Barcode or enter it manually.");
+      }
+
+      // Keep the captured photo as the product image regardless of barcode result.
       const transfer = new DataTransfer();
       transfer.items.add(capturedPhoto);
       $("pImage").files = transfer.files;
