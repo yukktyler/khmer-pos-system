@@ -699,3 +699,15 @@ assert.match(styles, /staff-v2-details\.mobile-open/);
 assert.match(app, /if \(!isOwner\(\) && !myPermissionsLoaded\) \{[\s\S]*?Loading account permissions/);
 assert.match(app, /Do not treat an unfinished permission request as an account with zero access/);
 assert.match(app, /Permission state is unknown until Supabase returns the signed-in user's rows/);
+
+
+// Staff & Role full-page controls: Search + Clear share one row; all three filters stay compact.
+assert.match(app, /staff-v2-search-row[\s\S]*?id="svSearch"[\s\S]*?id="svClear"/);
+assert.match(app, /<select id="svRole"/);
+assert.match(app, /<select id="svBranch"/);
+assert.match(app, /<select id="svStatus"/);
+assert.match(styles, /staff-v2-search-row/);
+assert.match(styles, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(styles, /staff-v2-details/);
+assert.ok(html.includes("20261213-staff-role-fullpage-liquid-glass-v2"), "Staff & Role UI assets must use the refreshed cache version");
+assert.ok(sw.includes("yukk-pos-staff-role-fullpage-liquid-glass-v2"), "Service worker cache must be refreshed for Staff & Role UI");
