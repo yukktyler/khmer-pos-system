@@ -950,31 +950,15 @@
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
 
-    // Shared page intro: every screen follows the Branches page hierarchy.
-    const pageSubtitles = {
-      dashboard: { en: "Business overview and daily performance", km: "ទិដ្ឋភាពទូទៅ និងលទ្ធផលអាជីវកម្មប្រចាំថ្ងៃ" },
-      pos: { en: "Create sales and manage customer orders", km: "បង្កើតការលក់ និងគ្រប់គ្រងការបញ្ជាទិញ" },
-      products: { en: "Manage your product catalog and pricing", km: "គ្រប់គ្រងបញ្ជីទំនិញ និងតម្លៃ" },
-      inventory: { en: "Track stock levels and inventory movements", km: "តាមដានចំនួនស្តុក និងចលនាស្តុក" },
-      sales: { en: "Review invoices and sales transactions", km: "ពិនិត្យវិក្កយបត្រ និងប្រតិបត្តិការលក់" },
-      reports: { en: "Analyze business performance and finances", km: "វិភាគលទ្ធផលអាជីវកម្ម និងហិរញ្ញវត្ថុ" },
-      branches: { en: "Manage your business branches", km: "គ្រប់គ្រងសាខាអាជីវកម្មរបស់អ្នក" },
-      staff: { en: "Manage team members and access permissions", km: "គ្រប់គ្រងបុគ្គលិក និងសិទ្ធិចូលប្រើ" },
-      settings: { en: "Configure your business and POS preferences", km: "កំណត់រចនាសម្ព័ន្ធអាជីវកម្ម និង POS" },
-      customers: { en: "Manage customer information and history", km: "គ្រប់គ្រងព័ត៌មាន និងប្រវត្តិអតិថិជន" },
-      suppliers: { en: "Manage supplier details and relationships", km: "គ្រប់គ្រងព័ត៌មាន និងទំនាក់ទំនងអ្នកផ្គត់ផ្គង់" },
-      purchases: { en: "Track stock purchases and supplier orders", km: "តាមដានការទិញស្តុក និងការបញ្ជាទិញពីអ្នកផ្គត់ផ្គង់" },
-      returns: { en: "Review and manage returned sales", km: "ពិនិត្យ និងគ្រប់គ្រងការបង្វិលទំនិញ" },
-      shifts: { en: "Manage cashier shifts and cash balances", km: "គ្រប់គ្រងវេនអ្នកគិតលុយ និងសមតុល្យសាច់ប្រាក់" }
-    };
+    // Keep the Branches-style page heading, without subtitles on any page.
     const pageIntro = root.querySelector(":scope > .section-row");
     if (page === "branches" && pageIntro) {
       pageIntro.classList.add("page-intro");
+      pageIntro.querySelector(".muted")?.remove();
     } else {
-      const subtitle = pageSubtitles[page]?.[lang === "km" ? "km" : "en"] || "";
       const intro = document.createElement("div");
       intro.className = "page-intro";
-      intro.innerHTML = `<div><h2>${esc($( "pageTitle" )?.textContent || "Dashboard")}</h2><p class="muted">${esc(subtitle)}</p></div>`;
+      intro.innerHTML = `<div><h2>${esc($("pageTitle")?.textContent || "Dashboard")}</h2></div>`;
       root.insertBefore(intro, root.firstChild);
     }
 
@@ -3705,8 +3689,8 @@
     }
     root.innerHTML = `
       <div class="section-row">
-        <div><h2>${t("nav_branches")}</h2><p class="muted">${canManageBranches ? "Manage your business branches" : "Your assigned branches"}</p></div>
-        ${canManageBranches ? `<button class="btn primary branch-action-add" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}
+        <div><h2>${t("nav_branches")}</h2></div>
+        ${canManageBranches ? `<button class="btn primary branch-action-add" id="addBranch">${svgIcon("basket")}<span>Add New Branch</span></button>` : ""}
       </div>
       <div class="branch-cards">
         ${visible.map(b => `
@@ -3728,15 +3712,12 @@
       refresh().then(() => setPage("dashboard")).catch(fail);
     });
     if (canManageBranches) {
-      $("addBranch").onclick = async () => {
-        const name = prompt("Branch name:"); if (!name?.trim()) return;
-        const address = prompt("Address (optional):") || "";
-        const phone = prompt("Phone (optional):") || "";
-        const branchPayload = { name: name.trim(), address, phone, is_active: true, owner_admin_id: profile.id };
-        const { error } = await cloud.from("branches").insert(branchPayload);
-        if (error) return fail(error);
-        await logActivity("branch_created", "branch", { name: name.trim() });
-        await refresh(); toast("Branch created");
+      $("addBranch").onclick = () => {
+        $("branchForm").reset();
+        $("branchFormError").hidden = true;
+        $("branchFormError").textContent = "";
+        $("branchDialog").showModal();
+        requestAnimationFrame(() => $("branchName").focus());
       };
       root.querySelectorAll("[data-branch-edit]").forEach(btn => btn.onclick = async () => {
         const branch = allBranches.find(x => x.id === btn.dataset.branchEdit); if (!branch) return;
@@ -4593,6 +4574,31 @@
       render();
     };
     $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+
+    // Branch creation modal
+    $("branchForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const errorBox = $("branchFormError");
+      const saveButton = $("saveBranch");
+      errorBox.hidden = true;
+      errorBox.textContent = "";
+      const name = $("branchName").value.trim();
+      if (!name) { $("branchName").focus(); return; }
+      saveButton.disabled = true;
+      try {
+        const branchPayload = { name, address: $("branchAddress").value.trim(), phone: $("branchPhone").value.trim(), is_active: true, owner_admin_id: profile.id };
+        const { error } = await cloud.from("branches").insert(branchPayload);
+        if (error) throw error;
+        await logActivity("branch_created", "branch", { name });
+        $("branchDialog").close();
+        await refresh();
+        toast(lang === "km" ? "បានបង្កើតសាខាជោគជ័យ" : "Branch created");
+      } catch (error) {
+        errorBox.textContent = error?.message || (lang === "km" ? "បង្កើតសាខាមិនបានទេ" : "Could not create branch. Please try again.");
+        errorBox.hidden = false;
+      } finally { saveButton.disabled = false; }
+    });
+    $("closeBranch").onclick = $("cancelBranch").onclick = () => $("branchDialog").close();
 
     // Product Modal
     $("productForm").addEventListener("submit", e => {
