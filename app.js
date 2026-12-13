@@ -3765,7 +3765,7 @@
       const enabled=key=>{const saved=userPermissionRows.find(row=>row.user_id===user?.id&&row.permission_key===key);return saved?saved.enabled:(user?.role==="admin"?key!=="finance.manage":["dashboard.view","pos.use","products.view","inventory.view"].includes(key));};
       root.innerHTML = `
         <section class="staff-v2-page">
-          <header class="staff-v2-header"><div><small>YUKK POS · ACCOUNT SECURITY</small><h2>${t(isOwner()?"nav_admin_management":"nav_staff")}</h2><p class="muted">${isOwner()?"Manage Admin accounts and their access":"Manage Staff accounts, roles and branch access"}</p></div><button class="btn primary" id="svAdd">＋ Add Staff</button></header>
+          <header class="staff-v2-header"><div><small>YUKK POS · ACCOUNT SECURITY</small><h2>${t(isOwner() ? "nav_admin_management" : "nav_staff")}</h2><p class="muted">${isOwner()?"Manage Admin accounts and their access":"Manage Staff accounts, roles and branch access"}</p></div><button class="btn primary" id="svAdd">＋ Add Staff</button></header>
           <div class="staff-v2-stats"><div><small>Total Accounts</small><b>${users.length}</b></div><div><small>Active</small><b>${users.filter(x=>x.is_active).length}</b></div><div><small>Inactive</small><b>${users.filter(x=>!x.is_active).length}</b></div></div>
           <div class="staff-v2-workspace">
             <section class="staff-v2-directory">
