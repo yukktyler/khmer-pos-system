@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-no-page-headers-v25"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-branch-fab-header-v26"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-no-page-headers-v25"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-branch-fab-header-v26"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-no-page-headers-v25"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-branch-fab-header-v26"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -594,24 +594,13 @@ assert.match(styles, /branch-action-deactivate \.ui-icon\{color:#dc2626!importan
 assert.match(styles, /branch-action-edit \.ui-icon\{color:#2563eb!important\}/);
 
 
-// Page-level headers are removed while the global utility topbar remains.
-assert.doesNotMatch(html, /id="pageEyebrow"/);
-assert.match(html, /id="pageTitle" class="visually-hidden"/);
-assert.doesNotMatch(app, /pageIntro|pageSubtitles|page-intro/);
-assert.doesNotMatch(app, /<div><h2>\$\{t\("nav_branches"\)\}<\/h2><\/div>/);
-assert.match(app, /branch-action-add" id="addBranch">\$\{svgIcon\("basket"\)\}/);
-assert.ok(html.includes("20261213-no-page-headers-v25"), "Page header removal cache version must be refreshed");
-
-
-// Remove all page-specific headers while retaining the topbar utility controls.
-assert.doesNotMatch(html, /id="pageEyebrow"/);
-assert.match(html, /id="pageTitle" class="visually-hidden"/);
-assert.match(html, /id="currencyToggle"/);
-assert.match(html, /id="langToggle"/);
-assert.match(html, /id="connectionStatus"/);
-assert.doesNotMatch(app, /pageIntro|pageSubtitles|page-intro/);
-assert.match(app, /branch-action-add" id="addBranch">\$\{svgIcon\("basket"\)\}/);
+// Restore the default header and make Add Branch a Current Order-style floating SVG action.
+assert.match(html, /id="pageEyebrow">YUKK POS · MULTI-BRANCH/);
+assert.match(html, /<h1 id="pageTitle">Dashboard<\/h1>/);
+assert.match(app, /branch-add-floating" id="addBranch"[\s\S]*?\$\{svgIcon\("plus"\)\}/);
+assert.doesNotMatch(app, /branch-action-add|Add New Branch<\/span>/);
+assert.match(styles, /#pageContent \.branch-add-floating\{[\s\S]*?position:fixed!important;[\s\S]*?right:max\(18px/);
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-no-page-headers-v25"), "Page header removal cache version must be refreshed");
+assert.ok(html.includes("20261213-branch-fab-header-v26"), "Header and branch FAB cache version must be refreshed");
