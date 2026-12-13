@@ -492,9 +492,12 @@ assert.match(styles, /#productDialog #productForm\{[\s\S]*?max-width:100%!import
 
 /* Staff & Roles search must filter names/usernames reliably, expose empty results, and keep the mobile search/Clear controls aligned. */
 assert.ok(app.includes('const normalizeStaffSearchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g, " ").trim();'));
-assert.ok(app.includes('data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || ""].join(" ")))}"'));
+assert.ok(app.includes('data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || "", assignedNames, ...assignedIds.map(id => branchName(id))].join(" ")))}"'));
 assert.match(app, /row\.hidden = !matches/);
 assert.match(app, /staffSearchNoResults/);
+assert.ok(app.includes("staff-permission-fullpage"), "Permission Management must open as a full-page panel");
+assert.ok(app.includes("Permission Management"), "Full-page permissions panel must have a clear heading");
+assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission changes must retain secure Supabase RPCs");
 assert.match(app, /staff-search-clear-icon/);
 assert.match(styles, /Staff & Roles search: keep the search field and SVG Clear action aligned on phones/);
 assert.match(styles, /toolbar\.staff-search-toolbar[\s\S]*?flex-wrap:nowrap!important/);
