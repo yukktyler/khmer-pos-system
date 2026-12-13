@@ -132,8 +132,8 @@ assert.ok(app.includes('generateProductImageWithAI($("pName").value.trim(), requ
 assert.match(app, /setProductImageLoading\("generate"\)/);
 assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
 assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
-assert.match(imageGenerationFunction, /soft realistic contact shadow directly beneath the product[\s\S]*?lower-right/);
-assert.match(imageGenerationFunction, /pure white seamless background[\s\S]*?front-facing/);
+assert.match(imageGenerationFunction, /natural carton-packshot style contact shadow[\s\S]*?lower-right/);
+assert.match(imageGenerationFunction, /pure white seamless matte background[\s\S]*?front-facing/);
 assert.match(app, /function lookupProductDetailsByBarcode/);
 assert.match(app, /function clearProductFieldsForBarcodeScan/);
 assert.match(app, /clearProductFieldsForBarcodeScan\(\{ preserveDetectedFields \}\)/, "A new barcode scan must clear stale Add Product fields");
