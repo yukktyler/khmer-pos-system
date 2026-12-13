@@ -1095,9 +1095,7 @@
       </div>
     `;
 
-    // Currency is scoped to Current Order; Owner accounts do not use this POS switch.
-    const posCurrencyToggle = $("currencyToggle");
-    if (posCurrencyToggle) posCurrencyToggle.hidden = isOwner();
+    // Currency is scoped to Current Order; Owner accounts cannot open the POS page.
     applyCurrency();
 
     const posCategoryName = p => {
