@@ -2392,7 +2392,7 @@
           ? (lang === "km" ? " · OpenAI Image Search មិនទាន់ដំណើរការ៖ ត្រូវកំណត់ OPENAI_API_KEY នៅ Supabase" : " · Web image search needs OPENAI_API_KEY in Supabase")
           : (aiImageUnavailable
             ? (lang === "km" ? " · AI កែលម្អរូបមិនបានទេ ប៉ុន្តែរូប Catalog ដើមនៅដដែល" : " · AI enhancement failed; original catalog photo was kept")
-            : (lang === "km" ? " · សូមជ្រើសរើសរូប Internet ខាងក្រោម ឬបញ្ចូលរូបដោយដៃ" : " · Choose a web image below or add a photo manually"))
+            : (lang === "km" ? " · សូមជ្រើសរើសរូប Internet ខាងក្រោម ឬបញ្ចូលរូបដោយដៃ" : " · Choose a web image below or add a photo manually")))
         : "";
       renderBarcodeSuggestions(barcode, false);
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
