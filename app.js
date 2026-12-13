@@ -903,6 +903,16 @@
 
   function syncNavigation() {
     const navItems = Array.from(document.querySelectorAll("#mainNav .nav-link"));
+    // Do not treat an unfinished permission request as an account with zero access.
+    if (!isOwner() && !myPermissionsLoaded) {
+      navItems.forEach(el => {
+        el.hidden = true;
+        el.setAttribute("aria-hidden", "true");
+        el.classList.add("hidden");
+      });
+      updatePageHeader();
+      return;
+    }
     const staffNavLabel = document.querySelector('#mainNav [data-page="staff"] [data-i18n="nav_staff"], #mainNav [data-page="staff"] [data-i18n="nav_admin_management"]');
     if (staffNavLabel) staffNavLabel.dataset.i18n = isOwner() ? "nav_admin_management" : "nav_staff";
     navItems.forEach(el => {
@@ -935,6 +945,12 @@
   function render() {
     const root = $("pageContent");
     root.dataset.page = page;
+    // Permission state is unknown until Supabase returns the signed-in user's rows.
+    // Keep the app in a neutral loading state instead of showing a false no-access alert.
+    if (!isOwner() && !myPermissionsLoaded) {
+      root.innerHTML = `<div class="notice" role="status" aria-live="polite">${lang === "km" ? "កំពុងផ្ទុកសិទ្ធិប្រើប្រាស់..." : "Loading account permissions..."}</div>`;
+      return;
+    }
     const pages = {
       dashboard: dashboardPage,
       pos: posPage,
