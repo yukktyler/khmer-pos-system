@@ -116,7 +116,7 @@ assert.match(productFormMarkup, /id="pStock"[\s\S]*?id="pMin"/);
 assert.ok(/<div class="product-photo-layout">[\s\S]*?<div class="product-image-preview-stage">[\s\S]*?id="pImagePreview"[\s\S]*?<div class="product-photo-controls">[\s\S]*?id="pImage" class="product-photo-input" type="file"/.test(productFormMarkup), "Product image preview must be placed to the right of upload controls");
 assert.match(styles, /#productDialog \.product-photo-layout\{[\s\S]*?flex-flow:row-reverse nowrap!important/);
 assert.match(styles, /#productDialog \.product-photo-layout \.product-image-preview-stage\{[\s\S]*?flex:0 0 112px!important/);
-assert.match(productFormMarkup, /<label class="product-photo-picker" for="pImage">[\s\S]*?<svg[\s\S]*?<span>Photo<\/span>/, "Photo picker must use an SVG icon and Photo label");
+assert.match(productFormMarkup, /<label class="product-photo-picker" for="pImage">[\s\S]*?<svg[\s\S]*?<span>Gallery<\/span>/, "Gallery picker must use an SVG icon and Gallery label");
 assert.match(html, /id="cancelProduct"/);
 assert.match(html, /class="btn primary product-modal-action" type="submit"/);
 assert.match(styles, /\.product-name-barcode-row,[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
