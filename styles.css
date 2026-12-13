@@ -13457,3 +13457,16 @@ body *::-webkit-scrollbar-thumb {
 #appShell .page-content .staff-action-popover .permission-grid{grid-template-columns:minmax(0,1fr)!important}
 #appShell .page-content table.data-table.staff-fullwidth-table tbody tr#staffSearchNoResults{display:block!important;padding:20px 10px!important;text-align:center!important}
 }
+
+/* Permission menu is portaled to body so its expanded panel styles must be global. */
+.staff-action-popover{
+  width:min(560px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important;
+  padding:16px!important;border:1px solid var(--line)!important;border-radius:14px!important;
+  background:var(--card)!important;box-shadow:0 16px 48px rgba(15,23,42,.2)!important;
+}
+.staff-action-popover .staff-permission-title{font-size:15px!important;font-weight:800!important;padding-bottom:10px!important;border-bottom:1px solid var(--line)!important}
+.staff-action-popover .permission-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 16px!important;padding-top:12px!important}
+.staff-action-popover .permission-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important;padding:7px 9px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--bg)!important;font-size:12px!important}
+.staff-action-popover .permission-toggle span{min-width:0!important;overflow-wrap:anywhere!important}
+.staff-action-popover .permission-toggle input{flex:0 0 auto!important;width:18px!important;height:18px!important}
+@media(max-width:680px){.staff-action-popover .permission-grid{grid-template-columns:minmax(0,1fr)!important}}
