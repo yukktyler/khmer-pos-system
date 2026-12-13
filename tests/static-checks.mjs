@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-rounded-product-photos-v18"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-ai-transparent-rounded-png-v19"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-rounded-product-photos-v18"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-ai-transparent-rounded-png-v19"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-rounded-product-photos-v18"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-ai-transparent-rounded-png-v19"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
