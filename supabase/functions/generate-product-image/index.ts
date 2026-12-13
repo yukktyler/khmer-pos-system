@@ -13,6 +13,64 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
+
+async function callCloudflareImageModel(form: FormData, accountId: string, providerKey: string, mode: string): Promise<{ response?: Response; failure?: Response }> {
+  const endpoint = "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let providerResponse: Response;
+    try {
+      providerResponse = await fetch(endpoint, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + providerKey },
+        body: form,
+        signal: AbortSignal.timeout(120000),
+      });
+    } catch (error) {
+      const detail = String(error).slice(0, 180);
+      console.error("Cloudflare image request network failure:", JSON.stringify({ mode, attempt: attempt + 1, detail }));
+      if (attempt === 0) {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        continue;
+      }
+      return { failure: json({ code: "PROVIDER_NETWORK_ERROR", error: "Could not connect to the AI image service. Please try again." }, 502) };
+    }
+
+    if (providerResponse.ok) return { response: providerResponse };
+
+    const rawBody = (await providerResponse.text()).slice(0, 500);
+    const safeBody = providerKey ? rawBody.split(providerKey).join("[redacted]") : rawBody;
+    const isSafetyBlock = providerResponse.status === 400 &&
+      (/3030|flagged|safety.?filter|content.?filter/i.test(safeBody));
+    console.error("Cloudflare image provider rejected request:", JSON.stringify({
+      mode,
+      status: providerResponse.status,
+      attempt: attempt + 1,
+      code: isSafetyBlock ? "SAFETY_FILTER_BLOCKED" : "PROVIDER_REJECTED",
+      body: safeBody,
+    }));
+
+    if (isSafetyBlock) {
+      return { failure: json({
+        code: "SAFETY_FILTER_BLOCKED",
+        error: "Cloudflare's safety filter blocked this image request. Try a different, clear product photo. This request was not retried.",
+      }, 422) };
+    }
+
+    const transient = providerResponse.status === 429 || providerResponse.status >= 500;
+    if (transient && attempt === 0) {
+      await new Promise(resolve => setTimeout(resolve, providerResponse.status === 429 ? 1800 : 1000));
+      continue;
+    }
+
+    const code = providerResponse.status === 429 ? "PROVIDER_RATE_LIMIT" : "PROVIDER_ERROR";
+    const message = providerResponse.status === 429
+      ? "The AI image service is busy. Please wait a moment and try again."
+      : "The AI image service rejected the request (HTTP " + providerResponse.status + "). Please try again or use a different photo.";
+    return { failure: json({ code, error: message, providerStatus: providerResponse.status }, providerResponse.status === 429 ? 429 : 502) };
+  }
+  return { failure: json({ code: "PROVIDER_ERROR", error: "The AI image service could not complete the request. Please try again." }, 502) };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -86,15 +144,9 @@ Deno.serve(async (req: Request) => {
     form.append("input_image_0", new Blob([referenceBytes], { type: inputMime }), "product-reference." + ext);
     form.append("width", "1024");
     form.append("height", "1024");
-    try {
-      imageResponse = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b", {
-        method: "POST", headers: { Authorization: "Bearer " + providerKey }, body: form,
-        signal: AbortSignal.timeout(120000)
-      });
-    } catch (error) {
-      console.error("Cloudflare image edit request failed:", String(error));
-      return json({ error: "Could not connect to Cloudflare AI image editor: " + String(error).slice(0, 180) }, 502);
-    }
+    const providerResult = await callCloudflareImageModel(form, accountId, providerKey, "reference-edit");
+    if (providerResult.failure) return providerResult.failure;
+    imageResponse = providerResult.response!;
   } else {
     const prompt = [
       "Create a highly photorealistic premium ecommerce product packshot of: " + productName + ".",
@@ -108,17 +160,11 @@ Deno.serve(async (req: Request) => {
     form.append("prompt", prompt);
     form.append("width", "1024");
     form.append("height", "1024");
-    try {
-      imageResponse = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b", {
-        method: "POST", headers: { Authorization: "Bearer " + providerKey }, body: form,
-        signal: AbortSignal.timeout(120000)
-      });
-    } catch (error) {
-      console.error("Cloudflare image generation request failed:", String(error));
-      return json({ error: "Could not connect to Cloudflare AI image generator: " + String(error).slice(0, 180) }, 502);
-    }
+    const providerResult = await callCloudflareImageModel(form, accountId, providerKey, "text-generation");
+    if (providerResult.failure) return providerResult.failure;
+    imageResponse = providerResult.response!;
   }
-  if (!imageResponse.ok) return json({ error: "AI image provider failed (" + imageResponse.status + "): " + (await imageResponse.text()).slice(0, 300) }, 502);
+  if (!imageResponse.ok) return json({ code: "PROVIDER_ERROR", error: "The AI image service returned an unexpected response." }, 502);
 
   let imageBytes: Uint8Array;
   const mimeType = "image/png";
