@@ -603,13 +603,15 @@ assert.match(app, /branch-action-add" id="addBranch">\$\{svgIcon\("basket"\)\}/)
 assert.ok(html.includes("20261213-no-page-headers-v25"), "Page header removal cache version must be refreshed");
 
 
-// Restore the original global header, remove page subtitles, and use a product-style Add Branch modal.
-assert.match(html, /id="pageEyebrow">YUKK POS · MULTI-BRANCH/);
-assert.doesNotMatch(html, /topbar-brand/);
-assert.match(app, /pageIntro\.querySelector\("\.muted"\)\?\.remove\(\)/);
-assert.doesNotMatch(app, /pageSubtitles/);
+// Remove all page-specific headers while retaining the topbar utility controls.
+assert.doesNotMatch(html, /id="pageEyebrow"/);
+assert.match(html, /id="pageTitle" class="visually-hidden"/);
+assert.match(html, /id="currencyToggle"/);
+assert.match(html, /id="langToggle"/);
+assert.match(html, /id="connectionStatus"/);
+assert.doesNotMatch(app, /pageIntro|pageSubtitles|page-intro/);
 assert.match(app, /branch-action-add" id="addBranch">\$\{svgIcon\("basket"\)\}/);
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-no-page-headers-v25"), "Branch modal cache version must be refreshed");
+assert.ok(html.includes("20261213-no-page-headers-v25"), "Page header removal cache version must be refreshed");
