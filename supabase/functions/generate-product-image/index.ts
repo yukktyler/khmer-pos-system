@@ -102,70 +102,38 @@ Deno.serve(async (req: Request) => {
   if (!["admin", "owner"].includes(role)) return json({ error: "Only Admin / Owner can generate product images" }, 403);
   if (!accountId || !providerKey) return json({ error: "Cloudflare Workers AI is not configured. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to Supabase Edge Function secrets." }, 503);
 
-  let body: { productName?: string; barcode?: string; packagingDetails?: { type?: string; material?: string; shape?: string; color?: string; closure?: string; net_quantity?: string }; referenceImageBase64?: string; referenceImageMimeType?: string };
+  let body: { productName?: string; barcode?: string; packagingDetails?: { type?: string; material?: string; shape?: string; color?: string; closure?: string; net_quantity?: string } };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const productName = String(body.productName || "").trim().slice(0, 180);
-  const referenceBase64 = String(body.referenceImageBase64 || "");
-  if (!productName && !referenceBase64) return json({ error: "Product name is required when generating without a reference image" }, 400);
-  let imageResponse: Response;
-  if (referenceBase64) {
-    const inputMime = String(body.referenceImageMimeType || "image/jpeg").toLowerCase();
-    if (!["image/jpeg", "image/png", "image/webp"].includes(inputMime)) return json({ error: "Reference image must be JPEG, PNG, or WebP" }, 400);
-    if (referenceBase64.length > 7 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(referenceBase64)) return json({ error: "Reference image is invalid or too large" }, 413);
-    let referenceBytes: Uint8Array;
-    try { referenceBytes = Uint8Array.from(atob(referenceBase64), char => char.charCodeAt(0)); }
-    catch { return json({ error: "Reference image could not be decoded" }, 400); }
-    if (!referenceBytes.length || referenceBytes.length > 5 * 1024 * 1024) return json({ error: "Reference image is empty or too large" }, 413);
-
-    const ext = inputMime === "image/png" ? "png" : inputMime === "image/webp" ? "webp" : "jpg";
-    const packaging = body.packagingDetails || {};
-    const packagingDescription = [
-      packaging.type && packaging.type !== "unknown" ? "package type: " + String(packaging.type).slice(0, 40) : "",
-      packaging.material && packaging.material !== "unknown" ? "package material: " + String(packaging.material).slice(0, 40) : "",
-      packaging.shape ? "package shape: " + String(packaging.shape).slice(0, 80) : "",
-      packaging.color ? "package color: " + String(packaging.color).slice(0, 80) : "",
-      packaging.closure ? "cap or closure: " + String(packaging.closure).slice(0, 80) : "",
-      packaging.net_quantity ? "visible net quantity: " + String(packaging.net_quantity).slice(0, 60) : ""
-    ].filter(Boolean).join("; ");
-    const prompt = [
-      "Professionally retouch this exact real product photograph for a premium ecommerce catalog.",
-      packagingDescription ? "Packaging reference detected by vision AI: " + packagingDescription + ". Preserve this exact package form and material." : "Use the reference photo as the authority for package form and material.",
-      "CRITICAL: preserve the product identity and physical packaging exactly as shown in the reference image.",
-      "Do not redesign, replace, reinterpret, simplify, or invent the package, bottle, box, label, cap, logo, brand name, typography, barcode, colors, proportions, or printed artwork.",
-      "Keep all visible text and brand marks in their original positions and appearance; do not add any new text or logos.",
-      "Keep the same product, same package, same quantity and same viewpoint. Do not create extra products or props.",
-      "AUTO-UPRIGHT ORIENTATION: before styling, inspect the package itself and identify its true designed top and bottom from its cap, opening, sealed top, base, label direction, printed text and package construction. If the reference was photographed sideways, upside down or rotated by any angle from 0 to 180 degrees, rotate the PRODUCT within the square composition so its true top points upward and its base is level on the studio surface. The finished product must stand vertically at 90 degrees to the ground, with readable label text upright. Correct in-plane rotation only; do not create a leaning perspective, bend the object, stretch it, or rotate the studio horizon. Do not guess when the package is naturally designed to lie horizontally; follow clear package design cues.",
-      "Match a premium real ecommerce studio packshot with a seamless, very light cool blue-gray matte background (soft pale gray with a subtle blue undertone), evenly lit and consistent across the full square frame; no props, no visible horizon line and no reflections.",
-      "Keep the product standing naturally upright: its main vertical axis must be straight and its base level, with no accidental tilt, leaning, slanting, bending, warping, stretching or squashing. Preserve the exact product-specific silhouette, height-to-width ratio, volume, cap, closure and construction for THIS item; never force different product categories into one common shape. Keep the same camera viewpoint and perspective as the reference, including any visible side panel or natural three-quarter angle; do not force a flat front-on view. Keep the entire product visible, centered and resting naturally on the studio surface. Preserve carton panels, folded edges, box corners, bottle curvature, can rims, pouch seams, jar shoulders, tube shape and all original package proportions exactly as applicable.",
-      "Create a natural studio contact shadow matching the pale blue-gray background: a soft, broad, subtle gray grounding shadow directly beneath and slightly behind the product, gently darker at the exact contact points and feathering smoothly outward toward the lower-right. Match the shadow footprint to THIS product base and shape (flat carton, rounded bottle, can, pouch or jar as applicable); avoid floating, dark halos, hard drop-shadow edges, artificial glow or mirror reflection.",
-      "Use large diffused softbox lighting, even exposure, accurate natural package colors, crisp readable original label details and realistic material texture.",
-      "Photorealistic commercial product photography, not CGI, not an illustration, not a cutout with a hard outline; square 1:1 composition matching a premium cool light-gray studio retail catalog photograph."
-    ].join(" ");
-    const form = new FormData();
-    form.append("prompt", prompt);
-    form.append("input_image_0", new Blob([referenceBytes], { type: inputMime }), "product-reference." + ext);
-    form.append("width", "1024");
-    form.append("height", "1024");
-    const providerResult = await callCloudflareImageModel(form, accountId, providerKey, "reference-edit");
-    if (providerResult.failure) return providerResult.failure;
-    imageResponse = providerResult.response!;
-  } else {
-    const prompt = [
-      "Create a highly photorealistic premium ecommerce product packshot of: " + productName + ".",
-      "One single product only, centered, full product visible, realistic commercially available packaging style.",
-      "Seamless pale cool blue-gray studio background, soft diffused lighting, accurate natural colors, crisp material detail and a subtle realistic contact shadow.",
-      "Square 1:1 composition, realistic camera photograph, not a 3D render, not an illustration.",
-      "Do not invent or imitate a specific brand logo, barcode, readable label text, certification or package claims.",
-      "This is an illustrative AI image and must not be represented as the exact retail package."
-    ].join(" ");
-    const form = new FormData();
-    form.append("prompt", prompt);
-    form.append("width", "1024");
-    form.append("height", "1024");
-    const providerResult = await callCloudflareImageModel(form, accountId, providerKey, "text-generation");
-    if (providerResult.failure) return providerResult.failure;
-    imageResponse = providerResult.response!;
-  }
+  const barcode = String(body.barcode || "").trim().slice(0, 40);
+  if (!productName) return json({ error: "Product name is required" }, 400);
+  const packaging = body.packagingDetails || {};
+  const packagingDescription = [
+    packaging.type && packaging.type !== "unknown" ? "package type: " + String(packaging.type).slice(0, 40) : "",
+    packaging.material && packaging.material !== "unknown" ? "package material: " + String(packaging.material).slice(0, 40) : "",
+    packaging.shape ? "package shape: " + String(packaging.shape).slice(0, 80) : "",
+    packaging.color ? "package color: " + String(packaging.color).slice(0, 80) : "",
+    packaging.closure ? "cap or closure: " + String(packaging.closure).slice(0, 80) : "",
+    packaging.net_quantity ? "visible net quantity: " + String(packaging.net_quantity).slice(0, 60) : ""
+  ].filter(Boolean).join("; ");
+  const prompt = [
+    "Create a fresh, photorealistic premium ecommerce product packshot using only the supplied product identity and details. Do not use or recreate any previous generated image.",
+    "Product identity, including the supplied brand and product name: " + productName + ".",
+    barcode ? "Barcode identifier for product disambiguation only (do not draw or print the barcode): " + barcode + "." : "",
+    packagingDescription ? "Recognized original packaging details: " + packagingDescription + ". Use these details to guide the package type, shape, material, color and visible quantity." : "Use a commercially plausible package appropriate to the exact product category and name.",
+    "Keep the same product category and supplied product identity; do not substitute a different product or invent another brand.",
+    "Do not invent readable label text, logos, barcodes, certifications or package claims. Treat the output as an illustrative AI packshot, not a verified exact retail package.",
+    "One single product only, centered, full product visible, realistic commercial packaging proportions.",
+    "Seamless very light cool blue-gray matte studio background, soft diffused lighting, accurate natural product colors, crisp material detail and a natural studio contact shadow toward the lower-right.",
+    "Square 1:1 composition, realistic camera photograph, not a 3D render, not an illustration."
+  ].filter(Boolean).join(" ");
+  const form = new FormData();
+  form.append("prompt", prompt);
+  form.append("width", "1024");
+  form.append("height", "1024");
+  const providerResult = await callCloudflareImageModel(form, accountId, providerKey, "text-generation");
+  if (providerResult.failure) return providerResult.failure;
+  const imageResponse = providerResult.response!;
   if (!imageResponse.ok) return json({ code: "PROVIDER_ERROR", error: "The AI image service returned an unexpected response." }, 502);
 
   let imageBytes: Uint8Array;
