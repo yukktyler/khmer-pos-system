@@ -2461,9 +2461,39 @@
         <input id="productSearch" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះទំនិញ ឬបាកូដ..." : "Search product or barcode..."}">
         ${canEdit ? `<button class="btn outline product-tool-btn" id="exportProducts" title="Export products" aria-label="Export products"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Export CSV</span></button><button class="btn outline product-tool-btn" id="importProducts" title="Import products" aria-label="Import products"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg><span>Import CSV</span></button><button class="btn outline product-tool-btn" id="manageCategories" title="Manage categories" aria-label="Manage categories"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg><span>Categories</span></button><input id="productCsvFile" type="file" accept=".csv,text/csv" hidden><button class="btn primary product-tool-btn" id="addProduct"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${t("add_product_btn")}</span></button>` : ""}
       </div>
+      <div id="productSelectionToolbar" class="product-selection-toolbar">
+        <span class="product-selection-hint">${lang === "km" ? "ចុចលើ Card ទំនិញ ដើម្បីជ្រើសរើស" : "Tap a product card to select it"}</span>
+        <span id="productSelectionCount" class="product-selection-count" hidden></span>
+        <div class="product-selection-actions">
+          <button type="button" class="btn outline" id="clearSelectedProducts" hidden>${lang === "km" ? "សម្អាត" : "Clear Selection"}</button>
+          ${isAdminOrOwner() ? `<button type="button" class="btn danger" id="deleteSelectedProducts" hidden>${lang === "km" ? "លុបដែលបានជ្រើស" : "Delete Selected"}</button>` : ""}
+        </div>
+      </div>
       <div id="productRows"></div>
     `;
 
+    const selectedProductIds = new Set();
+    const updateProductSelectionUi = () => {
+      const count = selectedProductIds.size;
+      const countLabel = $("productSelectionCount");
+      const clearButton = $("clearSelectedProducts");
+      const deleteButton = $("deleteSelectedProducts");
+      if (countLabel) {
+        countLabel.hidden = count === 0;
+        countLabel.textContent = lang === "km" ? "បានជ្រើសរើស " + count + " មុខទំនិញ" : count + " selected";
+      }
+      if (clearButton) clearButton.hidden = count === 0;
+      if (deleteButton) {
+        deleteButton.hidden = count === 0;
+        deleteButton.textContent = lang === "km" ? "លុប " + count + " មុខទំនិញ" : "Delete Selected (" + count + ")";
+      }
+    };
+    const toggleProductSelection = id => {
+      if (!id) return;
+      if (selectedProductIds.has(id)) selectedProductIds.delete(id);
+      else selectedProductIds.add(id);
+      draw();
+    };
     const draw = () => {
       const q = $("productSearch").value.toLowerCase();
       const rows = products.filter(p => (p.name + p.sku + p.category).toLowerCase().includes(q));
@@ -2485,7 +2515,8 @@
               </div>
               <div class="product-management-list">
                 ${categoryProducts.map(p => `
-                  <article class="product-management-row ${p.is_active ? "" : "product-management-row-inactive"}">
+                  <article class="product-management-row ${p.is_active ? "" : "product-management-row-inactive"} ${selectedProductIds.has(p.id) ? "is-selected" : ""}" data-product-select-card="${p.id}" tabindex="0" aria-label="${esc(lang === "km" ? "ជ្រើសរើស " + p.name : "Select " + p.name)}" aria-pressed="${selectedProductIds.has(p.id) ? "true" : "false"}">
+                    <span class="product-select-indicator" aria-hidden="true">${selectedProductIds.has(p.id) ? svgIcon("check") : ""}</span>
                     <div class="tile-image product-management-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</div>
                     <div class="tile-info product-management-info">
                       <b>${esc(p.name)}</b>
@@ -2504,10 +2535,58 @@
           `).join("")}
         </div>
       ` : `<div class="empty">${t("no_data")}</div>`;
+      updateProductSelectionUi();
     };
 
     draw();
     $("productSearch").oninput = draw;
+    $("clearSelectedProducts")?.addEventListener("click", () => {
+      selectedProductIds.clear();
+      draw();
+    });
+    $("deleteSelectedProducts")?.addEventListener("click", async () => {
+      if (!isAdminOrOwner()) return toast(lang === "km" ? "ត្រូវការ Admin ឬ Owner ដើម្បីលុបមុខទំនិញ" : "Only Admin or Owner can delete products", "error");
+      const ids = [...selectedProductIds].filter(id => products.some(product => product.id === id));
+      if (!ids.length) return;
+      const promptText = lang === "km"
+        ? "លុបមុខទំនិញចំនួន " + ids.length + " ជាអចិន្ត្រៃយ៍មែនទេ? ស្តុក និងប្រវត្តិចលនាស្តុកនឹងត្រូវលុប ប៉ុន្តែប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុក។"
+        : "Permanently delete " + ids.length + " selected products? Their inventory and stock movement history will be removed, while historical sales records are preserved.";
+      if (!confirm(promptText)) return;
+      const button = $("deleteSelectedProducts");
+      if (button) {
+        button.disabled = true;
+        button.textContent = lang === "km" ? "កំពុងលុប..." : "Deleting...";
+      }
+      let deletedCount = 0;
+      const failures = [];
+      try {
+        for (const id of ids) {
+          const product = products.find(item => item.id === id);
+          const { error } = await cloud.rpc("admin_delete_product", { p_product_id: id });
+          if (error) failures.push(product?.name || id);
+          else deletedCount++;
+        }
+        if (deletedCount) {
+          await refresh();
+          selectedProductIds.clear();
+          render();
+        }
+        if (failures.length) {
+          toast(
+            lang === "km"
+              ? "បានលុប " + deletedCount + " មុខទំនិញ។ មិនអាចលុប " + failures.length + " មុខ៖ " + failures.slice(0, 3).join(", ")
+              : "Deleted " + deletedCount + " products. Failed: " + failures.slice(0, 3).join(", "),
+            "error"
+          );
+        } else {
+          toast(lang === "km" ? "បានលុបមុខទំនិញ " + deletedCount + " ជាស្ថាពរ" : "Successfully deleted " + deletedCount + " products");
+        }
+      } catch (error) {
+        fail(error);
+      } finally {
+        if (button?.isConnected) button.disabled = false;
+      }
+    });
     if (canEdit) {
       $("addProduct").onclick = () => openProduct();
       $("exportProducts").onclick = () => exportCsv("yukk-products.csv", [["Name","SKU","Category","Cost USD","Cost KHR","Price USD","Price KHR","Min Stock","Active"], ...products.map(p => [p.name,p.sku,p.category,p.cost_price_usd ?? p.cost_price,p.cost_price_khr,p.selling_price_usd ?? p.selling_price,p.selling_price_khr,p.min_stock,p.is_active])]);
@@ -2548,6 +2627,11 @@
         } catch (err) { fail(err); } finally { e.target.value = ""; }
       };
       $("productRows").onclick = async e => {
+        const selectionCard = e.target.closest("[data-product-select-card]");
+        if (selectionCard && !e.target.closest("button, a, input, select, textarea")) {
+          toggleProductSelection(selectionCard.dataset.productSelectCard);
+          return;
+        }
         const labelId = e.target.closest("[data-label]")?.dataset.label;
         if (labelId) { const product = products.find(p => p.id === labelId); if (product) printBarcodeLabel(product); return; }
         const editId = e.target.closest("[data-edit]")?.dataset.edit;
@@ -2572,6 +2656,12 @@
           if (error) return fail(error);
           await refresh(); render(); toast(lang === "km" ? "បានលុបមុខទំនិញជាស្ថាពរ" : "Product permanently deleted");
         }
+      };
+      $("productRows").onkeydown = e => {
+        const card = e.target.closest("[data-product-select-card]");
+        if (!card || e.target !== card || !["Enter", " "].includes(e.key)) return;
+        e.preventDefault();
+        toggleProductSelection(card.dataset.productSelectCard);
       };
     }
   }
