@@ -13294,7 +13294,7 @@ body *::-webkit-scrollbar-thumb {
 
 
 
-/* Add New Branch intentionally inherits the exact shared .pos-cart-floating design. */
+/* Add New Branch now uses the Branch Management toolbar. */
 
 /* Current Branch selector: compact category-style anchored popup menu. */
 .branch-box .current-branch-picker{position:relative;width:100%}
@@ -13315,3 +13315,42 @@ body *::-webkit-scrollbar-thumb {
 .branch-box .current-branch-check{margin-left:auto;font-weight:800}
 .branch-box .current-branch-empty{padding:12px;color:var(--muted,#7b8798);font-size:12px}
 :root[data-theme="dark"] .branch-box .current-branch-trigger,:root[data-theme="dark"] .branch-box .current-branch-menu{background:var(--card,#111b2b);border-color:var(--line,#35465e);color:var(--ink,#e5edf7)}
+
+
+/* YUKK POS UI update v33 — permission-filtered navigation and branch toolbar. */
+#mainNav .nav-link[hidden]{display:none!important}
+.branch-page-toolbar{
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  width:100%!important;margin:0 0 14px!important;
+}
+.branch-add-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;height:36px!important;min-height:36px!important;padding:0 16px!important;
+  border-radius:9999px!important;white-space:nowrap!important;
+}
+.branch-add-button .ui-icon{width:16px!important;height:16px!important;flex:0 0 16px!important}
+.branch-card .branch-actions > button{
+  height:36px!important;min-height:36px!important;padding:0 7px!important;
+  border-radius:9999px!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;box-sizing:border-box!important;
+}
+.branch-card .branch-actions > button .ui-icon{width:14px!important;height:14px!important;flex:0 0 14px!important}
+#pageContent .cart-panel .pos-order-header .row-actions #currencyToggle{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 76px!important;width:76px!important;min-width:76px!important;height:36px!important;
+  min-height:36px!important;padding:2px!important;border-radius:9999px!important;box-sizing:border-box!important;
+}
+#pageContent .cart-panel .pos-order-header .row-actions #currencyToggle .currency-btn{
+  flex:1 1 0!important;width:auto!important;min-width:0!important;height:29px!important;
+  min-height:29px!important;padding:3px 5px!important;border-radius:9999px!important;
+}
+@media(max-width:680px){
+  .branch-page-toolbar{margin-bottom:10px!important}
+  .branch-add-button{height:34px!important;min-height:34px!important;padding:0 13px!important;font-size:11px!important}
+  .branch-card .branch-actions{gap:5px!important}
+  .branch-card .branch-actions > button{height:34px!important;min-height:34px!important;padding:0 4px!important;font-size:10px!important}
+  #pageContent .cart-panel .pos-order-header .row-actions #currencyToggle{
+    flex:0 0 68px!important;width:68px!important;min-width:68px!important;height:32px!important;min-height:32px!important;
+  }
+  #pageContent .cart-panel .pos-order-header .row-actions #currencyToggle .currency-btn{height:26px!important;min-height:26px!important}
+}
