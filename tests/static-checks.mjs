@@ -129,18 +129,17 @@ assert.match(styles, /#productDialog \.product-photo-picker\{[\s\S]*?flex-direct
 assert.match(styles, /#productDialog \.product-photo-picker \.ui-icon\{[\s\S]*?width:18px!important/);
 assert.match(styles, /\.modal-actions \.product-modal-action[\s\S]*?flex:1 1 0/);
 
-// Directly uploaded product photos must be AI-retouched using the original photo as reference.
+// Uploaded source photos are used for product recognition; image generation is always fresh and text-driven.
 assert.ok(app.includes('$("pImage").onchange = async () =>'), "Direct product photo uploads must trigger AI enhancement");
 assert.ok(app.includes('generateProductImageWithAI($("pName").value.trim(), requestId, barcode)'), "Uploaded photos must not be sent back as an image-generation reference");
 assert.doesNotMatch(app, /referenceImageBase64|referenceImageMimeType/);
 assert.match(app, /setProductImageLoading\("generate"\)/);
 assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
-assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
-assert.match(imageGenerationFunction, /natural studio contact shadow[\s\S]*?lower-right/);
-assert.match(imageGenerationFunction, /very light cool blue-gray matte background/);
-assert.match(imageGenerationFunction, /standing naturally upright[\s\S]*?never force different product categories/);
-assert.match(imageGenerationFunction, /same camera viewpoint and perspective/);
-assert.match(imageGenerationFunction, /const ext = inputMime/);
+assert.match(imageGenerationFunction, /if \(!productName\)/);
+assert.match(imageGenerationFunction, /natural studio contact shadow toward the lower-right/);
+assert.match(imageGenerationFunction, /very light cool blue-gray matte studio background/);
+assert.match(imageGenerationFunction, /Create a fresh, photorealistic premium ecommerce product packshot/);
+assert.doesNotMatch(imageGenerationFunction, /input_image_0|referenceImageBase64/);
 assert.match(app, /function lookupProductDetailsByBarcode/);
 assert.match(app, /function clearProductFieldsForBarcodeScan/);
 assert.match(app, /clearProductFieldsForBarcodeScan\(\{ preserveDetectedFields \}\)/, "A new barcode scan must clear stale Add Product fields");
