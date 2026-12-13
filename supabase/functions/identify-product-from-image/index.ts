@@ -22,9 +22,10 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";
-  const providerKey = Deno.env.get("POLLINATIONS_API_KEY") || "";
+  const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") || "";
+  const providerKey = Deno.env.get("CLOUDFLARE_API_TOKEN") || "";
   if (!supabaseUrl || !supabaseKey) return json({ error: "Supabase auth configuration is missing" }, 503);
-  if (!providerKey) return json({ error: "AI vision is not configured. Add POLLINATIONS_API_KEY to Supabase Edge Function secrets." }, 503);
+  if (!accountId || !providerKey) return json({ error: "Cloudflare Workers AI is not configured. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to Supabase Edge Function secrets." }, 503);
 
   const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
     headers: { apikey: supabaseKey, Authorization: authorization },
@@ -32,12 +33,14 @@ Deno.serve(async (req: Request) => {
   if (!userResponse.ok) return json({ error: "Invalid session" }, 401);
   const user = await userResponse.json();
   const profileResponse = await fetch(
-    supabaseUrl + "/rest/v1/profiles?select=role&id=eq." + encodeURIComponent(user.id),
+    supabaseUrl + "/rest/v1/profiles?select=role,is_active&id=eq." + encodeURIComponent(user.id),
     { headers: { apikey: supabaseKey, Authorization: authorization } },
   );
   if (!profileResponse.ok) return json({ error: "Could not verify account role" }, 403);
   const profiles = await profileResponse.json();
-  const role = String(profiles?.[0]?.role || "").toLowerCase();
+  const profile = profiles?.[0];
+  if (!profile || profile.is_active !== true) return json({ error: "Active account required" }, 403);
+  const role = String(profile.role || "").toLowerCase();
   if (!["admin", "owner"].includes(role)) return json({ error: "Only Admin / Owner can identify products" }, 403);
 
   let body: { imageBase64?: string; mimeType?: string };
@@ -63,41 +66,56 @@ Deno.serve(async (req: Request) => {
     "If multiple products appear, identify the main centered product and state ambiguity in visible_text. Do not fabricate details, prices, ingredients, or claims."
   ].join(" ");
 
+  const endpoint = "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/@cf/meta/llama-3.2-11b-vision-instruct";
+  const requestVision = async () => await fetch(endpoint, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + providerKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messages: [
+        { role: "system", content: "You are a careful retail product identification assistant. Return only valid JSON matching the user's requested schema." },
+        { role: "user", content: prompt }
+      ],
+      image: "data:" + mimeType + ";base64," + imageBase64,
+      max_tokens: 900,
+      temperature: 0.1
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
   let aiResponse: Response;
   try {
-    aiResponse = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + providerKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-3.7-flash",
-        temperature: 0.1,
-        max_tokens: 700,
-        response_format: { type: "json_object" },
-        messages: [{
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: "data:" + mimeType + ";base64," + imageBase64, detail: "high" } }
-          ]
-        }]
-      }),
-      signal: AbortSignal.timeout(60000)
-    });
+    aiResponse = await requestVision();
+    if (!aiResponse.ok) {
+      const firstError = await aiResponse.clone().text();
+      if (/license|agree|acceptable use/i.test(firstError)) {
+        const agreement = await fetch(endpoint, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + providerKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: "agree" }),
+          signal: AbortSignal.timeout(30000)
+        });
+        if (agreement.ok) aiResponse = await requestVision();
+        else return json({ error: "Cloudflare Vision model requires license acceptance. Please check Workers AI model access in Cloudflare." }, 502);
+      }
+    }
   } catch (error) {
-    console.error("Pollinations visual product recognition request failed:", String(error));
-    return json({ error: "Could not connect to AI product recognition: " + String(error).slice(0, 180) }, 502);
+    console.error("Cloudflare product recognition request failed:", String(error));
+    return json({ error: "Could not connect to Cloudflare AI product recognition: " + String(error).slice(0, 180) }, 502);
   }
-  if (!aiResponse.ok) return json({ error: "AI vision provider failed (" + aiResponse.status + "): " + (await aiResponse.text()).slice(0, 300) }, 502);
+  if (!aiResponse.ok) {
+    const detail = (await aiResponse.text()).slice(0, 300);
+    const status = aiResponse.status === 429 ? 429 : 502;
+    return json({ error: "Cloudflare AI vision failed (" + aiResponse.status + "): " + detail }, status);
+  }
 
   let completion: any;
   try { completion = await aiResponse.json(); } catch { return json({ error: "AI vision returned an invalid response" }, 502); }
-  const content = completion?.choices?.[0]?.message?.content;
+  const content = completion?.result?.response || completion?.result?.description || completion?.result?.output || completion?.response;
   let result: any;
   try {
     const raw = typeof content === "string" ? content : JSON.stringify(content || {});
     result = JSON.parse(raw.trim().replace(/^\uFEFF/, ""));
   } catch {
-    return json({ error: "AI could not return structured product details" }, 502);
+    return json({ error: "Cloudflare AI could not return structured product details" }, 502);
   }
 
   const barcodeRaw = String(result.barcode || "").replace(/\D/g, "");

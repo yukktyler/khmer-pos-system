@@ -31,12 +31,14 @@ Deno.serve(async (req: Request) => {
   if (!userResponse.ok) return json({ error: "Invalid session" }, 401);
   const user = await userResponse.json();
   const profileResponse = await fetch(
-    supabaseUrl + "/rest/v1/profiles?select=role&id=eq." + encodeURIComponent(user.id),
+    supabaseUrl + "/rest/v1/profiles?select=role,is_active&id=eq." + encodeURIComponent(user.id),
     { headers: { apikey: supabaseKey, Authorization: authorization } },
   );
   if (!profileResponse.ok) return json({ error: "Could not verify account role" }, 403);
   const profiles = await profileResponse.json();
-  const role = String(profiles?.[0]?.role || "").toLowerCase();
+  const profile = profiles?.[0];
+  if (!profile || profile.is_active !== true) return json({ error: "Active account required" }, 403);
+  const role = String(profile.role || "").toLowerCase();
   if (!["admin", "owner"].includes(role)) return json({ error: "Only Admin / Owner can use paid product image search" }, 403);
   if (!openaiKey) {
     return json({
