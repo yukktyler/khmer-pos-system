@@ -272,8 +272,8 @@ assert.match(html, /YUKK POS · CLOUD EDITION V4\.1/);
 assert.match(html, /YUKK POS SYSTEM V4\.1/);
 assert.match(app, /YUKK POS V4\.1 — Cloud Status/);
 assert.match(manifest, /"version": "4\.1\.0"/);
-assert.ok(sw.includes("yukk-pos-v5.9.97-main-menu-hidden-fix-v36"), "Service worker cache must be bumped for App V4.1");
-assert.ok(sw.includes("20261213-yukk-main-menu-permissions-v36"), "Service worker shell asset query must match App V4.1");
+assert.ok(sw.includes("yukk-pos-v5.9.98-main-menu-compact-v37"), "Service worker cache must be bumped for App V4.1");
+assert.ok(sw.includes("20261213-yukk-main-menu-compact-v37"), "Service worker shell asset query must match App V4.1");
 const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
   assert.ok(fs.existsSync(new URL(path.slice(2), root)), 'Service worker precache file is missing: ' + path);
