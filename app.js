@@ -1686,6 +1686,107 @@
     return await setProductImageFromBlob(await response.blob(), requestId, barcode, source);
   }
 
+  // Search real product photos with OpenAI's hosted web image search.
+  // Results are suggestions only: the user must verify and select the exact package.
+  async function searchProductImagesWithAI(productName, barcode, requestId) {
+    const panel = $("productImageSearchResults");
+    if (!cloud?.functions?.invoke) throw new Error("Product image search service unavailable");
+    if (panel) {
+      panel.hidden = false;
+      panel.innerHTML = '<div class="product-image-search-head">' + (lang === "km" ? "កំពុងស្វែងរករូបផលិតផលតាម Internet…" : "Searching product photos across the web…") + '</div>';
+    }
+    const { data, error } = await cloud.functions.invoke("search-product-images", {
+      body: { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) }
+    });
+    if (requestId !== productBarcodeLookupSequence || $("pSku").value.trim() !== String(barcode || "").trim()) return [];
+    if (error) {
+      let detail = "";
+      const response = error.context;
+      if (response && typeof response.clone === "function") {
+        try { const payload = await response.clone().json(); detail = String(payload?.error || payload?.message || ""); } catch {}
+      }
+      throw new Error(detail || error.message || "OpenAI image search failed");
+    }
+    const results = Array.isArray(data?.results) ? data.results : [];
+    renderProductImageSearchResults(results, requestId, barcode);
+    return results;
+  }
+
+  function renderProductImageSearchResults(results, requestId, barcode) {
+    const panel = $("productImageSearchResults");
+    if (!panel) return;
+    panel.replaceChildren();
+    panel.hidden = false;
+    const heading = document.createElement("div");
+    heading.className = "product-image-search-head";
+    heading.textContent = lang === "km" ? "រូបភាពពី Internet · សូមផ្ទៀងផ្ទាត់មុនជ្រើសរើស" : "Web image results · Verify the exact package before selecting";
+    panel.appendChild(heading);
+    const note = document.createElement("p");
+    note.className = "product-image-search-note";
+    note.textContent = lang === "km"
+      ? "រូបទាំងនេះជាលទ្ធផលស្វែងរក មិនទាន់បានផ្ទៀងផ្ទាត់ 100% ទេ។ ពិនិត្យ Brand និងទំហំមុន Save។"
+      : "Search results are not guaranteed matches. Check the brand, variant and size before saving.";
+    panel.appendChild(note);
+    if (!results.length) {
+      const empty = document.createElement("div");
+      empty.className = "product-image-search-empty";
+      empty.textContent = lang === "km" ? "រកមិនឃើញរូបភាពទេ។ សាកល្បងបញ្ចូលឈ្មោះផលិតផលឱ្យពេញ។" : "No image results found. Try entering the full product name and brand.";
+      panel.appendChild(empty);
+      return;
+    }
+    const grid = document.createElement("div");
+    grid.className = "product-image-search-grid";
+    results.forEach((result, index) => {
+      const card = document.createElement("article");
+      card.className = "product-image-search-card";
+      const image = document.createElement("img");
+      image.src = result.thumbnailUrl || result.imageUrl;
+      image.alt = result.caption || "Product image search result " + (index + 1);
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.onerror = () => { image.hidden = true; };
+      card.appendChild(image);
+      const caption = document.createElement("div");
+      caption.className = "product-image-search-caption";
+      caption.textContent = result.caption || (lang === "km" ? "រូបផលិតផលពី Internet" : "Product image from the web");
+      card.appendChild(caption);
+      if (result.sourceUrl) {
+        const source = document.createElement("a");
+        source.className = "product-image-search-source";
+        source.href = result.sourceUrl;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        try { source.textContent = new URL(result.sourceUrl).hostname; } catch { source.textContent = lang === "km" ? "ប្រភពរូបភាព" : "Image source"; }
+        card.appendChild(source);
+      }
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "btn secondary product-image-search-select";
+      select.textContent = lang === "km" ? "ប្រើរូបនេះ" : "Use this photo";
+      select.addEventListener("click", async () => {
+        if (requestId !== productBarcodeLookupSequence || $("pSku").value.trim() !== String(barcode || "").trim()) return;
+        select.disabled = true;
+        select.textContent = lang === "km" ? "កំពុងដាក់រូប…" : "Applying…";
+        try {
+          const applied = await setProductImageFromUrl(result.imageUrl, requestId, String(barcode || ""), "web-search");
+          if (!applied) throw new Error("The product form changed before the image could be applied");
+          panel.querySelectorAll(".product-image-search-select").forEach(button => {
+            button.disabled = true;
+            button.textContent = button === select ? (lang === "km" ? "បានជ្រើសរើស" : "Selected") : (lang === "km" ? "រូបនេះមិនបានជ្រើស" : "Not selected");
+          });
+          toast(lang === "km" ? "បានដាក់រូបពី Internet។ សូមពិនិត្យថាជាកញ្ចប់ផលិតផលត្រឹមត្រូវ មុន Save។" : "Web photo applied. Verify the package is an exact match before saving.");
+        } catch (error) {
+          select.disabled = false;
+          select.textContent = lang === "km" ? "សាកល្បងម្តងទៀត" : "Try again";
+          toast((lang === "km" ? "មិនអាចទាញរូបនេះបាន៖ " : "Could not download this image: ") + (error?.message || "Unknown error"));
+        }
+      });
+      card.appendChild(select);
+      grid.appendChild(card);
+    });
+    panel.appendChild(grid);
+  }
+
   // Compress a camera/gallery photo once before sending it to AI services.
   // Keep the original file as the user's fallback/product photo; only the AI request uses this JPEG.
   const aiPreparedPhotoCache = new WeakMap();
@@ -1968,6 +2069,8 @@
     }
     const suggestions = $("barcodeSuggestions");
     if (suggestions) { suggestions.innerHTML = ""; suggestions.hidden = true; }
+    const imageResults = $("productImageSearchResults");
+    if (imageResults) { imageResults.replaceChildren(); imageResults.hidden = true; }
   }
 
   // Look up a newly scanned product without changing the Add New Product form layout.
@@ -2254,16 +2357,28 @@
       } catch (error) { console.warn("Catalog product image could not be prepared:", error); }
     }
     let aiImageUnavailable = false;
-    if (mayFillImage && productName && requestId === productBarcodeLookupSequence) {
+    let webImageSearchUnavailable = false;
+    if (mayFillImage && referenceImageBlob && productName && requestId === productBarcodeLookupSequence) {
       setProductImageLoading("generate");
       try {
         await generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob);
-        imageNote = referenceImageBlob
-          ? (lang === "km" ? " · AI កែលម្អរូបពិត ដោយរក្សាកញ្ចប់ផលិតផលដើម" : " · AI enhanced the real product photo while preserving its packaging")
-          : (lang === "km" ? " · AI បានបង្កើតរូបស្អាត (រូបតំណាង មិនមែនរូបដើម)" : " · AI generated an illustrative image, not verified original packaging");
+        imageNote = lang === "km"
+          ? " · AI កែលម្អរូបផលិតផលពិត ដោយរក្សាកញ្ចប់ដើម"
+          : " · AI enhanced the real catalog photo while preserving its package";
       } catch (error) {
         aiImageUnavailable = true;
         console.warn("AI product image enhancement unavailable; keeping original catalog image:", error);
+      }
+    } else if (mayFillImage && (productName || barcode) && requestId === productBarcodeLookupSequence) {
+      setProductImageLoading("search");
+      try {
+        const imageResults = await searchProductImagesWithAI(productName, barcode, requestId);
+        if (imageResults.length) imageNote = lang === "km"
+          ? " · រកឃើញរូប Internet — សូមជ្រើសរើសរូបត្រឹមត្រូវខាងក្រោម"
+          : " · Web photos found — choose the exact product image below";
+      } catch (error) {
+        webImageSearchUnavailable = true;
+        console.warn("OpenAI product image search unavailable:", error);
       }
     }
     if (productName) {
@@ -2273,9 +2388,11 @@
           ? (lang === "km" ? " · តម្លៃ Foodpanda $3.70 ជាតម្លៃយោងប៉ុណ្ណោះ សូមកំណត់តម្លៃលក់របស់ហាង" : " · Foodpanda listed price $3.70 is reference only; set your own store price")
           : (lang === "km" ? " · មិនមានតម្លៃលក់យោងទេ សូមបញ្ចូលតម្លៃដោយដៃ" : " · No reliable offer price; enter your selling price manually"));
       const imageFallbackNote = !imageNote && mayFillImage
-        ? (aiImageUnavailable
-          ? (lang === "km" ? " · AI Generate មិនទាន់ដំណើរការ៖ ត្រូវកំណត់ POLLINATIONS_API_KEY នៅ Supabase" : " · AI fallback needs POLLINATIONS_API_KEY in Supabase")
-          : (lang === "km" ? " · រកមិនឃើញរូបទេ សូមបញ្ចូលរូបដោយដៃ" : " · No image found; add an image manually"))
+        ? (webImageSearchUnavailable
+          ? (lang === "km" ? " · OpenAI Image Search មិនទាន់ដំណើរការ៖ ត្រូវកំណត់ OPENAI_API_KEY នៅ Supabase" : " · Web image search needs OPENAI_API_KEY in Supabase")
+          : (aiImageUnavailable
+            ? (lang === "km" ? " · AI កែលម្អរូបមិនបានទេ ប៉ុន្តែរូប Catalog ដើមនៅដដែល" : " · AI enhancement failed; original catalog photo was kept")
+            : (lang === "km" ? " · សូមជ្រើសរើសរូប Internet ខាងក្រោម ឬបញ្ចូលរូបដោយដៃ" : " · Choose a web image below or add a photo manually"))
         : "";
       renderBarcodeSuggestions(barcode, false);
       toast((lang === "km" ? "បានរកឃើញទំនិញ៖ " : "Product found: ") + (mayFillName ? productName : (lang === "km" ? "ឈ្មោះដែលអ្នកបញ្ចូលត្រូវបានរក្សាទុក" : "your product name was kept")) + priceNote + imageNote + imageFallbackNote);
