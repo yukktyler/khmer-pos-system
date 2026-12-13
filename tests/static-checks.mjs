@@ -506,7 +506,6 @@ assert.ok(imageGenerationFunction.includes("Correct in-plane rotation only"), "A
 
 
 // OpenAI hosted web image search must return reviewable source-linked candidates, not silently generate fake packaging.
-const productImageSearchFunction = read('supabase/functions/search-product-images/index.ts');
 assert.ok(productImageSearchFunction.includes('OPENAI_API_KEY'), "OpenAI search key must remain server-side in Supabase secrets");
 assert.ok(productImageSearchFunction.includes('search_content_types: ["image", "text"]'), "OpenAI web search must request image and supporting text results");
 assert.ok(productImageSearchFunction.includes('include: ["web_search_call.results"]'), "Raw image result metadata must be returned for the candidate picker");
