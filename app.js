@@ -590,7 +590,7 @@
       } else if (el.parentElement !== document.body) {
         document.body.appendChild(el);
       }
-    }, 3000);
+    }, 5000);
   }
 
   function fail(error) {
