@@ -13177,3 +13177,30 @@ body *::-webkit-scrollbar-thumb {
 #pageContent .branch-card .branch-actions > button{
   border-radius:9999px!important;
 }
+
+/* Branch actions — semantic SVG colors and full pill buttons. */
+#pageContent .branch-card .branch-actions > button{
+  border-radius:9999px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;
+}
+#pageContent .branch-card .branch-actions > button .ui-icon{
+  width:16px!important;height:16px!important;min-width:16px!important;
+  flex:0 0 16px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#pageContent .branch-actions .branch-action-add .ui-icon,
+#pageContent .branch-actions .branch-action-activate .ui-icon{color:#059669!important}
+#pageContent .branch-actions .branch-action-switch .ui-icon,
+#pageContent .branch-actions .branch-action-edit .ui-icon{color:#2563eb!important}
+#pageContent .branch-actions .branch-action-deactivate .ui-icon{color:#dc2626!important}
+#pageContent .branch-actions .branch-action-edit{color:#2563eb!important;border-color:#bfdbfe!important;background:#eff6ff!important}
+#pageContent .branch-actions .branch-action-activate{color:#047857!important;border-color:#a7f3d0!important;background:#ecfdf5!important}
+#pageContent .branch-actions .branch-action-deactivate{color:#b91c1c!important;border-color:#fecaca!important;background:#fef2f2!important}
+:root[data-theme="dark"] #pageContent .branch-actions .branch-action-edit{color:#93c5fd!important;border-color:#1e40af!important;background:rgba(37,99,235,.14)!important}
+:root[data-theme="dark"] #pageContent .branch-actions .branch-action-activate{color:#6ee7b7!important;border-color:#065f46!important;background:rgba(5,150,105,.14)!important}
+:root[data-theme="dark"] #pageContent .branch-actions .branch-action-deactivate{color:#fca5a5!important;border-color:#7f1d1d!important;background:rgba(220,38,38,.14)!important}
+@media(max-width:680px){
+  #pageContent .branch-card .branch-actions > button{border-radius:9999px!important}
+  #pageContent .branch-card .branch-actions > button .ui-icon{width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important}
+}
