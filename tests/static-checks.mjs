@@ -675,7 +675,7 @@ assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was al
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
 assert.ok(sw.includes("yukk-pos-v5.9.100-admin-list-v3"), "Service worker cache must be refreshed for the new UI client");
 
-assert.ok(app.includes('data-label="${lang === "km" ? "ឈ្មោះពេញ" : "FULL NAME"}"') && app.includes('data-label="USERNAME"') && app.includes('data-label="ROLE"') && app.includes('data-label="STATUS"') && app.includes('data-label="ACTIONS"'), "Administrator List cells must expose labels for responsive mobile cards");
+assert.ok(app.includes('data-label="ACCOUNT"') && app.includes('data-label="USERNAME"') && app.includes('data-label="ROLE"') && app.includes('data-label="STATUS"') && app.includes('data-label="ACTIONS"'), "Administrator List account and action fields must retain accessible labels");
 assert.ok(styles.includes("Administrator List V2") && styles.includes("staff-action-row{display:flex!important;flex-flow:row nowrap!important"), "Administrator List V2 must keep desktop columns aligned and action buttons in one row");
 assert.ok(styles.includes("content:attr(data-label)!important") && styles.includes("word-break:break-word!important"), "Administrator List mobile cards must show field labels and wrap long usernames/branches without clipping");
 assert.ok(app.includes("staff-admin-summary"), "Admin Management must render full-page account summary");
