@@ -950,17 +950,7 @@
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
 
-    // Keep the Branches-style page heading, without subtitles on any page.
-    const pageIntro = root.querySelector(":scope > .section-row");
-    if (page === "branches" && pageIntro) {
-      pageIntro.classList.add("page-intro");
-      pageIntro.querySelector(".muted")?.remove();
-    } else {
-      const intro = document.createElement("div");
-      intro.className = "page-intro";
-      intro.innerHTML = `<div><h2>${esc($("pageTitle")?.textContent || "Dashboard")}</h2></div>`;
-      root.insertBefore(intro, root.firstChild);
-    }
+    // Page-level title headers are intentionally omitted across all screens.
 
     // Add semantic labels to every data table so mobile layouts can render each row as a readable card.
     root.querySelectorAll(".data-table").forEach(table => {
@@ -3689,7 +3679,7 @@
     }
     root.innerHTML = `
       <div class="section-row">
-        <div><h2>${t("nav_branches")}</h2></div>
+        
         ${canManageBranches ? `<button class="btn primary branch-action-add" id="addBranch">${svgIcon("basket")}<span>Add New Branch</span></button>` : ""}
       </div>
       <div class="branch-cards">
