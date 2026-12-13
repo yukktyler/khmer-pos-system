@@ -81,7 +81,8 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(60000)
     });
   } catch (error) {
-    return json({ error: "AI product recognition request failed: " + String(error).slice(0, 180) }, 502);
+    console.error("Pollinations visual product recognition request failed:", String(error));
+    return json({ error: "Could not connect to AI product recognition: " + String(error).slice(0, 180) }, 502);
   }
   if (!aiResponse.ok) return json({ error: "AI vision provider failed (" + aiResponse.status + "): " + (await aiResponse.text()).slice(0, 300) }, 502);
 
