@@ -131,7 +131,14 @@ assert.ok(app.includes('generateProductImageWithAI($("pName").value.trim(), requ
 assert.match(app, /setProductImageLoading\("generate"\)/);
 assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
 assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
+assert.match(imageGenerationFunction, /soft realistic contact shadow directly beneath the product[\s\S]*?lower-right/);
+assert.match(imageGenerationFunction, /pure white seamless background[\s\S]*?front-facing/);
 assert.match(app, /function lookupProductDetailsByBarcode/);
+assert.match(app, /function clearProductFieldsForBarcodeScan/);
+assert.match(app, /clearProductFieldsForBarcodeScan\(\{ preserveDetectedFields \}\)/, "A new barcode scan must clear stale Add Product fields");
+assert.match(app, /lookupProductDetailsByBarcode\(barcode, \{ preserveDetectedFields: true \}\)/, "Photo recognition must preserve its detected product details during barcode lookup");
+assert.match(app, /el\.dataset\.status = status === "error" \? "error" : "success"/, "Toast notifications must expose success/error status");
+assert.match(app, /toast\(error\?\.message[\s\S]*?, "error"\)/, "Caught failures must display red error alerts");
 assert.match(app, /api\.upcitemdb\.com\/prod\/trial\/lookup/);
 assert.ok(app.includes("world.openfoodfacts.org"), "Product lookup must retain the food catalog source");
 assert.ok(app.includes("/api/v3/product/"), "Barcode lookup must include the universal Open Facts v3 endpoint");
