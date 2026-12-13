@@ -3758,13 +3758,21 @@
         </div>
         <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
       </div>
+      <div class="staff-admin-summary">
+        ${stat(lang === "km" ? "គណនីសរុប" : "Total Accounts", staffList.length, "users", "Registered accounts")}
+        ${stat(lang === "km" ? "គណនីសកម្ម" : "Active Accounts", staffList.filter(user => user.is_active).length, "shield", "Currently active")}
+        ${stat(lang === "km" ? "សិទ្ធិ Admin" : "Admin Permissions", PERMISSIONS.length, "key", "Configurable access rules")}
+      </div>
       <div class="panel staff-fullwidth-panel">
+        <div class="staff-list-heading"><div><h3>Administrator List</h3><p class="muted">Search accounts and manage access permissions</p></div><span class="staff-record-count">${staffList.length} records</span></div>
         <div class="toolbar staff-search-toolbar">
           <label class="staff-search-field">
             ${svgIcon("search")}
             <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="${lang === "km" ? "ស្វែងរកឈ្មោះបុគ្គលិក ឬ Username" : "Search staff by name or username"}">
           </label>
           <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" data-no-auto-icon aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}"><svg class="staff-search-clear-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
+          <select id="staffRoleFilter" class="staff-filter-select" aria-label="Filter by role"><option value="">All Roles</option><option value="admin">Admin</option><option value="cashier">Staff / Cashier</option></select>
+          ${isOwner() ? "" : '<select id="staffBranchFilter" class="staff-filter-select" aria-label="Filter by branch"><option value="">All Branches</option>' + [...new Set(staffBranchMap.map(row => row.branch_id))].map(id => '<option value="' + esc(id) + '">' + esc(branchName(id)) + '</option>').join("") + '</select>'}
         </div>
         <div class="table-wrap staff-fullwidth-wrap">
           <table class="data-table staff-fullwidth-table">
@@ -3777,7 +3785,7 @@
                   : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
                 const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
-                  <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || ""].join(" ")))}">
+                  <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || ""].join(" ")))}" data-staff-role="${esc(u.role || "")}" data-staff-branches="${esc(assignedIds.join(","))}">
                     <td><b>${esc(u.full_name || "User")}</b></td>
                     <td>${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
@@ -3804,19 +3812,31 @@
     $("openAddStaff").onclick = openStaffModal;
     const staffSearch = $("staffSearch");
     const clearStaffSearch = $("clearStaffSearch");
+    const roleFilter = $("staffRoleFilter");
+    const branchFilter = $("staffBranchFilter");
     const filterStaffRows = () => {
       const query = normalizeStaffSearchText(staffSearch?.value || "");
+      const role = roleFilter?.value || "";
+      const branch = branchFilter?.value || "";
       let matchCount = 0;
       root.querySelectorAll("tr[data-staff-search]").forEach(row => {
-        const matches = query === "" || normalizeStaffSearchText(row.dataset.staffSearch || "").includes(query);
+        const matches = (!query || normalizeStaffSearchText(row.dataset.staffSearch || "").includes(query)) && (!role || row.dataset.staffRole === role) && (!branch || (row.dataset.staffBranches || "").split(",").includes(branch));
         row.hidden = !matches;
         if (matches) matchCount += 1;
       });
       const noResultsRow = $("staffSearchNoResults");
-      if (noResultsRow) noResultsRow.hidden = query === "" || matchCount > 0;
+      if (noResultsRow) {
+        const noMatches = matchCount === 0 && Boolean(query || role || branch);
+        noResultsRow.hidden = !noMatches;
+        noResultsRow.style.setProperty("display", noMatches ? "table-row" : "none", "important");
+      }
       if (clearStaffSearch) clearStaffSearch.hidden = !query;
+      const count = root.querySelector(".staff-record-count");
+      if (count) count.textContent = matchCount + " records";
     };
     staffSearch?.addEventListener("input", filterStaffRows);
+    roleFilter?.addEventListener("change", filterStaffRows);
+    branchFilter?.addEventListener("change", filterStaffRows);
     clearStaffSearch?.addEventListener("click", () => {
       if (!staffSearch) return;
       staffSearch.value = "";
@@ -3861,12 +3881,12 @@
       const rect = trigger.getBoundingClientRect();
       const gap = 5;
       const margin = 8;
-      const width = Math.min(220, Math.max(180, window.innerWidth - margin * 2));
+      const width = Math.min(560, Math.max(280, window.innerWidth - margin * 2));
       // Center the popup directly under the Permissions SVG button.
       const centeredLeft = rect.left + (rect.width / 2) - (width / 2);
       const left = Math.max(margin, Math.min(centeredLeft, window.innerWidth - width - margin));
       const roomBelow = window.innerHeight - rect.bottom - gap - margin;
-      const maxHeight = Math.min(460, Math.max(120, roomBelow));
+      const maxHeight = Math.min(620, Math.max(160, roomBelow));
       menu.style.setProperty("left", left + "px", "important");
       menu.style.setProperty("top", (rect.bottom + gap) + "px", "important");
       menu.style.setProperty("width", width + "px", "important");
