@@ -2517,7 +2517,7 @@
                 ${categoryProducts.map(p => `
                   <article class="product-management-row ${p.is_active ? "" : "product-management-row-inactive"} ${selectedProductIds.has(p.id) ? "is-selected" : ""}" data-product-select-card="${p.id}" tabindex="0" aria-label="${esc(lang === "km" ? "ជ្រើសរើស " + p.name : "Select " + p.name)}" aria-pressed="${selectedProductIds.has(p.id) ? "true" : "false"}">
                     <span class="product-select-indicator" aria-hidden="true">${selectedProductIds.has(p.id) ? svgIcon("check") : ""}</span>
-                    <div class="tile-image product-management-image">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : svgIcon("box")}</div>
+                    <div class="tile-image product-management-image" style="border-radius:12px;overflow:hidden;isolation:isolate"><div class="product-management-image-clip" style="width:100%;height:100%;overflow:hidden;border-radius:inherit;clip-path:inset(0 round 12px)">${p.image_url ? `<img src="${esc(p.image_url)}" alt="" style="display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;clip-path:inset(0 round 12px)">` : svgIcon("box")}</div></div>
                     <div class="tile-info product-management-info">
                       <b>${esc(p.name)}</b>
                       <small>${esc(p.sku)}</small>
