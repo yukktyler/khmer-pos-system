@@ -13274,3 +13274,14 @@ body *::-webkit-scrollbar-thumb {
   #pageContent .btn,#pageContent .mini{min-height:35px;border-radius:11px!important}
   #pageContent .section-row h2,#pageContent .panel h2{font-size:14px!important}
 }
+
+/* Global header identity: replace the eyebrow subtitle with the system logo and name. */
+#appShell .topbar .topbar-heading{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;min-width:0!important}
+#appShell .topbar .topbar-brand{display:flex!important;align-items:center!important;gap:7px!important;min-height:27px!important;color:#8793a4!important;font-size:11px!important;font-weight:800!important;letter-spacing:.16em!important;line-height:1!important}
+#appShell .topbar .topbar-brand img{display:block!important;width:27px!important;height:27px!important;flex:0 0 27px!important;object-fit:contain!important}
+#appShell .topbar .topbar-heading h1{margin:1px 0 0!important}
+:root[data-theme="dark"] #appShell .topbar .topbar-brand{color:#a9b7c9!important}
+@media(max-width:680px){
+  #appShell .topbar .topbar-brand{gap:6px!important;font-size:10px!important;letter-spacing:.14em!important;min-height:24px!important}
+  #appShell .topbar .topbar-brand img{width:24px!important;height:24px!important;flex-basis:24px!important}
+}
