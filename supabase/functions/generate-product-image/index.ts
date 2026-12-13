@@ -69,13 +69,18 @@ Deno.serve(async (req: Request) => {
     const ext = inputMime === "image/png" ? "png" : inputMime === "image/webp" ? "webp" : "jpg";
     form.append("image", new Blob([referenceBytes], { type: inputMime }), "product-reference." + ext);
     form.append("prompt", prompt);
-    form.append("model", "black-forest-labs/flux.1-kontext-pro");
+    form.append("model", "black-forest-labs/flux.2-klein-4b");
     form.append("size", "1024x1024");
     form.append("response_format", "b64_json");
-    imageResponse = await fetch("https://gen.pollinations.ai/v1/images/edits", {
-      method: "POST", headers: { Authorization: "Bearer " + providerKey }, body: form,
-      signal: AbortSignal.timeout(120000)
-    });
+    try {
+      imageResponse = await fetch("https://gen.pollinations.ai/v1/images/edits", {
+        method: "POST", headers: { Authorization: "Bearer " + providerKey }, body: form,
+        signal: AbortSignal.timeout(120000)
+      });
+    } catch (error) {
+      console.error("Pollinations image edit request failed:", String(error));
+      return json({ error: "Could not connect to the AI image editor: " + String(error).slice(0, 180) }, 502);
+    }
   } else {
     const prompt = [
       "Create a highly photorealistic premium ecommerce product packshot of: " + productName + ".",
@@ -86,7 +91,12 @@ Deno.serve(async (req: Request) => {
       "This is an illustrative AI image and must not be represented as the exact retail package."
     ].join(" ");
     const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=black-forest-labs%2Fflux.1.1-pro&width=1024&height=1024&nologo=true&safe=true";
-    imageResponse = await fetch(url, { headers: { Authorization: "Bearer " + providerKey, Accept: "image/*" }, signal: AbortSignal.timeout(120000) });
+    try {
+      imageResponse = await fetch(url, { headers: { Authorization: "Bearer " + providerKey, Accept: "image/*" }, signal: AbortSignal.timeout(120000) });
+    } catch (error) {
+      console.error("Pollinations image generation request failed:", String(error));
+      return json({ error: "Could not connect to the AI image generator: " + String(error).slice(0, 180) }, 502);
+    }
   }
   if (!imageResponse.ok) return json({ error: "AI image provider failed (" + imageResponse.status + "): " + (await imageResponse.text()).slice(0, 300) }, 502);
 
@@ -100,8 +110,13 @@ Deno.serve(async (req: Request) => {
       try { imageBytes = Uint8Array.from(atob(generated.b64_json), char => char.charCodeAt(0)); mimeType = "image/png"; }
       catch { return json({ error: "AI image edit returned invalid image data" }, 502); }
     } else if (generated?.url && /^https:\/\//i.test(generated.url)) {
-      const download = await fetch(generated.url, { signal: AbortSignal.timeout(30000) });
-      if (!download.ok) return json({ error: "Could not download the edited product image" }, 502);
+      let download: Response;
+      try { download = await fetch(generated.url, { signal: AbortSignal.timeout(30000) }); }
+      catch (error) {
+        console.error("Edited product image download failed:", String(error));
+        return json({ error: "Could not connect to the edited image download: " + String(error).slice(0, 180) }, 502);
+      }
+      if (!download.ok) return json({ error: "Could not download the edited product image (" + download.status + ")" }, 502);
       mimeType = download.headers.get("content-type")?.split(";")[0] || "image/png";
       imageBytes = new Uint8Array(await download.arrayBuffer());
     } else return json({ error: result?.error?.message || "AI image edit returned no image" }, 502);
