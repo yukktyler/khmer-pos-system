@@ -241,7 +241,7 @@ assert.match(imageGenerationFunction, /providerResponse\.status === 429 \|\| pro
 assert.match(imageGenerationFunction, /attempt < 2/);
 assert.match(imageGenerationFunction, /providerKey \? rawBody\.split\(providerKey\)\.join\("\[redacted\]"\)/);
 assert.match(imageGenerationFunction, /PROVIDER_RATE_LIMIT/);
-assert.match(imageGenerationFunction, /reference-edit/);
+assert.doesNotMatch(imageGenerationFunction, /reference-edit|input_image_0/, "Image generation must not use an existing image reference");
 assert.match(imageGenerationFunction, /text-generation/);
 assert.doesNotMatch(imageGenerationFunction, /console\.error\([^\n]*providerKey/);
 
