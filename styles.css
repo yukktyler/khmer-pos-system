@@ -13097,3 +13097,23 @@ body *::-webkit-scrollbar-thumb {
     border-radius:8px!important;
   }
 }
+
+
+/* AI-generated product photo preview: clip the image itself to the same rounded card corners. */
+#productDialog #productForm .product-image-preview-stage{
+  border-radius:10px!important;
+  overflow:hidden!important;
+  clip-path:inset(0 round 10px)!important;
+}
+#productDialog #productForm .product-image-preview-stage #pImagePreview{
+  border-radius:inherit!important;
+  overflow:hidden!important;
+  clip-path:inset(0 round 10px)!important;
+}
+@media(max-width:680px){
+  #productDialog #productForm .product-image-preview-stage,
+  #productDialog #productForm .product-image-preview-stage #pImagePreview{
+    border-radius:8px!important;
+    clip-path:inset(0 round 8px)!important;
+  }
+}
