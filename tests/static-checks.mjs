@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-current-branch-popup-v28"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v29"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-current-branch-popup-v28"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v29"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-current-branch-popup-v28"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v29"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -597,13 +597,17 @@ assert.match(styles, /branch-action-edit \.ui-icon\{color:#2563eb!important\}/);
 // Restore the default header and make Add Branch a Current Order-style floating SVG action.
 assert.match(html, /id="pageEyebrow">YUKK POS · MULTI-BRANCH/);
 assert.match(html, /<h1 id="pageTitle">Dashboard<\/h1>/);
-assert.match(app, /branch-add-floating" id="addBranch"[\s\S]*?\$\{svgIcon\("plus"\)\}/);
+assert.match(app, /branch-add-floating pos-cart-floating" id="addBranch"[\s\S]*?\$\{svgIcon\("plus"\)\}/);
 assert.doesNotMatch(app, /branch-action-add|Add New Branch<\/span>/);
 assert.match(styles, /#pageContent \.branch-add-floating\{[\s\S]*?position:fixed!important;[\s\S]*?right:max\(18px/);
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-current-branch-popup-v28"), "Header and branch FAB cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v29"), "Header and branch FAB cache version must be refreshed");
+assert.match(app, /document\.addEventListener\("pointerdown", event => \{[\s\S]*?mobileSidebar\?\.classList\.contains\("open"\)[\s\S]*?event\.target\.closest\("#sidebar"\)[\s\S]*?closeMobileSidebar\(\)/, "Tapping the page outside an open mobile Main Menu must close it");
+assert.match(app, /document\.addEventListener\("keydown", event => \{\s*if \(event\.key === "Escape"\) closeMobileSidebar\(\)/, "Escape must close the mobile Main Menu");
+assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:54px!important;[\s\S]*?border-radius:18px!important/);
+assert.ok(app.includes("branch-add-floating pos-cart-floating"), "Add New Branch must share Current Order floating button styling");
 
 
 // Current Branch uses an anchored category-style popup menu instead of a native select.
@@ -615,4 +619,4 @@ assert.match(app, /data-current-branch/);
 assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
-assert.ok(html.includes("20261213-current-branch-popup-v28"), "Current Branch popup cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v29"), "Current Branch popup cache version must be refreshed");
