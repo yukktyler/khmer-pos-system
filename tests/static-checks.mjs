@@ -272,8 +272,8 @@ assert.match(html, /YUKK POS · CLOUD EDITION V4\.1/);
 assert.match(html, /YUKK POS SYSTEM V4\.1/);
 assert.match(app, /YUKK POS V4\.1 — Cloud Status/);
 assert.match(manifest, /"version": "4\.1\.0"/);
-assert.ok(sw.includes("yukk-pos-v5.9.96-main-menu-permissions-v35"), "Service worker cache must be bumped for App V4.1");
-assert.ok(sw.includes("20261213-yukk-main-menu-permissions-v35"), "Service worker shell asset query must match App V4.1");
+assert.ok(sw.includes("yukk-pos-v5.9.97-main-menu-hidden-fix-v36"), "Service worker cache must be bumped for App V4.1");
+assert.ok(sw.includes("20261213-yukk-main-menu-permissions-v36"), "Service worker shell asset query must match App V4.1");
 const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
   assert.ok(fs.existsSync(new URL(path.slice(2), root)), 'Service worker precache file is missing: ' + path);
@@ -569,19 +569,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-yukk-main-menu-permissions-v35"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-main-menu-permissions-v36"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-yukk-main-menu-permissions-v35"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-main-menu-permissions-v36"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-yukk-main-menu-permissions-v35"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-yukk-main-menu-permissions-v36"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -618,11 +618,13 @@ assert.match(styles, /\.branch-card \.branch-actions > button\{[\s\S]*?height:36
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-yukk-main-menu-permissions-v35"), "App cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-main-menu-permissions-v36"), "App cache version must be refreshed");
 assert.match(app, /document\.addEventListener\("pointerdown", event => \{[\s\S]*?mobileSidebar\?\.classList\.contains\("open"\)[\s\S]*?event\.target\.closest\("#sidebar"\)[\s\S]*?closeMobileSidebar\(\)/, "Tapping the page outside an open mobile Main Menu must close it");
 assert.match(app, /document\.addEventListener\("keydown", event => \{\s*if \(event\.key === "Escape"\) closeMobileSidebar\(\)/, "Escape must close the mobile Main Menu");
 assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:54px!important;[\s\S]*?border-radius:18px!important/);
 
+
+assert.match(styles, /#appShell #mainNav \.nav-link\[hidden\],[\s\S]*?#appShell #mainNav \.nav-link\.hidden\{display:none!important\}/, "Permission-hidden Main Menu links must override app-shell flex display");
 
 // Branches must always appear in creation order: oldest first, newest last.
 assert.match(app, /select\("id,name,address,phone,is_active,created_at"\)\.order\("created_at", \{ ascending: true \}\)/, "Branch data must be fetched in creation order");
@@ -637,7 +639,7 @@ assert.match(app, /data-current-branch/);
 assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
-assert.ok(html.includes("20261213-yukk-main-menu-permissions-v35"), "Current Branch popup cache version must be refreshed");
+assert.ok(html.includes("20261213-yukk-main-menu-permissions-v36"), "Current Branch popup cache version must be refreshed");
 
 
 // Phase 1 security remediation: privileged AI endpoints must reject inactive accounts.
@@ -667,4 +669,4 @@ assert.ok(checkoutIdempotencyMigration.includes("private.pos_checkout_idempotenc
 assert.ok(checkoutIdempotencyMigration.includes("pg_advisory_xact_lock"), "Concurrent checkout retries must serialize on the idempotency key");
 assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was already used for a different request"), "Reusing a key for a different cart must be rejected");
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
-assert.ok(sw.includes("yukk-pos-v5.9.96-main-menu-permissions-v35"), "Service worker cache must be refreshed for the new UI client");
+assert.ok(sw.includes("yukk-pos-v5.9.97-main-menu-hidden-fix-v36"), "Service worker cache must be refreshed for the new UI client");
