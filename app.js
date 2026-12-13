@@ -3745,323 +3745,64 @@
 
   // 9. STAFF & ROLE MANAGEMENT (Connected to Edge Function)
   function staffPage(root) {
-    if (!isAdminOrOwner()) {
-      root.innerHTML = `<div class="notice">Admin or Owner access required.</div>`;
-      return;
-    }
-    const normalizeStaffSearchText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
-    root.innerHTML = `
-      <div class="section-row">
-        <div>
-          <h2>${t(isOwner() ? "nav_admin_management" : "nav_staff")}</h2>
-          <p class="muted">${isOwner() ? (lang === "km" ? "គ្រប់គ្រងគណនី Admin និងសិទ្ធិប្រើប្រាស់របស់ពួកគេ" : "Manage Admin accounts and their access") : (lang === "km" ? "គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា" : "Manage Owner, Admin & Staff accounts and branch access")}</p>
-        </div>
-        <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
-      </div>
-      <div class="staff-admin-summary">
-        ${stat(lang === "km" ? "គណនីសរុប" : "Total Accounts", staffList.length, "users", "Registered accounts")}
-        ${stat(lang === "km" ? "គណនីសកម្ម" : "Active Accounts", staffList.filter(user => user.is_active).length, "shield", "Currently active")}
-        ${stat(lang === "km" ? "សិទ្ធិ Admin" : "Admin Permissions", PERMISSIONS.length, "key", "Configurable access rules")}
-      </div>
-      <div class="panel staff-fullwidth-panel">
-        <div class="staff-list-heading"><div><h3>Administrator List</h3><p class="muted">Search accounts and manage access permissions</p></div><span class="staff-record-count">${staffList.length} records</span></div>
-        <div class="toolbar staff-search-toolbar">
-          <label class="staff-search-field">
-            ${svgIcon("search")}
-            <input id="staffSearch" type="search" autocomplete="off" placeholder="${lang === "km" ? "ស្វែងរកឈ្មោះ Admin ឬ Username..." : "Search admin name or username..."}" aria-label="${lang === "km" ? "ស្វែងរកឈ្មោះបុគ្គលិក ឬ Username" : "Search staff by name or username"}">
-          </label>
-          <button type="button" class="btn outline staff-search-clear" id="clearStaffSearch" data-no-auto-icon aria-label="${lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}" title="${lang === "km" ? "សម្អាត" : "Clear"}"><svg class="staff-search-clear-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>${lang === "km" ? "សម្អាត" : "Clear"}</span></button>
-          <select id="staffRoleFilter" class="staff-filter-select" aria-label="Filter by role"><option value="">All Roles</option><option value="admin">Admin</option><option value="cashier">Staff / Cashier</option></select>
-          ${isOwner() ? "" : '<select id="staffBranchFilter" class="staff-filter-select" aria-label="Filter by branch"><option value="">All Branches</option>' + [...new Set(staffBranchMap.map(row => row.branch_id))].map(id => '<option value="' + esc(id) + '">' + esc(branchName(id)) + '</option>').join("") + '</select>'}
-        </div>
-        <div class="table-wrap staff-fullwidth-wrap">
-          <table class="data-table staff-fullwidth-table">
-            <thead><tr><th>ACCOUNT</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
-            <tbody>
-              ${staffList.map(u => {
-                const assignedIds = staffBranchMap.filter(m => m.user_id === u.id).map(m => m.branch_id);
-                const assignedNames = u.role === "owner"
-                  ? (lang === "km" ? "គ្រប់សាខាទាំងអស់ (All Branches)" : "All Branches")
-                  : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
-                const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
-                return `
-                  <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || "", assignedNames, ...assignedIds.map(id => branchName(id))].join(" ")))}" data-staff-role="${esc(u.role || "")}" data-staff-branches="${esc(assignedIds.join(","))}">
-                    <td data-label="ACCOUNT">
-                      <div class="staff-account-details">
-                        <b>${esc(u.full_name || "User")}</b>
-                        <span class="staff-account-username" data-label="USERNAME">${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</span>
-                        <span class="staff-account-branch" data-label="${lang === "km" ? "សាខាដែលបានកំណត់" : "ASSIGNED BRANCHES"}">${esc(assignedNames)}</span>
-                      </div>
-                    </td>
-                    <td data-label="ROLE"><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
-                    <td data-label="STATUS"><span class="pill ${u.is_active ? "" : "out"}">${u.is_active ? "Active" : "Inactive"}</span></td>
-                    <td class="staff-actions-cell" data-label="ACTIONS">
-                      ${u.role === "owner" ? "—" : `<div class="staff-action-row" role="group" aria-label="Staff actions">
-                        <button type="button" class="staff-action-btn" data-user-edit="${u.id}" aria-label="Edit staff" title="Edit">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>'}</button>
-                        <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
-                        <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
-                        <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
-                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-heading"><div><div class="staff-permission-title">Permission Management</div><div class="staff-permission-account">${esc(u.full_name || u.username || "User")} · ${esc(u.role.toUpperCase())}</div></div><button type="button" class="staff-permission-close" aria-label="Close permissions">${svgIcon("x")}</button></div><div class="staff-permission-count">${permissionOptions.length} available permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const defaultOn = u.role === "admin" ? key !== "finance.manage" : ["dashboard.view","pos.use","products.view","inventory.view"].includes(key); const on=row ? row.enabled : defaultOn; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
-                      </div>`}
-                    </td>
-                  </tr>
-                `;
-              }).join("") || `<tr><td colspan="6" class="empty">${t("no_data")}</td></tr>`}
-              <tr id="staffSearchNoResults" hidden><td colspan="4" class="empty">${lang === "km" ? "រកមិនឃើញបុគ្គលិកដែលត្រូវនឹងការស្វែងរកទេ" : "No matching staff found"}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="staff-pagination" id="staffPagination" aria-label="Administrator list pagination">
-          <span class="staff-pagination-summary" id="staffPaginationSummary">Showing 0–0 of 0</span>
-          <div class="staff-pagination-controls">
-            <button type="button" id="staffPagePrev" aria-label="Previous page" disabled>‹</button>
-            <span id="staffPageIndicator">1 / 1</span>
-            <button type="button" id="staffPageNext" aria-label="Next page" disabled>›</button>
-          </div>
-        </div>
-      </div>
-    `;
-    $("openAddStaff").onclick = openStaffModal;
-    const staffSearch = $("staffSearch");
-    const clearStaffSearch = $("clearStaffSearch");
-    const roleFilter = $("staffRoleFilter");
-    const branchFilter = $("staffBranchFilter");
+    if (!isAdminOrOwner()) { root.innerHTML = '<div class="notice">Admin or Owner access required.</div>'; return; }
+    const norm = value => String(value || "").toLowerCase().trim();
+    const users = staffList.filter(user => user.role !== "owner");
+    let selectedId = users[0]?.id || null, tab = "permissions", mobileDetail = false, query = "", role = "", branch = "", status = "", pageNo = 1, activity = [], activityFor = "";
     const pageSize = 8;
-    let currentPage = 1;
-    const pagePrev = $("staffPagePrev");
-    const pageNext = $("staffPageNext");
-    const pageIndicator = $("staffPageIndicator");
-    const pageSummary = $("staffPaginationSummary");
-    const filterStaffRows = (resetPage = true) => {
-      if (resetPage) currentPage = 1;
-      const query = normalizeStaffSearchText(staffSearch?.value || "");
-      const role = roleFilter?.value || "";
-      const branch = branchFilter?.value || "";
-      const matchingRows = [...root.querySelectorAll("tr[data-staff-search]")].filter(row =>
-        (!query || normalizeStaffSearchText(row.dataset.staffSearch || "").includes(query)) &&
-        (!role || row.dataset.staffRole === role) &&
-        (!branch || (row.dataset.staffBranches || "").split(",").includes(branch))
-      );
-      const matchCount = matchingRows.length;
-      const pageCount = Math.max(1, Math.ceil(matchCount / pageSize));
-      currentPage = Math.min(currentPage, pageCount);
-      const pageStart = (currentPage - 1) * pageSize;
-      const visibleRows = new Set(matchingRows.slice(pageStart, pageStart + pageSize));
-      root.querySelectorAll("tr[data-staff-search]").forEach(row => { row.hidden = !visibleRows.has(row); });
-      const noResultsRow = $("staffSearchNoResults");
-      if (noResultsRow) {
-        const noMatches = matchCount === 0 && Boolean(query || role || branch);
-        noResultsRow.hidden = !noMatches;
-        noResultsRow.style.setProperty("display", noMatches ? "table-row" : "none", "important");
-      }
-      if (clearStaffSearch) clearStaffSearch.hidden = !query;
-      const count = root.querySelector(".staff-record-count");
-      if (count) count.textContent = matchCount + " records";
-      if (pageIndicator) pageIndicator.textContent = currentPage + " / " + pageCount;
-      if (pageSummary) {
-        const first = matchCount ? pageStart + 1 : 0;
-        const last = Math.min(pageStart + pageSize, matchCount);
-        pageSummary.textContent = "Showing " + first + "–" + last + " of " + matchCount;
-      }
-      if (pagePrev) pagePrev.disabled = currentPage <= 1;
-      if (pageNext) pageNext.disabled = currentPage >= pageCount;
-    };
-    staffSearch?.addEventListener("input", () => filterStaffRows());
-    roleFilter?.addEventListener("change", () => filterStaffRows());
-    branchFilter?.addEventListener("change", () => filterStaffRows());
-    pagePrev?.addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); filterStaffRows(false); });
-    pageNext?.addEventListener("click", () => { currentPage += 1; filterStaffRows(false); });
-    clearStaffSearch?.addEventListener("click", () => {
-      if (!staffSearch) return;
-      staffSearch.value = "";
-      filterStaffRows();
-      staffSearch.focus();
-    });
-    filterStaffRows();
-    root.querySelectorAll("[data-copy-username]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const username = button.dataset.copyUsername || "";
-        if (!username) return;
-        try {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(username);
-          } else {
-            const temp = document.createElement("textarea");
-            temp.value = username;
-            temp.style.position = "fixed";
-            temp.style.opacity = "0";
-            document.body.appendChild(temp);
-            temp.select();
-            const copied = document.execCommand("copy");
-            temp.remove();
-            if (!copied) throw new Error("Copy is not supported by this browser");
-          }
-          toast(lang === "km" ? "បាន Copy Username ហើយ" : "Username copied");
-        } catch (error) {
-          fail(error);
-        }
+    const selectedUser = () => users.find(user => user.id === selectedId) || null;
+    const branchText = user => isOwner() ? "Branch details hidden" : (staffBranchMap.filter(row => row.user_id === user.id).map(row => branchName(row.branch_id)).join(", ") || "—");
+    const render = () => {
+      const matches = users.filter(user => {
+        const ids = staffBranchMap.filter(row => row.user_id === user.id).map(row => row.branch_id);
+        const haystack = norm([user.full_name,user.username,user.role,branchText(user),...ids.map(branchName)].join(" "));
+        return (!query || haystack.includes(norm(query))) && (!role || user.role === role) && (!branch || ids.includes(branch)) && (!status || (status === "active" ? user.is_active : !user.is_active));
       });
-    });
-    // Full-page compact Permission Management panel, opened from the account shield action.
-    document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
-    const closePermissionMenus = () => {
-      document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
-        button.setAttribute("aria-expanded", "false");
-        if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
-      });
+      const pages = Math.max(1,Math.ceil(matches.length/pageSize)); pageNo=Math.min(pageNo,pages);
+      const rows = matches.slice((pageNo-1)*pageSize,pageNo*pageSize);
+      if (!rows.some(user=>user.id===selectedId) && rows[0]) selectedId=rows[0].id;
+      const user=selectedUser(), permissions=user?.role==="admin"?PERMISSIONS:STAFF_PERMISSIONS;
+      const enabled=key=>{const saved=userPermissionRows.find(row=>row.user_id===user?.id&&row.permission_key===key);return saved?saved.enabled:(user?.role==="admin"?key!=="finance.manage":["dashboard.view","pos.use","products.view","inventory.view"].includes(key));};
+      root.innerHTML = `
+        <section class="staff-v2-page">
+          <header class="staff-v2-header"><div><small>YUKK POS · ACCOUNT SECURITY</small><h2>${t(isOwner()?"nav_admin_management":"nav_staff")}</h2><p class="muted">${isOwner()?"Manage Admin accounts and their access":"Manage Staff accounts, roles and branch access"}</p></div><button class="btn primary" id="svAdd">＋ Add Staff</button></header>
+          <div class="staff-v2-stats"><div><small>Total Accounts</small><b>${users.length}</b></div><div><small>Active</small><b>${users.filter(x=>x.is_active).length}</b></div><div><small>Inactive</small><b>${users.filter(x=>!x.is_active).length}</b></div></div>
+          <div class="staff-v2-workspace">
+            <section class="staff-v2-directory">
+              <div class="staff-v2-directory-head"><div><h3>Staff Directory</h3><small>${matches.length} matching accounts</small></div><small>Secure account access</small></div>
+              <input class="staff-v2-search" id="svSearch" type="search" value="${esc(query)}" placeholder="Search staff, username or branch...">
+              <div class="staff-v2-filters"><select id="svRole"><option value="">All Roles</option><option value="admin" ${role==="admin"?"selected":""}>Admin</option><option value="cashier" ${role==="cashier"?"selected":""}>Staff / Cashier</option></select>${isOwner()?"":'<select id="svBranch"><option value="">All Branches</option>'+[...new Set(staffBranchMap.map(x=>x.branch_id))].map(id=>'<option value="'+esc(id)+'" '+(branch===id?"selected":"")+'>'+esc(branchName(id))+'</option>').join("")+'</select>'}<select id="svStatus"><option value="">All Status</option><option value="active" ${status==="active"?"selected":""}>Active</option><option value="inactive" ${status==="inactive"?"selected":""}>Inactive</option></select><button class="btn outline" id="svClear">Clear</button></div>
+              <div class="staff-v2-table-wrap"><table class="staff-v2-table"><thead><tr><th>STAFF</th><th>USERNAME</th><th>ROLE</th><th>BRANCH</th><th>STATUS</th><th></th></tr></thead><tbody>
+                ${rows.map(x=>'<tr class="'+(x.id===selectedId?"selected":"")+'" data-sv-select="'+esc(x.id)+'"><td><b>'+esc(x.full_name||"User")+'</b></td><td>'+esc(x.username||"—")+'</td><td>'+esc(x.role==="cashier"?"Staff":x.role)+'</td><td>'+esc(branchText(x))+'</td><td><span class="'+(x.is_active?"active":"inactive")+'">'+(x.is_active?"Active":"Inactive")+'</span></td><td><button data-sv-open="'+esc(x.id)+'">›</button></td></tr>').join("")||'<tr><td colspan="6">No matching accounts found</td></tr>'}
+              </tbody></table></div>
+              <footer class="staff-v2-pagination"><span>Showing ${matches.length?(pageNo-1)*pageSize+1:0}–${Math.min(pageNo*pageSize,matches.length)} of ${matches.length}</span><div><button id="svPrev" ${pageNo===1?"disabled":""}>‹</button> ${pageNo} / ${pages} <button id="svNext" ${pageNo===pages?"disabled":""}>›</button></div></footer>
+            </section>
+            <aside class="staff-v2-details ${mobileDetail?"mobile-open":""}">
+              ${user?'<header><div><h3>Staff Details</h3><small>Account profile and access control</small></div><button id="svBack" class="staff-v2-back">←</button></header><div class="staff-v2-profile"><b>'+esc(user.full_name||"User")+'</b><span>'+esc(user.username||"—")+'</span><span class="'+(user.is_active?"active":"inactive")+'">'+(user.is_active?"Active":"Inactive")+'</span><small>'+esc(user.role==="cashier"?"Staff / Cashier":user.role)+' · '+esc(branchText(user))+'</small></div><nav class="staff-v2-tabs"><button data-sv-tab="permissions" class="'+(tab==="permissions"?"active":"")+'">Permissions</button><button data-sv-tab="info" class="'+(tab==="info"?"active":"")+'">Info</button><button data-sv-tab="activity" class="'+(tab==="activity"?"active":"")+'">Activity</button></nav>'+
+              (tab==="permissions"?'<p class="staff-v2-count">'+permissions.filter(([key])=>enabled(key)).length+' / '+permissions.length+' permissions enabled</p><div class="staff-v2-permissions">'+permissions.map(([key,label])=>'<label><span>'+esc(label)+'<small>'+esc(key)+'</small></span><input type="checkbox" data-sv-permission="'+esc(key)+'" '+(enabled(key)?"checked":"")+'></label>').join("")+'</div>':tab==="info"?'<div class="staff-v2-info"><p>Full name <b>'+esc(user.full_name||"—")+'</b></p><p>Username <b>'+esc(user.username||"—")+'</b></p><p>Role <b>'+esc(user.role)+'</b></p><p>Branch <b>'+esc(branchText(user))+'</b></p><p>Status <b>'+(user.is_active?"Active":"Inactive")+'</b></p></div>':'<div class="staff-v2-activity">'+(activity.filter(x=>x.user_id===user.id).map(x=>'<article><b>'+esc(x.action||"Activity")+'</b><small>'+esc(x.entity||"")+' · '+esc(x.created_at||"")+'</small></article>').join("")||'<p>No recent activity found.</p>')+'</div>')+
+              '<div class="staff-v2-actions"><button class="btn outline" data-sv-edit="'+esc(user.id)+'">Edit</button><button class="btn outline" data-sv-reset="'+esc(user.id)+'">Reset Password</button><button class="btn outline" data-sv-toggle="'+esc(user.id)+'" data-active="'+user.is_active+'">'+(user.is_active?"Deactivate":"Activate")+'</button><button class="btn danger" data-sv-delete="'+esc(user.id)+'">Delete</button></div>':"<p>Select an account to view details.</p>"}
+            </aside>
+          </div>
+        </section>`;
+      $("svAdd").onclick=openStaffModal;
+      $("svSearch").oninput=e=>{query=e.target.value;pageNo=1;render();$("svSearch")?.focus();};
+      $("svRole").onchange=e=>{role=e.target.value;pageNo=1;render();};
+      $("svStatus").onchange=e=>{status=e.target.value;pageNo=1;render();};
+      $("svBranch")?.addEventListener("change",e=>{branch=e.target.value;pageNo=1;render();});
+      $("svClear").onclick=()=>{query=role=branch=status="";pageNo=1;render();};
+      $("svPrev").onclick=()=>{pageNo=Math.max(1,pageNo-1);render();};
+      $("svNext").onclick=()=>{pageNo++;render();};
+      root.querySelectorAll("[data-sv-select],[data-sv-open]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svSelect||el.dataset.svOpen;mobileDetail=true;tab="permissions";render();});
+      root.querySelectorAll("[data-sv-tab]").forEach(el=>el.onclick=async()=>{tab=el.dataset.svTab;render();if(tab==="activity"&&activityFor!==selectedId){activityFor=selectedId;try{const {data,error}=await cloud.rpc("yukk_get_activity_logs",{p_limit:200});if(error)throw error;activity=Array.isArray(data)?data:[];render();}catch(error){fail(error);}}});
+      $("svBack")?.addEventListener("click",()=>{mobileDetail=false;render();});
+      root.querySelectorAll("[data-sv-permission]").forEach(el=>el.onchange=async()=>{el.disabled=true;try{const {error}=await cloud.rpc(isOwner()?"owner_set_user_permission":"admin_set_staff_permission",{p_user_id:user.id,p_permission_key:el.dataset.svPermission,p_enabled:el.checked});if(error)throw error;const row=userPermissionRows.find(x=>x.user_id===user.id&&x.permission_key===el.dataset.svPermission);if(row)row.enabled=el.checked;else userPermissionRows.push({user_id:user.id,permission_key:el.dataset.svPermission,enabled:el.checked});toast("Permission updated");}catch(error){el.checked=!el.checked;fail(error);}finally{el.disabled=false;}});
+      root.querySelectorAll("[data-sv-edit]").forEach(el=>el.onclick=async()=>{const x=staffList.find(y=>y.id===el.dataset.svEdit);if(!x)return;const name=prompt("Full name:",x.full_name||"");if(name===null)return;const username=prompt("Username:",x.username||"");if(username===null)return;if(isOwner()){try{await manageUser({action:"update",user_id:x.id,full_name:name,username});}catch(error){fail(error);}return;}const ids=staffBranchMap.filter(y=>y.user_id===x.id).map(y=>y.branch_id);const names=ids.map(id=>branches.find(y=>y.id===id)?.name).filter(Boolean).join(", ");const raw=prompt("Assigned branch names, separated by commas:",names);if(raw===null)return;const wanted=raw.split(",").map(y=>y.trim().toLowerCase());const branchIds=branches.filter(y=>wanted.includes(y.name.toLowerCase())).map(y=>y.id);if(!branchIds.length)return toast("Select at least one valid branch name");try{await manageUser({action:"update",user_id:x.id,full_name:name,username,branch_ids:branchIds});}catch(error){fail(error);}});
+      root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!confirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
+      root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!confirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
+      root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=prompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
     };
-    const positionPermissionMenu = (_trigger, menu) => {
-      if (!menu.isConnected) return;
-      menu.classList.add("staff-permission-fullpage");
-      menu.style.setProperty("position", "fixed", "important");
-      menu.style.setProperty("inset", "0", "important");
-      menu.style.setProperty("width", "100vw", "important");
-      menu.style.setProperty("height", "100dvh", "important");
-      menu.style.setProperty("max-height", "100dvh", "important");
-      menu.style.setProperty("margin", "0", "important");
-    };
-    root.querySelectorAll(".staff-permission-menu").forEach(container => {
-      const trigger = container.querySelector(".staff-permission-trigger");
-      const menu = container.querySelector(".staff-action-popover");
-      if (!trigger || !menu) return;
-      trigger._permissionMenu = menu;
-      menu.style.setProperty("display", "none", "important");
-      trigger.onclick = event => {
-        event.preventDefault();
-        event.stopPropagation();
-        const wasOpen = trigger.getAttribute("aria-expanded") === "true";
-        closePermissionMenus();
-        if (wasOpen) return;
-        if (menu.parentNode !== document.body) document.body.appendChild(menu);
-        menu.dataset.permissionPortal = "true";
-        menu.style.setProperty("position", "fixed", "important");
-        menu.style.setProperty("inset", "auto", "important");
-        menu.style.setProperty("right", "0", "important");
-        menu.style.setProperty("bottom", "0", "important");
-        menu.style.setProperty("z-index", "2147483647", "important");
-        menu.style.setProperty("display", "flex", "important");
-        menu.style.setProperty("visibility", "visible", "important");
-        menu.style.setProperty("opacity", "1", "important");
-        menu.style.setProperty("box-sizing", "border-box", "important");
-        positionPermissionMenu(trigger, menu);
-        trigger.setAttribute("aria-expanded", "true");
-      };
-      menu.onclick = event => {
-        event.stopPropagation();
-        if (event.target.closest(".staff-permission-close")) closePermissionMenus();
-      };
-    });
-    if (!document._yukkPermissionOutsideBound) {
-      document._yukkPermissionOutsideBound = true;
-      document.addEventListener("click", event => {
-        const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
-        if (target?.closest?.(".staff-action-popover[data-permission-portal]")) return;
-        if (target?.closest?.(".staff-permission-trigger")) return;
-        closePermissionMenus();
-      });
-    }
-    if (!window._yukkPermissionPositionBound) {
-      window._yukkPermissionPositionBound = true;
-      const repositionOpenPermissionMenus = () => {
-        document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
-          if (button._permissionMenu) positionPermissionMenu(button, button._permissionMenu);
-        });
-      };
-      window.addEventListener("resize", repositionOpenPermissionMenus);
-      window.addEventListener("scroll", repositionOpenPermissionMenus, true);
-    }
-    document.querySelectorAll("[data-permission-user]").forEach(input => input.onchange = async () => { input.disabled=true; try { const {error}=await cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission",{p_user_id:input.dataset.permissionUser,p_permission_key:input.dataset.permissionKey,p_enabled:input.checked}); if(error) throw error; const row=userPermissionRows.find(x=>x.user_id===input.dataset.permissionUser && x.permission_key===input.dataset.permissionKey); if(row) row.enabled=input.checked; else userPermissionRows.push({user_id:input.dataset.permissionUser,permission_key:input.dataset.permissionKey,enabled:input.checked}); toast("Permission updated"); } catch(error) { input.checked=!input.checked; fail(error); } finally { input.disabled=false; } });
-    root.querySelectorAll("[data-user-edit]").forEach(btn => btn.onclick = async () => {
-      const user = staffList.find(x => x.id === btn.dataset.userEdit);
-      if (!user) return;
-      const fullName = prompt("Full name:", user.full_name || ""); if (fullName === null) return;
-      const username = prompt("Username:", user.username || ""); if (username === null) return;
-      if (isOwner()) { try { await manageUser({ action: "update", user_id: user.id, full_name: fullName, username }); } catch (error) { fail(error); } return; }
-      const currentIds = staffBranchMap.filter(x => x.user_id === user.id).map(x => x.branch_id);
-      const currentNames = currentIds.map(id => branches.find(b => b.id === id)?.name).filter(Boolean).join(", ");
-      const branchText = prompt("Assigned branch names, separated by commas:", currentNames);
-      if (branchText === null) return;
-      const wantedNames = branchText.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-      const branchIds = branches.filter(b => wantedNames.includes(b.name.toLowerCase())).map(b => b.id);
-      if (!branchIds.length) return toast("Select at least one valid branch name");
-      try { await manageUser({ action: "update", user_id: user.id, full_name: fullName, username, branch_ids: branchIds }); }
-      catch (error) { fail(error); }
-    });
-    root.querySelectorAll("[data-user-toggle]").forEach(btn => btn.onclick = async () => {
-      const next = btn.dataset.active !== "true";
-      if (!confirm(next ? "Activate this account?" : "Deactivate this account?")) return;
-      await manageUser({ action: "set_active", user_id: btn.dataset.userToggle, is_active: next });
-    });
-    root.querySelectorAll("[data-user-delete]").forEach(btn => btn.onclick = async () => {
-      if (!confirm("Delete this user permanently? This cannot be undone.")) return;
-      btn.disabled = true;
-      try {
-        await manageUser({ action: "delete", user_id: btn.dataset.userDelete });
-      } catch (err) {
-        console.error("User deletion failed:", err);
-        toast(err.message || "Could not delete user");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-    root.querySelectorAll("[data-user-reset]").forEach(btn => btn.onclick = async () => {
-      const pw = prompt("Enter new password (minimum 8 characters):");
-      if (pw === null) return;
-      if (pw.length < 8) return toast("Password must be at least 8 characters");
-      await manageUser({ action: "reset_password", user_id: btn.dataset.userReset, password: pw });
-    });
+    render();
   }
-
-  // Always attach the signed-in user's current access token to protected Edge Function calls.
-  async function invokeAuthenticatedFunction(functionName, payload) {
-    if (!cloud?.auth || !cloud?.functions) throw new Error("Supabase client is not ready. Please reload and sign in again.");
-
-    let { data: sessionData, error: sessionError } = await cloud.auth.getSession();
-    if (sessionError) throw new Error("Could not read login session: " + sessionError.message);
-
-    let session = sessionData?.session;
-    const expiresSoon = session?.expires_at && session.expires_at <= Math.floor(Date.now() / 1000) + 60;
-    if (!session?.access_token || expiresSoon) {
-      const refreshed = await cloud.auth.refreshSession();
-      if (refreshed.error || !refreshed.data?.session?.access_token) {
-        throw new Error("Login session expired. Please sign out and sign in again.");
-      }
-      session = refreshed.data.session;
-    }
-
-    return await cloud.functions.invoke(functionName, {
-      body: payload,
-      headers: { Authorization: "Bearer " + session.access_token }
-    });
-  }
-
-  async function edgeFunctionErrorMessage(error) {
-    if (!error) return "Edge Function failed";
-    const context = error.context;
-    if (context && typeof context.clone === "function") {
-      try {
-        const response = context.clone();
-        const body = await response.json();
-        return body?.error || body?.message || error.message || "Edge Function failed";
-      } catch (_) {
-        try {
-          const response = context.clone();
-          const bodyText = await response.text();
-          if (bodyText) return bodyText.slice(0, 500);
-        } catch (_) {}
-      }
-    }
-    return error.message || "Edge Function failed";
-  }
-
-  async function manageUser(payload) {
-    const { data, error } = await invokeAuthenticatedFunction("manage-user", payload);
-    if (error || data?.error) throw new Error(data?.error || await edgeFunctionErrorMessage(error));
-    await logActivity(`user_${payload.action}`, "user", { target_user_id: payload.user_id });
-    await loadStaffData(); render();
-    toast(data?.message || "User updated");
-  }
-
   function openStaffModal() {
     $("staffForm").reset();
     $("staffFormMsg").textContent = "";
