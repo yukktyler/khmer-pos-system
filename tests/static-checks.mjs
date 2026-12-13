@@ -785,12 +785,12 @@ assert.ok(sw.includes("yukk-pos-20261214-staff-role-approved-one-row-v1"), "Perm
 
 
 // Approved Staff & Role mockup: section headings are unnumbered and all filters share one row on mobile and desktop.
-assert.match(app, /staff-v7-section-title\\">Personal Information/);
-assert.match(app, /staff-v7-section-title\\">Permissions/);
-assert.match(app, /staff-v7-section-title\\">Account Actions/);
-assert.doesNotMatch(app, /staff-v7-section-title\\">0[1-3] —/);
-assert.match(styles, /Approved Staff & Role final refinements: unnumbered modal sections and one-row filters/);
-assert.match(styles, /grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)!important/);
-assert.match(styles, /@media\\(max-width:680px\\)\\{[\\s\\S]*?\.staff-v2-filters\\{[\\s\\S]*?grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)!important/);
+assert.ok(app.includes('class="staff-v7-section-title">Personal Information'), "Personal Information heading must not be numbered");
+assert.ok(app.includes('class="staff-v7-section-title">Permissions'), "Permissions heading must not be numbered");
+assert.ok(app.includes('class="staff-v7-section-title">Account Actions'), "Account Actions heading must not be numbered");
+assert.ok(!/staff-v7-section-title[^\\n]*0[1-3] —/.test(app), "Staff Details section headings must not include numbering");
+assert.ok(styles.includes("Approved Staff & Role final refinements: unnumbered modal sections and one-row filters"));
+assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important"));
+assert.ok(styles.includes("@media(max-width:680px){\n  #appShell .staff-v2-filters{\n    grid-template-columns:repeat(3,minmax(0,1fr))!important;"), "All three Staff filters must remain on one row on mobile");
 assert.ok(html.includes("20261214-staff-role-approved-one-row-v1"), "Staff & Role asset cache must be refreshed");
 assert.ok(sw.includes("yukk-pos-20261214-staff-role-approved-one-row-v1"), "Service worker cache must be refreshed for approved Staff & Role UI");
