@@ -13275,13 +13275,19 @@ body *::-webkit-scrollbar-thumb {
   #pageContent .section-row h2,#pageContent .panel h2{font-size:14px!important}
 }
 
-/* Global header identity: replace the eyebrow subtitle with the system logo and name. */
-#appShell .topbar .topbar-heading{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;min-width:0!important}
-#appShell .topbar .topbar-brand{display:flex!important;align-items:center!important;gap:7px!important;min-height:27px!important;color:#8793a4!important;font-size:11px!important;font-weight:800!important;letter-spacing:.16em!important;line-height:1!important}
-#appShell .topbar .topbar-brand img{display:block!important;width:27px!important;height:27px!important;flex:0 0 27px!important;object-fit:contain!important}
-#appShell .topbar .topbar-heading h1{margin:1px 0 0!important}
-:root[data-theme="dark"] #appShell .topbar .topbar-brand{color:#a9b7c9!important}
+/* Add Branch action mirrors the POS Current Order basket icon. */
+#pageContent .branch-action-add{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;border-radius:15px!important}
+#pageContent .branch-action-add .ui-icon{width:19px!important;height:19px!important;flex:0 0 19px!important;stroke:currentColor!important;fill:none!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#branchDialog{width:min(94vw,520px)!important;max-width:520px!important}
+#branchForm{padding:24px!important}
+#branchForm .branch-fields-grid{display:grid;grid-template-columns:1fr;gap:14px!important}
+#branchForm .branch-fields-grid label{display:flex;flex-direction:column;gap:7px;color:var(--ink);font-size:13px;font-weight:650}
+#branchForm .branch-fields-grid input{width:100%;min-height:46px;border:1px solid var(--line,rgba(148,163,184,.35));border-radius:12px;padding:0 13px;background:var(--surface,#fff);color:var(--ink);font:inherit}
+#branchForm .branch-fields-grid input:focus{outline:2px solid rgba(16,185,129,.22);border-color:#10a37f}
+#branchForm .modal-actions .btn{min-height:43px;border-radius:12px!important}
 @media(max-width:680px){
-  #appShell .topbar .topbar-brand{gap:6px!important;font-size:10px!important;letter-spacing:.14em!important;min-height:24px!important}
-  #appShell .topbar .topbar-brand img{width:24px!important;height:24px!important;flex-basis:24px!important}
+  #pageContent .branch-action-add{min-height:44px!important;border-radius:14px!important;padding:0 15px!important}
+  #branchForm{padding:16px!important}
+  #branchForm .branch-fields-grid{gap:10px!important}
+  #branchForm .branch-fields-grid input{min-height:43px}
 }
