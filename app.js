@@ -242,6 +242,9 @@
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
       "arrow-left": '<path d="m15 18-6-6 6-6"/><path d="M20 12H9"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
+      edit: '<path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>',
+      branch: '<path d="M6 3v12a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>',
+      check: '<path d="m5 12 4 4L19 6"/>',
       trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
       save: '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
       search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
@@ -3674,7 +3677,7 @@
     root.innerHTML = `
       <div class="section-row">
         <div><h2>${t("nav_branches")}</h2><p class="muted">${canManageBranches ? "Manage your business branches" : "Your assigned branches"}</p></div>
-        ${canManageBranches ? `<button class="btn primary" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}
+        ${canManageBranches ? `<button class="btn primary branch-action-add" id="addBranch">${svgIcon("plus")} Add Branch</button>` : ""}
       </div>
       <div class="branch-cards">
         ${visible.map(b => `
@@ -3683,8 +3686,8 @@
             <h3>${esc(b.name)}</h3>
             <p>${esc(b.address || "Cambodia")} ${b.phone ? "· " + esc(b.phone) : ""}</p>
             <div class="row-actions branch-actions">
-              ${b.is_active ? `<button class="btn ghost" data-open="${b.id}">${lang === "km" ? "បើកសាខានេះ" : "Switch to Branch"}</button>` : ""}
-              ${canManageBranches ? `<button class="mini" data-branch-edit="${b.id}">Edit</button><button class="mini" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? "Deactivate" : "Activate"}</button>` : ""}
+              ${b.is_active ? `<button class="btn ghost branch-action-switch" data-open="${b.id}">${svgIcon("branch")}<span>${lang === "km" ? "បើកសាខានេះ" : "Switch to Branch"}</span></button>` : ""}
+              ${canManageBranches ? `<button class="mini branch-action-edit" data-branch-edit="${b.id}">${svgIcon("edit")}<span>Edit</span></button><button class="mini ${b.is_active ? "branch-action-deactivate" : "branch-action-activate"}" data-branch-toggle="${b.id}" data-active="${b.is_active}">${b.is_active ? svgIcon("ban") + "<span>Deactivate</span>" : svgIcon("check") + "<span>Activate</span>"}</button>` : ""}
             </div>
           </div>
         `).join("") || `<div class="empty">${t("no_data")}</div>`}
