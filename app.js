@@ -1709,6 +1709,23 @@
     return applied;
   }
 
+  // Identify a retail product from its full package photo using server-side vision AI.
+  // The Pollinations key remains in Supabase secrets and is never exposed to the browser.
+  async function identifyProductFromPhoto(photo) {
+    if (!(photo instanceof Blob) || !cloud?.functions?.invoke) throw new Error("AI product recognition is unavailable");
+    if (photo.size > 5 * 1024 * 1024) throw new Error("Product photo is too large (maximum 5 MB)");
+    const mimeType = ["image/jpeg", "image/png", "image/webp"].includes(photo.type) ? photo.type : "image/jpeg";
+    const bytes = new Uint8Array(await photo.arrayBuffer());
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    const { data, error } = await cloud.functions.invoke("identify-product-from-image", {
+      body: { imageBase64: btoa(binary), mimeType }
+    });
+    if (error) throw error;
+    if (!data || typeof data !== "object") throw new Error("AI product recognition returned no details");
+    return data;
+  }
+
   // Show possible online matches as reviewable cards; never treat search results as verified barcode data.
   function renderBarcodeSuggestions(barcode, visible, matches = []) {
     const panel = $("barcodeSuggestions");
@@ -2488,40 +2505,71 @@
       const capturedPhoto = productCameraInput.files?.[0];
       if (!capturedPhoto) return;
 
-      // Read the barcode directly from the captured product photo before using
-      // the same photo as the product image. html5-qrcode's scanFile uses the
-      // same decoder as the live camera scanner.
-      try {
-        await loadHtml5Qrcode();
-        const photoDecoder = new Html5Qrcode("qrReader");
-        let decodedBarcode = "";
-        try {
-          decodedBarcode = String(await photoDecoder.scanFile(capturedPhoto, false) || "").trim();
-        } finally {
-          await photoDecoder.clear().catch(() => {});
-        }
-        if (decodedBarcode) {
-          $("pSku").value = decodedBarcode;
-          $("pSku").dispatchEvent(new Event("input", { bubbles: true }));
-          toast((lang === "km" ? "អាន Barcode ពីរូបថតបាន៖ " : "Barcode read from photo: ") + decodedBarcode);
-          lookupProductDetailsByBarcode(decodedBarcode).catch(error => console.warn("Photo barcode lookup failed:", error));
-        } else {
-          toast(lang === "km"
-            ? "មិនអាចអាន Barcode ពីរូបថតបានទេ។ សូមថតឱ្យ Barcode ច្បាស់ និងត្រង់ ឬស្កេនម្ដងទៀត។"
-            : "Could not read a barcode from this photo. Retake it with the barcode clear and straight, or scan again.");
-        }
-      } catch (error) {
-        console.warn("Barcode photo decoding unavailable:", error);
-        toast(lang === "km"
-          ? "មិនអាចអាន Barcode ពីរូបថតបានទេ។ សូមប្រើ Scan Barcode ឬបញ្ចូលលេខដោយដៃ។"
-          : "Could not decode the barcode from this photo. Use Scan Barcode or enter it manually.");
-      }
-
-      // Keep the captured photo as the product image regardless of barcode result.
+      // Preserve the single camera photo as the product image immediately.
       const transfer = new DataTransfer();
       transfer.items.add(capturedPhoto);
       $("pImage").files = transfer.files;
       $("pImage").dispatchEvent(new Event("change", { bubbles: true }));
+
+      toast(lang === "km" ? "AI កំពុងស្គាល់ផលិតផលពីរូបថត..." : "AI is identifying the product from your photo...");
+      const barcodeRead = (async () => {
+        try {
+          await loadHtml5Qrcode();
+          const photoDecoder = new Html5Qrcode("qrReader");
+          try { return String(await photoDecoder.scanFile(capturedPhoto, false) || "").trim(); }
+          finally { await photoDecoder.clear().catch(() => {}); }
+        } catch (error) {
+          console.warn("Barcode decoding from product photo unavailable:", error);
+          return "";
+        }
+      })();
+
+      let visualProduct = null;
+      try {
+        visualProduct = await identifyProductFromPhoto(capturedPhoto);
+      } catch (error) {
+        console.warn("AI visual product recognition failed:", error);
+      }
+      const decodedBarcode = await barcodeRead;
+      const aiBarcode = String(visualProduct?.barcode || "").replace(/\D/g, "");
+      const barcode = decodedBarcode || ([8, 12, 13, 14].includes(aiBarcode.length) ? aiBarcode : "");
+
+      if (visualProduct?.product_name) {
+        const brand = String(visualProduct.brand || "").trim();
+        const variant = String(visualProduct.variant || "").trim();
+        const size = String(visualProduct.size || "").trim();
+        let identifiedName = String(visualProduct.product_name).trim();
+        if (brand && !identifiedName.toLowerCase().includes(brand.toLowerCase())) identifiedName = brand + " " + identifiedName;
+        if (variant && !identifiedName.toLowerCase().includes(variant.toLowerCase())) identifiedName += " " + variant;
+        if (size && !identifiedName.toLowerCase().includes(size.toLowerCase())) identifiedName += " " + size;
+        if (!$("pName").value.trim() || $("pName").dataset.barcodeAutofilled === "true") {
+          $("pName").value = identifiedName;
+          $("pName").dataset.barcodeAutofilled = "true";
+        }
+        if (visualProduct.category && (!$("pCategoryInput").value.trim() || $("pCategoryInput").dataset.barcodeAutofilled === "true")) {
+          $("pCategoryInput").value = String(visualProduct.category).trim();
+          $("pCategoryInput").dataset.barcodeAutofilled = "true";
+        }
+      }
+
+      if (barcode) {
+        $("pSku").value = barcode;
+        $("pSku").dispatchEvent(new Event("input", { bubbles: true }));
+        await lookupProductDetailsByBarcode(barcode).catch(error => console.warn("Photo product lookup failed:", error));
+        if (visualProduct?.product_name) {
+          toast((lang === "km" ? "AI ស្គាល់៖ " : "AI identified: ") + $("pName").value + (lang === "km" ? " · បានរកឃើញ Barcode " : " · Barcode ") + barcode);
+        }
+      } else if (visualProduct?.product_name) {
+        const confidence = Number(visualProduct.confidence || 0);
+        toast((lang === "km" ? "AI ស្គាល់ផលិតផល៖ " : "AI identified product: ") + $("pName").value +
+          (confidence > 0 && confidence < 0.55
+            ? (lang === "km" ? " · សូមពិនិត្យឈ្មោះឡើងវិញ" : " · Please verify the suggested name")
+            : (lang === "km" ? " · រក Barcode មិនឃើញ សូមស្កេន ឬបញ្ចូលដោយដៃ" : " · Barcode not readable; scan or enter it manually")));
+      } else {
+        toast(lang === "km"
+          ? "AI មិនអាចស្គាល់ផលិតផលពីរូបនេះបានទេ។ សូមថតឱ្យឃើញម៉ាក និងអក្សរលើកញ្ចប់ច្បាស់ៗ។"
+          : "AI could not identify this product. Retake the photo with the brand and package text clearly visible.");
+      }
     };
     $("pImage").onchange = async () => {
       const imageInput = $("pImage");
