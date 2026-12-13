@@ -2670,6 +2670,17 @@
         }
       }
 
+      const packagingDetails = visualProduct ? {
+        type: String(visualProduct.packaging_type || "unknown"),
+        material: String(visualProduct.packaging_material || "unknown"),
+        shape: String(visualProduct.packaging_shape || ""),
+        color: String(visualProduct.packaging_color || ""),
+        closure: String(visualProduct.cap_or_closure || ""),
+        net_quantity: String(visualProduct.net_quantity || "")
+      } : null;
+      const packagingLabel = packagingDetails && packagingDetails.type !== "unknown"
+        ? (lang === "km" ? " · ប្រភេទកញ្ចប់៖ " : " · Packaging: ") + packagingDetails.type + (packagingDetails.material !== "unknown" ? " / " + packagingDetails.material : "")
+        : "";
       if (barcode) {
         $("pSku").value = barcode;
         $("pSku").dispatchEvent(new Event("input", { bubbles: true }));
@@ -2689,17 +2700,6 @@
           : "AI could not identify this product. Retake the photo with the brand and package text clearly visible.");
       }
 
-      const packagingDetails = visualProduct ? {
-        type: String(visualProduct.packaging_type || "unknown"),
-        material: String(visualProduct.packaging_material || "unknown"),
-        shape: String(visualProduct.packaging_shape || ""),
-        color: String(visualProduct.packaging_color || ""),
-        closure: String(visualProduct.cap_or_closure || ""),
-        net_quantity: String(visualProduct.net_quantity || "")
-      } : null;
-      const packagingLabel = packagingDetails && packagingDetails.type !== "unknown"
-        ? (lang === "km" ? " · ប្រភេទកញ្ចប់៖ " : " · Packaging: ") + packagingDetails.type + (packagingDetails.material !== "unknown" ? " / " + packagingDetails.material : "")
-        : "";
       // Run image enhancement only after recognition finishes; never send two full-size photos at once.
       const imageInput = $("pImage");
       const enhancementRequestId = productBarcodeLookupSequence;
