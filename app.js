@@ -3686,7 +3686,7 @@
       return;
     }
     root.innerHTML = `
-      ${canManageBranches ? `<button type="button" class="branch-add-floating" id="addBranch" aria-label="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}" title="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}">${svgIcon("plus")}</button>` : ""}
+      ${canManageBranches ? `<button type="button" class="branch-add-floating pos-cart-floating" id="addBranch" aria-label="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}" title="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}">${svgIcon("plus")}</button>` : ""}
       <div class="branch-cards">
         ${visible.map(b => `
           <div class="branch-card">
@@ -4596,7 +4596,21 @@
       discountPercent = 0;
       render();
     };
-    $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+    const mobileSidebar = $("sidebar");
+    const closeMobileSidebar = () => mobileSidebar?.classList.remove("open");
+    $("menuBtn").onclick = event => {
+      event.stopPropagation();
+      mobileSidebar?.classList.toggle("open");
+    };
+    // Close the mobile Main Menu whenever the user taps the page layout outside the sidebar.
+    document.addEventListener("pointerdown", event => {
+      if (!mobileSidebar?.classList.contains("open")) return;
+      if (event.target.closest("#sidebar") || event.target.closest("#menuBtn")) return;
+      closeMobileSidebar();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMobileSidebar();
+    });
 
     // Branch creation modal
     $("branchForm").addEventListener("submit", async event => {
