@@ -502,7 +502,7 @@ assert.match(app, /yukk_get_activity_logs/);
 assert.match(app, /data-sv-permission/);
 assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission changes must retain secure Supabase RPCs");
 assert.match(styles, /Staff & Role V2 Concept 03/);
-assert.match(styles, /staff-v2-details\\.mobile-open/);
+assert.ok(styles.includes(".staff-v2-details.mobile-open"));
 
 // Stock In / Stock Out Cancel action uses a consistent accessible SVG close icon.
 assert.match(html, /id="inventoryBarcodeCancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"\/><\/svg><span>Cancel<\/span><\/button>/);
