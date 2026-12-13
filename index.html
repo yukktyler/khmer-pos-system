@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261213-header-brand-logo-v23">
+  <link rel="stylesheet" href="styles.css?v=20261213-branch-modal-v24">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -131,11 +131,8 @@
     <header class="topbar">
       <button class="mobile-menu" id="menuBtn" aria-label="Open menu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 
-      <div class="topbar-heading">
-        <div class="topbar-brand">
-          <img src="assets/yukk-pos-icon.svg" alt="YUKK POS" width="27" height="27">
-          <span>YUKK POS SYSTEM</span>
-        </div>
+      <div>
+        <div class="eyebrow" id="pageEyebrow">YUKK POS · MULTI-BRANCH</div>
         <h1 id="pageTitle">Dashboard</h1>
       </div>
 
@@ -170,6 +167,26 @@
 </div>
 
 <div class="toast" id="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ADD BRANCH MODAL -->
+<dialog id="branchDialog">
+  <form id="branchForm">
+    <div class="modal-head">
+      <div><div class="eyebrow">BRANCH MANAGEMENT</div><h2>Add New Branch</h2></div>
+      <button type="button" class="icon-btn" id="closeBranch" aria-label="Close"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="branchFormError" class="product-form-error" role="alert" aria-live="assertive" hidden></div>
+    <div class="form-grid branch-fields-grid">
+      <label class="span-2"><span>Branch name</span><input id="branchName" required maxlength="100" autocomplete="organization" placeholder="e.g. Siem Reap Branch"></label>
+      <label class="span-2"><span>Address (optional)</span><input id="branchAddress" maxlength="240" autocomplete="street-address" placeholder="Branch address"></label>
+      <label class="span-2"><span>Phone (optional)</span><input id="branchPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="Phone number"></label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="cancelBranch"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Cancel</span></button>
+      <button type="submit" class="btn primary" id="saveBranch"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg><span>Create Branch</span></button>
+    </div>
+  </form>
+</dialog>
 
 <!-- PRODUCT MODAL -->
 <dialog id="productDialog">
@@ -452,7 +469,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261213-header-brand-logo-v23"></script>
+<script src="app.js?v=20261213-branch-modal-v24"></script>
 
 </body>
 </html>
