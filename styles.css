@@ -13911,3 +13911,51 @@ body { font-size: var(--type-body); }
 #appShell label { font-size: var(--type-label); }
 #appShell small,.text-caption,.helper-text { font-size: var(--type-caption); }
 #appShell :is(.badge,.status-badge,.chip) { font-size: var(--type-badge); }
+
+
+/* Staff & Role permission switches — compact 80% language-control glass style. */
+#appShell .staff-v2-switch{
+  box-sizing:border-box!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  min-width:24px!important;
+  max-width:24px!important;
+  height:14px!important;
+  min-height:14px!important;
+  max-height:14px!important;
+  padding:2px!important;
+  border:1px solid rgba(148,163,184,.22)!important;
+  border-radius:999px!important;
+  background:rgba(148,163,184,.30)!important;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.08),0 1px 3px rgba(15,23,42,.04)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(160%)!important;
+  backdrop-filter:blur(12px) saturate(160%)!important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+#appShell .staff-v2-switch>span{
+  width:10px!important;
+  height:10px!important;
+  background:#fff!important;
+  box-shadow:0 1px 4px rgba(15,23,42,.20),inset 0 0 0 1px rgba(255,255,255,.85)!important;
+  transform:translateX(0)!important;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1)!important;
+}
+#appShell .staff-v2-switch.is-on{
+  background:rgba(8,139,105,.88)!important;
+  border-color:rgba(8,139,105,.42)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.08),0 2px 6px rgba(8,139,105,.16)!important;
+}
+#appShell .staff-v2-switch.is-on>span{transform:translateX(10px)!important}
+#appShell .staff-v2-switch:focus-visible{
+  outline:2px solid rgba(16,185,129,.28)!important;
+  outline-offset:2px!important;
+}
+@media(max-width:680px){
+  #appShell .staff-v2-switch{
+    flex-basis:24px!important;width:24px!important;min-width:24px!important;
+    height:14px!important;min-height:14px!important;max-height:14px!important;
+    transform:none!important;transform-origin:center!important;
+  }
+  #appShell .staff-v2-switch>span{width:10px!important;height:10px!important}
+  #appShell .staff-v2-switch.is-on>span{transform:translateX(10px)!important}
+}
