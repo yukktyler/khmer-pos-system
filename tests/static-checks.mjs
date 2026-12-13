@@ -683,3 +683,12 @@ assert.ok(app.includes("staffRoleFilter") && app.includes("staffBranchFilter"), 
 assert.ok(app.includes("const noMatches = matchCount === 0 && Boolean(query || role || branch)"), "Staff empty state must only appear for active filters with zero matches");
 assert.ok(app.includes('cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission"'), "Permission updates must preserve secure role-specific RPCs");
 assert.ok(styles.includes("Admin Management V3") && styles.includes("staff-action-popover .permission-grid"), "Admin Management must include responsive layout and expanded permission panel styles");
+
+
+// Administrator Management V15: compact horizontal rows, original-site typography and working pagination.
+assert.match(app, /<th>ACCOUNT<\/th><th>ROLE<\/th><th>STATUS<\/th><th>ACTIONS<\/th>/, "V15 must use a compact four-column account row");
+assert.ok(app.includes("staff-account-details") && app.includes("staff-account-username") && app.includes("staff-account-branch"), "Account row must keep full name, username and branch together");
+assert.ok(app.includes('const pageSize = 8;') && app.includes('id="staffPagination"') && app.includes('id="staffPagePrev"') && app.includes('id="staffPageNext"'), "Administrator list must include functional pagination");
+assert.ok(app.includes('pagePrev?.addEventListener("click"') && app.includes('pageNext?.addEventListener("click"'), "Pagination controls must be wired");
+assert.ok(styles.includes("Administrator Management V15") && styles.includes("display:table-row!important") && styles.includes("staff-pagination-controls"), "V15 must keep compact horizontal rows and pagination on mobile");
+assert.ok(html.includes("20261213-yukk-admin-list-v3") && sw.includes("yukk-pos-v5.9.100-admin-list-v3"), "V15 assets must use refreshed cache versions");
