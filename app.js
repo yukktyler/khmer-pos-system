@@ -3800,6 +3800,24 @@
               '<div class="staff-v2-actions"><button type="button" class="staff-v2-icon-btn" data-sv-edit="'+esc(user.id)+'" aria-label="Edit staff" title="Edit">'+svgIcon("edit")+'</button><button type="button" class="staff-v2-icon-btn" data-sv-reset="'+esc(user.id)+'" aria-label="Reset password" title="Reset Password">'+svgIcon("shield")+'</button><button type="button" class="staff-v2-icon-btn" data-sv-toggle="'+esc(user.id)+'" data-active="'+user.is_active+'" aria-label="'+(user.is_active?"Deactivate account":"Activate account")+'" title="'+(user.is_active?"Deactivate":"Activate")+'">'+svgIcon(user.is_active?"pause":"play")+'</button><button type="button" class="staff-v2-icon-btn danger" data-sv-delete="'+esc(user.id)+'" aria-label="Delete staff" title="Delete">'+svgIcon("trash")+'</button></div>':"<p>Select an account to view details.</p>"}
             </aside>
           </div>
+          <dialog id="staffV7Dialog" class="staff-v7-dialog">
+            <form id="staffV7Form" class="staff-v7-form">
+              <header class="staff-v7-head"><div><h3>Staff Details</h3><small>Account profile and access control</small></div><button type="button" class="staff-v7-close" id="staffV7Close" aria-label="Close staff details"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+              <div><div class="staff-v7-section-title">01 — Personal Information</div><div class="staff-v7-fields">
+                <label><span>Full Name</span><input id="staffV7FullName" name="full_name" required maxlength="120" value="${esc(user?.full_name||"")}" autocomplete="name"></label>
+                <label><span>Username</span><input id="staffV7Username" name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" value="${esc(user?.username||"")}" autocomplete="username"></label>
+              </div></div>
+              <div><div class="staff-v7-section-title">02 — Permissions</div><details class="staff-v7-dropdown">
+                <summary><span><b>Choose Permissions</b><small>${permissions.filter(([key])=>enabled(key)).length} permissions enabled</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
+                <div class="staff-v7-permissions">${permissions.map(([key,label])=>'<div class="staff-v2-permission"><span class="staff-v2-permission-name">'+esc(label)+'</span><button type="button" class="staff-v2-switch '+(enabled(key)?"is-on":"")+'" role="switch" aria-label="Toggle '+esc(label)+'" aria-checked="'+(enabled(key)?"true":"false")+'" data-sv-permission="'+esc(key)+'"><span></span></button></div>').join("")}</div>
+              </details></div>
+              <div><div class="staff-v7-section-title">03 — Account Actions</div><div class="staff-v7-account-actions">
+                <button type="button" class="staff-v7-action reset" data-sv-reset="${esc(user?.id||"")}"><span><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><b>Reset Password</b></span><small>Change staff account password</small></button>
+                <button type="button" class="staff-v7-action delete" data-sv-delete="${esc(user?.id||"")}"><span><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg><b>Delete Account</b></span><small>Permanently remove this staff account</small></button>
+              </div></div>
+              <div class="staff-v7-footer"><button type="button" class="btn ghost" id="staffV7Cancel">Cancel</button><button type="submit" class="btn primary" id="staffV7Save">Save Changes</button></div>
+            </form>
+          </dialog>
         </section>`;
       $("svAdd").onclick=openStaffModal;
       $("svSearch").oninput=e=>{query=e.target.value;pageNo=1;render();$("svSearch")?.focus();};
@@ -3809,14 +3827,25 @@
       $("svClear").onclick=()=>{query=role=branch=status="";pageNo=1;render();};
       $("svPrev").onclick=()=>{pageNo=Math.max(1,pageNo-1);render();};
       $("svNext").onclick=()=>{pageNo++;render();};
-      root.querySelectorAll("[data-sv-select],[data-sv-open]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svSelect||el.dataset.svOpen;mobileDetail=true;tab="permissions";render();});
+      root.querySelectorAll("[data-sv-select],[data-sv-open]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svSelect||el.dataset.svOpen;mobileDetail=false;tab="permissions";render();$("staffV7Dialog")?.showModal();});
       root.querySelectorAll("[data-sv-tab]").forEach(el=>el.onclick=async()=>{tab=el.dataset.svTab;render();if(tab==="activity"&&activityFor!==selectedId){activityFor=selectedId;try{const {data,error}=await cloud.rpc("yukk_get_activity_logs",{p_limit:200});if(error)throw error;activity=Array.isArray(data)?data:[];render();}catch(error){fail(error);}}});
       $("svBack")?.addEventListener("click",()=>{mobileDetail=false;render();});
-      root.querySelectorAll("[data-sv-permission]").forEach(el=>el.onclick=async()=>{const previous=el.getAttribute("aria-checked")==="true";const next=!previous;el.disabled=true;el.setAttribute("aria-checked",String(next));el.classList.toggle("is-on",next);try{const {error}=await cloud.rpc(isOwner()?"owner_set_user_permission":"admin_set_staff_permission",{p_user_id:user.id,p_permission_key:el.dataset.svPermission,p_enabled:next});if(error)throw error;const row=userPermissionRows.find(x=>x.user_id===user.id&&x.permission_key===el.dataset.svPermission);if(row)row.enabled=next;else userPermissionRows.push({user_id:user.id,permission_key:el.dataset.svPermission,enabled:next});const count=root.querySelector("#staffV2PermissionCount");if(count)count.textContent=permissions.filter(([key])=>enabled(key)).length+" / "+permissions.length+" permissions enabled";toast("Permission updated");}catch(error){el.setAttribute("aria-checked",String(previous));el.classList.toggle("is-on",previous);fail(error);}finally{el.disabled=false;}});
-      root.querySelectorAll("[data-sv-edit]").forEach(el=>el.onclick=async()=>{const x=staffList.find(y=>y.id===el.dataset.svEdit);if(!x)return;const name=prompt("Full name:",x.full_name||"");if(name===null)return;const username=prompt("Username:",x.username||"");if(username===null)return;if(isOwner()){try{await manageUser({action:"update",user_id:x.id,full_name:name,username});}catch(error){fail(error);}return;}const ids=staffBranchMap.filter(y=>y.user_id===x.id).map(y=>y.branch_id);const names=ids.map(id=>branches.find(y=>y.id===id)?.name).filter(Boolean).join(", ");const raw=prompt("Assigned branch names, separated by commas:",names);if(raw===null)return;const wanted=raw.split(",").map(y=>y.trim().toLowerCase());const branchIds=branches.filter(y=>wanted.includes(y.name.toLowerCase())).map(y=>y.id);if(!branchIds.length)return toast("Select at least one valid branch name");try{await manageUser({action:"update",user_id:x.id,full_name:name,username,branch_ids:branchIds});}catch(error){fail(error);}});
+      root.querySelectorAll("[data-sv-permission]").forEach(el=>el.onclick=async()=>{const previous=el.getAttribute("aria-checked")==="true";const next=!previous;el.disabled=true;el.setAttribute("aria-checked",String(next));el.classList.toggle("is-on",next);try{const {error}=await cloud.rpc(isOwner()?"owner_set_user_permission":"admin_set_staff_permission",{p_user_id:user.id,p_permission_key:el.dataset.svPermission,p_enabled:next});if(error)throw error;const row=userPermissionRows.find(x=>x.user_id===user.id&&x.permission_key===el.dataset.svPermission);if(row)row.enabled=next;else userPermissionRows.push({user_id:user.id,permission_key:el.dataset.svPermission,enabled:next});const count=root.querySelector("#staffV2PermissionCount");if(count)count.textContent=permissions.filter(([key])=>enabled(key)).length+" / "+permissions.length+" permissions enabled";const dropdownCount=root.querySelector(".staff-v7-dropdown summary small");if(dropdownCount)dropdownCount.textContent=permissions.filter(([key])=>enabled(key)).length+" permissions enabled";toast("Permission updated");}catch(error){el.setAttribute("aria-checked",String(previous));el.classList.toggle("is-on",previous);fail(error);}finally{el.disabled=false;}});
+      root.querySelectorAll("[data-sv-edit]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svEdit;render();$("staffV7Dialog")?.showModal();});
       root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!confirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
       root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!confirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
       root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=prompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
+      $("staffV7Close")?.addEventListener("click",()=> $("staffV7Dialog")?.close());
+      $("staffV7Cancel")?.addEventListener("click",()=> $("staffV7Dialog")?.close());
+      $("staffV7Form")?.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const current=selectedUser(), fullName=$("staffV7FullName")?.value.trim(), username=$("staffV7Username")?.value.trim().toLowerCase();
+        if(!current||!fullName||!username)return toast("Full name and username are required","error");
+        const save=$("staffV7Save");if(save)save.disabled=true;
+        const payload={action:"update",user_id:current.id,full_name:fullName,username};
+        if(!isOwner())payload.branch_ids=staffBranchMap.filter(row=>row.user_id===current.id).map(row=>row.branch_id);
+        try{await manageUser(payload);$("staffV7Dialog")?.close();}catch(error){fail(error);}finally{if(save)save.disabled=false;}
+      });
     };
     render();
   }
