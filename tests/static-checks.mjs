@@ -228,6 +228,20 @@ assert.match(activityLogIsolation, /yukk_get_activity_logs/i);
 assert.match(activityLogIsolation, /action = 'pos_checkout'/i);
 
 
+
+// Cloudflare image errors are logged safely; only transient failures retry once.
+assert.match(imageGenerationFunction, /async function callCloudflareImageModel/);
+assert.match(imageGenerationFunction, /console\.error\("Cloudflare image provider rejected request:"/);
+assert.match(imageGenerationFunction, /SAFETY_FILTER_BLOCKED/);
+assert.match(imageGenerationFunction, /This request was not retried/);
+assert.match(imageGenerationFunction, /providerResponse\.status === 429 \|\| providerResponse\.status >= 500/);
+assert.match(imageGenerationFunction, /attempt < 2/);
+assert.match(imageGenerationFunction, /providerKey \? rawBody\.split\(providerKey\)\.join\("\[redacted\]"\)/);
+assert.match(imageGenerationFunction, /PROVIDER_RATE_LIMIT/);
+assert.match(imageGenerationFunction, /reference-edit/);
+assert.match(imageGenerationFunction, /text-generation/);
+assert.doesNotMatch(imageGenerationFunction, /console\.error\([^\n]*providerKey/);
+
 // Front-end shell, mobile navigation, and cache integrity checks.
 assert.ok(html.includes('href="styles.css?v='), 'Stylesheet cache version is missing');
 assert.ok(html.includes('src="app.js?v='), 'Application script cache version is missing');
