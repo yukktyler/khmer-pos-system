@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261213-no-page-headers-v25">
+  <link rel="stylesheet" href="styles.css?v=20261213-branch-fab-header-v26">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -131,7 +131,10 @@
     <header class="topbar">
       <button class="mobile-menu" id="menuBtn" aria-label="Open menu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 
-      <span id="pageTitle" class="visually-hidden" aria-hidden="true">Dashboard</span>
+      <div class="topbar-heading">
+        <div class="eyebrow" id="pageEyebrow">YUKK POS · MULTI-BRANCH</div>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
 
       <div class="top-actions">
         <div class="currency-toggle" id="currencyToggle" role="group" aria-label="Display currency">
@@ -466,7 +469,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261213-no-page-headers-v25"></script>
+<script src="app.js?v=20261213-branch-fab-header-v26"></script>
 
 </body>
 </html>
