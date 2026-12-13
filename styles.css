@@ -13806,3 +13806,24 @@ body *::-webkit-scrollbar-thumb {
  #appShell .staff-v2-identity small{font-size:8px!important}
  #appShell .staff-v2-avatar{width:28px!important;height:28px!important;flex-basis:28px!important}
 }
+
+/* Force compact typography inside Staff & Role filter dropdowns */
+#appShell .staff-v2-filters select#svRole,
+#appShell .staff-v2-filters select#svBranch,
+#appShell .staff-v2-filters select#svStatus{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans Khmer",sans-serif!important;
+  font-size:9px!important;font-weight:500!important;line-height:1!important;
+  letter-spacing:0!important;text-indent:0!important;
+  -webkit-text-size-adjust:100%!important;
+}
+#appShell .staff-v2-filters select#svRole option,
+#appShell .staff-v2-filters select#svBranch option,
+#appShell .staff-v2-filters select#svStatus option{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans Khmer",sans-serif!important;
+  font-size:9px!important;font-weight:400!important;line-height:1.1!important;
+}
+@media(max-width:680px){
+  #appShell .staff-v2-filters select#svRole,
+  #appShell .staff-v2-filters select#svBranch,
+  #appShell .staff-v2-filters select#svStatus{font-size:9px!important}
+}
