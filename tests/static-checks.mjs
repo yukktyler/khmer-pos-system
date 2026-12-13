@@ -312,6 +312,8 @@ assert.ok(app.includes('cloud.functions.invoke("identify-product-from-image"'), 
 assert.match(app, /visualProduct\.product_name/, "AI visual recognition must fill the product name");
 assert.match(app, /visualProduct\.category/, "AI visual recognition must fill the product category");
 assert.match(app, /const aiBarcode = String\(visualProduct\?\.barcode/, "AI visual recognition barcode must be used when local decoding cannot read it");
+assert.match(app, /findBarcodeForVisualProduct\(visualProduct\)/, "When barcode is not visible, search catalog by AI-recognized product name");
+assert.ok(app.includes("api.upcitemdb.com/prod/trial/search?s="), "Visual product name should be searched in barcode catalog");
 assert.match(app, /lookupProductDetailsByBarcode\(barcode\)/, "Recognized barcode must trigger the existing catalog lookup");
 assert.match(app, /photoDecoder\.scanFile\(capturedPhoto, false\)/, "Camera photo must be decoded for a barcode before image processing");
 assert.match(app, /lookupProductDetailsByBarcode\(decodedBarcode\)/, "Barcode decoded from a product photo must trigger automatic product lookup");
