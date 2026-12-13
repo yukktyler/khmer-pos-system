@@ -610,7 +610,11 @@ assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:5
 assert.ok(app.includes("branch-add-floating pos-cart-floating"), "Add New Branch must share Current Order floating button styling");
 
 
-// Branches must always appear in creation order: oldest first, newest last.\nassert.match(app, /select\\("id,name,address,phone,is_active,created_at"\\)\\.order\\("created_at", \\{ ascending: true \\}\\)/, "Branch data must be fetched in creation order");\nassert.match(app, /branches = allBranches\\.filter\\([\\s\\S]*?\\)\\.sort\\(\\(a, b\\) =>[\\s\\S]*?createdA - createdB/, "Accessible branches must be sorted oldest to newest");\n\n// Current Branch uses an anchored category-style popup menu instead of a native select.
+// Branches must always appear in creation order: oldest first, newest last.
+assert.match(app, /select\("id,name,address,phone,is_active,created_at"\)\.order\("created_at", \{ ascending: true \}\)/, "Branch data must be fetched in creation order");
+assert.match(app, /branches = allBranches\.filter\([\s\S]*?\)\.sort\(\(a, b\) =>[\s\S]*?createdA - createdB/, "Accessible branches must be sorted oldest to newest");
+
+// Current Branch uses an anchored category-style popup menu instead of a native select.
 assert.match(html, /class="current-branch-picker"/);
 assert.match(html, /id="currentBranchTrigger"[\s\S]*?aria-haspopup="listbox"/);
 assert.match(html, /id="currentBranchMenu"[\s\S]*?role="listbox"/);
