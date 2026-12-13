@@ -692,3 +692,16 @@ assert.ok(app.includes('const pageSize = 8;') && app.includes('id="staffPaginati
 assert.ok(app.includes('pagePrev?.addEventListener("click"') && app.includes('pageNext?.addEventListener("click"'), "Pagination controls must be wired");
 assert.ok(styles.includes("Administrator Management V15") && styles.includes("display:table-row!important") && styles.includes("staff-pagination-controls"), "V15 must keep compact horizontal rows and pagination on mobile");
 assert.ok(html.includes("20261213-yukk-admin-list-v3") && sw.includes("yukk-pos-v5.9.100-admin-list-v3"), "V15 assets must use refreshed cache versions");
+
+
+// Staff & Role V2 Concept 03 regression coverage.
+assert.match(app, /staff-v2-workspace/);
+assert.match(app, /Staff Directory/);
+assert.match(app, /Staff Details/);
+assert.match(app, /data-sv-tab="permissions"/);
+assert.match(app, /data-sv-tab="info"/);
+assert.match(app, /data-sv-tab="activity"/);
+assert.match(app, /yukk_get_activity_logs/);
+assert.match(app, /data-sv-permission/);
+assert.match(styles, /Staff & Role V2 Concept 03/);
+assert.match(styles, /staff-v2-details\.mobile-open/);
