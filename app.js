@@ -962,7 +962,7 @@
     // Add semantic labels to every data table so mobile layouts can render each row as a readable card.
     root.querySelectorAll(".data-table").forEach(table => {
       const headerRow = table.tHead?.rows?.[table.tHead.rows.length - 1];
-      const labels = Array.from(headerRow?.cells || []).map(cell => cell.textContent.replace(/\\s+/g, " ").trim());
+      const labels = Array.from(headerRow?.cells || []).map(cell => cell.textContent.replace(/\s+/g, " ").trim());
       Array.from(table.tBodies || []).forEach(body => Array.from(body.rows).forEach(row => {
         Array.from(row.cells).forEach((cell, index) => {
           if (cell.tagName === "TD" && !cell.hasAttribute("colspan") && !cell.dataset.label) {
