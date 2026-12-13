@@ -272,7 +272,7 @@ assert.match(html, /YUKK POS · CLOUD EDITION V4\.1/);
 assert.match(html, /YUKK POS SYSTEM V4\.1/);
 assert.match(app, /YUKK POS V4\.1 — Cloud Status/);
 assert.match(manifest, /"version": "4\.1\.0"/);
-assert.ok(sw.includes("yukk-pos-compact-permission-switch-v2"), "Service worker cache must be bumped for the Staff & Role UI");
+assert.ok(sw.includes("yukk-pos-20261214-currency-style-permission-switch-v1"), "Service worker cache must be bumped for the Staff & Role UI");
 assert.ok(sw.includes("20261214-currency-style-permission-switch-v1"), "Service worker shell asset query must match the Staff & Role UI");
 const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
@@ -674,12 +674,12 @@ assert.ok(checkoutIdempotencyMigration.includes("private.pos_checkout_idempotenc
 assert.ok(checkoutIdempotencyMigration.includes("pg_advisory_xact_lock"), "Concurrent checkout retries must serialize on the idempotency key");
 assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was already used for a different request"), "Reusing a key for a different cart must be rejected");
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
-assert.ok(sw.includes("yukk-pos-compact-permission-switch-v2"), "Service worker cache must be refreshed for the new UI client");
+assert.ok(sw.includes("yukk-pos-20261214-currency-style-permission-switch-v1"), "Service worker cache must be refreshed for the new UI client");
 
 assert.ok(app.includes("staff-v2-workspace") && app.includes("staff-v2-details"), "Staff & Role V2 must render the directory and detail panel");
 assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission updates must preserve secure role-specific RPCs");
 assert.ok(styles.includes("Staff & Role V2 Concept 03"), "Staff & Role V2 must include responsive styles");
-assert.ok(html.includes("20261214-currency-style-permission-switch-v1") && sw.includes("yukk-pos-compact-permission-switch-v2"), "Permission loading fix must use refreshed asset and service-worker caches");
+assert.ok(html.includes("20261214-currency-style-permission-switch-v1") && sw.includes("yukk-pos-20261214-currency-style-permission-switch-v1"), "Permission loading fix must use refreshed asset and service-worker caches");
 
 
 // Staff & Role V2 Concept 03 regression coverage.
