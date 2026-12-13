@@ -516,3 +516,16 @@ assert.ok(app.includes('else if (mayFillImage && (productName || barcode)'), "Mi
 assert.ok(!app.includes('AI generated an illustrative image, not verified original packaging'), "Do not silently replace missing real product photos with generated package art");
 assert.match(html, /id="productImageSearchResults"[^>]*hidden/);
 assert.match(styles, /\.product-image-search-grid/);
+
+
+// Products page supports tapping cards to select multiple items and bulk delete for Admin / Owner.
+assert.ok(app.includes('const selectedProductIds = new Set();'), "Product selection state must support multiple selected IDs");
+assert.ok(app.includes('data-product-select-card="${p.id}"'), "Each product card must be tappable to select");
+assert.ok(app.includes('toggleProductSelection(selectionCard.dataset.productSelectCard)'), "Tapping a product card must toggle its selection");
+assert.ok(app.includes('id="productSelectionCount"'), "The selection toolbar must show selected product count");
+assert.ok(app.includes('id="deleteSelectedProducts"'), "Admin / Owner must have a bulk delete action");
+assert.ok(app.includes('for (const id of ids)') && app.includes('cloud.rpc("admin_delete_product", { p_product_id: id })'), "Bulk delete must call the existing protected product delete RPC for each selected product");
+assert.ok(app.includes('Only Admin or Owner can delete products'), "Bulk delete must enforce Admin / Owner role");
+assert.ok(app.includes('id="clearSelectedProducts"'), "Users must be able to clear product selection");
+assert.match(styles, /\.product-management-row\.is-selected/);
+assert.match(styles, /\.product-selection-toolbar/);
