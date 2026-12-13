@@ -37,11 +37,13 @@
   let staffBranchMap = [];
   let userPermissionRows = [];
   let myPermissionRows = [];
+  let myPermissionsLoaded = false;
   const PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["products.manage","Add / Edit Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["inventory.transfer","Stock Transfer"],["sales.view","Sales History"],["reports.view","Reports"],["branches.manage","Manage Branches"],["staff.manage","Manage Staff"],["settings.manage","Settings"],["finance.view","View Finance"],["finance.manage","Record Income / Expenses"],["customers.view","View Customers"],["customers.manage","Manage Customers"],["suppliers.view","View Suppliers"],["suppliers.manage","Manage Suppliers"],["purchases.view","View Purchases"],["purchases.manage","Receive Purchases"],["returns.view","View Returns"],["returns.manage","Process Returns"],["shifts.view","View Cashier Shifts"],["shifts.manage","Manage Cashier Shifts"]];
   const STAFF_PERMISSIONS = [["dashboard.view","Dashboard"],["pos.use","POS / Checkout"],["products.view","View Products"],["inventory.view","View Inventory"],["inventory.adjust","Adjust Stock"],["sales.view","Sales History"],["reports.view","Reports"],["customers.view","View Customers"],["customers.manage","Manage Customers"],["shifts.view","View Cashier Shifts"],["shifts.manage","Manage Cashier Shifts"]];
   const OWNER_PAGES = new Set(["dashboard","staff","settings"]);
   function hasPermission(key) {
     if (isOwner()) return true;
+    if (!myPermissionsLoaded) return false;
     if (key.endsWith(".view")) {
       const manageKey = key.replace(".view", ".manage");
       if (myPermissionRows.some(x => x.permission_key === manageKey && x.enabled === true)) return true;
@@ -903,13 +905,15 @@
     const navItems = Array.from(document.querySelectorAll("#mainNav .nav-link"));
     navItems.forEach(el => {
       const key = PAGE_PERMISSION[el.dataset.page];
-      const ownerBlockedPage = isOwner() && !OWNER_PAGES.has(el.dataset.page);
-      el.classList.toggle("hidden", ownerBlockedPage || !key || !hasPermission(key));
+      const allowed = Boolean(key && (!isOwner() || OWNER_PAGES.has(el.dataset.page)) && hasPermission(key));
+      el.hidden = !allowed;
+      el.setAttribute("aria-hidden", allowed ? "false" : "true");
+      el.classList.toggle("hidden", !allowed);
     });
     $("branchSelect")?.closest(".branch-box")?.classList.toggle("hidden", isOwner());
-    const activeAllowed = PAGE_PERMISSION[page] && (!isOwner() || OWNER_PAGES.has(page)) && hasPermission(PAGE_PERMISSION[page]);
+    const activeAllowed = Boolean(PAGE_PERMISSION[page] && (!isOwner() || OWNER_PAGES.has(page)) && hasPermission(PAGE_PERMISSION[page]));
     if (!activeAllowed) {
-      const firstAllowed = navItems.find(el => PAGE_PERMISSION[el.dataset.page] && !el.classList.contains("hidden"));
+      const firstAllowed = navItems.find(el => !el.hidden);
       page = firstAllowed?.dataset.page || "no-access";
     }
     navItems.forEach(el => el.classList.toggle("active", el.dataset.page === page));
@@ -927,18 +931,6 @@
   }
 
   function render() {
-    const currencyToggle = $("currencyToggle");
-    const currencyHome = document.querySelector(".top-actions");
-    // Keep the shared currency control outside #pageContent before every render.
-    // POS re-attaches it to the Current Order toolbar after rebuilding its markup.
-    if (currencyToggle && currencyHome && currencyToggle.parentElement !== currencyHome) {
-      currencyHome.insertBefore(currencyToggle, currencyHome.firstChild);
-    }
-    if (currencyToggle) {
-      const currencyPages = new Set(["inventory", "reports", "purchases", "returns", "shifts"]);
-      const dashboardHasMoney = page === "dashboard" && !isOwner();
-      currencyToggle.hidden = isOwner() || page === "pos" || (!currencyPages.has(page) && !dashboardHasMoney);
-    }
     const root = $("pageContent");
     root.dataset.page = page;
     const pages = {
@@ -1058,6 +1050,10 @@
               <button type="button" class="mini current-order-action hold" id="holdCart" aria-label="Hold order" title="Hold order">${svgIcon("pause")}</button>
               <button type="button" class="mini current-order-action resume" id="resumeCart" aria-label="Resume order" title="Resume order">${svgIcon("play")}</button>
               <button type="button" class="mini current-order-action clear" id="clearCart" aria-label="Clear order" title="Clear order">${svgIcon("trash")}</button>
+              <div class="currency-toggle" id="currencyToggle" role="group" aria-label="Display currency">
+                <button type="button" class="currency-btn" data-currency="KHR" aria-label="Show Khmer riel" aria-pressed="false">៛</button>
+                <button type="button" class="currency-btn" data-currency="USD" aria-label="Show US dollars" aria-pressed="true">$</button>
+              </div>
             </div>
           </div>
           <div class="pos-order-section-title">${lang === "km" ? "មុខទំនិញក្នុងការបញ្ជាទិញ" : "Order Items"}</div>
@@ -1099,14 +1095,10 @@
       </div>
     `;
 
-    // Restore the original single-row toolbar: Hold / Resume / Clear / Currency.
+    // Currency is scoped to Current Order; Owner accounts do not use this POS switch.
     const posCurrencyToggle = $("currencyToggle");
-    const posOrderActions = root.querySelector(".pos-order-header .row-actions");
-    if (posCurrencyToggle && posOrderActions) {
-      posOrderActions.appendChild(posCurrencyToggle);
-      posCurrencyToggle.hidden = isOwner();
-      applyCurrency();
-    }
+    if (posCurrencyToggle) posCurrencyToggle.hidden = isOwner();
+    applyCurrency();
 
     const posCategoryName = p => {
       const name = String(p.category || "").trim();
@@ -1901,18 +1893,15 @@
 
   // AI generation runs server-side so the provider key never enters browser code.
   // A real catalog photo is sent as a reference so the edit preserves the actual package.
-  async function generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob = null, packagingDetails = null) {
+  // Generate a fresh image from product identity and recognized package details only.
+  // Source photos are used for recognition, never as an image-generation reference.
+  async function generateProductImageWithAI(productName, requestId, barcode, packagingDetails = null) {
     if (!cloud?.functions?.invoke) throw new Error("Image generation service unavailable");
-    const body = { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) };
+    const body = {
+      productName: String(productName || "").slice(0, 180),
+      barcode: String(barcode || "").slice(0, 40)
+    };
     if (packagingDetails && typeof packagingDetails === "object") body.packagingDetails = packagingDetails;
-    if (referenceImageBlob instanceof Blob) {
-      referenceImageBlob = await prepareProductPhotoForAI(referenceImageBlob, 480);
-      const buffer = new Uint8Array(await referenceImageBlob.arrayBuffer());
-      let binary = "";
-      for (let offset = 0; offset < buffer.length; offset += 0x8000) binary += String.fromCharCode(...buffer.subarray(offset, offset + 0x8000));
-      body.referenceImageBase64 = btoa(binary);
-      body.referenceImageMimeType = referenceImageBlob.type || "image/jpeg";
-    }
     const { data, error } = await cloud.functions.invoke("generate-product-image", { body });
     if (error) {
       let detail = "";
@@ -2431,7 +2420,7 @@
     if (mayFillImage && referenceImageBlob && productName && requestId === productBarcodeLookupSequence) {
       setProductImageLoading("generate");
       try {
-        await generateProductImageWithAI(productName, requestId, barcode, referenceImageBlob);
+        await generateProductImageWithAI(productName, requestId, barcode);
         imageNote = lang === "km"
           ? " · AI កែលម្អរូបផលិតផលពិត ដោយរក្សាកញ្ចប់ដើម"
           : " · AI enhanced the real catalog photo while preserving its package";
@@ -2985,7 +2974,7 @@
       imageInput.dataset.autoSelected = "true";
       setProductImageLoading("generate");
       try {
-        const enhanced = await generateProductImageWithAI($("pName").value.trim(), enhancementRequestId, $("pSku").value.trim(), capturedPhoto, packagingDetails);
+        const enhanced = await generateProductImageWithAI($("pName").value.trim(), enhancementRequestId, $("pSku").value.trim(), packagingDetails);
         if (enhanced && enhancementRequestId === productBarcodeLookupSequence) {
           imageInput.dataset.imageSource = "ai";
           toast(lang === "km" ? "បានស្គាល់ និងកែលម្អរូបផលិតផលរួចរាល់" : "Product recognized and photo enhanced");
@@ -3024,7 +3013,7 @@
       imageInput.dataset.autoSelected = "true";
       setProductImageLoading("generate");
       try {
-        const generated = await generateProductImageWithAI($("pName").value.trim(), requestId, barcode, f);
+        const generated = await generateProductImageWithAI($("pName").value.trim(), requestId, barcode);
         if (generated && requestId === productBarcodeLookupSequence) {
           imageInput.dataset.imageSource = "ai";
           toast(lang === "km" ? "បានកែលម្អរូប Product រួចរាល់" : "Product image enhanced successfully");
@@ -3705,7 +3694,7 @@
       return;
     }
     root.innerHTML = `
-      ${canManageBranches ? `<button type="button" class="branch-add-floating pos-cart-floating" id="addBranch" aria-label="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}" title="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}">${svgIcon("plus")}</button>` : ""}
+      ${canManageBranches ? `<div class="section-row branch-page-toolbar"><button type="button" class="btn primary branch-add-button" id="addBranch" aria-label="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}">${svgIcon("basket")}<span>${lang === "km" ? "បន្ថែមសាខាថ្មី" : "Add New Branch"}</span></button></div>` : ""}
       <div class="branch-cards">
         ${visible.map(b => `
           <div class="branch-card">
@@ -4434,6 +4423,7 @@
         .select("permission_key,enabled").eq("user_id", profile.id);
       if (error) throw error;
       myPermissionRows = data || [];
+      myPermissionsLoaded = true;
     }
     syncNavigation();
     await loadCore();
@@ -4544,6 +4534,8 @@
     await logActivity("logout", "auth", { role: profile?.role || null });
     await cloud.auth.signOut();
     profile = null;
+    myPermissionRows = [];
+    myPermissionsLoaded = false;
     cart = [];
     $("appShell").classList.add("hidden");
     $("loginScreen").classList.remove("hidden");
@@ -4569,8 +4561,9 @@
     document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
     });
-    document.querySelectorAll("[data-currency]").forEach(button => {
-      button.addEventListener("click", () => setDisplayCurrency(button.dataset.currency));
+    document.addEventListener("click", event => {
+      const button = event.target.closest("#currencyToggle [data-currency]");
+      if (button) setDisplayCurrency(button.dataset.currency);
     });
     applyCurrency();
 
