@@ -1,5 +1,5 @@
-const CACHE = "yukk-pos-v5.9.95-app-v4.1-v34";
-const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./styles.css?v=20261213-yukk-app-v4.1-version-v34", "./app.js?v=20261213-yukk-app-v4.1-version-v34", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
+const CACHE = "yukk-pos-v5.9.96-main-menu-permissions-v35";
+const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./styles.css?v=20261213-yukk-main-menu-permissions-v35", "./app.js?v=20261213-yukk-main-menu-permissions-v35", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", event => {
