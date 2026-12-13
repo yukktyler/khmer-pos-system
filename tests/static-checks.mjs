@@ -679,7 +679,7 @@ assert.ok(sw.includes("yukk-pos-staff-role-v2-c03"), "Service worker cache must 
 assert.ok(app.includes("staff-v2-workspace") && app.includes("staff-v2-details"), "Staff & Role V2 must render the directory and detail panel");
 assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission updates must preserve secure role-specific RPCs");
 assert.ok(styles.includes("Staff & Role V2 Concept 03"), "Staff & Role V2 must include responsive styles");
-assert.ok(html.includes("20261213-staff-role-v2-c03") && sw.includes("yukk-pos-staff-role-v2-c03"), "Staff & Role V2 assets must use refreshed cache versions");
+assert.ok(html.includes("20261213-permission-refresh-guard-v1") && sw.includes("yukk-pos-permission-refresh-guard-v1"), "Permission loading fix must use refreshed asset and service-worker caches");
 
 
 // Staff & Role V2 Concept 03 regression coverage.
@@ -693,3 +693,9 @@ assert.match(app, /yukk_get_activity_logs/);
 assert.match(app, /data-sv-permission/);
 assert.match(styles, /Staff & Role V2 Concept 03/);
 assert.match(styles, /staff-v2-details\.mobile-open/);
+
+
+// Permission loading must not be mistaken for a confirmed zero-permission account.
+assert.match(app, /if \(!isOwner\(\) && !myPermissionsLoaded\) \{[\s\S]*?Loading account permissions/);
+assert.match(app, /Do not treat an unfinished permission request as an account with zero access/);
+assert.match(app, /Permission state is unknown until Supabase returns the signed-in user's rows/);
