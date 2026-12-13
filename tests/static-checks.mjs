@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branches-global-layout-v22"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-header-brand-logo-v23"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branches-global-layout-v22"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-header-brand-logo-v23"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-branches-global-layout-v22"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-header-brand-logo-v23"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -601,4 +601,12 @@ assert.match(app, /pageIntro\.classList\.add\("page-intro"\)/);
 assert.match(styles, /#pageContent \.page-intro\{[\s\S]*?border-bottom:1px solid/);
 assert.match(styles, /#pageContent \.panel,#pageContent \.stat-card,#pageContent \.branch-card/);
 assert.match(styles, /:root\[data-theme="dark"\] #pageContent \.page-intro/);
-assert.ok(html.includes("20261213-branches-global-layout-v22"), "Shared page layout cache version must be refreshed");
+assert.ok(html.includes("20261213-header-brand-logo-v23"), "Shared page layout cache version must be refreshed");
+
+
+// Global header displays the YUKK POS logo and system name instead of the eyebrow subtitle.
+assert.match(html, /class="topbar-brand"[\s\S]*?assets\/yukk-pos-icon\.svg[\s\S]*?YUKK POS SYSTEM/);
+assert.match(html, /<h1 id="pageTitle">Dashboard<\/h1>/);
+assert.doesNotMatch(html, /id="pageEyebrow"/);
+assert.match(styles, /#appShell \.topbar \.topbar-brand img\{[\s\S]*?object-fit:contain!important;/);
+assert.ok(html.includes("20261213-header-brand-logo-v23"), "Header branding CSS cache version must be refreshed");
