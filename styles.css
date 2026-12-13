@@ -13291,3 +13291,6 @@ body *::-webkit-scrollbar-thumb {
   #branchForm .branch-fields-grid{gap:10px!important}
   #branchForm .branch-fields-grid input{min-height:43px}
 }
+
+/* Page-specific title headings are removed; keep the utility topbar controls. */
+#appShell .topbar #pageTitle{display:none!important}
