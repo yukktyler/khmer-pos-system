@@ -13151,3 +13151,24 @@ body *::-webkit-scrollbar-thumb {
     clip-path:inset(0 round 10px)!important;
   }
 }
+
+
+/* V5.9.82 — Structural clipping wrapper for product photos (Safari/iOS safe). */
+#pageContent .product-category-group .product-management-image{
+  border-radius:12px!important;overflow:hidden!important;isolation:isolate!important;
+}
+#pageContent .product-category-group .product-management-image .product-management-image-clip{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 12px)!important;
+}
+#pageContent .product-category-group .product-management-image .product-management-image-clip img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+  border-radius:inherit!important;clip-path:inset(0 round 12px)!important;
+}
+@media(max-width:680px){
+  #pageContent .product-category-group .product-management-image{border-radius:10px!important}
+  #pageContent .product-category-group .product-management-image .product-management-image-clip,
+  #pageContent .product-category-group .product-management-image .product-management-image-clip img{
+    clip-path:inset(0 round 10px)!important;
+  }
+}
