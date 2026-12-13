@@ -14074,3 +14074,43 @@ body { font-size: var(--type-body); }
     letter-spacing:-.015em!important;
   }
 }
+
+
+/* Staff Directory filters: dedicated, high-specificity three-column row. */
+#appShell .staff-v2-directory > .staff-v2-filters.staff-v2-filters-one-row{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  flex-wrap:nowrap!important;
+  width:100%!important;
+  min-width:0!important;
+  align-items:stretch!important;
+  gap:6px!important;
+}
+#appShell .staff-v2-directory > .staff-v2-filters.staff-v2-filters-one-row > select{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:32px!important;
+  min-height:32px!important;
+  margin:0!important;
+  padding:0 6px!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+@media(max-width:680px){
+  #appShell .staff-v2-directory > .staff-v2-filters.staff-v2-filters-one-row{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:5px!important;
+  }
+  #appShell .staff-v2-directory > .staff-v2-filters.staff-v2-filters-one-row > select{
+    height:32px!important;
+    min-height:32px!important;
+    padding:0 3px!important;
+    font-size:9px!important;
+    letter-spacing:-.02em!important;
+  }
+}
