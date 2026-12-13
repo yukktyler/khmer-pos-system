@@ -1689,9 +1689,10 @@
   // Compress a camera/gallery photo once before sending it to AI services.
   // Keep the original file as the user's fallback/product photo; only the AI request uses this JPEG.
   const aiPreparedPhotoCache = new WeakMap();
-  async function prepareProductPhotoForAI(sourceBlob) {
+  async function prepareProductPhotoForAI(sourceBlob, maxSide = 1280) {
     if (!(sourceBlob instanceof Blob)) throw new Error("Product photo is missing");
-    if (aiPreparedPhotoCache.has(sourceBlob)) return await aiPreparedPhotoCache.get(sourceBlob);
+    const cacheBySize = aiPreparedPhotoCache.get(sourceBlob) || new Map();
+    if (cacheBySize.has(maxSide)) return await cacheBySize.get(maxSide);
     const task = (async () => {
       const sourceUrl = URL.createObjectURL(sourceBlob);
       try {
@@ -1701,7 +1702,6 @@
           img.onerror = () => reject(new Error("Product photo could not be decoded"));
           img.src = sourceUrl;
         });
-        const maxSide = 1280;
         const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
         const width = Math.max(1, Math.round(image.naturalWidth * scale));
         const height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -1722,9 +1722,10 @@
         URL.revokeObjectURL(sourceUrl);
       }
     })();
-    aiPreparedPhotoCache.set(sourceBlob, task);
+    cacheBySize.set(maxSide, task);
+    aiPreparedPhotoCache.set(sourceBlob, cacheBySize);
     try { return await task; }
-    catch (error) { aiPreparedPhotoCache.delete(sourceBlob); throw error; }
+    catch (error) { cacheBySize.delete(maxSide); throw error; }
   }
 
   // AI generation runs server-side so the provider key never enters browser code.
@@ -1734,7 +1735,7 @@
     const body = { productName: String(productName || "").slice(0, 180), barcode: String(barcode || "").slice(0, 40) };
     if (packagingDetails && typeof packagingDetails === "object") body.packagingDetails = packagingDetails;
     if (referenceImageBlob instanceof Blob) {
-      referenceImageBlob = await prepareProductPhotoForAI(referenceImageBlob);
+      referenceImageBlob = await prepareProductPhotoForAI(referenceImageBlob, 480);
       const buffer = new Uint8Array(await referenceImageBlob.arrayBuffer());
       let binary = "";
       for (let offset = 0; offset < buffer.length; offset += 0x8000) binary += String.fromCharCode(...buffer.subarray(offset, offset + 0x8000));
