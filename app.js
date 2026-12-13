@@ -2482,6 +2482,16 @@
     preview.src = p?.image_url || ""; preview.style.display = p?.image_url ? "block" : "none";
     $("pImage").dataset.autoSelected = "false";
     $("pImage").dataset.imageSource = "";
+    const productCameraInput = $("pImageCamera");
+    productCameraInput.value = "";
+    productCameraInput.onchange = () => {
+      const capturedPhoto = productCameraInput.files?.[0];
+      if (!capturedPhoto) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(capturedPhoto);
+      $("pImage").files = transfer.files;
+      $("pImage").dispatchEvent(new Event("change", { bubbles: true }));
+    };
     $("pImage").onchange = async () => {
       const imageInput = $("pImage");
       const f = imageInput.files?.[0];
