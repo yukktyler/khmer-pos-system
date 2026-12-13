@@ -13713,3 +13713,69 @@ body *::-webkit-scrollbar-thumb {
   #appShell .staff-v2-filters select,
   #appShell .staff-v2-filters .btn{height:34px!important;min-height:34px!important;font-size:10px!important}
 }
+
+
+/* Staff & Role full-page compact Liquid Glass refinement */
+#appShell .staff-v2-page{gap:11px!important}
+#appShell .staff-v2-header h2{font-size:19px!important;letter-spacing:-.025em!important}
+#appShell .staff-v2-stats>div,
+#appShell .staff-v2-details{
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(239,246,255,.52))!important;
+  border:1px solid rgba(255,255,255,.78)!important;border-radius:16px!important;
+  box-shadow:0 8px 24px rgba(75,105,150,.075),inset 0 1px rgba(255,255,255,.9)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(155%)!important;
+  backdrop-filter:blur(20px) saturate(155%)!important;
+}
+#appShell .staff-v2-search-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 58px!important;
+  align-items:center!important;gap:7px!important;margin:9px 0 7px!important;
+}
+#appShell .staff-v2-search{
+  min-width:0!important;margin:0!important;height:34px!important;min-height:34px!important;
+}
+#appShell .staff-v2-search-row .staff-v2-clear{
+  width:58px!important;min-width:58px!important;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:0 7px!important;border-radius:11px!important;
+  font:500 10px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans Khmer",sans-serif!important;
+  background:rgba(255,255,255,.72)!important;border:1px solid rgba(148,163,184,.23)!important;
+  color:var(--ink)!important;box-shadow:inset 0 1px rgba(255,255,255,.88),0 3px 9px rgba(60,90,130,.055)!important;
+}
+#appShell .staff-v2-filters{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;margin:0 0 9px!important;
+}
+#appShell .staff-v2-filters select{
+  width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;
+  padding:0 7px!important;border-radius:11px!important;font-size:10px!important;
+  line-height:1.1!important;font-weight:500!important;letter-spacing:0!important;
+  text-overflow:ellipsis!important;
+}
+#appShell .staff-v2-filters select:disabled{opacity:.72!important;cursor:not-allowed!important}
+#appShell .staff-v2-details{padding:12px!important}
+#appShell .staff-v2-details header h3{font-size:13px!important}
+#appShell .staff-v2-profile{padding:10px 0!important}
+#appShell .staff-v2-tabs button{font-size:10px!important;padding:8px 2px!important}
+#appShell .staff-v2-table td{padding:8px 5px!important}
+#appShell .staff-v2-table th{padding:7px 5px!important}
+:root[data-theme="dark"] #appShell .staff-v2-stats>div,
+:root[data-theme="dark"] #appShell .staff-v2-details{
+  background:linear-gradient(145deg,rgba(24,39,60,.86),rgba(15,27,45,.8))!important;
+  border-color:rgba(148,163,184,.17)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.045)!important;
+}
+:root[data-theme="dark"] #appShell .staff-v2-search-row .staff-v2-clear{
+  background:rgba(13,25,42,.72)!important;border-color:rgba(148,163,184,.19)!important;
+  color:var(--ink)!important;box-shadow:inset 0 1px rgba(255,255,255,.04)!important;
+}
+@media(max-width:680px){
+  #appShell .staff-v2-page{gap:9px!important}
+  #appShell .staff-v2-header h2{font-size:17px!important}
+  #appShell .staff-v2-stats>div{padding:7px 8px!important;border-radius:12px!important}
+  #appShell .staff-v2-stats small{font-size:9px!important}
+  #appShell .staff-v2-stats b{font-size:16px!important}
+  #appShell .staff-v2-search-row{grid-template-columns:minmax(0,1fr) 56px!important;gap:6px!important}
+  #appShell .staff-v2-search-row .staff-v2-clear{width:56px!important;min-width:56px!important}
+  #appShell .staff-v2-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  #appShell .staff-v2-filters select{height:33px!important;min-height:33px!important;font-size:10px!important}
+  #appShell .staff-v2-details{border-radius:15px!important}
+}
