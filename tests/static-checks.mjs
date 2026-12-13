@@ -569,3 +569,12 @@ assert.ok(html.includes("20261213-rounded-product-photos-v18"), "Corrected produ
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.ok(html.includes("20261213-rounded-product-photos-v18"), "Product photo clipping CSS cache must be refreshed");
+
+
+// AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
+assert.ok(app.includes('const isAiGenerated = source === "ai";'), "AI-generated photos must use their own transparent PNG pipeline");
+assert.ok(app.includes('context.globalCompositeOperation = "destination-in";'), "AI-generated image corners must be alpha-masked");
+assert.ok(app.includes('const radius = 36;'), "AI-generated PNG must have rounded outer corners");
+assert.ok(app.includes('const outputMime = isAiGenerated ? "image/png" : "image/jpeg";'), "AI-generated rounded image must be encoded as PNG");
+assert.ok(app.includes('const isAiGenerated = $("pImage").dataset.imageSource === "ai" && file.type === "image/png";'), "Product upload must preserve AI-generated PNG alpha");
+assert.ok(app.includes('blob = file;\n      extension = "png";\n      contentType = "image/png";'), "AI-generated product image upload must not re-encode transparent PNG to JPEG");
