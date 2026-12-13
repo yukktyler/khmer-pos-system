@@ -111,7 +111,7 @@
       nav_sales: "ប្រវត្តិលក់",
       nav_reports: "របាយការណ៍",
       nav_branches: "សាខាហាង",
-      nav_staff: "បុគ្គលិក និងសិទ្ធិ",
+      nav_staff: "បុគ្គលិក និងសិទ្ធិ", nav_admin_management: "គ្រប់គ្រង Admin",
       nav_settings: "ការកំណត់",
       cloud_online: "ភ្ជាប់ Cloud", cloud_offline: "គ្មាន Internet", cloud_unavailable: "Cloud មិនអាចភ្ជាប់បាន", cloud_checking: "កំពុងពិនិត្យ Cloud...",
       loading_data: "កំពុងទាញយកទិន្នន័យ...",
@@ -174,7 +174,7 @@
       nav_sales: "Sales History",
       nav_reports: "Reports",
       nav_branches: "Branches",
-      nav_staff: "Staff & Roles",
+      nav_staff: "Staff & Roles", nav_admin_management: "Admin Management",
       nav_settings: "Settings",
       cloud_online: "Online", cloud_offline: "Offline", cloud_unavailable: "Cloud Unavailable", cloud_checking: "Checking Cloud…",
       loading_data: "Loading cloud data...",
@@ -903,6 +903,8 @@
 
   function syncNavigation() {
     const navItems = Array.from(document.querySelectorAll("#mainNav .nav-link"));
+    const staffNavLabel = document.querySelector('#mainNav [data-page="staff"] [data-i18n="nav_staff"], #mainNav [data-page="staff"] [data-i18n="nav_admin_management"]');
+    if (staffNavLabel) staffNavLabel.dataset.i18n = isOwner() ? "nav_admin_management" : "nav_staff";
     navItems.forEach(el => {
       const key = PAGE_PERMISSION[el.dataset.page];
       const allowed = Boolean(key && (!isOwner() || OWNER_PAGES.has(el.dataset.page)) && hasPermission(key));
@@ -3751,8 +3753,8 @@
     root.innerHTML = `
       <div class="section-row">
         <div>
-          <h2>${t("nav_staff")}</h2>
-          <p class="muted">${lang === "km" ? "គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា" : "Manage Owner, Admin & Staff accounts and branch access"}</p>
+          <h2>${t(isOwner() ? "nav_admin_management" : "nav_staff")}</h2>
+          <p class="muted">${isOwner() ? (lang === "km" ? "គ្រប់គ្រងគណនី Admin និងសិទ្ធិប្រើប្រាស់របស់ពួកគេ" : "Manage Admin accounts and their access") : (lang === "km" ? "គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា" : "Manage Owner, Admin & Staff accounts and branch access")}</p>
         </div>
         <button class="btn primary" id="openAddStaff">${svgIcon("plus")} ${t("add_staff_title")}</button>
       </div>
