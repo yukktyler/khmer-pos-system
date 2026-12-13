@@ -749,3 +749,19 @@ assert.match(styles, /\.staff-v7-dropdown \.staff-v7-permissions[\s\S]*?grid-tem
 assert.match(styles, /\.staff-v7-account-actions[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.ok(html.includes("20261214-staff-details-v7-modal-v1"));
 assert.ok(sw.includes("yukk-pos-staff-details-v7-modal-v1"));
+
+
+// Global Typography Standard V1 — shared tokens and semantic scale across the app.
+assert.match(styles, /--type-page-title:\s*20px/);
+assert.match(styles, /--type-section-title:\s*15px/);
+assert.match(styles, /--type-card-title:\s*13px/);
+assert.match(styles, /--type-body:\s*12px/);
+assert.match(styles, /--type-control:\s*12px/);
+assert.match(styles, /--type-button:\s*11px/);
+assert.match(styles, /--type-table:\s*11px/);
+assert.match(styles, /--type-label:\s*10px/);
+assert.match(styles, /--type-caption:\s*9px/);
+assert.match(styles, /--type-badge:\s*9px/);
+assert.ok(styles.includes("YUKK POS Global Typography Standard V1"));
+assert.ok(html.includes("20261214-global-typography-v1"), "Global typography asset version must be refreshed");
+assert.ok(sw.includes("yukk-pos-global-typography-v1"), "Global typography service worker cache must be refreshed");

@@ -13884,3 +13884,30 @@ body *::-webkit-scrollbar-thumb {
 .staff-v7-footer{display:flex;justify-content:flex-end;gap:7px;padding-top:2px}
 .staff-v7-footer button{min-height:32px;padding:6px 13px;font-size:10px}
 @media(max-width:680px){.staff-v7-dialog{width:calc(100vw - 20px);max-height:90dvh;border-radius:16px}.staff-v7-form{padding:13px;gap:11px}.staff-v7-dropdown .staff-v7-permissions{gap:4px!important;padding:0 7px 7px}.staff-v7-dropdown .staff-v2-permission{padding:6px 5px!important;gap:3px!important}.staff-v7-dropdown .staff-v2-permission-name{font-size:8px!important}.staff-v7-dropdown .staff-v2-switch{transform:scale(.92);transform-origin:right center}.staff-v7-account-actions{gap:6px}.staff-v7-action{padding:8px 7px}.staff-v7-fields input{font-size:10px}}
+
+
+/* YUKK POS Global Typography Standard V1 — shared scale for desktop and mobile */
+:root {
+  --type-page-title: 20px;
+  --type-section-title: 15px;
+  --type-card-title: 13px;
+  --type-body: 12px;
+  --type-control: 12px;
+  --type-button: 11px;
+  --type-table: 11px;
+  --type-label: 10px;
+  --type-caption: 9px;
+  --type-badge: 9px;
+}
+body { font-size: var(--type-body); }
+#appShell { font-size: var(--type-body); }
+#appShell :is(h1,.page-title,.view-title) { font-size: var(--type-page-title)!important; }
+#appShell :is(h2,.section-title,.panel-title) { font-size: var(--type-section-title)!important; }
+#appShell :is(h3,h4,.card-title,.modal-title) { font-size: var(--type-card-title)!important; }
+#appShell :is(p,li,.body-text) { font-size: var(--type-body); }
+#appShell :is(input,select,textarea) { font-size: var(--type-control); }
+#appShell button { font-size: var(--type-button); }
+#appShell :is(table,th,td,.table) { font-size: var(--type-table); }
+#appShell label { font-size: var(--type-label); }
+#appShell small,.text-caption,.helper-text { font-size: var(--type-caption); }
+#appShell :is(.badge,.status-badge,.chip) { font-size: var(--type-badge); }
