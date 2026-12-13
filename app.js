@@ -3678,10 +3678,7 @@
       return;
     }
     root.innerHTML = `
-      <div class="section-row">
-        
-        ${canManageBranches ? `<button class="btn primary branch-action-add" id="addBranch">${svgIcon("basket")}<span>Add New Branch</span></button>` : ""}
-      </div>
+      ${canManageBranches ? `<button type="button" class="branch-add-floating" id="addBranch" aria-label="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}" title="${lang === "km" ? "បន្ថែមសាខា" : "Add New Branch"}">${svgIcon("plus")}</button>` : ""}
       <div class="branch-cards">
         ${visible.map(b => `
           <div class="branch-card">
