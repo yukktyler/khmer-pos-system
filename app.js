@@ -3785,7 +3785,7 @@
                   : (isOwner() ? (lang === "km" ? "លាក់ព័ត៌មាន Branch" : "Branch details hidden") : (assignedIds.map(id => branchName(id)).join(", ") || "—"));
                 const permissionOptions = u.role === "admin" ? PERMISSIONS : STAFF_PERMISSIONS;
                 return `
-                  <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || ""].join(" ")))}" data-staff-role="${esc(u.role || "")}" data-staff-branches="${esc(assignedIds.join(","))}">
+                  <tr data-staff-search="${esc(normalizeStaffSearchText([u.full_name || "", u.username || "", u.role || "", assignedNames, ...assignedIds.map(id => branchName(id))].join(" ")))}" data-staff-role="${esc(u.role || "")}" data-staff-branches="${esc(assignedIds.join(","))}">
                     <td><b>${esc(u.full_name || "User")}</b></td>
                     <td>${u.username ? `<button type="button" class="staff-username-copy" data-copy-username="${esc(u.username)}" title="${lang === "km" ? "ចុចដើម្បី Copy Username" : "Tap to copy username"}"><code>${esc(u.username)}</code><span aria-hidden="true">⧉</span></button>` : "<code>—</code>"}</td>
                     <td><span class="pill role-${esc(u.role)}">${esc(u.role === "cashier" ? "STAFF" : u.role.toUpperCase())}</span></td>
@@ -3797,7 +3797,7 @@
                         <button type="button" class="staff-action-btn ${u.is_active ? "is-warning" : "is-success"}" data-user-toggle="${u.id}" data-active="${u.is_active}" aria-label="${u.is_active ? "Deactivate" : "Activate"} staff" title="${u.is_active ? "Deactivate" : "Activate"}">${u.is_active ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>'}</button>
                         <button type="button" class="staff-action-btn" data-user-reset="${u.id}" aria-label="Reset password" title="Reset password">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>'}</button>
                         <button type="button" class="staff-action-btn is-danger" data-user-delete="${u.id}" aria-label="Delete staff" title="Delete">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}</button>
-                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-title">Permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const defaultOn = u.role === "admin" ? key !== "finance.manage" : ["dashboard.view","pos.use","products.view","inventory.view"].includes(key); const on=row ? row.enabled : defaultOn; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
+                        ${u.role === "owner" || !isAdminOrOwner() ? "" : `<div class="staff-permission-menu"><button type="button" class="staff-action-btn staff-permission-trigger" aria-label="Permissions" title="Permissions" aria-expanded="false">${svgIcon("shield")}</button><div class="staff-action-popover" style="display:none"><div class="staff-permission-heading"><div><div class="staff-permission-title">Permission Management</div><div class="staff-permission-account">${esc(u.full_name || u.username || "User")} · ${esc(u.role.toUpperCase())}</div></div><button type="button" class="staff-permission-close" aria-label="Close permissions">${svgIcon("x")}</button></div><div class="staff-permission-count">${permissionOptions.length} available permissions</div><div class="permission-grid">${permissionOptions.map(([key,label]) => { const row=userPermissionRows.find(x=>x.user_id===u.id && x.permission_key===key); const defaultOn = u.role === "admin" ? key !== "finance.manage" : ["dashboard.view","pos.use","products.view","inventory.view"].includes(key); const on=row ? row.enabled : defaultOn; return `<label class="permission-toggle"><span>${esc(label)}</span><input type="checkbox" data-permission-user="${u.id}" data-permission-key="${key}" ${on?"checked":""}></label>`; }).join("")}</div></div></div>`}
                       </div>`}
                     </td>
                   </tr>
@@ -3868,7 +3868,7 @@
         }
       });
     });
-    // Permissions popup: stable body portal, anchored directly below its trigger.
+    // Full-page compact Permission Management panel, opened from the account shield action.
     document.querySelectorAll(".staff-action-popover[data-permission-portal]").forEach(menu => menu.remove());
     const closePermissionMenus = () => {
       document.querySelectorAll(".staff-permission-trigger[aria-expanded='true']").forEach(button => {
@@ -3876,21 +3876,15 @@
         if (button._permissionMenu) button._permissionMenu.style.setProperty("display", "none", "important");
       });
     };
-    const positionPermissionMenu = (trigger, menu) => {
-      if (!trigger.isConnected || !menu.isConnected) return;
-      const rect = trigger.getBoundingClientRect();
-      const gap = 5;
-      const margin = 8;
-      const width = Math.min(560, Math.max(280, window.innerWidth - margin * 2));
-      // Center the popup directly under the Permissions SVG button.
-      const centeredLeft = rect.left + (rect.width / 2) - (width / 2);
-      const left = Math.max(margin, Math.min(centeredLeft, window.innerWidth - width - margin));
-      const roomBelow = window.innerHeight - rect.bottom - gap - margin;
-      const maxHeight = Math.min(620, Math.max(160, roomBelow));
-      menu.style.setProperty("left", left + "px", "important");
-      menu.style.setProperty("top", (rect.bottom + gap) + "px", "important");
-      menu.style.setProperty("width", width + "px", "important");
-      menu.style.setProperty("max-height", maxHeight + "px", "important");
+    const positionPermissionMenu = (_trigger, menu) => {
+      if (!menu.isConnected) return;
+      menu.classList.add("staff-permission-fullpage");
+      menu.style.setProperty("position", "fixed", "important");
+      menu.style.setProperty("inset", "0", "important");
+      menu.style.setProperty("width", "100vw", "important");
+      menu.style.setProperty("height", "100dvh", "important");
+      menu.style.setProperty("max-height", "100dvh", "important");
+      menu.style.setProperty("margin", "0", "important");
     };
     root.querySelectorAll(".staff-permission-menu").forEach(container => {
       const trigger = container.querySelector(".staff-permission-trigger");
@@ -3908,8 +3902,8 @@
         menu.dataset.permissionPortal = "true";
         menu.style.setProperty("position", "fixed", "important");
         menu.style.setProperty("inset", "auto", "important");
-        menu.style.setProperty("right", "auto", "important");
-        menu.style.setProperty("bottom", "auto", "important");
+        menu.style.setProperty("right", "0", "important");
+        menu.style.setProperty("bottom", "0", "important");
         menu.style.setProperty("z-index", "2147483647", "important");
         menu.style.setProperty("display", "flex", "important");
         menu.style.setProperty("visibility", "visible", "important");
@@ -3918,7 +3912,10 @@
         positionPermissionMenu(trigger, menu);
         trigger.setAttribute("aria-expanded", "true");
       };
-      menu.onclick = event => event.stopPropagation();
+      menu.onclick = event => {
+        event.stopPropagation();
+        if (event.target.closest(".staff-permission-close")) closePermissionMenus();
+      };
     });
     if (!document._yukkPermissionOutsideBound) {
       document._yukkPermissionOutsideBound = true;
