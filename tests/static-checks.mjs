@@ -625,6 +625,7 @@ assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:5
 
 
 assert.match(styles, /#appShell #mainNav \.nav-link\[hidden\],[\s\S]*?#appShell #mainNav \.nav-link\.hidden\{display:none!important\}/, "Permission-hidden Main Menu links must override app-shell flex display");
+assert.match(styles, /Main Menu compact-row layout v37[\s\S]*?#appShell #mainNav \.nav-link\{[\s\S]*?height:46px!important;min-height:46px!important;max-height:46px!important/, "Main Menu links must use equal compact row heights");
 
 // Branches must always appear in creation order: oldest first, newest last.
 assert.match(app, /select\("id,name,address,phone,is_active,created_at"\)\.order\("created_at", \{ ascending: true \}\)/, "Branch data must be fetched in creation order");
