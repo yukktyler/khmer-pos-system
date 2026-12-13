@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
   if (!["admin", "owner"].includes(role)) return json({ error: "Only Admin / Owner can generate product images" }, 403);
   if (!providerKey) return json({ error: "AI image generation is not configured. Add POLLINATIONS_API_KEY to Supabase Edge Function secrets." }, 503);
 
-  let body: { productName?: string; barcode?: string; referenceImageBase64?: string; referenceImageMimeType?: string };
+  let body: { productName?: string; barcode?: string; packagingDetails?: { type?: string; material?: string; shape?: string; color?: string; closure?: string; net_quantity?: string }; referenceImageBase64?: string; referenceImageMimeType?: string };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const productName = String(body.productName || "").trim().slice(0, 180);
   const referenceBase64 = String(body.referenceImageBase64 || "");
@@ -56,15 +56,25 @@ Deno.serve(async (req: Request) => {
     catch { return json({ error: "Reference image could not be decoded" }, 400); }
     if (!referenceBytes.length || referenceBytes.length > 5 * 1024 * 1024) return json({ error: "Reference image is empty or too large" }, 413);
 
+    const packaging = body.packagingDetails || {};
+    const packagingDescription = [
+      packaging.type && packaging.type !== "unknown" ? "package type: " + String(packaging.type).slice(0, 40) : "",
+      packaging.material && packaging.material !== "unknown" ? "package material: " + String(packaging.material).slice(0, 40) : "",
+      packaging.shape ? "package shape: " + String(packaging.shape).slice(0, 80) : "",
+      packaging.color ? "package color: " + String(packaging.color).slice(0, 80) : "",
+      packaging.closure ? "cap or closure: " + String(packaging.closure).slice(0, 80) : "",
+      packaging.net_quantity ? "visible net quantity: " + String(packaging.net_quantity).slice(0, 60) : ""
+    ].filter(Boolean).join("; ");
     const prompt = [
       "Professionally retouch this exact real product photograph for a premium ecommerce catalog.",
+      packagingDescription ? "Packaging reference detected by vision AI: " + packagingDescription + ". Preserve this exact package form and material." : "Use the reference photo as the authority for package form and material.",
       "CRITICAL: preserve the product identity and physical packaging exactly as shown in the reference image.",
       "Do not redesign, replace, reinterpret, simplify, or invent the package, bottle, box, label, cap, logo, brand name, typography, barcode, colors, proportions, or printed artwork.",
       "Keep all visible text and brand marks in their original positions and appearance; do not add any new text or logos.",
       "Keep the same product, same package, same quantity and same viewpoint. Do not create extra products or props.",
-      "Match a premium real ecommerce studio packshot: pure white seamless background with generous clean white space, no props, no visible floor line and no reflections.",
-      "Keep the package perfectly upright, straight-on and front-facing, centered horizontally and vertically, with the entire product visible and naturally grounded.",
-      "Create a soft realistic contact shadow directly beneath the product, slightly extending behind and toward the lower-right, with a gentle feathered edge and very light natural falloff; the product must not look like it is floating.",
+      "Match a premium real ecommerce studio packshot: pure white seamless matte background with generous clean white space, no props, no visible floor line and no reflections.",
+      "Keep the package perfectly upright, straight-on and front-facing, centered horizontally and vertically, with the entire product visible and naturally grounded. Preserve carton panels, folded edges, box corners, bottle curvature, can rims, pouch seams, jar shoulders, tube shape and all original package proportions exactly as applicable.",
+      "Create a natural carton-packshot style contact shadow: a soft, broad, subtle light-gray grounding shadow directly under the package base, slightly deeper only at the contact point and feathering smoothly outward toward the lower-right. Match the shadow footprint to the real package base (especially flat carton and box bottoms); avoid a floating look, dark halo, hard drop-shadow edge, artificial glow or mirror reflection.",
       "Use large diffused softbox lighting, even exposure, accurate natural package colors, crisp readable original label details and realistic material texture.",
       "Photorealistic commercial product photography, not CGI, not an illustration, not a cutout with a hard outline; square 1:1 composition matching a clean white-background retail catalog photograph."
     ].join(" ");
