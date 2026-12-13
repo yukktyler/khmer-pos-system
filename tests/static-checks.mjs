@@ -717,3 +717,19 @@ assert.match(app, /class="staff-v2-list"/);
 assert.match(app, /class="staff-v2-list-row/);
 assert.doesNotMatch(app, /class="staff-v2-table-wrap"/);
 assert.match(styles, /staff-v2-list-row/);
+
+
+// Staff Details horizontal facts, 3-column permission switches and accessible SVG actions.
+assert.match(app, /staff-v2-profile-grid/);
+assert.match(app, /staff-v2-info-grid/);
+assert.match(app, /role="switch" aria-label="Toggle /);
+assert.match(app, /owner_set_user_permission/);
+assert.match(app, /admin_set_staff_permission/);
+assert.match(app, /staff-v2-icon-btn/);
+assert.match(app, /aria-label="Close staff details"/);
+assert.match(styles, /staff-v2-profile-grid[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+assert.match(styles, /staff-v2-permissions[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(styles, /staff-v2-switch\.is-on/);
+assert.match(styles, /staff-v2-icon-btn/);
+assert.ok(html.includes("20261213-staff-details-permission-switch-v4"), "Staff Details UI cache must be refreshed");
+assert.ok(sw.includes("yukk-pos-staff-details-permission-switch-v4"), "Staff Details service worker cache must be refreshed");
