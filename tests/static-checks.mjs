@@ -7,6 +7,8 @@ const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
 const app = read('app.js');
 const imageGenerationFunction = read('supabase/functions/generate-product-image/index.ts');
 const imageRecognitionFunction = read('supabase/functions/identify-product-from-image/index.ts');
+const productImageSearchFunction = read('supabase/functions/search-product-images/index.ts');
+const phase1SecurityMigration = read('supabase/migrations/20261213124140_phase1_financial_integrity_hardening.sql');
 const html = read('index.html');
 const cfg = read('cloud-config.js');
 const sw = read('sw.js');
@@ -625,3 +627,22 @@ assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
 assert.ok(html.includes("20261213-branch-fab-unified-v31"), "Current Branch popup cache version must be refreshed");
+
+
+// Phase 1 security remediation: privileged AI endpoints must reject inactive accounts.
+for (const [name, source] of [
+  ["generate-product-image", imageGenerationFunction],
+  ["identify-product-from-image", imageRecognitionFunction],
+  ["search-product-images", productImageSearchFunction]
+]) {
+  assert.match(source, /profiles\?select=role,is_active&id=eq\./, name + " must fetch account active status");
+  assert.match(source, /if \(!profile \|\| profile\.is_active !== true\) return json\(\{ error: "Active account required" \}, 403\)/, name + " must reject inactive or missing profiles");
+  assert.match(source, /\["admin", "owner"\]\.includes\(role\)/, name + " must preserve Admin / Owner role restrictions");
+}
+assert.ok(imageRecognitionFunction.includes("CLOUDFLARE_ACCOUNT_ID"), "Repository must track the deployed Cloudflare product recognition implementation");
+assert.ok(!imageRecognitionFunction.includes("gen.pollinations.ai"), "Stale Pollinations source must not replace the deployed Cloudflare recognition function");
+
+// Phase 1 database migration must guard both KHR cost writes and null cashier closing cash.
+assert.ok(phase1SecurityMigration.includes("v_cost_khr"), "KHR cost must be gated by finance.view");
+assert.ok(phase1SecurityMigration.includes("cost_price_khr=case when public.has_permission('finance.view') then v_cost_khr else cost_price_khr end"), "Unauthorized edits must preserve the existing KHR cost");
+assert.ok(phase1SecurityMigration.includes("p_closing_cash is null or p_closing_cash < 0"), "Cashier shift close must reject NULL and negative cash");
