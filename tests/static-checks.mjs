@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branch-modal-v24"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-no-page-headers-v25"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-branch-modal-v24"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-no-page-headers-v25"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-branch-modal-v24"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-no-page-headers-v25"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -594,13 +594,13 @@ assert.match(styles, /branch-action-deactivate \.ui-icon\{color:#dc2626!importan
 assert.match(styles, /branch-action-edit \.ui-icon\{color:#2563eb!important\}/);
 
 
-// Shared page title stays, while page subtitle text is removed.
-assert.match(app, /intro\.className = "page-intro"/);
-assert.match(app, /pageIntro\.querySelector\("\.muted"\)\?\.remove\(\)/);
-assert.doesNotMatch(app, /const pageSubtitles = \{/);
-assert.match(styles, /#pageContent \.page-intro\{[\s\S]*?border-bottom:1px solid/);
-assert.match(styles, /#pageContent \.panel,#pageContent \.stat-card,#pageContent \.branch-card/);
-assert.ok(html.includes("20261213-branch-modal-v24"), "Shared page layout cache version must be refreshed");
+// Page-level headers are removed while the global utility topbar remains.
+assert.doesNotMatch(html, /id="pageEyebrow"/);
+assert.match(html, /id="pageTitle" class="visually-hidden"/);
+assert.doesNotMatch(app, /pageIntro|pageSubtitles|page-intro/);
+assert.doesNotMatch(app, /<div><h2>\$\{t\("nav_branches"\)\}<\/h2><\/div>/);
+assert.match(app, /branch-action-add" id="addBranch">\$\{svgIcon\("basket"\)\}/);
+assert.ok(html.includes("20261213-no-page-headers-v25"), "Page header removal cache version must be refreshed");
 
 
 // Restore the original global header, remove page subtitles, and use a product-style Add Branch modal.
@@ -612,4 +612,4 @@ assert.match(app, /branch-action-add" id="addBranch">\$\{svgIcon\("basket"\)\}/)
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-branch-modal-v24"), "Branch modal cache version must be refreshed");
+assert.ok(html.includes("20261213-no-page-headers-v25"), "Branch modal cache version must be refreshed");
