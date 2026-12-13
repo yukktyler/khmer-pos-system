@@ -676,23 +676,10 @@ assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was al
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
 assert.ok(sw.includes("yukk-pos-staff-role-v2-c03"), "Service worker cache must be refreshed for the new UI client");
 
-assert.ok(app.includes('data-label="ACCOUNT"') && app.includes('data-label="USERNAME"') && app.includes('data-label="ROLE"') && app.includes('data-label="STATUS"') && app.includes('data-label="ACTIONS"'), "Administrator List account and action fields must retain accessible labels");
-assert.ok(styles.includes("Administrator List V2") && styles.includes("staff-action-row{display:flex!important;flex-flow:row nowrap!important"), "Administrator List V2 must keep desktop columns aligned and action buttons in one row");
-assert.ok(styles.includes("content:attr(data-label)!important") && styles.includes("word-break:break-word!important"), "Administrator List mobile cards must show field labels and wrap long usernames/branches without clipping");
-assert.ok(app.includes("staff-admin-summary"), "Admin Management must render full-page account summary");
-assert.ok(app.includes("staffRoleFilter") && app.includes("staffBranchFilter"), "Admin Management must support role and branch filters");
-assert.ok(app.includes("const noMatches = matchCount === 0 && Boolean(query || role || branch)"), "Staff empty state must only appear for active filters with zero matches");
-assert.ok(app.includes('cloud.rpc(isOwner() ? "owner_set_user_permission" : "admin_set_staff_permission"'), "Permission updates must preserve secure role-specific RPCs");
-assert.ok(styles.includes("Admin Management V3") && styles.includes("staff-action-popover .permission-grid"), "Admin Management must include responsive layout and expanded permission panel styles");
-
-
-// Administrator Management V15: compact horizontal rows, original-site typography and working pagination.
-assert.match(app, /<th>ACCOUNT<\/th><th>ROLE<\/th><th>STATUS<\/th><th>ACTIONS<\/th>/, "V15 must use a compact four-column account row");
-assert.ok(app.includes("staff-account-details") && app.includes("staff-account-username") && app.includes("staff-account-branch"), "Account row must keep full name, username and branch together");
-assert.ok(app.includes('const pageSize = 8;') && app.includes('id="staffPagination"') && app.includes('id="staffPagePrev"') && app.includes('id="staffPageNext"'), "Administrator list must include functional pagination");
-assert.ok(app.includes('pagePrev?.addEventListener("click"') && app.includes('pageNext?.addEventListener("click"'), "Pagination controls must be wired");
-assert.ok(styles.includes("Administrator Management V15") && styles.includes("display:table-row!important") && styles.includes("staff-pagination-controls"), "V15 must keep compact horizontal rows and pagination on mobile");
-assert.ok(html.includes("20261213-staff-role-v2-c03") && sw.includes("yukk-pos-staff-role-v2-c03"), "V15 assets must use refreshed cache versions");
+assert.ok(app.includes("staff-v2-workspace") && app.includes("staff-v2-details"), "Staff & Role V2 must render the directory and detail panel");
+assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission updates must preserve secure role-specific RPCs");
+assert.ok(styles.includes("Staff & Role V2 Concept 03"), "Staff & Role V2 must include responsive styles");
+assert.ok(html.includes("20261213-staff-role-v2-c03") && sw.includes("yukk-pos-staff-role-v2-c03"), "Staff & Role V2 assets must use refreshed cache versions");
 
 
 // Staff & Role V2 Concept 03 regression coverage.
