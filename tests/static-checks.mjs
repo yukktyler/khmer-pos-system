@@ -304,6 +304,10 @@ assert.match(styles, /@media\s*\(min-width:\s*681px\)[\s\S]*?#pageContent\[data-
 assert.match(styles, /#pageContent\[data-page="pos"\] \.pos-cart-floating[\s\S]*?display:\s*none!important/s);
 assert.match(styles, /@media\(max-width:680px\)\{\.pos-cart-floating/);
 
+assert.match(html, /id="pImageCamera"[^>]*accept="image\/\*"[^>]*capture="environment"/, "Add Product must allow taking a product photo with the rear camera");
+assert.match(html, /for="pImageCamera"/, "Product camera action must open the camera input");
+assert.match(app, /productCameraInput\.files\?\.\[0\]/, "Captured product photos must enter the same image-processing flow as gallery uploads");
+assert.match(app, /dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/, "Captured product photos must trigger the existing image preview and enhancement flow");
 assert.match(html, /id="pImageLoading"/, "Product image area must include a loading status");
 assert.match(html, /class="product-image-spinner"/, "Product image loading must use a circular spinner");
 assert.match(app, /function setProductImageLoading/);
