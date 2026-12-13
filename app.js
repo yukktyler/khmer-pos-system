@@ -815,6 +815,14 @@
 
     $("branchSelect").innerHTML = branches.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
     $("branchSelect").value = currentBranch || "";
+    $("currentBranchLabel").textContent = branchName(currentBranch) || (lang === "km" ? "ជ្រើសរើសសាខា" : "Select branch");
+    $("currentBranchMenu").innerHTML = branches.map(branch => `
+      <button type="button" class="current-branch-option ${branch.id === currentBranch ? "active" : ""}" role="option" aria-selected="${branch.id === currentBranch}" data-current-branch="${branch.id}">
+        <span class="current-branch-option-icon">${svgIcon("branch")}</span><span>${esc(branch.name)}</span>${branch.id === currentBranch ? '<span class="current-branch-check">✓</span>' : ""}
+      </button>`).join("") || '<div class="current-branch-empty">No branches available</div>';
+    $("currentBranchTrigger").disabled = branches.length <= 1;
+    $("currentBranchTrigger").setAttribute("aria-expanded", "false");
+    $("currentBranchMenu").hidden = true;
   }
 
   async function loadSaleItems() {
@@ -4553,6 +4561,34 @@
       const b = e.target.closest("[data-page]");
       if (b) setPage(b.dataset.page);
     };
+    const closeCurrentBranchMenu = () => {
+      $("currentBranchMenu").hidden = true;
+      $("currentBranchTrigger").setAttribute("aria-expanded", "false");
+    };
+    $("currentBranchTrigger").onclick = () => {
+      const open = $("currentBranchMenu").hidden;
+      $("currentBranchMenu").hidden = !open;
+      $("currentBranchTrigger").setAttribute("aria-expanded", String(open));
+    };
+    $("currentBranchMenu").onclick = event => {
+      const option = event.target.closest("[data-current-branch]");
+      if (!option) return;
+      const nextBranch = option.dataset.currentBranch;
+      closeCurrentBranchMenu();
+      if (nextBranch === currentBranch) return;
+      $("branchSelect").value = nextBranch;
+      currentBranch = nextBranch;
+      cart = [];
+      discountAmount = 0;
+      discountPercent = 0;
+      refresh().then(() => render()).catch(fail);
+    };
+    document.addEventListener("pointerdown", event => {
+      if (!event.target.closest(".current-branch-picker")) closeCurrentBranchMenu();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeCurrentBranchMenu();
+    });
     $("branchSelect").onchange = () => {
       currentBranch = $("branchSelect").value;
       cart = [];
