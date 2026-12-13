@@ -501,3 +501,18 @@ assert.ok(imageGenerationFunction.includes("AUTO-UPRIGHT ORIENTATION"), "AI prod
 assert.ok(imageGenerationFunction.includes("0 to 180 degrees"), "AI product photo enhancement must support 0-180 degree orientation correction");
 assert.ok(imageGenerationFunction.includes("true top points upward and its base is level"), "AI product must finish upright with a level base");
 assert.ok(imageGenerationFunction.includes("Correct in-plane rotation only"), "Auto-upright correction must not distort product geometry or perspective");
+
+
+// OpenAI hosted web image search must return reviewable source-linked candidates, not silently generate fake packaging.
+const productImageSearchFunction = read('supabase/functions/search-product-images/index.ts');
+assert.ok(productImageSearchFunction.includes('OPENAI_API_KEY'), "OpenAI search key must remain server-side in Supabase secrets");
+assert.ok(productImageSearchFunction.includes('search_content_types: ["image", "text"]'), "OpenAI web search must request image and supporting text results");
+assert.ok(productImageSearchFunction.includes('include: ["web_search_call.results"]'), "Raw image result metadata must be returned for the candidate picker");
+assert.ok(productImageSearchFunction.includes('source_website_url'), "Every candidate must retain its source page URL");
+assert.ok(app.includes('cloud.functions.invoke("search-product-images"'), "Product image lookup must call the authenticated Supabase Edge Function");
+assert.ok(app.includes('renderProductImageSearchResults(results, requestId, barcode)'), "Web image results must be shown for user review");
+assert.ok(app.includes('Use this photo') || app.includes('"ប្រើរូបនេះ"'), "The user must explicitly select a web image");
+assert.ok(app.includes('else if (mayFillImage && (productName || barcode)'), "Missing catalog images must trigger web image search");
+assert.ok(!app.includes('AI generated an illustrative image, not verified original packaging'), "Do not silently replace missing real product photos with generated package art");
+assert.match(html, /id="productImageSearchResults"[^>]*hidden/);
+assert.match(styles, /\.product-image-search-grid/);
