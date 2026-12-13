@@ -545,3 +545,9 @@ assert.match(styles, /\.yukk-number-accessory \.yukk-number-done/, "Numeric acce
 assert.match(styles, /#pageContent\[data-page="pos"\] #posProducts \.pos-product-card \.tile-image,[\s\S]*?border-radius:10px!important;[\s\S]*?overflow:hidden!important;/, "POS product photos must retain the original rounded corners");
 assert.match(styles, /#pageContent\[data-page="products"\] \.product-category-group \.product-management-image img\{\s*border-radius:inherit!important;/, "Product management photos must inherit the rounded image frame");
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent\[data-page="products"\] \.product-category-group \.product-management-image\{\s*border-radius:8px!important;/, "Mobile product photos must keep the compact rounded corners");
+
+
+// AI-generated product image previews must clip square source pixels to rounded card corners.
+assert.match(styles, /#productDialog #productForm \.product-image-preview-stage\{[\s\S]*?border-radius:10px!important;[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
+assert.match(styles, /#productDialog #productForm \.product-image-preview-stage #pImagePreview\{[\s\S]*?border-radius:inherit!important;[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
+assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #productForm \.product-image-preview-stage,[\s\S]*?clip-path:inset\(0 round 8px\)!important;/);
