@@ -563,3 +563,9 @@ assert.ok(html.includes("20261213-rounded-product-photos-v17"), "Product image c
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
 assert.ok(html.includes("20261213-rounded-product-photos-v17"), "Corrected product image CSS cache version must be refreshed");
+
+
+// Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
+assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
+assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
+assert.ok(html.includes("20261213-rounded-product-photos-v18"), "Product photo clipping CSS cache must be refreshed");
