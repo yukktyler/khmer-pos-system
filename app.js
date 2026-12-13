@@ -665,15 +665,26 @@
       const img = new Image(); img.onload = () => resolve(img); img.onerror = reject;
       img.src = URL.createObjectURL(file);
     });
-    const side = Math.min(image.naturalWidth, image.naturalHeight);
-    const sx = Math.floor((image.naturalWidth - side) / 2), sy = Math.floor((image.naturalHeight - side) / 2);
-    const canvas = document.createElement("canvas"); canvas.width = 800; canvas.height = 800;
-    canvas.getContext("2d").drawImage(image, sx, sy, side, side, 0, 0, 800, 800);
+    const isAiGenerated = $("pImage").dataset.imageSource === "ai" && file.type === "image/png";
+    let blob, extension, contentType;
+    if (isAiGenerated) {
+      // Preserve the transparent rounded corners created during AI image normalization.
+      blob = file;
+      extension = "png";
+      contentType = "image/png";
+    } else {
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      const sx = Math.floor((image.naturalWidth - side) / 2), sy = Math.floor((image.naturalHeight - side) / 2);
+      const canvas = document.createElement("canvas"); canvas.width = 800; canvas.height = 800;
+      canvas.getContext("2d").drawImage(image, sx, sy, side, side, 0, 0, 800, 800);
+      blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
+      extension = "jpg";
+      contentType = "image/jpeg";
+    }
     URL.revokeObjectURL(image.src);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
     if (!blob) throw new Error("Could not process image");
-    const path = `${productId}/${Date.now()}.jpg`;
-    const { error: uploadError } = await cloud.storage.from("product-images").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+    const path = `${productId}/${Date.now()}.${extension}`;
+    const { error: uploadError } = await cloud.storage.from("product-images").upload(path, blob, { contentType, upsert: true });
     if (uploadError) throw uploadError;
     const { data } = cloud.storage.from("product-images").getPublicUrl(path);
     const { error: updateError } = await cloud.rpc("admin_set_product_image", { p_product_id: productId, p_image_path: path, p_image_url: data.publicUrl });
@@ -1650,17 +1661,43 @@
       canvas.width = 800; canvas.height = 800;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Image canvas is unavailable");
-      context.fillStyle = "#ffffff";
-      context.fillRect(0, 0, 800, 800);
-      const scale = Math.min(720 / image.naturalWidth, 720 / image.naturalHeight);
-      const width = Math.round(image.naturalWidth * scale);
-      const height = Math.round(image.naturalHeight * scale);
-      context.drawImage(image, Math.round((800 - width) / 2), Math.round((800 - height) / 2), width, height);
-      const cleanBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      const isAiGenerated = source === "ai";
+      if (isAiGenerated) {
+        // Keep the generated studio background, but make the image file itself a transparent rounded PNG.
+        context.clearRect(0, 0, 800, 800);
+        const scale = Math.min(800 / image.naturalWidth, 800 / image.naturalHeight);
+        const width = Math.round(image.naturalWidth * scale);
+        const height = Math.round(image.naturalHeight * scale);
+        context.drawImage(image, Math.round((800 - width) / 2), Math.round((800 - height) / 2), width, height);
+        const radius = 36;
+        context.globalCompositeOperation = "destination-in";
+        context.beginPath();
+        context.moveTo(radius, 0);
+        context.lineTo(800 - radius, 0);
+        context.arcTo(800, 0, 800, radius, radius);
+        context.lineTo(800, 800 - radius);
+        context.arcTo(800, 800, 800 - radius, 800, radius);
+        context.lineTo(radius, 800);
+        context.arcTo(0, 800, 0, 800 - radius, radius);
+        context.lineTo(0, radius);
+        context.arcTo(0, 0, radius, 0, radius);
+        context.closePath();
+        context.fill();
+        context.globalCompositeOperation = "source-over";
+      } else {
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, 800, 800);
+        const scale = Math.min(720 / image.naturalWidth, 720 / image.naturalHeight);
+        const width = Math.round(image.naturalWidth * scale);
+        const height = Math.round(image.naturalHeight * scale);
+        context.drawImage(image, Math.round((800 - width) / 2), Math.round((800 - height) / 2), width, height);
+      }
+      const outputMime = isAiGenerated ? "image/png" : "image/jpeg";
+      const cleanBlob = await new Promise(resolve => canvas.toBlob(resolve, outputMime, 0.92));
       if (!cleanBlob) throw new Error("Clean product image could not be created");
       if (requestId !== productBarcodeLookupSequence || $("pSku").value.trim() !== barcode) return false;
       if ($("pImage").files?.[0] && $("pImage").dataset.autoSelected !== "true") return false;
-      const file = new File([cleanBlob], "product-" + barcode.replace(/[^a-z0-9_-]/gi, "") + ".jpg", { type: "image/jpeg" });
+      const file = new File([cleanBlob], "product-" + barcode.replace(/[^a-z0-9_-]/gi, "") + (isAiGenerated ? ".png" : ".jpg"), { type: outputMime });
       const transfer = new DataTransfer();
       transfer.items.add(file);
       $("pImage").files = transfer.files;
