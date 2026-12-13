@@ -949,6 +949,35 @@
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
     (pages[page] || dashboardPage)(root);
+
+    // Shared page intro: every screen follows the Branches page hierarchy.
+    const pageSubtitles = {
+      dashboard: { en: "Business overview and daily performance", km: "ទិដ្ឋភាពទូទៅ និងលទ្ធផលអាជីវកម្មប្រចាំថ្ងៃ" },
+      pos: { en: "Create sales and manage customer orders", km: "បង្កើតការលក់ និងគ្រប់គ្រងការបញ្ជាទិញ" },
+      products: { en: "Manage your product catalog and pricing", km: "គ្រប់គ្រងបញ្ជីទំនិញ និងតម្លៃ" },
+      inventory: { en: "Track stock levels and inventory movements", km: "តាមដានចំនួនស្តុក និងចលនាស្តុក" },
+      sales: { en: "Review invoices and sales transactions", km: "ពិនិត្យវិក្កយបត្រ និងប្រតិបត្តិការលក់" },
+      reports: { en: "Analyze business performance and finances", km: "វិភាគលទ្ធផលអាជីវកម្ម និងហិរញ្ញវត្ថុ" },
+      branches: { en: "Manage your business branches", km: "គ្រប់គ្រងសាខាអាជីវកម្មរបស់អ្នក" },
+      staff: { en: "Manage team members and access permissions", km: "គ្រប់គ្រងបុគ្គលិក និងសិទ្ធិចូលប្រើ" },
+      settings: { en: "Configure your business and POS preferences", km: "កំណត់រចនាសម្ព័ន្ធអាជីវកម្ម និង POS" },
+      customers: { en: "Manage customer information and history", km: "គ្រប់គ្រងព័ត៌មាន និងប្រវត្តិអតិថិជន" },
+      suppliers: { en: "Manage supplier details and relationships", km: "គ្រប់គ្រងព័ត៌មាន និងទំនាក់ទំនងអ្នកផ្គត់ផ្គង់" },
+      purchases: { en: "Track stock purchases and supplier orders", km: "តាមដានការទិញស្តុក និងការបញ្ជាទិញពីអ្នកផ្គត់ផ្គង់" },
+      returns: { en: "Review and manage returned sales", km: "ពិនិត្យ និងគ្រប់គ្រងការបង្វិលទំនិញ" },
+      shifts: { en: "Manage cashier shifts and cash balances", km: "គ្រប់គ្រងវេនអ្នកគិតលុយ និងសមតុល្យសាច់ប្រាក់" }
+    };
+    const pageIntro = root.querySelector(":scope > .section-row");
+    if (page === "branches" && pageIntro) {
+      pageIntro.classList.add("page-intro");
+    } else {
+      const subtitle = pageSubtitles[page]?.[lang === "km" ? "km" : "en"] || "";
+      const intro = document.createElement("div");
+      intro.className = "page-intro";
+      intro.innerHTML = `<div><h2>${esc($( "pageTitle" )?.textContent || "Dashboard")}</h2><p class="muted">${esc(subtitle)}</p></div>`;
+      root.insertBefore(intro, root.firstChild);
+    }
+
     // Add semantic labels to every data table so mobile layouts can render each row as a readable card.
     root.querySelectorAll(".data-table").forEach(table => {
       const headerRow = table.tHead?.rows?.[table.tHead.rows.length - 1];
