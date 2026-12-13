@@ -529,3 +529,13 @@ assert.ok(app.includes('Only Admin or Owner can delete products'), "Bulk delete 
 assert.ok(app.includes('id="clearSelectedProducts"'), "Users must be able to clear product selection");
 assert.match(styles, /\.product-management-row\.is-selected/);
 assert.match(styles, /\.product-selection-toolbar/);
+
+
+// Native numeric keyboards and iOS Liquid Glass KHR quick-entry keys.
+assert.match(app, /field\.inputMode = integerOnly \? "numeric" : "decimal"/, "All number inputs must request the appropriate native numeric keyboard");
+assert.match(app, /\["pCostKhr", "pPriceKhr"\]/, "KHR product cost and price must expose quick number keys");
+assert.match(app, /data-number-insert="00"/, "KHR quick-entry accessory must include a 00 key");
+assert.match(app, /data-number-insert="0"/, "KHR quick-entry accessory must include a 0 key");
+assert.match(app, /field\.dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/, "Quick keys must trigger the normal input update flow");
+assert.match(styles, /\.yukk-number-accessory[\s\S]*?backdrop-filter:blur\(28px\)/, "Numeric accessory must use a Liquid Glass blur treatment");
+assert.match(styles, /\.yukk-number-accessory \.yukk-number-done/, "Numeric accessory must provide a Done action");
