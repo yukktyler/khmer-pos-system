@@ -556,19 +556,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-current-branch-popup-v27"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v28"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261213-current-branch-popup-v27"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v28"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261213-current-branch-popup-v27"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v28"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -603,7 +603,7 @@ assert.match(styles, /#pageContent \.branch-add-floating\{[\s\S]*?position:fixed
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261213-current-branch-popup-v27"), "Header and branch FAB cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v28"), "Header and branch FAB cache version must be refreshed");
 
 
 // Current Branch uses an anchored category-style popup menu instead of a native select.
@@ -615,4 +615,4 @@ assert.match(app, /data-current-branch/);
 assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
-assert.ok(html.includes("20261213-current-branch-popup-v27"), "Current Branch popup cache version must be refreshed");
+assert.ok(html.includes("20261213-current-branch-popup-v28"), "Current Branch popup cache version must be refreshed");
