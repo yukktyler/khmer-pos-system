@@ -13079,3 +13079,21 @@ body *::-webkit-scrollbar-thumb {
 [data-theme="dark"] .yukk-number-accessory button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12);color:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 [data-theme="dark"] .yukk-number-accessory .yukk-number-done{background:rgba(13,155,117,.24);color:#72e3c2}
 @media(max-width:420px){.yukk-number-accessory{gap:7px;padding:8px 9px}.yukk-number-accessory-label{font-size:8px}.yukk-number-accessory button{min-width:44px;height:40px;padding:0 12px}}
+
+
+/* Preserve the original rounded product-photo corners across POS and Products cards. */
+#pageContent[data-page="pos"] #posProducts .pos-product-card .tile-image,
+#pageContent[data-page="products"] .product-category-group .product-management-image{
+  border-radius:10px!important;
+  overflow:hidden!important;
+}
+#pageContent[data-page="pos"] #posProducts .pos-product-card .tile-image img,
+#pageContent[data-page="products"] .product-category-group .product-management-image img{
+  border-radius:inherit!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="pos"] #posProducts .pos-product-card .tile-image,
+  #pageContent[data-page="products"] .product-category-group .product-management-image{
+    border-radius:8px!important;
+  }
+}
