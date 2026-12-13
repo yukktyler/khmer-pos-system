@@ -13970,3 +13970,46 @@ body { font-size: var(--type-body); }
 :root[data-theme="dark"] #appShell .staff-v2-switch>span{background:#aebed1!important;box-shadow:0 2px 7px rgba(0,0,0,.18)!important}
 :root[data-theme="dark"] #appShell .staff-v2-switch.is-on>span{background:#26374d!important;box-shadow:inset 0 0 0 1px rgba(110,231,183,.18),0 2px 7px rgba(0,0,0,.18)!important}
 @media(max-width:680px){#appShell .staff-v2-switch{flex-basis:20px!important;width:20px!important;min-width:20px!important;height:12px!important;min-height:12px!important;max-height:12px!important;transform:none!important;transform-origin:center!important}#appShell .staff-v2-switch>span{width:8px!important;height:8px!important}#appShell .staff-v2-switch.is-on>span{transform:translateX(8px)!important}}
+
+
+/* Staff & Role — horizontal rounded pagination info and controls */
+#appShell .staff-v2-directory .staff-v2-pagination{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-width:0!important;padding:10px 1px 1px!important;margin-top:8px!important;
+  border-top:1px solid var(--line)!important;color:var(--muted)!important;font-size:10px!important;
+}
+#appShell .staff-v2-directory .staff-v2-pagination-range{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-height:27px!important;padding:5px 11px!important;
+  border:1px solid var(--line)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.62)!important;color:var(--muted)!important;
+  font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.85)!important;
+}
+#appShell .staff-v2-directory .staff-v2-pagination-controls{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;gap:5px!important;white-space:nowrap!important;
+}
+#appShell .staff-v2-directory .staff-v2-pagination-controls button{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+  min-width:27px!important;min-height:27px!important;padding:0!important;
+  border:1px solid var(--line)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.62)!important;color:var(--ink)!important;
+  font-size:14px!important;line-height:1!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.85)!important;
+}
+#appShell .staff-v2-directory .staff-v2-pagination-controls button:disabled{opacity:.35!important;cursor:not-allowed!important}
+#appShell .staff-v2-directory .staff-v2-pagination-current{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:39px!important;min-height:27px!important;padding:4px 8px!important;
+  border:1px solid var(--line)!important;border-radius:9px!important;
+  background:var(--card)!important;color:var(--ink)!important;
+  font-size:10px!important;font-weight:600!important;font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:680px){
+ #appShell .staff-v2-directory .staff-v2-pagination{gap:6px!important;padding:9px 0 1px!important;margin-top:7px!important}
+ #appShell .staff-v2-directory .staff-v2-pagination-range{min-height:25px!important;padding:4px 8px!important;font-size:9px!important}
+ #appShell .staff-v2-directory .staff-v2-pagination-controls{gap:4px!important}
+ #appShell .staff-v2-directory .staff-v2-pagination-controls button{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important}
+ #appShell .staff-v2-directory .staff-v2-pagination-current{min-width:35px!important;min-height:25px!important;padding:3px 6px!important;font-size:9px!important}
+}
