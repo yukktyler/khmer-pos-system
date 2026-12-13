@@ -737,7 +737,7 @@
   // Data Loading with Branch Security Enforcement
   async function loadCore() {
     const [bRes, ubRes] = await Promise.all([
-      cloud.from("branches").select("id,name,address,phone,is_active").order("name"),
+      cloud.from("branches").select("id,name,address,phone,is_active,created_at").order("created_at", { ascending: true }).order("id", { ascending: true }),
       cloud.from("user_branches").select("branch_id").eq("user_id", profile.id)
     ]);
     for (const r of [bRes, ubRes]) {
@@ -749,7 +749,7 @@
 
     // Branch access is tenant-scoped: Admin sees only owned branches,
     // Staff sees only assigned branches, and Owner sees no Admin branches.
-    branches = allBranches.filter(b => b.is_active && userBranchIds.includes(b.id));
+    branches = allBranches.filter(b => b.is_active && userBranchIds.includes(b.id)).sort((a, b) => {\n      const createdA = Date.parse(a.created_at || 0) || 0;\n      const createdB = Date.parse(b.created_at || 0) || 0;\n      return createdA - createdB || String(a.id).localeCompare(String(b.id));\n    });
 
     const allowedBranchIds = branches.map(b => b.id);
     if (allowedBranchIds.length === 0) {
