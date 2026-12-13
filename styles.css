@@ -13117,3 +13117,20 @@ body *::-webkit-scrollbar-thumb {
     clip-path:inset(0 round 8px)!important;
   }
 }
+
+
+/* V5.9.80 — Force rounded clipping on the actual product photo pixels, not only the frame. */
+#pageContent[data-page="products"] .product-category-group .product-management-row .product-management-image,
+#pageContent[data-page="products"] .product-category-group .product-management-row .product-management-image img{
+  border-radius:12px!important;
+  overflow:hidden!important;
+  clip-path:inset(0 round 12px)!important;
+  -webkit-mask-image:-webkit-radial-gradient(white,black)!important;
+}
+@media(max-width:680px){
+  #pageContent[data-page="products"] .product-category-group .product-management-row .product-management-image,
+  #pageContent[data-page="products"] .product-category-group .product-management-row .product-management-image img{
+    border-radius:10px!important;
+    clip-path:inset(0 round 10px)!important;
+  }
+}
