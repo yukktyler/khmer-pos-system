@@ -483,3 +483,7 @@ assert.match(styles, /V5\.9\.78[\s\S]*?position:fixed!important;[\s\S]*?top:58px
 assert.match(styles, /current-order-page > \.cart-panel:not\(\.is-hidden\) > #cartLines\{[\s\S]*?overflow-y:auto!important/);
 
 assert.match(app, /prepareProductPhotoForAI\(referenceImageBlob, 480\)/, "Cloudflare FLUX reference images must be resized below 512px");
+assert.ok(imageGenerationFunction.includes("AUTO-UPRIGHT ORIENTATION"), "AI product photo enhancement must detect and correct sideways or upside-down package orientation");
+assert.ok(imageGenerationFunction.includes("0 to 180 degrees"), "AI product photo enhancement must support 0-180 degree orientation correction");
+assert.ok(imageGenerationFunction.includes("true top points upward and its base is level"), "AI product must finish upright with a level base");
+assert.ok(imageGenerationFunction.includes("Correct in-plane rotation only"), "Auto-upright correction must not distort product geometry or perspective");
