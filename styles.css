@@ -12294,6 +12294,14 @@ body.dark #productForm .product-image-loading{
   border-radius:50%;transform:translateY(-50%);
   background:#10a77b;box-shadow:0 0 0 4px rgba(16,167,123,.12),0 0 12px rgba(16,167,123,.28);
 }
+#toast.toast[data-status="error"]{
+  color:#991b1b!important;background:rgba(255,247,247,.92)!important;
+  border-color:rgba(248,113,113,.42)!important;
+  box-shadow:0 16px 44px rgba(127,29,29,.16),inset 0 1px 0 rgba(255,255,255,.96)!important;
+}
+#toast.toast[data-status="error"]::before{
+  background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.13),0 0 12px rgba(239,68,68,.3);
+}
 #toast.toast.show{opacity:1!important;transform:translate(-50%,0) scale(1)!important}
 #toast[popover]{inset:auto!important}
 #toast[popover]:popover-open{
@@ -12309,6 +12317,13 @@ body.dark #productForm .product-image-loading{
 }
 :root[data-theme="dark"] #toast.toast::before{
   background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.13),0 0 14px rgba(52,211,153,.3);
+}
+:root[data-theme="dark"] #toast.toast[data-status="error"]{
+  color:#fecaca!important;background:rgba(69,24,29,.9)!important;
+  border-color:rgba(248,113,113,.3)!important;
+}
+:root[data-theme="dark"] #toast.toast[data-status="error"]::before{
+  background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.14),0 0 14px rgba(248,113,113,.32);
 }
 @media(max-width:680px){
   #toast.toast{max-width:calc(100vw - 24px)!important;min-width:min(210px,calc(100vw - 24px))!important;padding:12px 15px 12px 38px!important;border-radius:15px!important;font-size:12px!important}
