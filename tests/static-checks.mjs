@@ -133,7 +133,7 @@ assert.match(app, /setProductImageLoading\("generate"\)/);
 assert.match(app, /imageInput\.dataset\.imageSource = "ai"/);
 assert.match(imageGenerationFunction, /if \(!productName && !referenceBase64\)/);
 assert.match(imageGenerationFunction, /natural studio contact shadow[\s\S]*?lower-right/);
-assert.match(imageGenerationFunction, /pale blue-gray matte background/);
+assert.match(imageGenerationFunction, /very light cool blue-gray matte background/);
 assert.match(imageGenerationFunction, /standing naturally upright[\s\S]*?never force different product categories/);
 assert.match(imageGenerationFunction, /same camera viewpoint and perspective/);
 assert.match(imageGenerationFunction, /const ext = inputMime/);
