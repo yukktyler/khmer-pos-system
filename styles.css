@@ -12817,21 +12817,20 @@ body *::-webkit-scrollbar-thumb {
     text-size-adjust:100%!important;
   }
 }
-/* iOS Safari auto-zooms editable fields below 16px; retain 16px text there only. */
-@supports (-webkit-touch-callout:none){
-  @media only screen and (max-width:1024px){
-    #appShell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
-    #loginScreen :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
-    body>dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]),
-    body>.discount-pos-popover :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea,[contenteditable="true"],[role="textbox"]){
-      font-size:16px!important;
-    }
-    body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
-      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
-      select,textarea,[contenteditable="true"],[role="textbox"]
-    ):focus{
-      font-size:16px!important;
-    }
+/* Global compact text fields: keep the approved 12px scale, including focused fields. */
+@media only screen and (max-width:1024px){
+  body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+    select,textarea,[contenteditable="true"],[role="textbox"]
+  ),
+  body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+    select,textarea,[contenteditable="true"],[role="textbox"]
+  ):focus{
+    font-size:12px!important;
+    line-height:1.3!important;
+    -webkit-text-size-adjust:100%!important;
+    text-size-adjust:100%!important;
   }
 }
 
