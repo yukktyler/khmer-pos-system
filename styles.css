@@ -15185,3 +15185,109 @@ html body #appShell#appShell#appShell :is(input,select,textarea):focus-visible{
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Dashboard Cards V1 — explicit card identity, aligned layout and legible figures. */
+#appShell .dashboard-stats-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:12px!important;
+}
+#appShell .dashboard-stat-card{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  min-height:124px!important;
+  padding:15px!important;
+  border:1px solid rgba(148,163,184,.18)!important;
+  border-radius:24px!important;
+  background:rgba(255,255,255,.78)!important;
+  box-shadow:0 8px 24px rgba(6,78,59,.055),inset 0 1px 0 rgba(255,255,255,.86)!important;
+  -webkit-backdrop-filter:saturate(165%) blur(18px)!important;
+  backdrop-filter:saturate(165%) blur(18px)!important;
+  overflow:hidden!important;
+}
+#appShell .dashboard-stat-card .stat-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-width:0!important;
+}
+#appShell .dashboard-stat-card .stat-top>span:first-child{
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.35!important;
+}
+#appShell .dashboard-stat-card .stat-icon{
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:12px!important;
+}
+#appShell .dashboard-stat-card .stat-value{
+  min-width:0!important;
+  margin:9px 0 5px!important;
+  font-size:clamp(18px,2vw,25px)!important;
+  line-height:1.18!important;
+  font-weight:780!important;
+  letter-spacing:-.035em!important;
+  font-variant-numeric:tabular-nums!important;
+  overflow-wrap:anywhere!important;
+}
+#appShell .dashboard-stat-card .stat-foot{
+  margin-top:auto!important;
+  min-width:0!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+  overflow-wrap:anywhere!important;
+}
+#appShell .dashboard-stat-today-sales{
+  color:#fff!important;
+  background:linear-gradient(135deg,rgba(11,185,120,.97),rgba(8,125,89,.97))!important;
+  border-color:rgba(10,152,104,.72)!important;
+  box-shadow:0 10px 26px rgba(5,150,105,.17),inset 0 1px 0 rgba(255,255,255,.24)!important;
+}
+#appShell .dashboard-stat-today-sales .stat-top,
+#appShell .dashboard-stat-today-sales .stat-value,
+#appShell .dashboard-stat-today-sales .stat-foot,
+#appShell .dashboard-stat-today-sales .stat-icon{
+  color:#fff!important;
+}
+#appShell .dashboard-stat-today-sales .stat-icon{
+  background:rgba(255,255,255,.17)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+}
+:root[data-theme="dark"] #appShell .dashboard-stat-card:not(.dashboard-stat-today-sales){
+  background:rgba(15,23,42,.78)!important;
+  border-color:rgba(255,255,255,.13)!important;
+  color:#e5efe9!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme="dark"] #appShell .dashboard-stat-card:not(.dashboard-stat-today-sales) .stat-top,
+:root[data-theme="dark"] #appShell .dashboard-stat-card:not(.dashboard-stat-today-sales) .stat-value{
+  color:#e5efe9!important;
+}
+:root[data-theme="dark"] #appShell .dashboard-stat-card:not(.dashboard-stat-today-sales) .stat-foot{
+  color:#9fb2a6!important;
+}
+:root[data-theme="dark"] #appShell .dashboard-stat-card:not(.dashboard-stat-today-sales) .stat-icon{
+  color:#6ee7b7!important;
+  background:rgba(16,185,129,.12)!important;
+  border:1px solid rgba(110,231,183,.14)!important;
+}
+@media(max-width:680px){
+  #appShell .dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #appShell .dashboard-stat-card{min-height:112px!important;padding:12px!important}
+  #appShell .dashboard-stat-card .stat-value{font-size:clamp(17px,5vw,21px)!important}
+  #appShell .dashboard-stat-card .stat-icon{flex-basis:30px!important;width:30px!important;height:30px!important}
+}
+@media(max-width:360px){
+  #appShell .dashboard-stats-grid{gap:7px!important}
+  #appShell .dashboard-stat-card{padding:10px!important}
+  #appShell .dashboard-stat-card .stat-top{font-size:9px!important}
+}
