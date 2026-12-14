@@ -1032,7 +1032,7 @@
     $("currentBranchLabel").textContent = branchName(currentBranch) || (lang === "km" ? "ជ្រើសរើសសាខា" : "Select branch");
     $("currentBranchMenu").innerHTML = branches.map(branch => `
       <button type="button" class="current-branch-option ${branch.id === currentBranch ? "active" : ""}" role="option" aria-selected="${branch.id === currentBranch}" data-current-branch="${branch.id}">
-        <span class="current-branch-option-icon">${svgIcon("branch")}</span><span>${esc(branch.name)}</span>${branch.id === currentBranch ? '<span class="current-branch-check">${svgIcon("check")}</span>' : ""}
+        <span class="current-branch-option-icon">${svgIcon("branch")}</span><span>${esc(branch.name)}</span>${branch.id === currentBranch ? `<span class="current-branch-check" aria-hidden="true">${svgIcon("check")}</span>` : ""}
       </button>`).join("") || '<div class="current-branch-empty">No branches available</div>';
     $("currentBranchTrigger").disabled = branches.length <= 1;
     $("currentBranchTrigger").setAttribute("aria-expanded", "false");
