@@ -4697,7 +4697,7 @@
 
   async function logout() {
     await logActivity("logout", "auth", { role: profile?.role || null });
-    await cloud.auth.signOut();
+    await cloud.auth.signOut({ scope: "local" });
     profile = null;
     myPermissionRows = [];
     myPermissionsLoaded = false;
