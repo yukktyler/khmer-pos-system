@@ -14644,22 +14644,29 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
 }
 
 
-/* Khmer text shaping V49: keep every Khmer grapheme in one shaping-capable font.
-   The Unicode range limits AKbalthom to Khmer; Latin/Chinese remain native system fonts. */
+/* Khmer Unicode shaping V51: use the complete Mondulkiri family for all Khmer text. */
 @font-face {
-  font-family: "AKbalthom KhmerNew";
-  src: url("./fonts/AKbalthom-KhmerNew.woff2") format("woff2");
+  font-family: "Mondulkiri";
+  src: url("./fonts/Mondulkiri-R.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
 }
+@font-face {
+  font-family: "Mondulkiri";
+  src: url("./fonts/Mondulkiri-B.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
+}
 html:lang(km) body,
 html:lang(km) body *:not(code):not(pre):not(kbd):not(samp) {
-  font-family: "AKbalthom KhmerNew", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", Arial, sans-serif !important;
+  font-family: "Mondulkiri", "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", Arial, sans-serif !important;
   font-kerning: normal;
-  font-variant-ligatures: normal;
-  font-feature-settings: "ccmp" 1, "locl" 1, "mark" 1, "mkmk" 1;
+  font-synthesis: none;
+  line-height: 1.75;
   text-rendering: optimizeLegibility;
 }
 
