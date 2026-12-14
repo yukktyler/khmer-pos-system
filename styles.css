@@ -14615,3 +14615,145 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   #appShell input:not([type="checkbox"]):not([type="radio"]),#appShell select,#appShell textarea,
   .login-screen input,.login-screen select,.login-screen textarea{font-size:16px!important}
 }
+
+
+/* YUKK POS Full Website V4 — Fresh Green visual system.
+   Presentation-only layer: preserves existing page markup, app logic, data and permissions. */
+:root:not([data-theme="dark"]){
+  color-scheme:light;
+  --bg:#f2f8f5;--card:#fff;--ink:#102a22;--muted:#71877d;--line:#e1eee7;
+  --nav:#064e3b;--nav-hover:#0b624a;--primary:#07966b;--primary-hover:#067a58;
+  --primary-soft:#e7f7ef;--accent:#14b8a6;--red:#dc5362;--amber:#d99a2b;
+  --shadow-sm:0 3px 12px rgba(16,64,46,.045);--shadow-md:0 16px 38px rgba(16,64,46,.09);
+  --radius-lg:17px;
+}
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) .app-shell,
+:root:not([data-theme="dark"]) .main-area,
+:root:not([data-theme="dark"]) .page-content{background:#f2f8f5!important;color:#102a22!important}
+:root:not([data-theme="dark"]) .sidebar{
+  background:linear-gradient(180deg,#064e3b 0%,#064735 62%,#08734e 100%)!important;
+  color:#f0fdf4!important;border:0!important;box-shadow:8px 0 28px rgba(6,78,59,.10)!important;
+}
+:root:not([data-theme="dark"]) .brand b{color:#fff!important;letter-spacing:.2px!important}
+:root:not([data-theme="dark"]) .brand small{color:#86efac!important}
+:root:not([data-theme="dark"]) .branch-box{
+  background:rgba(2,44,34,.38)!important;border:1px solid rgba(167,243,208,.18)!important;
+  border-radius:13px!important;box-shadow:none!important;
+}
+:root:not([data-theme="dark"]) .branch-box label{color:#b7d8c9!important}
+:root:not([data-theme="dark"]) .branch-box select,
+:root:not([data-theme="dark"]) .current-branch-trigger{
+  background:rgba(255,255,255,.10)!important;color:#fff!important;border:1px solid rgba(209,250,229,.22)!important;
+}
+:root:not([data-theme="dark"]) .current-branch-trigger strong{color:#fff!important}
+:root:not([data-theme="dark"]) #mainNav .nav-link{
+  color:#d2e8dd!important;border:1px solid transparent!important;border-radius:11px!important;
+  background:transparent!important;box-shadow:none!important;min-height:40px!important;
+}
+:root:not([data-theme="dark"]) #mainNav .nav-link:hover{
+  color:#fff!important;background:rgba(255,255,255,.10)!important;transform:translateX(2px)!important;
+}
+:root:not([data-theme="dark"]) #mainNav .nav-link.active{
+  color:#fff!important;background:linear-gradient(100deg,#0ca66f,#07875e)!important;
+  border-color:rgba(167,243,208,.18)!important;box-shadow:0 7px 18px rgba(2,44,34,.20)!important;
+}
+:root:not([data-theme="dark"]) #mainNav .nav-link.active .nav-ico{color:#d1fae5!important}
+:root:not([data-theme="dark"]) .sidebar-bottom{border-color:rgba(209,250,229,.18)!important}
+:root:not([data-theme="dark"]) .user-avatar{background:linear-gradient(135deg,#10b981,#34d399)!important}
+:root:not([data-theme="dark"]) .role-tag{background:rgba(167,243,208,.13)!important;color:#a7f3d0!important}
+:root:not([data-theme="dark"]) .sidebar-bottom button{
+  color:#e5f7ed!important;background:rgba(255,255,255,.10)!important;border-color:rgba(209,250,229,.20)!important;
+}
+:root:not([data-theme="dark"]) .topbar{
+  position:relative!important;isolation:isolate!important;overflow:visible!important;
+  background:linear-gradient(105deg,#fff 0%,#fff 58%,#e8f8ef 100%)!important;
+  border-bottom:1px solid #dceee4!important;box-shadow:0 3px 16px rgba(16,64,46,.035)!important;
+}
+:root:not([data-theme="dark"]) .topbar:after{
+  content:"";position:absolute;z-index:-1;right:0;top:0;width:34%;height:100%;
+  background:linear-gradient(115deg,transparent 0 18%,rgba(16,185,129,.07) 18% 37%,rgba(5,150,105,.10) 37% 60%,rgba(52,211,153,.08) 60%);
+  border-radius:0 0 0 28px;pointer-events:none;
+}
+:root:not([data-theme="dark"]) .topbar h1{color:#102a22!important}
+:root:not([data-theme="dark"]) .eyebrow{color:#07875e!important}
+:root:not([data-theme="dark"]) .live-dot{color:#087a57!important;background:#e3f7ec!important}
+:root:not([data-theme="dark"]) .page-content{padding:clamp(14px,2.2vw,28px)!important}
+:root:not([data-theme="dark"]) .stat-card,
+:root:not([data-theme="dark"]) .panel,
+:root:not([data-theme="dark"]) .branch-card,
+:root:not([data-theme="dark"]) .content-card,
+:root:not([data-theme="dark"]) .cart-panel,
+:root:not([data-theme="dark"]) .pos-cart,
+:root:not([data-theme="dark"]) .checkout-panel,
+:root:not([data-theme="dark"]) .table-wrap{
+  background:#fff!important;border:1px solid #e1eee7!important;border-radius:16px!important;
+  box-shadow:0 4px 16px rgba(16,64,46,.045)!important;
+}
+:root:not([data-theme="dark"]) .stat-card{padding:17px!important;position:relative!important;overflow:hidden!important}
+:root:not([data-theme="dark"]) .stat-card:first-child{
+  background:linear-gradient(135deg,#0bb978,#087d59)!important;border-color:#0a9868!important;
+  box-shadow:0 10px 24px rgba(5,150,105,.16)!important;
+}
+:root:not([data-theme="dark"]) .stat-card:first-child .stat-top,
+:root:not([data-theme="dark"]) .stat-card:first-child .stat-value,
+:root:not([data-theme="dark"]) .stat-card:first-child .stat-foot,
+:root:not([data-theme="dark"]) .stat-card:first-child .stat-icon{color:#fff!important}
+:root:not([data-theme="dark"]) .stat-value{color:#102a22!important}
+:root:not([data-theme="dark"]) .stat-icon{color:#07966b!important}
+:root:not([data-theme="dark"]) .section-row h2,
+:root:not([data-theme="dark"]) .panel h2{color:#173b2d!important}
+:root:not([data-theme="dark"]) .btn.primary{
+  color:#fff!important;background:linear-gradient(135deg,#0aa875,#07865f)!important;
+  border-color:#07865f!important;box-shadow:0 4px 12px rgba(5,150,105,.16)!important;
+}
+:root:not([data-theme="dark"]) .btn.primary:hover{background:#067a58!important}
+:root:not([data-theme="dark"]) .btn.ghost{color:#087a57!important;background:#e7f7ef!important;border:1px solid #d4f0e1!important}
+:root:not([data-theme="dark"]) .btn.outline,
+:root:not([data-theme="dark"]) .mini,
+:root:not([data-theme="dark"]) .icon-btn{color:#315647!important;background:#fff!important;border-color:#dcebe2!important}
+:root:not([data-theme="dark"]) input,
+:root:not([data-theme="dark"]) select,
+:root:not([data-theme="dark"]) textarea{border-color:#d8e9df!important;background:#fff!important;color:#173b2d!important}
+:root:not([data-theme="dark"]) input:focus,
+:root:not([data-theme="dark"]) select:focus,
+:root:not([data-theme="dark"]) textarea:focus{border-color:#34b987!important;box-shadow:0 0 0 3px rgba(16,185,129,.12)!important}
+:root:not([data-theme="dark"]) .data-table th,
+:root:not([data-theme="dark"]) th{color:#6b8377!important;background:#f3faf6!important;border-color:#e1eee7!important}
+:root:not([data-theme="dark"]) .data-table td,
+:root:not([data-theme="dark"]) td{border-color:#edf4ef!important}
+:root:not([data-theme="dark"]) tbody tr:hover,
+:root:not([data-theme="dark"]) .data-table tr:hover{background:#f5fbf7!important}
+:root:not([data-theme="dark"]) .pill{background:#e5f7ed!important;color:#087a57!important}
+:root:not([data-theme="dark"]) .product-card,
+:root:not([data-theme="dark"]) .product-item,
+:root:not([data-theme="dark"]) .product-tile{
+  border-color:#e1eee7!important;background:#fff!important;box-shadow:0 3px 12px rgba(16,64,46,.045)!important;
+}
+:root:not([data-theme="dark"]) .product-card:hover,
+:root:not([data-theme="dark"]) .product-item:hover,
+:root:not([data-theme="dark"]) .product-tile:hover{border-color:#8dd8b5!important}
+:root:not([data-theme="dark"]) .login-screen{
+  background:radial-gradient(ellipse at 90% 8%,rgba(16,185,129,.18),transparent 34%),linear-gradient(140deg,#eaf8f0,#f4f8f5 55%,#dff4e8)!important;
+}
+:root:not([data-theme="dark"]) .login-card{
+  background:rgba(255,255,255,.97)!important;border:1px solid #dceee3!important;
+  box-shadow:0 22px 65px rgba(6,78,59,.13)!important;border-radius:22px!important;
+}
+:root:not([data-theme="dark"]) footer{background:#fff!important;border-top:1px solid #e1eee7!important;color:#80958a!important}
+:root:not([data-theme="dark"]) dialog{background:#fff!important;color:#173b2d!important;border:1px solid #dceee3!important;border-radius:18px!important}
+:root:not([data-theme="dark"]) dialog::backdrop{background:rgba(5,35,26,.58)!important;backdrop-filter:blur(3px)!important}
+:root:not([data-theme="dark"]) .mobile-menu{color:#087a57!important;background:#fff!important;border:1px solid #dcebe2!important}
+@media(max-width:960px){
+  :root:not([data-theme="dark"]) .sidebar{box-shadow:12px 0 34px rgba(6,78,59,.20)!important}
+}
+@media(max-width:680px){
+  :root:not([data-theme="dark"]) body{background:#f2f8f5!important}
+  :root:not([data-theme="dark"]) .topbar{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #dceee4!important}
+  :root:not([data-theme="dark"]) .topbar:after{width:24%}
+  :root:not([data-theme="dark"]) .sidebar{background:linear-gradient(180deg,#064e3b,#075b43 70%,#08734e)!important}
+  :root:not([data-theme="dark"]) .page-content{padding:12px!important}
+  :root:not([data-theme="dark"]) .stat-card{padding:13px!important}
+  :root:not([data-theme="dark"]) .panel{border-radius:14px!important}
+  :root:not([data-theme="dark"]) .mobile-menu{box-shadow:0 2px 8px rgba(6,78,59,.06)!important}
+}
