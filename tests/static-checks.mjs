@@ -1172,7 +1172,7 @@ assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon 
 // Khmer shaping V51: use the complete local Mondulkiri family for Khmer grapheme shaping.
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-R\.ttf/s);
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-B\.ttf/s);
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"Mondulkiri",\s*-apple-system/, "Khmer graphemes must stay in one local Mondulkiri family");
+assert.match(styles, /html:lang\(km\)(?::not\(\[data-khmer-font="system"\]\))? body[\s\S]*?font-family:\s*"Mondulkiri",\s*-apple-system/, "Khmer graphemes must stay in one local Mondulkiri family when selected");
 assert.doesNotMatch(styles, /font-family:\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
 assert.match(styles, /line-height:\s*1\.75/);
 assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both Mondulkiri font weights");
