@@ -14618,3 +14618,13 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
   html.yukk-pwa-app .pwa-tabbar button{transition:none!important}
 }
 /* End YUKK POS PWA App UI V2 */
+
+
+/* YUKK Logo Shape V1 — rounded iOS square on Website and Login only. */
+.yukk-logo-wrap {
+  border-radius: 24px !important;
+  overflow: hidden !important;
+}
+.yukk-logo-wrap .yukk-logo-svg {
+  border-radius: inherit !important;
+}
