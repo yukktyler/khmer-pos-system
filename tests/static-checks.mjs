@@ -488,7 +488,7 @@ assert.ok(app.includes("categorySelect.add(new Option(selectedCategory, selected
 
 // All editable controls use 16px text on mobile to prevent iOS focus zoom.
 assert.match(styles, /iOS Safari: 16px editable text prevents focus zoom[\s\S]*?font-size:16px!important/);
-assert.match(styles, /YUKK POS Global Typography: final control-size guard[\s\S]*?font-size:16px!important/);
+assert.match(styles, /YUKK POS Global Typography: final control-size guard[\s\S]*?font-size:12px!important/);
 assert.match(styles, /text-size-adjust:100%!important/);
 
 // Both language switchers display Khmer in Khmer script while retaining the km language key.
@@ -879,7 +879,8 @@ assert.equal((app.match(/async function createStaffAccount\(e\)/g) || []).length
 assert.ok(!app.includes('input type="checkbox" name="staffBranches"'), "Legacy multi-select branch picker must not override the single-select popup");
 
 assert.ok(styles.includes(".staff-create-branch-dropdown{"), "Create Staff/Admin branch popup must have dedicated compact styling");
-assert.ok(styles.includes("Global Typography: final control-size guard") && styles.includes("font-size:16px!important;"), "Editable text fields must use 16px on mobile to prevent iOS focus zoom");
+assert.ok(styles.includes("Global Typography: final control-size guard") && styles.includes("font-size:12px!important;"), "Desktop editable text fields must retain the compact 12px scale");
+assert.match(styles, /iOS mobile override only[\s\S]*?font-size:16px!important/);
 
 assert.ok(html.includes("20261214-yukk-logo-rounded-v40"), "Create Staff/Admin UI fix must refresh app assets");
 assert.ok(sw.includes("yukk-pos-20261214-yukk-logo-rounded-v40"), "Create Staff/Admin UI fix must refresh service worker cache");
