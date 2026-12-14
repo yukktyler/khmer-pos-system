@@ -1104,5 +1104,5 @@ const foreignKeyIndexMigration = read("supabase/migrations/20261214064607_add_mi
 assert.match(foreignKeyIndexMigration, /create index if not exists pos_checkout_idempotency_branch_id_idx/i);
 assert.match(foreignKeyIndexMigration, /create index if not exists pos_checkout_idempotency_sale_id_idx/i);
 assert.match(foreignKeyIndexMigration, /create index if not exists admin_pos_settings_updated_by_idx/i);
-assert.doesNotMatch(foreignKeyIndexMigration, /drop\\s+(table|column|index)|truncate|delete\\s+from/i, "FK optimization migration must not delete existing data or indexes");
-assert.doesNotMatch(styles, /:root(?:\\[data-theme="dark"\\]|:not\\(\\[data-theme="dark"\\]\\)) html body/, "Theme selectors must not target html as a descendant of :root");
+assert.ok(!/drop\s+(table|column|index)|truncate|delete\s+from/i.test(foreignKeyIndexMigration), "FK optimization migration must not delete existing data or indexes");
+assert.ok(!/:root(?:\[data-theme="dark"\]|:not\(\[data-theme="dark"\]\)) html body/.test(styles), "Theme selectors must not target html as a descendant of :root");
