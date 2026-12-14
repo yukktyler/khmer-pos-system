@@ -14519,3 +14519,20 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   }
   .staff-v7-dialog .staff-v7-form{min-height:0!important}
 }
+
+
+/* iOS Safari: prevent focus auto-zoom by keeping editable controls at >=16px.
+   Scoped to iPhone-sized touch Safari; desktop and non-iOS typography stays unchanged. */
+@supports (-webkit-touch-callout:none){
+  @media(max-width:680px){
+    body :is(#appShell,#loginScreen,dialog) :is(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+      select,
+      textarea,
+      [contenteditable="true"],
+      [role="textbox"]
+    ){
+      font-size:16px!important;
+    }
+  }
+}
