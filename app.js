@@ -4660,45 +4660,7 @@
     document.querySelectorAll(".language-picker [data-lang]").forEach(btn => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
     });
-    // Promote the topbar language control into the browser top layer while any
-    // native modal is open, so it remains visible and tappable above every dialog.
-    const syncLanguagePickerModalLayer = () => {
-      const picker = $("langToggle");
-      if (!picker) return;
-      const modalOpen = document.querySelector("dialog[open]");
-      const supportsPopover = typeof picker.showPopover === "function" && typeof picker.hidePopover === "function";
-      if (modalOpen && supportsPopover) {
-        if (!picker.matches(":popover-open")) {
-          const rect = picker.getBoundingClientRect();
-          const placeholder = document.createElement("span");
-          placeholder.setAttribute("aria-hidden", "true");
-          placeholder.style.cssText = `display:block;flex:0 0 ${rect.width}px;width:${rect.width}px;height:${rect.height}px`;
-          picker.before(placeholder);
-          picker._yukkModalPlaceholder = placeholder;
-          picker.style.setProperty("--language-picker-modal-top", `${rect.top}px`);
-          picker.style.setProperty("--language-picker-modal-left", `${rect.left}px`);
-          picker.setAttribute("popover", "manual");
-          try { picker.showPopover(); } catch (error) {
-            picker.removeAttribute("popover");
-            picker._yukkModalPlaceholder?.remove();
-            delete picker._yukkModalPlaceholder;
-            picker.style.removeProperty("--language-picker-modal-top");
-            picker.style.removeProperty("--language-picker-modal-left");
-            fail(error);
-          }
-        }
-      } else {
-        if (supportsPopover && picker.matches(":popover-open")) picker.hidePopover();
-        picker.removeAttribute("popover");
-        picker._yukkModalPlaceholder?.remove();
-        delete picker._yukkModalPlaceholder;
-        picker.style.removeProperty("--language-picker-modal-top");
-        picker.style.removeProperty("--language-picker-modal-left");
-      }
-    };
-    const languagePickerModalObserver = new MutationObserver(syncLanguagePickerModalLayer);
-    languagePickerModalObserver.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:["open"]});
-    syncLanguagePickerModalLayer();
+    // Native dialog top-layer stacking now keeps the modal above the topbar language picker.
 
     // Keep the compact language menu predictable on touch and keyboard.
     document.addEventListener("click", event => {

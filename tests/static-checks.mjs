@@ -978,17 +978,12 @@ assert.ok(html.includes("20261214-full-website-v3-premium-minimal-v1-v26"), "Sta
 assert.ok(sw.includes("yukk-pos-20261214-full-website-v3-premium-minimal-v1-v26"), "Staff Runtime Fix V1 must refresh service worker cache");
 
 
-// Language Dropdown V7: the topbar selector is promoted above native modal dialogs
-// using the browser top layer, with its original flex footprint preserved.
-assert.match(app, /syncLanguagePickerModalLayer/);
-assert.match(app, /const supportsPopover = typeof picker\.showPopover === "function" && typeof picker\.hidePopover === "function"/);
-assert.match(app, /picker\.showPopover\(\)/);
-assert.match(app, /picker\.matches\(":popover-open"\)/);
-assert.match(app, /languagePickerModalObserver\.observe\(document\.body/);
-assert.match(styles, /#langToggle\[popover\][\s\S]*?position:fixed!important[\s\S]*?--language-picker-modal-top/);
-assert.match(app, /placeholder\.style\.cssText/);
-assert.ok(html.includes("20261214-full-website-v3-premium-minimal-v1-v26"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v3-premium-minimal-v1-v26"));
+// Language Dropdown V8: native modal dialogs must remain above the topbar language picker.
+assert.doesNotMatch(app, /syncLanguagePickerModalLayer|languagePickerModalObserver|showPopover\(\)/);
+assert.doesNotMatch(styles, /#langToggle\[popover\]|language-picker-modal-top/);
+assert.match(app, /document\.querySelectorAll\("\.language-picker\[open\]"\)/);
+assert.ok(html.includes("20261214-full-website-v3-premium-minimal-v1-v27"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v3-premium-minimal-v1-v27"));
 
 // Staff Details iOS V1: defer native dialog opening until the freshly rendered
 // dialog is attached and the current tap event has completed.
