@@ -417,7 +417,7 @@ html.yukk-pwa-app #pageContent .pwa-explore-group h3 {margin:0;color:var(--pwa-i
 html.yukk-pwa-app #pageContent .pwa-explore-grid {display:grid;gap:8px}
 html.yukk-pwa-app #pageContent .pwa-explore-card {display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:10px 12px!important;border:1px solid var(--pwa-line)!important;border-radius:18px!important;background:rgba(255,255,255,.9)!important;color:var(--pwa-ink)!important;text-align:left;box-shadow:var(--pwa-shadow)!important}
 html.yukk-pwa-app #pageContent .pwa-explore-icon {display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:13px;background:#eff5f0;color:#37734b}
-html.yukk-pos-app #pageContent .pwa-explore-icon svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.yukk-pwa-app #pageContent .pwa-explore-icon svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html.yukk-pwa-app #pageContent .pwa-explore-copy {display:grid;flex:1;gap:3px;min-width:0}
 html.yukk-pwa-app #pageContent .pwa-explore-copy b {font-size:11px;font-weight:800}
 html.yukk-pwa-app #pageContent .pwa-explore-copy small {color:var(--pwa-muted);font-size:9px}
