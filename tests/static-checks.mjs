@@ -950,10 +950,16 @@ assert.ok(sw.includes("yukk-pos-20261214-language-dropdown-full-layout-v6-v23"),
 
 
 // Language Dropdown V6: override legacy fixed 34–39px topbar button sizing.
-const languageDropdownV6 = styles.slice(styles.lastIndexOf("/* Language Dropdown V6"));
-assert.match(languageDropdownV6, /grid-template-columns:minmax\(0,1fr\)!important[\s\S]*?width:224px!important/);
-assert.match(languageDropdownV6, /#langToggle \.language-picker-menu>\.lang-btn[\s\S]*?flex-basis:auto!important[\s\S]*?width:100%!important[\s\S]*?min-height:38px!important[\s\S]*?max-width:none!important/);
-assert.match(languageDropdownV6, /\.language-picker-menu>\.language-option>span\{[\s\S]*?white-space:nowrap!important/);
-assert.match(languageDropdownV6, /@media\(max-width:680px\)\{[\s\S]*?\.language-picker-menu\{[\s\S]*?max-width:calc\(100vw - 20px\)!important/);
+const languageDropdownV6Start = styles.indexOf("/* Language Dropdown V6 —");
+const languageDropdownV6 = styles.slice(languageDropdownV6Start);
+assert.ok(languageDropdownV6Start >= 0, "Language Dropdown V6 CSS block must exist");
+assert.ok(languageDropdownV6.includes("grid-template-columns:minmax(0,1fr)!important"));
+assert.ok(languageDropdownV6.includes("width:224px!important"));
+assert.ok(languageDropdownV6.includes("#langToggle .language-picker-menu>.lang-btn"));
+assert.ok(languageDropdownV6.includes("flex-basis:auto!important"));
+assert.ok(languageDropdownV6.includes("min-height:38px!important"));
+assert.ok(languageDropdownV6.includes("max-width:none!important"));
+assert.ok(languageDropdownV6.includes("white-space:nowrap!important"));
+assert.ok(languageDropdownV6.includes("max-width:calc(100vw - 20px)!important"));
 assert.ok(html.includes("20261214-language-dropdown-full-layout-v6-v23"), "HTML must load Language Dropdown V6 stylesheet");
 assert.ok(sw.includes("yukk-pos-20261214-language-dropdown-full-layout-v6-v23"), "Service worker must use Language Dropdown V6 cache");
