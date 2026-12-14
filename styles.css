@@ -14757,3 +14757,88 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   :root:not([data-theme="dark"]) .panel{border-radius:14px!important}
   :root:not([data-theme="dark"]) .mobile-menu{box-shadow:0 2px 8px rgba(6,78,59,.06)!important}
 }
+
+
+/* YUKK POS V5 — Aurora Glass + unified 24px geometry.
+   Presentation-only: one radius standard across the complete application UI. */
+html body #appShell#appShell#appShell *:not(svg):not(path):not(g):not(circle):not(line):not(polyline):not(polygon):not(rect):not(clipPath),
+html body #loginScreen#loginScreen#loginScreen *:not(svg):not(path):not(g):not(circle):not(line):not(polyline):not(polygon):not(rect):not(clipPath){
+  border-radius:24px!important;
+}
+:root:not([data-theme="dark"]) #appShell .topbar{
+  background:rgba(255,255,255,.76)!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  box-shadow:0 8px 28px rgba(6,78,59,.075)!important;
+  -webkit-backdrop-filter:saturate(180%) blur(22px)!important;
+  backdrop-filter:saturate(180%) blur(22px)!important;
+}
+:root:not([data-theme="dark"]) #appShell .stat-card,
+:root:not([data-theme="dark"]) #appShell .panel,
+:root:not([data-theme="dark"]) #appShell .branch-card,
+:root:not([data-theme="dark"]) #appShell .content-card,
+:root:not([data-theme="dark"]) #appShell .cart-panel,
+:root:not([data-theme="dark"]) #appShell .pos-cart,
+:root:not([data-theme="dark"]) #appShell .checkout-panel,
+:root:not([data-theme="dark"]) #appShell .table-wrap,
+:root:not([data-theme="dark"]) #appShell .product-card,
+:root:not([data-theme="dark"]) #appShell .product-item,
+:root:not([data-theme="dark"]) #appShell .product-tile{
+  background:rgba(255,255,255,.78)!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  box-shadow:0 8px 26px rgba(6,78,59,.065),inset 0 1px 0 rgba(255,255,255,.88)!important;
+  -webkit-backdrop-filter:saturate(165%) blur(18px)!important;
+  backdrop-filter:saturate(165%) blur(18px)!important;
+}
+:root:not([data-theme="dark"]) #appShell dialog,
+:root:not([data-theme="dark"]) #appShell .language-picker-menu,
+:root:not([data-theme="dark"]) #appShell .staff-v7-dialog,
+:root:not([data-theme="dark"]) #appShell .staff-v8-branch-dropdown,
+:root:not([data-theme="dark"]) #appShell .staff-create-branch-dropdown{
+  background:rgba(250,255,252,.91)!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:0 24px 70px rgba(4,55,39,.20),inset 0 1px 0 rgba(255,255,255,.95)!important;
+  -webkit-backdrop-filter:saturate(180%) blur(24px)!important;
+  backdrop-filter:saturate(180%) blur(24px)!important;
+}
+:root:not([data-theme="dark"]) #appShell button,
+:root:not([data-theme="dark"]) #appShell input,
+:root:not([data-theme="dark"]) #appShell select,
+:root:not([data-theme="dark"]) #appShell textarea,
+:root:not([data-theme="dark"]) .login-screen button,
+:root:not([data-theme="dark"]) .login-screen input,
+:root:not([data-theme="dark"]) .login-screen select{
+  -webkit-backdrop-filter:saturate(150%) blur(12px);
+  backdrop-filter:saturate(150%) blur(12px);
+}
+:root[data-theme="dark"] #appShell .topbar,
+:root[data-theme="dark"] #appShell .stat-card,
+:root[data-theme="dark"] #appShell .panel,
+:root[data-theme="dark"] #appShell .branch-card,
+:root[data-theme="dark"] #appShell .content-card,
+:root[data-theme="dark"] #appShell .cart-panel,
+:root[data-theme="dark"] #appShell .pos-cart,
+:root[data-theme="dark"] #appShell .checkout-panel,
+:root[data-theme="dark"] #appShell .table-wrap,
+:root[data-theme="dark"] #appShell dialog,
+:root[data-theme="dark"] #appShell .language-picker-menu{
+  background:rgba(15,23,42,.78)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:saturate(160%) blur(20px)!important;
+  backdrop-filter:saturate(160%) blur(20px)!important;
+}
+:root:not([data-theme="dark"]) #appShell .btn.primary{
+  background:linear-gradient(135deg,#0bb978,#07875e)!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:0 7px 18px rgba(5,150,105,.20),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+:root:not([data-theme="dark"]) #appShell input:focus,
+:root:not([data-theme="dark"]) #appShell select:focus,
+:root:not([data-theme="dark"]) #appShell textarea:focus{
+  border-color:#36b98a!important;
+  box-shadow:0 0 0 4px rgba(16,185,129,.13),0 5px 16px rgba(6,78,59,.06)!important;
+}
+@media(prefers-reduced-transparency:reduce){
+  #appShell .topbar,#appShell .stat-card,#appShell .panel,#appShell dialog,
+  #appShell .language-picker-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
