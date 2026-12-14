@@ -640,10 +640,13 @@
     document.querySelectorAll(".language-picker [data-lang]").forEach(btn => {
       const selected = btn.dataset.lang === lang;
       btn.classList.toggle("active", selected);
-      btn.setAttribute("aria-checked", selected ? "true" : "false");
+      btn.setAttribute("aria-pressed", selected ? "true" : "false");
     });
     document.querySelectorAll("[data-language-label]").forEach(label => {
       label.textContent = ({ km: "ខ្មែរ", en: "English", zh: "中文" })[lang] || "ខ្មែរ";
+    });
+    document.querySelectorAll(".language-picker > summary").forEach(summary => {
+      summary.setAttribute("aria-label", ({ km: "ជ្រើសរើសភាសា", en: "Choose language", zh: "选择语言" })[lang] || "Choose language");
     });
     document.querySelectorAll(".language-picker").forEach(picker => { picker.open = false; });
     applyCurrency();
@@ -4650,6 +4653,22 @@
     // Language switchers
     document.querySelectorAll(".language-picker [data-lang]").forEach(btn => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+    // Keep the compact language menu predictable on touch and keyboard.
+    document.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : null;
+      const activePicker = target?.closest(".language-picker");
+      document.querySelectorAll(".language-picker[open]").forEach(picker => {
+        if (picker !== activePicker) picker.open = false;
+      });
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      const openPicker = document.querySelector(".language-picker[open]");
+      if (!openPicker) return;
+      event.preventDefault();
+      openPicker.open = false;
+      openPicker.querySelector("summary")?.focus();
     });
     document.addEventListener("click", event => {
       const button = event.target.closest("#currencyToggle [data-currency]");
