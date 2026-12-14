@@ -4688,6 +4688,13 @@
           }
         }
       } else {
+        const languageMenu = picker.querySelector(".language-picker-menu");
+        if (languageMenu && typeof languageMenu.hidePopover === "function" && languageMenu.matches(":popover-open")) {
+          languageMenu.hidePopover();
+          languageMenu.removeAttribute("popover");
+          languageMenu.style.removeProperty("--language-menu-modal-top");
+          languageMenu.style.removeProperty("--language-menu-modal-right");
+        }
         if (supportsPopover && picker.matches(":popover-open")) picker.hidePopover();
         picker.removeAttribute("popover");
         picker._yukkModalPlaceholder?.remove();
@@ -4696,9 +4703,41 @@
         picker.style.removeProperty("--language-picker-modal-left");
       }
     };
-    const languagePickerModalObserver = new MutationObserver(syncLanguagePickerModalLayer);
+    // Put the options panel itself in the top layer as well. This avoids
+    // Safari/iOS painting a nested details panel beneath a native dialog.
+    const syncLanguagePickerMenuLayer = () => {
+      const picker = $("langToggle");
+      const menu = picker?.querySelector(".language-picker-menu");
+      if (!picker || !menu) return;
+      const shouldShow = picker.matches(":popover-open") && picker.open &&
+        typeof menu.showPopover === "function" && typeof menu.hidePopover === "function";
+      if (shouldShow) {
+        const rect = picker.getBoundingClientRect();
+        menu.style.setProperty("--language-menu-modal-top", `${Math.round(rect.bottom + 7)}px`);
+        menu.style.setProperty("--language-menu-modal-right", `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`);
+        if (!menu.matches(":popover-open")) {
+          menu.setAttribute("popover", "manual");
+          try { menu.showPopover(); } catch (error) {
+            menu.removeAttribute("popover");
+            fail(error);
+          }
+        }
+      } else if (typeof menu.hidePopover === "function" && menu.matches(":popover-open")) {
+        menu.hidePopover();
+        menu.removeAttribute("popover");
+        menu.style.removeProperty("--language-menu-modal-top");
+        menu.style.removeProperty("--language-menu-modal-right");
+      }
+    };
+    const topbarLanguagePicker = $("langToggle");
+    topbarLanguagePicker?.addEventListener("toggle", syncLanguagePickerMenuLayer);
+    const languagePickerModalObserver = new MutationObserver(() => {
+      syncLanguagePickerModalLayer();
+      syncLanguagePickerMenuLayer();
+    });
     languagePickerModalObserver.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:["open"]});
     syncLanguagePickerModalLayer();
+    syncLanguagePickerMenuLayer();
 
     // Keep the compact language menu predictable on touch and keyboard.
     document.addEventListener("click", event => {
