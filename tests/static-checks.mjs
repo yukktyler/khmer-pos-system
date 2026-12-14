@@ -1122,7 +1122,7 @@ assert.match(manifest, /"display": "standalone"/);
 // PWA App UI V2: the redesigned dashboard and shell are standalone-only.
 // Browser Website UI, permissions, routing, and existing live data sources stay intact.
 assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="pwa-explore"[\s\S]*?data-app-page="settings"/);
-assert.match(html, /<svg viewBox="0 0 24 24">[\s\S]*?<small data-i18n="nav_dashboard">Home<\/small>/);
+assert.match(html, /data-app-page="dashboard" aria-label="Dashboard"[\s\S]*?<small>Dashboard<\/small>/, "PWA Home tab must be labelled Dashboard");
 assert.match(app, /if \(document\.documentElement\.classList\.contains\("yukk-pwa-app"\)\) \{[\s\S]*?const pwaRecentSales = canViewSales \? sales\.filter\(s => s\.branch_id === currentBranch\)/);
 assert.match(app, /class="pwa-home"/);
 assert.match(app, /class="pwa-start-section"/);
