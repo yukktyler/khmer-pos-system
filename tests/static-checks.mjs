@@ -55,6 +55,10 @@ assert.match(signInBlock[0], /if \(loginInProgress\) return/, "Concurrent login 
 assert.match(signInBlock[0], /finally \{[\s\S]*?loginInProgress = false[\s\S]*?submitButton\.disabled = false/, "Login button and lock must always be restored");
 assert.doesNotMatch(signInBlock[0], /cloud\.auth\.signOut\(/, "A failed or overlapping login attempt must never clear a valid session");
 assert.match(signInBlock[0], /login activity log failed/, "Activity logging failure must not turn successful authentication into a login failure");
+const logoutBlock = app.match(/async function logout\(\) \{[\s\S]*?\n  \}/);
+assert.ok(logoutBlock, "Logout handler must exist exactly once");
+assert.match(logoutBlock[0], /cloud\.auth\.signOut\(\{\s*scope:\s*["']local["']\s*\}\)/, "Logout must revoke only the current session, not every device");
+assert.equal((app.match(/cloud\.auth\.signOut\(/g) || []).length, 1, "Only the logout handler may call signOut");
 assert.match(app, /cloud\.functions\.invoke\("manage-user",\s*\{\s*body:\s*payload\s*\}\)/);
 assert.match(app, /yukk_stock_transfer/);
 assert.match(app, /yukk_stock_take/);
