@@ -14761,8 +14761,8 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
 
 /* YUKK POS V5 — Aurora Glass + unified 24px geometry.
    Presentation-only: one radius standard across the complete application UI. */
-html body #appShell *:not(svg):not(path):not(g):not(circle):not(line):not(polyline):not(polygon):not(rect):not(clipPath),
-html body .login-screen *:not(svg):not(path):not(g):not(circle):not(line):not(polyline):not(polygon):not(rect):not(clipPath){
+html body #appShell#appShell#appShell *:not(svg):not(path):not(g):not(circle):not(line):not(polyline):not(polygon):not(rect):not(clipPath),
+html body #loginScreen#loginScreen#loginScreen *:not(svg):not(path):not(g):not(circle):not(line):not(polyline):not(polygon):not(rect):not(clipPath){
   border-radius:24px!important;
 }
 :root:not([data-theme="dark"]) #appShell .topbar{
