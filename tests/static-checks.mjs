@@ -1004,3 +1004,16 @@ assert.match(styles, /:root\[data-theme="dark"\][\s\S]*?--primary:#60a5fa!import
 assert.match(styles, /#appShell input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)[\s\S]*?font-size:16px!important/);
 assert.ok(html.includes("20261214-full-website-v3-premium-minimal-v1-v27"), "V3 app assets must use the refreshed cache version");
 assert.ok(sw.includes("yukk-pos-20261214-full-website-v3-premium-minimal-v1-v27"), "V3 service worker cache must be refreshed");
+
+
+// Full Website V4 — Fresh Green presentation layer; preserve existing app/Supabase logic.
+assert.ok(styles.includes("YUKK POS Full Website V4 — Fresh Green visual system"));
+assert.match(styles, /--primary:#07966b/);
+assert.match(styles, /background:linear-gradient\(180deg,#064e3b 0%,#064735 62%,#08734e 100%\)/);
+assert.match(styles, /#mainNav \.nav-link\.active[\s\S]*?background:linear-gradient\(100deg,#0ca66f,#07875e\)/);
+assert.match(styles, /\.stat-card:first-child[\s\S]*?background:linear-gradient\(135deg,#0bb978,#087d59\)/);
+assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "HTML must request Fresh Green V4 assets");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker must use the Fresh Green V4 cache");
+assert.ok(app.includes("cloud.functions.invoke(fnName, { body: payload })"), "Fresh Green must preserve authenticated Supabase function calls");
+assert.ok(app.includes("function dashboardPage(root)"), "Existing dashboard renderer must remain in place");
+assert.ok(app.includes("function applyLanguage(newLang)"), "Existing language switching must remain in place");
