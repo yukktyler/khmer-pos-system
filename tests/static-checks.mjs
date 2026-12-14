@@ -1177,7 +1177,7 @@ assert.match(styles, /html:lang\(km\)(?::not\(\[data-khmer-font="system"\]\))? b
 assert.doesNotMatch(styles, /font-family:\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
 assert.match(styles, /line-height:\s*1\.75/);
 assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both Mondulkiri font weights");
-assert.ok(html.includes("pwa-v13") && sw.includes("pwa-v13"), "Khmer font selector release must use a fresh synchronized app cache");
+assert.ok(html.includes("pwa-v32") && sw.includes("pwa-v32"), "Khmer font selector release must use a fresh synchronized app cache");
 assert.match(app, /yukk_pos_khmer_font/);
 assert.match(app, /data-khmer-font-value="mondulkiri"/);
 assert.match(app, /data-khmer-font-value="system"/);
