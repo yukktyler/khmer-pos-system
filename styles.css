@@ -14661,8 +14661,8 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
   font-display: swap;
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
 }
-html:lang(km) body,
-html:lang(km) body *:not(code):not(pre):not(kbd):not(samp) {
+html:lang(km):not([data-khmer-font="system"]) body,
+html:lang(km):not([data-khmer-font="system"]) body *:not(code):not(pre):not(kbd):not(samp) {
   font-family: "Mondulkiri", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", Arial, sans-serif !important;
   font-kerning: normal;
   font-synthesis: none;
@@ -14675,3 +14675,31 @@ html:lang(km) body *:not(code):not(pre):not(kbd):not(samp) {
 #appShell :is(.sidebar,.topbar,.branch-box,.current-branch-menu,.current-branch-option,.language-picker-menu,.staff-v7-dropdown,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,.staff-v7-dialog,.pwa-tabbar,.pwa-tabbar button,.pwa-action),
 #loginScreen :is(.login-card,.language-picker-menu){border-radius:24px!important}
 #appShell .pwa-stock-panel .table-wrap{border-radius:24px!important}
+
+
+/* Settings — Khmer font style selector. */
+html:lang(km)[data-khmer-font="system"] body,
+html:lang(km)[data-khmer-font="system"] body *:not(code):not(pre):not(kbd):not(samp) {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Noto Sans Khmer", Arial, sans-serif !important;
+  font-kerning: normal;
+  line-height: 1.75;
+  text-rendering: optimizeLegibility;
+}
+.font-style-section{display:grid;gap:12px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.font-style-heading{display:grid;gap:4px}
+.font-style-heading>b{font-size:13px;font-weight:750;color:var(--ink)}
+.font-style-heading>small,.font-style-option-copy>small{font-size:11px;line-height:1.55;color:var(--muted)}
+.font-style-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.font-style-option{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:96px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.font-style-option.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 2px rgba(5,150,105,.09)}
+.font-style-option-copy{display:grid;gap:4px;min-width:0}
+.font-style-option-copy>b{font-size:12px;font-weight:750}
+.font-style-preview{display:block;margin-top:3px;font-size:17px;line-height:1.8;color:var(--ink)}
+.font-style-preview.mondulkiri-preview{font-family:"Mondulkiri",sans-serif!important}
+.font-style-preview.system-preview{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans Khmer",sans-serif!important}
+.font-style-selected{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;opacity:0;transform:scale(.8);transition:opacity .18s ease,transform .18s ease}
+.font-style-selected svg{width:13px;height:13px;stroke:currentColor;fill:none}
+.font-style-option.active .font-style-selected{opacity:1;transform:scale(1)}
+:root[data-theme="dark"] .font-style-option{background:var(--card);border-color:var(--line)}
+:root[data-theme="dark"] .font-style-option.active{background:var(--primary-soft);border-color:var(--primary)}
+@media(max-width:480px){.font-style-options{grid-template-columns:1fr}.font-style-option{min-height:84px}}
