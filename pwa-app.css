@@ -526,7 +526,7 @@ html.yukk-pwa-app #pageContent .pwa-primary-action {background:#ddf0e4!important
 html.yukk-pwa-app #pageContent .pwa-secondary-action {background:#fff!important}
 html.yukk-pwa-app #pageContent .pwa-work-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 html.yukk-pwa-app #pageContent .pwa-work-item {min-height:94px!important;padding:13px!important;align-items:flex-start!important}
-html.yukk-pos-app #pageContent .pwa-work-icon {border-radius:14px!important}
+html.yukk-pwa-app #pageContent .pwa-work-icon {border-radius:14px!important}
 html.yukk-pwa-app #pageContent .pwa-explore-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 html.yukk-pwa-app #pageContent .pwa-explore-card {min-height:88px!important;display:grid!important;grid-template-columns:38px minmax(0,1fr) 14px!important;gap:9px!important;padding:12px!important}
 html.yukk-pwa-app #pageContent .pwa-explore-icon {border-radius:14px!important}
@@ -534,7 +534,7 @@ html.yukk-pwa-app #pageContent .pos-layout {gap:14px!important}
 html.yukk-pwa-app #pageContent .pos-toolbar,html.yukk-pwa-app #pageContent .barcode-bar {border-radius:22px!important}
 html.yukk-pwa-app #pageContent .pos-product-card {padding:12px!important;background:#fff!important;border:1px solid var(--pwa-line)!important}
 html.yukk-pwa-app #pageContent .product-management-row {padding:12px!important;gap:12px!important}
-html.yukk-pos-app .pwa-tabbar {grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html.yukk-pwa-app .pwa-tabbar {grid-template-columns:repeat(5,minmax(0,1fr))!important}
 html.yukk-pwa-app[data-theme="dark"] {
   --pwa-bg:#101b14;--pwa-surface:rgba(25,40,30,.96);--pwa-surface-soft:#1a2a20;
   --pwa-line:rgba(190,220,199,.13);--pwa-ink:#e4eee7;--pwa-muted:#a1b2a6;
