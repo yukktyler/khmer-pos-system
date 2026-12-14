@@ -14235,7 +14235,7 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   [contenteditable="true"],
   [role="textbox"]
 ):focus{
-  font-size:12px!important;
+  font-size:16px!important;
   line-height:1.3!important;
 }
 
