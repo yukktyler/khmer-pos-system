@@ -3851,9 +3851,9 @@
         event.preventDefault();
         const current=selectedUser(), fullName=$("staffV7FullName")?.value.trim(), username=$("staffV7Username")?.value.trim().toLowerCase();
         if(!current||!fullName||!username)return toast("Full name and username are required","error");
-        const save=$("staffV7Save");if(save)save.disabled=true;
         const selectedBranchIds=Array.from(document.querySelectorAll('input[name="staffV8Branches"]:checked')).map(input=>input.value);
         if(!selectedBranchIds.length)return toast("Assign at least one branch","error");
+        const save=$("staffV7Save");if(save)save.disabled=true;
         const payload={action:"update",user_id:current.id,full_name:fullName,username,branch_ids:selectedBranchIds};
         try{await manageUser(payload);$("staffV7Dialog")?.close();}catch(error){fail(error);}finally{if(save)save.disabled=false;}
       });
