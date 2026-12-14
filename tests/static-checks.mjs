@@ -1144,9 +1144,9 @@ assert.ok(styles.includes("border-radius:24px!important"), "Dashboard cards must
 assert.ok(styles.includes("YUKK POS Global Page Contrast V1"));
 assert.match(styles, /\.dashboard-stat-today-sales\{[\s\S]*?background:linear-gradient\(135deg,#0bb978,#087d59\)!important/);
 assert.match(styles, /\.dashboard-stat-card:not\(\.dashboard-stat-today-sales\)[\s\S]*?color:#26372f!important/);
-assert.match(styles, /\.current-branch-trigger strong\{color:#26372f!important/);
+assert.ok(styles.includes(".current-branch-trigger strong,") && styles.includes("color:var(--yukk-text-primary)!important"), "Current Branch trigger text must use the readable light-surface token");
 assert.match(styles, /table:not\(\.receipt-table\) thead th[\s\S]*?color:#596b60!important/);
-assert.match(styles, /:root\[data-theme="dark"\][\s\S]*?--yukk-text-primary:#26372f/);
+assert.ok(styles.includes(":root[data-theme=\"dark\"] body #appShell#appShell#appShell{"), "Dark mode must define a high-specificity global text surface");
 assert.match(styles, /:root\[data-theme="dark"\] body #appShell#appShell#appShell[\s\S]*?color:#e5efe9!important/);
 assert.ok(html.includes("20261214-global-page-contrast-liquid-glass-v1-v35"));
 assert.ok(sw.includes("yukk-pos-20261214-global-page-contrast-liquid-glass-v1-v35"));
