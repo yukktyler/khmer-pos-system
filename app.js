@@ -4721,15 +4721,34 @@
     }
   }
 
-  async function logout() {
-    await logActivity("logout", "auth", { role: profile?.role || null });
-    await cloud.auth.signOut({ scope: "local" });
-    profile = null;
-    myPermissionRows = [];
-    myPermissionsLoaded = false;
-    cart = [];
-    $("appShell").classList.add("hidden");
-    $("loginScreen").classList.remove("hidden");
+  let logoutInProgress = false;
+
+  async function logout(event) {
+    // Only a real user click may request logout; accidental/scripted clicks
+    // must never clear a persisted Home Screen PWA session.
+    if (!event?.isTrusted || logoutInProgress) return;
+    const confirmed = await yukkConfirm(lang === "km"
+      ? "តើអ្នកចង់ចេញពីគណនីនេះមែនទេ?"
+      : lang === "zh" ? "确定要退出登录吗？" : "Are you sure you want to log out?");
+    if (!confirmed) return;
+
+    logoutInProgress = true;
+    const button = $("logoutBtn");
+    if (button) button.disabled = true;
+    try {
+      await logActivity("logout", "auth", { role: profile?.role || null });
+      const { error } = await cloud.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      profile = null;
+      myPermissionRows = [];
+      myPermissionsLoaded = false;
+      cart = [];
+      $("appShell").classList.add("hidden");
+      $("loginScreen").classList.remove("hidden");
+    } finally {
+      logoutInProgress = false;
+      if (button) button.disabled = false;
+    }
   }
 
   async function boot() {
@@ -4777,7 +4796,7 @@
     applyCurrency();
 
     $("loginForm").addEventListener("submit", e => signIn(e).catch(fail));
-    $("logoutBtn").onclick = () => logout().catch(fail);
+    $("logoutBtn").onclick = event => logout(event).catch(fail);
     $("mainNav").onclick = e => {
       const b = e.target.closest("[data-page]");
       if (b) setPage(b.dataset.page);
