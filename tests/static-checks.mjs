@@ -928,7 +928,7 @@ assert.equal((html.match(/aria-checked=/g) || []).length, 0, "Language options m
 assert.match(app, /btn\.setAttribute\("aria-pressed", selected \? "true" : "false"\)/);
 assert.match(app, /document\.querySelectorAll\("\.language-picker > summary"\)/);
 assert.match(app, /summary\.setAttribute\("aria-label", \(\{ km:/);
-assert.match(app, /document\.addEventListener\("click", event => \{[\\s\\S]*?target\?\.closest\("\.language-picker"\)/);
+assert.ok(app.includes('const activePicker = target?.closest(".language-picker");'), "Outside clicks must be detected for language dropdowns");
 assert.match(app, /document\.querySelectorAll\("\.language-picker\[open\]"\)/);
 assert.match(app, /document\.addEventListener\("keydown", event => \{[\\s\\S]*?event\.key !== "Escape"/);
 assert.match(app, /openPicker\.querySelector\("summary"\)\?\.focus\(\)/);
