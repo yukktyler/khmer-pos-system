@@ -49,7 +49,7 @@ assert.match(styles, /#productDialog #productCategoryPopover\.category-permissio
 assert.match(styles, /#productDialog #productCategoryPopover\.category-permission-popover::-webkit-scrollbar\{display:none!important/);
 
 assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
-assert.match(app, /invokeAuthenticatedFunction\("manage-user"/);
+assert.match(app, /cloud\.functions\.invoke\("manage-user",\s*\{\s*body:\s*payload\s*\}\)/);
 assert.match(app, /yukk_stock_transfer/);
 assert.match(app, /yukk_stock_take/);
 assert.match(app, /product-images/);
