@@ -834,7 +834,7 @@ assert.ok(sw.includes("yukk-pos-20261214-staff-runtime-fixes-v1-v24"), "Staff sw
 // Staff Details V9 branch assignment is a compact single-select popup.
 assert.ok(app.includes('class="staff-v8-branch-dropdown"'), "Staff Details must include the Assigned Branch dropdown");
 assert.ok(app.includes('name="staffV8Branch"'), "Staff Details must use a single-select branch radio group");
-assert.ok(app.includes('branch_ids:selectedBranchIds'), "Staff Details must submit one selected branch ID through the secure function");
+assert.ok(app.includes("...(!isOwner()?{branch_ids:[selectedBranchId]}:{})"), "Staff Details must assign one branch for Staff and preserve Admin branches for Owner edits");
 assert.ok(app.includes("Select one assigned branch"), "Staff Details must require one assigned branch");
 assert.ok(app.includes("Retain Admin branch memberships"), "Owner branch membership data must remain available");
 assert.ok(styles.includes("#appShell .staff-v8-branch-dropdown{") && styles.includes("border-radius:11px"), "Assigned Branch dropdown must retain its rounded border");
