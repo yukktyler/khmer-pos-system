@@ -753,8 +753,6 @@
     ["+ Receive Stock / New Purchase","ទទួលស្តុក / បង្កើតការទិញចូល"],
     ["+ Process Return / Refund","ដំណើរការបង្វិលទំនិញ / សងប្រាក់"],
     ["+ Open Cashier Shift","បើកវេនអ្នកគិតលុយ"],
-    ["Add Customer","បន្ថែមអតិថិជន"],
-    ["Add Supplier","បន្ថែមអ្នកផ្គត់ផ្គង់"],
   ];
   const ZH_UI_TEXT = {
     "+ Add Customer":"添加客户",
