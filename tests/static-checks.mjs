@@ -930,7 +930,7 @@ assert.match(app, /document\.querySelectorAll\("\.language-picker > summary"\)/)
 assert.match(app, /summary\.setAttribute\("aria-label", \(\{ km:/);
 assert.ok(app.includes('const activePicker = target?.closest(".language-picker");'), "Outside clicks must be detected for language dropdowns");
 assert.match(app, /document\.querySelectorAll\("\.language-picker\[open\]"\)/);
-assert.match(app, /document\.addEventListener\("keydown", event => \{[\\s\\S]*?event\.key !== "Escape"/);
+assert.ok(app.includes('document.addEventListener("keydown", event => {') && app.includes('if (event.key !== "Escape") return;'), "Escape must close the language dropdown");
 assert.match(app, /openPicker\.querySelector\("summary"\)\?\.focus\(\)/);
 assert.ok(html.includes("20261214-language-dropdown-a11y-outside-close-v21"));
 assert.ok(sw.includes("yukk-pos-20261214-language-dropdown-a11y-outside-close-v21"));
