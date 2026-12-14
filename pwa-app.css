@@ -507,3 +507,49 @@ html.yukk-pwa-app #pageContent *::-webkit-scrollbar {display:none}
   html.yukk-pwa-app .pwa-tabbar button>small {font-size:7.8px!important}
   html.yukk-pwa-app #pageContent .pwa-settings-logout {padding:13px}
 }
+
+
+/* YUKK POS V35 — Soft Mint Workspace. Strictly installed-PWA scope. */
+html.yukk-pwa-app {
+  --pwa-bg:#f1f5f2;--pwa-surface:rgba(255,255,255,.96);--pwa-surface-soft:#f8fbf9;
+  --pwa-line:rgba(35,82,55,.10);--pwa-ink:#173d2b;--pwa-muted:#718078;
+  --pwa-green:#28784d;--pwa-green-soft:#ddf0e4;--pwa-shadow:0 7px 24px rgba(26,65,42,.055);
+  color-scheme:light;
+}
+html.yukk-pwa-app #appShell .page-content {padding:18px 14px calc(124px + env(safe-area-inset-bottom))!important}
+html.yukk-pwa-app #appShell .topbar {background:rgba(248,252,249,.88)!important;backdrop-filter:blur(26px) saturate(1.6)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important}
+html.yukk-pwa-app #pageContent :is(.panel,.card,.section-card,.settings-card,.form-card,.report-card,.table-card,.cart-panel,.product-card,.product-item,.stat-card,.product-management-row,.product-category-group) {border-radius:24px!important;border:1px solid var(--pwa-line)!important;background:var(--pwa-surface)!important;box-shadow:var(--pwa-shadow)!important}
+html.yukk-pwa-app #pageContent :is(button.btn,button.mini,.btn,input,select,textarea,.category-picker-trigger,.current-branch-trigger) {border-radius:24px!important}
+html.yukk-pwa-app #pageContent :is(.pwa-revenue-card,.pwa-primary-action,.pwa-secondary-action,.pwa-work-item,.pwa-explore-card,.pos-product-card,.product-management-row) {border-radius:24px!important}
+html.yukk-pwa-app #pageContent .pwa-revenue-card {background:linear-gradient(145deg,#15583a,#28784d)!important;box-shadow:0 14px 34px rgba(21,88,58,.16)!important}
+html.yukk-pwa-app #pageContent .pwa-primary-action {background:#ddf0e4!important;color:#194d32!important;border:1px solid rgba(40,120,77,.13)!important}
+html.yukk-pwa-app #pageContent .pwa-secondary-action {background:#fff!important}
+html.yukk-pwa-app #pageContent .pwa-work-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html.yukk-pwa-app #pageContent .pwa-work-item {min-height:94px!important;padding:13px!important;align-items:flex-start!important}
+html.yukk-pos-app #pageContent .pwa-work-icon {border-radius:14px!important}
+html.yukk-pwa-app #pageContent .pwa-explore-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html.yukk-pwa-app #pageContent .pwa-explore-card {min-height:88px!important;display:grid!important;grid-template-columns:38px minmax(0,1fr) 14px!important;gap:9px!important;padding:12px!important}
+html.yukk-pwa-app #pageContent .pwa-explore-icon {border-radius:14px!important}
+html.yukk-pwa-app #pageContent .pos-layout {gap:14px!important}
+html.yukk-pwa-app #pageContent .pos-toolbar,html.yukk-pwa-app #pageContent .barcode-bar {border-radius:22px!important}
+html.yukk-pwa-app #pageContent .pos-product-card {padding:12px!important;background:#fff!important;border:1px solid var(--pwa-line)!important}
+html.yukk-pwa-app #pageContent .product-management-row {padding:12px!important;gap:12px!important}
+html.yukk-pos-app .pwa-tabbar {grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html.yukk-pwa-app[data-theme="dark"] {
+  --pwa-bg:#101b14;--pwa-surface:rgba(25,40,30,.96);--pwa-surface-soft:#1a2a20;
+  --pwa-line:rgba(190,220,199,.13);--pwa-ink:#e4eee7;--pwa-muted:#a1b2a6;
+  --pwa-green:#79d59a;--pwa-green-soft:#203b2a;--pwa-shadow:0 12px 32px rgba(0,0,0,.22);
+  color-scheme:dark;
+}
+html.yukk-pwa-app[data-theme="dark"] #appShell .topbar {background:rgba(15,27,19,.88)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-primary-action {background:#203b2a!important;color:#e4eee7!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-secondary-action,
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pos-product-card,
+html.yukk-pwa-app[data-theme="dark"] #pageContent .product-management-row {background:var(--pwa-surface)!important;color:var(--pwa-ink)!important;border-color:var(--pwa-line)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-explore-card {background:var(--pwa-surface)!important;color:var(--pwa-ink)!important}
+html.yukk-pwa-app .pwa-tabbar button {min-width:0!important}
+html.yukk-pwa-app .pwa-tabbar button>small {font-size:8px!important}
+@media(min-width:700px) {
+ html.yukk-pwa-app #pageContent .pwa-work-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html.yukk-pwa-app #pageContent .pwa-explore-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
