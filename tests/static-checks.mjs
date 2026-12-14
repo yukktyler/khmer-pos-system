@@ -104,9 +104,9 @@ assert.match(roleBoundary, /This permission is not available to Staff/);
 assert.match(app, /OWNER_PAGES = new Set\(\["dashboard","staff","settings"\]\)/);
 assert.match(createUserFunction, /callerRole === "owner" && role !== "admin"/, "Owner must only create Admin accounts through create-user");
 assert.match(createUserFunction, /callerRole === "admin" && role !== "staff"/, "Admin must only create Staff accounts");
-assert.match(createUserFunction, /branchQuery = branchQuery\\.eq\\("owner_admin_id", callerId\\)/, "Admin Staff branch assignments must remain within the Admin tenant");
+assert.match(createUserFunction, /branchQuery = branchQuery\.eq\("owner_admin_id", callerId\)/, "Admin Staff branch assignments must remain within the Admin tenant");
 assert.doesNotMatch(app, /admin-create-staff/, "The Website and PWA must not call the retired account-creation endpoint");
-assert.match(retiredAdminCreateStaffFunction, /status:\\s*410/);
+assert.match(retiredAdminCreateStaffFunction, /status:\s*410/);
 
 assert.match(app, /const allowed = Boolean\(key && \(!isOwner\(\) \|\| OWNER_PAGES\.has\(el\.dataset\.page\)\) && hasPermission\(key\)\)/, "Owner Main Menu must be restricted to Dashboard, Admin Management and Settings; other roles require page permission");
 assert.match(app, /staffNavLabel\.dataset\.i18n = isOwner\(\) \? "nav_admin_management" : "nav_staff"/, "Owner must see Admin Management instead of Staff & Roles");
@@ -196,10 +196,9 @@ assert.match(app, /el\._toastTimer = setTimeout\([\s\S]*?\}, 5000\);/, "Toast al
 
 assert.match(html, /id="inventoryBarcodeDialog"/, "Inventory barcode stock movement dialog must exist");
 assert.match(html, /id="inventoryBarcodeInput"/);
-assert.match(app, /applyMobileInputZoomGuard/);
-assert.ok(app.includes('field.style.setProperty("font-size", "12px", "important")'), "Dynamically rendered editable controls must use 12px text");
-assert.match(app, /document\.addEventListener\("pointerdown", event => applyMobileInputZoomGuard/);
-assert.match(app, /document\.addEventListener\("focusin", event => applyMobileInputZoomGuard/);
+assert.doesNotMatch(app, /applyMobileInputZoomGuard/, "No runtime listener may force editable fields below iOS Safari's 16px zoom threshold");
+assert.match(styles, /iOS Safari: 16px editable text prevents focus zoom/);
+assert.match(styles, /font-size:16px!important/);
 assert.match(html, /id="inventoryCameraScan"/);
 assert.match(app, /inventoryBarcodeCallback\?\.\(decodedText\)/, "Camera barcode scans must route to Inventory");
 assert.match(app, /startBarcodeScanner\("inventory"\)/);
@@ -426,7 +425,6 @@ assert.match(styles, /font: 14px -apple-system/);
 assert.match(styles, /button, input, select \{ font: inherit; \}/);
 assert.doesNotMatch(styles, /YUKK POS — unified readable typography scale/);
 assert.doesNotMatch(styles, /User-approved compact form control typography: 13px/);
-assert.ok(app.includes('field.style.setProperty("font-size", "12px", "important")'), "Mobile editable fields must use compact 12px text");
 
 
 // Inventory toolbar layout: search + scan row, then export + transfer + inventory check row.
@@ -1124,16 +1122,15 @@ assert.match(manifest, /"display": "standalone"/);
 // Browser Website UI, permissions, routing, and existing live data sources stay intact.
 assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="inventory"[\s\S]*?data-app-menu/);
 assert.match(html, /<svg viewBox="0 0 24 24">[\s\S]*?<small data-i18n="nav_dashboard">Home<\/small>/);
-assert.match(app, /if \(document\.documentElement\.classList\.contains\("yukk-pwa-app"\)\) \{[\s\S]*?const pwaRecentSales = sales\.filter\(s => s\.branch_id === currentBranch\)/);
+assert.match(app, /if \(document\.documentElement\.classList\.contains\("yukk-pwa-app"\)\) \{[\s\S]*?const pwaRecentSales = canViewSales \? sales\.filter\(s => s\.branch_id === currentBranch\)/);
 assert.match(app, /class="panel pwa-quick-actions"/);
 const dashboardStart = app.indexOf("function dashboardPage(root)");
 const pwaDashboardStart = app.indexOf('if (document.documentElement.classList.contains("yukk-pwa-app"))', dashboardStart);
 const stockTableStart = app.indexOf("function stockTable(rows)", dashboardStart);
 assert.ok(pwaDashboardStart > dashboardStart && pwaDashboardStart < stockTableStart, "PWA dashboard rendering must stay inside dashboardPage scope");
-assert.match(app, /const canViewSales = hasPermission\\("sales\\.view"\\)/);
-assert.match(app, /const canUsePos = hasPermission\\("pos\\.use"\\)/);
-assert.match(app, /canViewSales \\? sales\\.filter\\(s => s\\.branch_id === currentBranch\\)/);
-assert.doesNotMatch(app, /applyMobileInputZoomGuard/);
+assert.match(app, /const canViewSales = hasPermission\("sales\.view"\)/);
+assert.match(app, /const canUsePos = hasPermission\("pos\.use"\)/);
+assert.match(app, /canViewSales \? sales\.filter\(s => s\.branch_id === currentBranch\)/);
 assert.match(styles, /iOS Safari: 16px editable text prevents focus zoom/);
 assert.match(styles, /font-size:16px!important/);
 
