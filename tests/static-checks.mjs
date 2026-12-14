@@ -1137,7 +1137,9 @@ assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon 
 
 
 // AKbalthom KhmerNew is loaded only in Khmer locale; Latin glyphs keep native iOS/system fallback.
-assert.match(styles, /@font-face\\s*\\{[^}]*font-family:\\s*["']AKbalthom KhmerNew["'][^}]*unicode-range:\\s*U\\+1780-17FF/s);
-assert.match(styles, /html:lang\\(km\\) body[\\s\\S]*?font-family:\\s*["']AKbalthom KhmerNew["']/);
+assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']AKbalthom KhmerNew["'][^}]*unicode-range:\s*U\+1780-17FF/s);
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*["']AKbalthom KhmerNew["']/);
 assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
+assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
+assert.doesNotMatch(styles, /html:lang\\((?:en|zh)\\) body/, "English and Chinese must retain the existing native system font stack");
