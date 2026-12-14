@@ -219,7 +219,7 @@
       complete_sale: "Complete Sale & Receipt",
       cart_empty: "Cart is empty",
       no_data: "No records found",
-      staff_only_notice: "员工账户只能处理销售并查看已分配分店的库存。"
+      staff_only_notice: "Staff accounts can process POS sales and view inventory for assigned branches."
     },
     zh: {
       appearance: "外观", appearance_desc: "选择您偏好的外观", exchange_rate_title: "汇率", exchange_rate_desc: "设置 1 美元兑换多少柬埔寨瑞尔", exchange_rate_label: "1 美元等于（KHR）", save_exchange_rate: "保存汇率", exchange_rate_saved: "汇率已保存", exchange_rate_example: "例如：设置 1 美元对应的瑞尔汇率", exchange_rate_owner_notice: "每位管理员分别管理自己的汇率。", exchange_rate_readonly: "此账户管理员设置的汇率。", theme_light: "浅色", theme_dark: "深色", theme_system: "跟随系统",
