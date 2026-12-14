@@ -15059,7 +15059,7 @@ html body #appShell#appShell#appShell :is(
   .staff-v2-search,.staff-v2-filters,.staff-v2-pagination,.staff-pagination,.activity-pagination,
   .pill,.badge,.role-tag,.product-management-actions .product-icon-action
 ){
-  border-radius:24px!important;
+  border-radius:var(--yukk-component-radius)!important;
 }
 html body #loginScreen#loginScreen#loginScreen :is(
   .login-card,button,
