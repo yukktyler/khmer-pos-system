@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261214-staff-details-single-branch-v9">
+  <link rel="stylesheet" href="styles.css?v=20261214-create-staff-single-branch-and-invoke-fix-v10">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -412,7 +412,10 @@
 
       <div class="span-2">
         <span class="field-label" data-i18n="assign_branches">កំណត់សាខាអនុញ្ញាត / Assigned Branches</span>
-        <div id="sBranchCheckboxes" class="branch-check-grid"></div>
+        <details id="staffCreateBranchDropdown" class="staff-create-branch-dropdown">
+          <summary><span id="staffCreateBranchSummary">Choose a branch</span></summary>
+          <div id="sBranchCheckboxes" class="staff-create-branch-options"></div>
+        </details>
       </div>
     </div>
 
@@ -473,7 +476,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261214-staff-details-single-branch-v9"></script>
+<script src="app.js?v=20261214-create-staff-single-branch-and-invoke-fix-v10"></script>
 
 </body>
 </html>

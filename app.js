@@ -3870,24 +3870,52 @@
       ? `<option value="admin">Admin (Separate Business & Main Branch)</option>`
       : `<option value="staff">Staff (POS & Sales)</option>`;
 
-    const branchOptions = branches.map(b => `
-      <label class="check-item">
-        <input type="checkbox" name="staffBranches" value="${b.id}" ${b.id === currentBranch ? "checked" : ""}>
+    const branchOptions = branches.filter(b => b.is_active !== false).map(b => `
+      <label class="staff-create-branch-option">
+        <input type="radio" name="staffBranches" value="${esc(b.id)}" ${b.id === currentBranch ? "checked" : ""}>
         <span>${esc(b.name)}</span>
       </label>
     `).join("");
-    $("sBranchCheckboxes").innerHTML = branchOptions;
-    const branchAssignment = $("sBranchCheckboxes").parentElement;
+    const branchPicker = $("sBranchCheckboxes");
+    const branchAssignment = branchPicker.parentElement;
+    const branchDropdown = $("staffCreateBranchDropdown");
+    const branchSummary = $("staffCreateBranchSummary");
+    const updateBranchSummary = () => {
+      const selected = branchPicker.querySelector('input[name="staffBranches"]:checked');
+      const label = selected?.closest("label")?.querySelector("span")?.textContent?.trim();
+      if (branchSummary) branchSummary.textContent = label || (lang === "km" ? "ជ្រើសរើសសាខា" : "Choose a branch");
+    };
     const updateBranchAssignment = () => {
       const adminAutoBranch = isOwner() && $("sRole").value === "admin";
       branchAssignment.classList.toggle("hidden", adminAutoBranch);
-      $("sBranchCheckboxes").innerHTML = adminAutoBranch
+      branchPicker.innerHTML = adminAutoBranch
         ? '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>'
-        : branchOptions;
+        : (branchOptions || '<p class="muted">No active branches available.</p>');
+      if (branchDropdown) branchDropdown.open = false;
+      branchPicker.querySelectorAll('input[name="staffBranches"]').forEach(input => {
+        input.addEventListener("change", () => {
+          updateBranchSummary();
+          if (branchDropdown) branchDropdown.open = false;
+        });
+      });
+      updateBranchSummary();
     };
     $("sRole").onchange = updateBranchAssignment;
     updateBranchAssignment();
     $("staffDialog").showModal();
+  }
+
+  async function getFunctionErrorMessage(error) {
+    if (!error) return "Request failed";
+    const response = error.context;
+    if (response && typeof response.clone === "function") {
+      try {
+        const body = await response.clone().json();
+        if (body?.error) return String(body.error);
+        if (body?.message) return String(body.message);
+      } catch (_) {}
+    }
+    return error.message || "Supabase function request failed";
   }
 
   async function createStaffAccount(e) {
@@ -3895,10 +3923,11 @@
     const btn = $("saveStaffBtn");
     const msg = $("staffFormMsg");
     msg.textContent = "";
-    const selectedBranches = Array.from(document.querySelectorAll('input[name="staffBranches"]:checked')).map(cb => cb.value);
+    const selectedBranchId = document.querySelector('input[name="staffBranches"]:checked')?.value;
+    const selectedBranches = selectedBranchId ? [selectedBranchId] : [];
     const creatingAdmin = isOwner() && $("sRole").value === "admin";
-    if (!creatingAdmin && !selectedBranches.length) {
-      msg.textContent = lang === "km" ? "សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ សាខា!" : "Please select at least one branch.";
+    if (!creatingAdmin && !selectedBranchId) {
+      msg.textContent = lang === "km" ? "សូមជ្រើសរើសសាខាមួយ!" : "Please select one branch.";
       return;
     }
 
@@ -3916,9 +3945,9 @@
 
       // Invoke deployed Supabase Edge Function (create-user)
       const fnName = cfg.createUserEdgeFunction || "create-user";
-      const { data, error } = await invokeAuthenticatedFunction(fnName, payload);
+      const { data, error } = await cloud.functions.invoke(fnName, { body: payload });
 
-      if (error) throw new Error(await edgeFunctionErrorMessage(error));
+      if (error) throw new Error(await getFunctionErrorMessage(error));
       if (data?.error) throw new Error(data.error);
 
       $("staffDialog").close();
@@ -3936,8 +3965,8 @@
   }
 
   async function manageUser(payload) {
-    const { data, error } = await invokeAuthenticatedFunction("manage-user", payload);
-    if (error || data?.error) throw new Error(data?.error || await edgeFunctionErrorMessage(error));
+    const { data, error } = await cloud.functions.invoke("manage-user", { body: payload });
+    if (error || data?.error) throw new Error(data?.error || await getFunctionErrorMessage(error));
     await logActivity(`user_${payload.action}`, "user", { target_user_id: payload.user_id });
     await loadStaffData(); render();
     toast(data?.message || "User updated");
@@ -3997,9 +4026,9 @@
 
       // Invoke deployed Supabase Edge Function (create-user)
       const fnName = cfg.createUserEdgeFunction || "create-user";
-      const { data, error } = await invokeAuthenticatedFunction(fnName, payload);
+      const { data, error } = await cloud.functions.invoke(fnName, { body: payload });
 
-      if (error) throw new Error(await edgeFunctionErrorMessage(error));
+      if (error) throw new Error(await getFunctionErrorMessage(error));
       if (data?.error) throw new Error(data.error);
 
       $("staffDialog").close();

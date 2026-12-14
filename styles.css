@@ -272,6 +272,17 @@ input:focus, select:focus { outline: 2px solid #a7f3d0; border-color: var(--prim
 .branch-card p { color: var(--muted); min-height: 20px; font-size: 12px; }
 .branch-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
 .check-item { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #f8fafc; font-size: 13px; color: var(--ink); cursor: pointer; }
+.staff-create-branch-dropdown{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.28);overflow:hidden}
+.staff-create-branch-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:8px 10px;cursor:pointer;list-style:none;color:var(--ink);font-size:11px;font-weight:600}
+.staff-create-branch-dropdown>summary::-webkit-details-marker{display:none}
+.staff-create-branch-dropdown>summary:after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .16s ease;margin:0 3px 4px}
+.staff-create-branch-dropdown[open]>summary:after{transform:rotate(225deg);margin-top:6px}
+.staff-create-branch-options{display:grid;grid-template-columns:1fr;gap:5px;padding:0 8px 8px;max-height:180px;overflow:auto}
+.staff-create-branch-option{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.4);font-size:10px;color:var(--ink);cursor:pointer}
+.staff-create-branch-option:has(input:checked){border-color:var(--primary);background:rgba(59,130,246,.08)}
+.staff-create-branch-option input{width:13px;height:13px;flex:0 0 13px;margin:0;accent-color:var(--primary)}
+.staff-create-branch-option span{overflow-wrap:anywhere}
+@media(max-width:680px){.staff-create-branch-dropdown>summary{min-height:36px;padding:7px 9px}.staff-create-branch-options{padding:0 7px 7px}.staff-create-branch-option{padding:7px;font-size:9px}}
 
 /* Modals */
 dialog { border: 0; border-radius: 16px; padding: 0; width: min(620px, 94vw); box-shadow: 0 25px 80px rgba(15, 23, 42, 0.35); }
