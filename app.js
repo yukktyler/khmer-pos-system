@@ -4040,7 +4040,14 @@
       $("svClear").onclick=()=>{query=role=branch=status="";pageNo=1;render();};
       $("svPrev")?.addEventListener("click",()=>{pageNo=Math.max(1,pageNo-1);render();});
       $("svNext")?.addEventListener("click",()=>{pageNo++;render();});
-      root.querySelectorAll("[data-sv-select],[data-sv-open]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svSelect||el.dataset.svOpen;mobileDetail=false;tab="permissions";render();$("staffV7Dialog")?.showModal();});
+      const openStaffDetails = id => {
+        selectedId=id;mobileDetail=false;tab="permissions";render();
+        const dialog=$("staffV7Dialog");
+        if(!dialog)return;
+        const showDialog=()=>{if(!dialog.isConnected||dialog.open)return;try{dialog.showModal();}catch(error){fail(error);}};
+        if(typeof window.requestAnimationFrame==="function")window.requestAnimationFrame(showDialog);else window.setTimeout(showDialog,0);
+      };
+      root.querySelectorAll("[data-sv-select],[data-sv-open]").forEach(el=>el.addEventListener("click",()=>openStaffDetails(el.dataset.svSelect||el.dataset.svOpen)));
       root.querySelectorAll("[data-sv-tab]").forEach(el=>el.onclick=async()=>{tab=el.dataset.svTab;render();if(tab==="activity"&&activityFor!==selectedId){activityFor=selectedId;try{const {data,error}=await cloud.rpc("yukk_get_activity_logs",{p_limit:200});if(error)throw error;activity=Array.isArray(data)?data:[];render();}catch(error){fail(error);}}});
       $("svBack")?.addEventListener("click",()=>{mobileDetail=false;render();});
       root.querySelectorAll("[data-sv-permission]").forEach(el=>el.onclick=async()=>{const previous=el.getAttribute("aria-checked")==="true";const next=!previous;el.disabled=true;el.setAttribute("aria-checked",String(next));el.classList.toggle("is-on",next);try{const {error}=await cloud.rpc(isOwner()?"owner_set_user_permission":"admin_set_staff_permission",{p_user_id:user.id,p_permission_key:el.dataset.svPermission,p_enabled:next});if(error)throw error;const row=userPermissionRows.find(x=>x.user_id===user.id&&x.permission_key===el.dataset.svPermission);if(row)row.enabled=next;else userPermissionRows.push({user_id:user.id,permission_key:el.dataset.svPermission,enabled:next});const count=root.querySelector("#staffV2PermissionCount");if(count)count.textContent=permissions.filter(([key])=>enabled(key)).length+" / "+permissions.length+" permissions enabled";const dropdownCount=root.querySelector(".staff-v7-dropdown summary small");if(dropdownCount)dropdownCount.textContent=permissions.filter(([key])=>enabled(key)).length+" permissions enabled";toast("Permission updated");}catch(error){el.setAttribute("aria-checked",String(previous));el.classList.toggle("is-on",previous);fail(error);}finally{el.disabled=false;}});
@@ -4653,6 +4660,46 @@
     document.querySelectorAll(".language-picker [data-lang]").forEach(btn => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
     });
+    // Promote the topbar language control into the browser top layer while any
+    // native modal is open, so it remains visible and tappable above every dialog.
+    const syncLanguagePickerModalLayer = () => {
+      const picker = $("langToggle");
+      if (!picker) return;
+      const modalOpen = document.querySelector("dialog[open]");
+      const supportsPopover = typeof picker.showPopover === "function" && typeof picker.hidePopover === "function";
+      if (modalOpen && supportsPopover) {
+        if (!picker.matches(":popover-open")) {
+          const rect = picker.getBoundingClientRect();
+          const placeholder = document.createElement("span");
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.style.cssText = `display:block;flex:0 0 ${rect.width}px;width:${rect.width}px;height:${rect.height}px`;
+          picker.before(placeholder);
+          picker._yukkModalPlaceholder = placeholder;
+          picker.style.setProperty("--language-picker-modal-top", `${rect.top}px`);
+          picker.style.setProperty("--language-picker-modal-left", `${rect.left}px`);
+          picker.setAttribute("popover", "manual");
+          try { picker.showPopover(); } catch (error) {
+            picker.removeAttribute("popover");
+            picker._yukkModalPlaceholder?.remove();
+            delete picker._yukkModalPlaceholder;
+            picker.style.removeProperty("--language-picker-modal-top");
+            picker.style.removeProperty("--language-picker-modal-left");
+            fail(error);
+          }
+        }
+      } else {
+        if (supportsPopover && picker.matches(":popover-open")) picker.hidePopover();
+        picker.removeAttribute("popover");
+        picker._yukkModalPlaceholder?.remove();
+        delete picker._yukkModalPlaceholder;
+        picker.style.removeProperty("--language-picker-modal-top");
+        picker.style.removeProperty("--language-picker-modal-left");
+      }
+    };
+    const languagePickerModalObserver = new MutationObserver(syncLanguagePickerModalLayer);
+    languagePickerModalObserver.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:["open"]});
+    syncLanguagePickerModalLayer();
+
     // Keep the compact language menu predictable on touch and keyboard.
     document.addEventListener("click", event => {
       const target = event.target instanceof Element ? event.target : null;
