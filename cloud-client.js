@@ -19,6 +19,11 @@
   const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
     auth: authOptions
   });
+  window.YUKK_POS_AUTH_CONTEXT = Object.freeze({
+    isStandalonePwa,
+    mode: isStandalonePwa ? "pwa-isolated" : "website",
+    hasDedicatedStorageKey: Boolean(authOptions.storageKey)
+  });
   window.YUKK_POS_CLOUD = { client, config: cfg };
   window.KHMER_POS_CLOUD = window.YUKK_POS_CLOUD;
 })();
