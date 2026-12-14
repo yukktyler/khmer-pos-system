@@ -1101,6 +1101,15 @@
 
   const PAGE_PERMISSION = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
 
+  function syncAppNavigation() {
+    document.querySelectorAll("#pwaTabbar [data-app-page]").forEach(tab => {
+      const source = document.querySelector(`#mainNav [data-page="${tab.dataset.appPage}"]`);
+      tab.hidden = !source || source.hidden;
+      tab.classList.toggle("active", tab.dataset.appPage === page);
+      tab.setAttribute("aria-current", tab.dataset.appPage === page ? "page" : "false");
+    });
+  }
+
   function syncNavigation() {
     const navItems = Array.from(document.querySelectorAll("#mainNav .nav-link"));
     // Do not treat an unfinished permission request as an account with zero access.
@@ -1111,6 +1120,7 @@
         el.classList.add("hidden");
       });
       updatePageHeader();
+      syncAppNavigation();
       return;
     }
     const staffNavLabel = document.querySelector('#mainNav [data-page="staff"] [data-i18n="nav_staff"], #mainNav [data-page="staff"] [data-i18n="nav_admin_management"]');
@@ -1130,6 +1140,7 @@
     }
     navItems.forEach(el => el.classList.toggle("active", el.dataset.page === page));
     updatePageHeader();
+    syncAppNavigation();
   }
   function setPage(next) {
     if (isOwner() && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
@@ -1138,6 +1149,7 @@
     page = next;
     document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     updatePageHeader();
+    syncAppNavigation();
     $("sidebar").classList.remove("open");
     render();
   }
@@ -4687,6 +4699,11 @@
     $("mainNav").onclick = e => {
       const b = e.target.closest("[data-page]");
       if (b) setPage(b.dataset.page);
+    };
+    $("pwaTabbar").onclick = event => {
+      const tab = event.target.closest("[data-app-page]");
+      if (tab) setPage(tab.dataset.appPage);
+      else if (event.target.closest("[data-app-menu]")) $("sidebar").classList.toggle("open");
     };
     const closeCurrentBranchMenu = () => {
       $("currentBranchMenu").hidden = true;
