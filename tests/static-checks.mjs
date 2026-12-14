@@ -1122,7 +1122,7 @@ assert.match(manifest, /"display": "standalone"/);
 // PWA App UI V2: the redesigned dashboard and shell are standalone-only.
 // Browser Website UI, permissions, routing, and existing live data sources stay intact.
 assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="pwa-explore"[\s\S]*?data-app-page="settings"/);
-assert.match(html, /data-app-page="dashboard" aria-label="Dashboard"[\s\S]*?<small>Dashboard<\/small>/, "PWA Home tab must be labelled Dashboard");
+assert.match(html, /data-app-page="dashboard" aria-label="Dashboard"[\s\S]*?<small data-i18n="nav_dashboard">Dashboard<\/small>/, "PWA Dashboard tab must use the translated label");
 assert.match(app, /if \(document\.documentElement\.classList\.contains\("yukk-pwa-app"\)\) \{[\s\S]*?const pwaRecentSales = canViewSales \? sales\.filter\(s => s\.branch_id === currentBranch\)/);
 assert.match(app, /class="pwa-home"/);
 assert.match(app, /class="pwa-start-section"/);
@@ -1231,6 +1231,9 @@ assert.doesNotMatch(pwaAppStyles, /^\.pwa-home|^\.pwa-explore/m, "V13 workspace 
 assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="pos"[\s\S]*?data-app-page="products"[\s\S]*?data-app-page="pwa-explore"[\s\S]*?data-app-page="settings"/);
 assert.match(app, /root\.querySelector\("\[data-pwa-logout\]"\)\?\.addEventListener\("click", event => logout\(event\)\.catch\(fail\)\)/);
 assert.ok(svgRegistryNames.has("logout"), "PWA Settings logout icon must use the shared SVG registry");
+assert.match(app, /nav_explore:\s*"ស្វែងរក"/);
+assert.match(app, /nav_explore:\s*"Explore"/);
+assert.match(app, /nav_explore:\s*"探索"/);
 assert.match(pwaAppStyles, /YUKK POS PWA V32 — Emerald Glass OS/);
 assert.match(pwaAppStyles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
 assert.match(pwaAppStyles, /\.pwa-settings-logout/);
