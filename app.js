@@ -459,9 +459,19 @@
     "រក្សាទុកទំនិញជោគជ័យ!":"商品保存成功！",
     "បន្ថែមទៅកន្ត្រក":"加入购物车"
   };
+  const EN_TO_KM = new Map(UI_TEXT_PAIRS);
+  const KM_TO_EN = new Map(UI_TEXT_PAIRS.map(([en, km]) => [km, en]));
+  const ZH_TO_EN = new Map(Object.entries(ZH_UI_TEXT).map(([source, chinese]) => [
+    chinese,
+    EN_TO_KM.has(source) ? source : (KM_TO_EN.get(source) || source)
+  ]));
+  const ZH_TO_KM = new Map(Object.entries(ZH_UI_TEXT).map(([source, chinese]) => [
+    chinese,
+    EN_TO_KM.get(source) || source
+  ]));
   const UI_TRANSLATION_MAP = {
-    km: new Map(UI_TEXT_PAIRS.map(([en, km]) => [en, km])),
-    en: new Map(UI_TEXT_PAIRS.map(([en, km]) => [km, en])),
+    km: new Map([...UI_TEXT_PAIRS, ...ZH_TO_KM]),
+    en: new Map([...KM_TO_EN, ...ZH_TO_EN]),
     zh: new Map(UI_TEXT_PAIRS.flatMap(([en, km]) => [[en, ZH_UI_TEXT[en] || en], [km, ZH_UI_TEXT[en] || en]]))
   };
   function translateUiString(value) {
