@@ -1119,3 +1119,21 @@ assert.deepEqual([...new Set(duplicateStaticHtmlIds)], [], "Static HTML IDs must
 for (const selector of [".category-permission-popover", ".discount-pos-popover", ".discount-preset-popover", ".current-branch-menu", ".staff-v7-dropdown", '[role="listbox"]']) {
   assert.ok(styles.includes(selector), "All custom dropdown and popover types must be included in the unified design system: " + selector);
 }
+
+
+// Dashboard cards V1: revenue is paid-only, date boundaries use local device time,
+// stock buckets are mutually exclusive, and all six cards have explicit identities.
+assert.match(app, /const localDateKey = value => \{[\s\S]*?date\.toLocaleDateString\("en-CA"\)/, "Dashboard dates must be evaluated in local device time");
+assert.match(app, /const daySales = sales\.filter\(s => s\.branch_id === currentBranch[\s\S]*?localDateKey\(s\.created_at\) === today\(\)[\s\S]*?s\.payment_status !== "void"/, "Today's invoice count must use local date and exclude void sales");
+assert.match(app, /const paidDaySales = daySales\.filter\(s => s\.payment_status === "paid"\)/, "Today's revenue must include only successfully paid sales");
+assert.match(app, /const revenue = paidDaySales[\s\S]*?s\.currency \|\| "USD"\) === displayCurrency[\s\S]*?Number\(sale\.total \|\| 0\)/, "Today's revenue must preserve the selected currency without mixing USD and KHR");
+assert.match(app, /const out = inv\.filter\(x => Number\(x\.quantity\) <= 0\)\.length/, "Zero and negative stock must be counted as out of stock");
+assert.match(app, /function stat\(label, value, icon, foot, extraClass = ""\)/, "Stat cards must support explicit component identities");
+for (const className of ["dashboard-stat-today-sales","dashboard-stat-orders","dashboard-stat-products","dashboard-stat-branches","dashboard-stat-low-stock","dashboard-stat-out-of-stock"]) {
+  assert.ok(app.includes(className), "Dashboard card identity must exist: " + className);
+}
+assert.ok(styles.includes("Dashboard Cards V1"), "Dashboard card layout layer must exist");
+assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important"), "Desktop dashboard cards must align in a 3-column grid");
+assert.ok(styles.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"), "Mobile dashboard cards must use a 2-column grid");
+assert.ok(styles.includes("dashboard-stat-today-sales"), "Today's Sales card must have a distinct, readable Fresh Green treatment");
+assert.ok(styles.includes("border-radius:24px!important"), "Dashboard cards must preserve the 24px radius");
