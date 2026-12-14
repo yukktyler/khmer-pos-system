@@ -22,6 +22,32 @@
   };
   const today = () => localDateKey(new Date());
 
+  // Normalize rendered Khmer Unicode to NFC without changing stored Supabase data or editable fields.
+  const normalizeKhmerTextNode = node => {
+    if (!(node instanceof Text) || !node.parentElement) return;
+    if (node.parentElement.closest('script,style,code,pre,kbd,samp,textarea,[contenteditable="true"]')) return;
+    const value = node.nodeValue || "";
+    if (!/[\u1780-\u17FF]/.test(value)) return;
+    const normalized = value.normalize("NFC");
+    if (normalized !== value) node.nodeValue = normalized;
+  };
+  const normalizeKhmerTextTree = root => {
+    if (root.nodeType === Node.TEXT_NODE) {
+      normalizeKhmerTextNode(root);
+      return;
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) normalizeKhmerTextNode(walker.currentNode);
+  };
+  normalizeKhmerTextTree(document.body);
+  const khmerUnicodeObserver = new MutationObserver(records => {
+    records.forEach(record => {
+      if (record.type === "characterData") normalizeKhmerTextNode(record.target);
+      record.addedNodes?.forEach(normalizeKhmerTextTree);
+    });
+  });
+  khmerUnicodeObserver.observe(document.body, { subtree: true, childList: true, characterData: true });
+
   // App State
   const savedLanguage = localStorage.getItem("yukk_pos_lang");
   let lang = ["km", "en", "zh"].includes(savedLanguage) ? savedLanguage : "km";

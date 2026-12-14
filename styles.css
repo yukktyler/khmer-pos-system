@@ -14641,5 +14641,9 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
 }
 html:lang(km) body,
 html:lang(km) body *:not(code):not(pre):not(kbd):not(samp) {
-  font-family: "AKbalthom KhmerNew", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", "Noto Sans Khmer", Arial, sans-serif !important;
+  /* Noto Sans Khmer provides complete Unicode shaping; AKbalthom remains a fallback. */
+  font-family: "Noto Sans Khmer", "AKbalthom KhmerNew", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", Arial, sans-serif !important;
+  font-kerning: normal;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
 }
