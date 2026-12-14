@@ -1147,3 +1147,9 @@ assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must 
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
 assert.doesNotMatch(styles, /html:lang\((?:en|zh)\) body/, "English and Chinese must retain the existing native system font stack");
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"Noto Sans Khmer",\s*"AKbalthom KhmerNew"/, "Khmer must use a Unicode-capable Khmer font first and retain AKbalthom as fallback");
+assert.match(styles, /font-kerning:\s*normal/);
+assert.match(app, /value\.normalize\("NFC"\)/, "Rendered Khmer text must be normalized to NFC");
+assert.match(app, /new MutationObserver\(records =>/);
+assert.match(app, /normalizeKhmerTextTree\(document\.body\)/, "Existing and dynamically rendered Khmer text must be normalized");
+assert.match(app, /textarea,\[contenteditable="true"\]/, "Unicode normalization must not modify editable text fields");
