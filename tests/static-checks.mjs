@@ -1127,7 +1127,7 @@ assert.match(html, /assets\/yukk-pos-icon\.svg/);
 
 
 // YUKK Logo Shape V1: Login and Website logo wrappers are clipped to the approved
-// 24px iOS rounded-square shape; the PWA icon asset references remain unchanged.
+// 25% iOS rounded-square shape; the PWA icon asset references remain unchanged.
 assert.match(styles, /\.yukk-logo-wrap\s*\{[^}]*border-radius:\s*24px\s*!important[^}]*overflow:\s*hidden\s*!important/s);
 assert.match(styles, /\.yukk-logo-wrap \.yukk-logo-svg\s*\{[^}]*border-radius:\s*inherit\s*!important/s);
 assert.equal((html.match(/class="yukk-logo-wrap(?: large)?"/g) || []).length, 2, "Both Login and Website logo wrappers must remain present");
