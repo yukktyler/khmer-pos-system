@@ -36,7 +36,7 @@ execFileSync('node', ['--check', new URL('sw.js', root).pathname]);
 
 /* Currency control is scoped to Current Order, never the global header. */
 assert.doesNotMatch(html, /id="currencyToggle"/);
-assert.match(html, /<div class="lang-toggle" id="langToggle">/);
+assert.match(html, /<details class="topbar-language-picker language-picker" id="langToggle">/);
 assert.match(app, /pos-order-header[\s\S]*?row-actions[\s\S]*?id="currencyToggle"[\s\S]*?data-currency="KHR"[\s\S]*?data-currency="USD"/);
 assert.doesNotMatch(app, /currencyHome|posCurrencyToggle/);
 assert.match(app, /document\.addEventListener\("click", event => \{[\s\S]*?closest\("#currencyToggle \[data-currency\]"\)[\s\S]*?setDisplayCurrency/);
