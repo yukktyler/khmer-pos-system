@@ -15083,8 +15083,8 @@ html body #appShell#appShell#appShell .staff-v2-table th{
   font-weight:750!important;
   letter-spacing:.055em!important;
 }
-:root[data-theme="dark"] html body #appShell#appShell#appShell table:not(.receipt-table) thead th,
-:root[data-theme="dark"] html body #appShell#appShell#appShell .staff-v2-table th{
+:root[data-theme="dark"] body #appShell#appShell#appShell table:not(.receipt-table) thead th,
+:root[data-theme="dark"] body #appShell#appShell#appShell .staff-v2-table th{
   color:#b9c9bf!important;
   background:#24342b!important;
   border-color:rgba(190,210,198,.16)!important;
@@ -15092,7 +15092,7 @@ html body #appShell#appShell#appShell .staff-v2-table th{
 }
 
 /* Fresh Green stays the brand color; Liquid Glass is the surface language. */
-:root:not([data-theme="dark"]) html body #appShell#appShell#appShell :is(
+:root:not([data-theme="dark"]) body #appShell#appShell#appShell :is(
   .topbar,.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
   .dashboard-recent-panel,.dashboard-low-stock-panel,
   .cart-panel,.pos-cart,.checkout-panel,
@@ -15107,7 +15107,7 @@ html body #appShell#appShell#appShell .staff-v2-table th{
   -webkit-backdrop-filter:saturate(170%) blur(20px)!important;
   backdrop-filter:saturate(170%) blur(20px)!important;
 }
-:root[data-theme="dark"] html body #appShell#appShell#appShell :is(
+:root[data-theme="dark"] body #appShell#appShell#appShell :is(
   .topbar,.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
   .dashboard-recent-panel,.dashboard-low-stock-panel,
   .cart-panel,.pos-cart,.checkout-panel,
@@ -15122,7 +15122,7 @@ html body #appShell#appShell#appShell .staff-v2-table th{
   -webkit-backdrop-filter:saturate(160%) blur(20px)!important;
   backdrop-filter:saturate(160%) blur(20px)!important;
 }
-:root:not([data-theme="dark"]) html body #appShell#appShell#appShell .btn.primary{
+:root:not([data-theme="dark"]) body #appShell#appShell#appShell .btn.primary{
   color:#fff!important;
   background:linear-gradient(135deg,#0bb978,#07875e)!important;
   border-color:rgba(255,255,255,.30)!important;
@@ -15151,7 +15151,7 @@ html body #appShell#appShell#appShell :is(input,select,textarea):focus-visible{
   outline-offset:2px!important;
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  :root:not([data-theme="dark"]) html body #appShell#appShell#appShell :is(
+  :root:not([data-theme="dark"]) body #appShell#appShell#appShell :is(
     .topbar,.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
     .dashboard-recent-panel,.dashboard-low-stock-panel,.cart-panel,.pos-cart,.checkout-panel,
     .table-wrap,.activity-table-wrap,.staff-table-scroll,.product-card,.product-item,.product-tile,
