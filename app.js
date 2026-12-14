@@ -4634,7 +4634,7 @@
     }
   }
 
-  // Android uses compact 14px form text; iOS keeps 16px to prevent Safari auto-zoom.
+  // Keep all editable form text on the approved compact 12px typography scale.
   // Covers dynamically-rendered fields and contenteditable text boxes.
   const applyMobileInputZoomGuard = target => {
     if (!window.matchMedia("(max-width: 1024px)").matches) return;
@@ -4642,9 +4642,7 @@
       ? target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]), select, textarea, [contenteditable="true"], [role="textbox"]')
       : null;
     if (!field) return;
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
-      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    field.style.setProperty("font-size", isIOS ? "16px" : "14px", "important");
+    field.style.setProperty("font-size", "12px", "important");
     field.style.setProperty("-webkit-text-size-adjust", "100%", "important");
   };
   document.addEventListener("pointerdown", event => applyMobileInputZoomGuard(event.target), true);
