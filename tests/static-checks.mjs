@@ -1148,13 +1148,17 @@ assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon 
 
 
 // Khmer uses AKbalthom first; Unicode-range keeps Latin/Chinese glyphs on system fallbacks.
+assert.match(styles, /font-family:\s*"Khmer Mondulkiri"[\s\S]*?Mondulkiri-R\.ttf[\s\S]*?font-weight:\s*400/s, "Mondulkiri regular must provide full Khmer fallback coverage");
+assert.match(styles, /font-family:\s*"Khmer Mondulkiri"[\s\S]*?Mondulkiri-B\.ttf[\s\S]*?font-weight:\s*700/s, "Mondulkiri bold must provide full Khmer fallback coverage");
+assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both complete Khmer fallback fonts");
+assert.ok(html.includes("khmer-complete-fallback-v48") && sw.includes("khmer-complete-fallback-v48"), "Khmer font fallback must use a fresh synchronized app cache");
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']AKbalthom KhmerNew["'][^}]*unicode-range:\s*U\+1780-17FF/s);
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Khmer Mondulkiri",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
 assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
 assert.doesNotMatch(styles, /html:lang\((?:en|zh)\) body/, "English and Chinese must retain the existing native system font stack");
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Khmer Mondulkiri",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
 assert.match(styles, /font-kerning:\s*normal/);
 assert.match(app, /value\.normalize\("NFC"\)/, "Rendered Khmer text must be normalized to NFC");
 assert.match(app, /new MutationObserver\(records =>/);
