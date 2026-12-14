@@ -401,8 +401,7 @@ assert.match(styles, /font: 14px -apple-system/);
 assert.match(styles, /button, input, select \{ font: inherit; \}/);
 assert.doesNotMatch(styles, /YUKK POS — unified readable typography scale/);
 assert.doesNotMatch(styles, /User-approved compact form control typography: 13px/);
-assert.match(app, /const isIOS = \/iPad|iPhone|iPod\//);
-assert.match(app, /isIOS \? "16px" : "14px"/);
+assert.ok(app.includes('field.style.setProperty("font-size", "12px", "important")'), "Mobile editable fields must use compact 12px text");
 
 
 // Inventory toolbar layout: search + scan row, then export + transfer + inventory check row.
