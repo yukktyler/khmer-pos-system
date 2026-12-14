@@ -777,7 +777,7 @@ assert.ok(sw.includes("yukk-pos-20261214-staff-directory-svg-icons-v15"), "Staff
 // Shared SVG icon registry covers quantity, navigation and activity actions.
 assert.match(app, /minus:\s*'<path d="M5 12h14"\/>/);
 for (const iconName of ["plus","minus","chevron-left","chevron-right","chevron-down","refresh","arrow-up-right","arrows-up-down","layers","circle-dot","check"]) {
-  assert.ok(app.includes('svgIcon("' + iconName + '"') || app.includes(iconName + ': \'<'), "Missing SVG icon usage or definition: " + iconName);
+  assert.ok(app.includes('svgIcon("' + iconName + '"') || app.includes(iconName + ': \'<') || app.includes(iconName + '": \'<'), "Missing SVG icon usage or definition: " + iconName);
 }
 assert.match(app, /icon=svgIcon\(iconName,"activity-svg-icon"\)/);
 assert.match(app, /id="refreshActivity">\$\{svgIcon\("refresh"\)\}<span>Refresh<\/span>/);
