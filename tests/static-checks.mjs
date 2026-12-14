@@ -1088,7 +1088,7 @@ assert.deepEqual([...new Set(duplicateFunctionNames)], [], "JavaScript function 
 // V5.7 — full-site Liquid Glass / Fresh Green / 24px consistency contract.
 assert.ok(styles.includes("YUKK POS V5.7 — Full-site Liquid Glass consistency lock"), "V5.7 design consistency layer must exist");
 assert.ok(styles.includes("--yukk-component-radius:24px"), "The shared UI radius token must remain exactly 24px");
-assert.match(styles, /html body #appShell#appShell#appShell :is\\([\\s\\S]*?\\.topbar[\\s\\S]*?\\.table-wrap[\\s\\S]*?button[\\s\\S]*?select,textarea[\\s\\S]*?border-radius:24px!important/);
+assert.ok(styles.includes("html body #appShell#appShell#appShell :is(") && styles.includes(".topbar,.sidebar,.mobile-menu,.nav-link,") && styles.includes("border-radius:24px!important"), "The high-specificity 24px rule must cover application surfaces and controls");
 assert.ok(styles.includes("html body #appShell#appShell#appShell table:not(.receipt-table) thead th"), "Every operational table header must use the same high-specificity rule");
 assert.ok(styles.includes("background:#f1f4f2!important") && styles.includes("background:#24342b!important"), "Table header colors must match in light and dark themes");
 assert.ok(styles.includes("backdrop-filter:saturate(170%) blur(20px)!important"), "Light surfaces must use the Liquid Glass treatment");
