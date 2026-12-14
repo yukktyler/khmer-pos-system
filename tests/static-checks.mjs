@@ -863,7 +863,7 @@ assert.ok(sw.includes("yukk-pos-20261214-language-v4-km-en-zh-v17"), "Create Sta
 
 
 // Language V4: compact iOS dropdowns and centralized Khmer / English / Simplified Chinese dictionaries.
-assert.equal((html.match(/class="[^"]*language-picker/g) || []).length, 2, "Login and Topbar must each have one language dropdown");
+assert.equal((html.match(/<details class="(?:login-language-picker|topbar-language-picker) language-picker"/g) || []).length, 2, "Login and Topbar must each have one language dropdown");
 assert.equal((html.match(/data-lang="zh"/g) || []).length, 2, "Both language dropdowns must offer Simplified Chinese");
 assert.equal((html.match(/data-lang="km"/g) || []).length, 2, "Both language dropdowns must retain Khmer");
 assert.equal((html.match(/data-lang="en"/g) || []).length, 2, "Both language dropdowns must retain English");
