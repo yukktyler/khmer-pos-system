@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261214-staff-pagination-interpolation-fix-v16">
+  <link rel="stylesheet" href="styles.css?v=20261214-language-v4-km-en-zh-v17">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -31,10 +31,14 @@
 <div id="loginScreen" class="login-screen">
   <form id="loginForm" class="login-card">
 
-    <div class="login-lang-switch" aria-label="Language">
-      <button type="button" class="lang-chip lang-btn active" data-lang="km">ខ្មែរ</button>
-      <button type="button" class="lang-chip lang-btn" data-lang="en">EN</button>
-    </div>
+    <details class="login-language-picker language-picker" id="loginLanguagePicker">
+      <summary aria-label="Choose language"><span class="language-picker-icon" aria-hidden="true">文</span><span data-language-label>ខ្មែរ</span><svg class="language-picker-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+      <div class="language-picker-menu" role="group" aria-label="Language options">
+        <button type="button" class="lang-btn language-option active" data-lang="km" aria-checked="true">ខ្មែរ <span>Khmer</span></button>
+        <button type="button" class="lang-btn language-option" data-lang="en" aria-checked="false">English <span>English</span></button>
+        <button type="button" class="lang-btn language-option" data-lang="zh" aria-checked="false">中文 <span>简体中文</span></button>
+      </div>
+    </details>
 
     <div class="yukk-logo-wrap large"><img class="yukk-logo-svg" src="assets/yukk-pos-icon.svg" alt="YUKK POS logo"></div>
 
@@ -145,10 +149,14 @@
       </div>
 
       <div class="top-actions">
-        <div class="lang-toggle" id="langToggle">
-          <button type="button" class="lang-btn active" data-lang="km">ខ្មែរ</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
+    <details class="topbar-language-picker language-picker" id="langToggle">
+      <summary aria-label="Choose language"><span class="language-picker-icon" aria-hidden="true">文</span><span data-language-label>ខ្មែរ</span><svg class="language-picker-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+      <div class="language-picker-menu" role="group" aria-label="Language options">
+        <button type="button" class="lang-btn language-option active" data-lang="km" aria-checked="true">ខ្មែរ <span>Khmer</span></button>
+        <button type="button" class="lang-btn language-option" data-lang="en" aria-checked="false">English <span>English</span></button>
+        <button type="button" class="lang-btn language-option" data-lang="zh" aria-checked="false">中文 <span>简体中文</span></button>
+      </div>
+    </details>
 
         <span class="live-dot" id="connectionStatus">
           ● <span data-i18n="cloud_online">CLOUD</span>
@@ -476,7 +484,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261214-staff-pagination-interpolation-fix-v16"></script>
+<script src="app.js?v=20261214-language-v4-km-en-zh-v17"></script>
 
 </body>
 </html>
