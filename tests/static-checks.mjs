@@ -1058,28 +1058,28 @@ assert.ok(styles.includes("Receipt tables are excluded"), "Receipt print styling
 
 // SVG Registry V1: all rendered icons resolve from one shared path registry.
 // Automatic button icons must not maintain a second copy of SVG path data.
-const svgRegistryMatch = app.match(/function svgIcon\\(name, extraClass = ""\\) \\{\\s*const paths = \\{([\\s\\S]*?)\\n\\s*\\};/);
+const svgRegistryMatch = app.match(/function svgIcon\(name, extraClass = ""\) \{\s*const paths = \{([\s\S]*?)\n\s*\};/);
 assert.ok(svgRegistryMatch, "Shared SVG icon registry must be discoverable");
 const svgRegistryNames = new Set(
-  [...svgRegistryMatch[1].matchAll(/^\\s*(?:"([^"]+)"|([A-Za-z_$][\\w$]*)):\\s*'/gm)]
+  [...svgRegistryMatch[1].matchAll(/^\s*(?:"([^"]+)"|([A-Za-z_$][\w$]*)):\s*'/gm)]
     .map(match => match[1] || match[2])
 );
-const literalSvgIconCalls = [...app.matchAll(/svgIcon\\(\\s*["']([^"']+)["']/g)].map(match => match[1]);
+const literalSvgIconCalls = [...app.matchAll(/svgIcon\(\s*["']([^"']+)["']/g)].map(match => match[1]);
 for (const iconName of literalSvgIconCalls) {
   assert.ok(svgRegistryNames.has(iconName), "svgIcon call must resolve to a registered path: " + iconName);
 }
 for (const iconName of ["download", "view"]) {
   assert.ok(svgRegistryNames.has(iconName), "Automatic button icon must exist in the shared registry: " + iconName);
 }
-assert.match(app, /function createIconElement\\(name, extraClass = "button-auto-icon"\\)/);
-const autoIconFunction = app.match(/function ensureButtonSvgIcons\\(root = document\\) \\{([\\s\\S]*?)\\n  \\}\\n  ensureButtonSvgIcons\\(\\);/);
+assert.match(app, /function createIconElement\(name, extraClass = "button-auto-icon"\)/);
+const autoIconFunction = app.match(/function ensureButtonSvgIcons\(root = document\) \{([\s\S]*?)\n  \}\n  ensureButtonSvgIcons\(\);/);
 assert.ok(autoIconFunction, "Automatic button icon handler must exist");
 assert.doesNotMatch(autoIconFunction[1], /<path|<circle/, "Automatic button icons must not duplicate SVG path definitions");
-assert.match(autoIconFunction[1], /createIconElement\\(icons\\.print\\)/);
-assert.match(autoIconFunction[1], /createIconElement\\(icons\\[iconName\\]\\)/);
-assert.match(autoIconFunction[1], /createIconElement\\(actionIcons\\[iconName\\]\\)/);
+assert.match(autoIconFunction[1], /createIconElement\(icons\.print\)/);
+assert.match(autoIconFunction[1], /createIconElement\(icons\[iconName\]\)/);
+assert.match(autoIconFunction[1], /createIconElement\(actionIcons\[iconName\]\)/);
 
-// Code Safety Rule V1: duplicate top-level-style function declarations are rejected.
-const declaredFunctions = [...app.matchAll(/^\\s*(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)\\s*\\(/gm)].map(match => match[1]);
+// Code Safety Rule V1: duplicate function declarations are rejected.
+const declaredFunctions = [...app.matchAll(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(match => match[1]);
 const duplicateFunctionNames = declaredFunctions.filter((name, index) => declaredFunctions.indexOf(name) !== index);
 assert.deepEqual([...new Set(duplicateFunctionNames)], [], "JavaScript function declarations must not be duplicated");
