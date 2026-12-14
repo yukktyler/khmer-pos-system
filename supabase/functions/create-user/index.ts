@@ -152,6 +152,13 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Username is already in use" }, 409);
     }
 
+    if (callerRole === "owner" && role !== "admin") {
+      console.error("OWNER_ROLE_DENIED");
+      return response({
+        error: "Owners can create Admin accounts only",
+      }, 403);
+    }
+
     if (callerRole === "admin" && role !== "staff") {
       console.error("ADMIN_ROLE_DENIED");
       return response({
