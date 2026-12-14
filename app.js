@@ -660,6 +660,73 @@
   function isOwner() { return profile?.role === "owner"; }
   function isAdminOrOwner() { return profile?.role === "owner" || profile?.role === "admin"; }
 
+  // Native YUKK POS prompt dialog. Keeps input flows inside the app instead of browser chrome.
+  async function yukkPrompt(message, defaultValue = "") {
+    if (document.querySelector("dialog.yukk-prompt-dialog[open]")) return null;
+    const dialog = document.createElement("dialog");
+    dialog.className = "yukk-prompt-dialog";
+    dialog.setAttribute("aria-labelledby", "yukkPromptTitle");
+    const form = document.createElement("form");
+    form.className = "yukk-prompt-form";
+    form.noValidate = true;
+    const title = document.createElement("h2");
+    title.id = "yukkPromptTitle";
+    title.textContent = lang === "km" ? "បញ្ចូលព័ត៌មាន" : lang === "zh" ? "输入信息" : "Enter information";
+    const description = document.createElement("p");
+    description.className = "yukk-prompt-message";
+    description.textContent = translateUiString(message);
+    const input = document.createElement("input");
+    const promptText = String(message ?? "");
+    input.type = /password/i.test(promptText) ? "password" : "text";
+    input.value = defaultValue == null ? "" : String(defaultValue);
+    input.autocomplete = input.type === "password" ? "new-password" : "off";
+    input.setAttribute("aria-label", promptText.slice(0, 120) || "Input");
+    if (/quantity|cash|cost|counted quantity|exchange rate/i.test(promptText)) {
+      input.inputMode = "decimal";
+      input.type = "number";
+      input.step = "any";
+      input.min = "0";
+    }
+    const actions = document.createElement("div");
+    actions.className = "yukk-prompt-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn ghost";
+    cancel.textContent = t("cancel");
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "btn primary";
+    submit.textContent = lang === "km" ? "បន្ត" : lang === "zh" ? "继续" : "Continue";
+    actions.append(cancel, submit);
+    form.append(title, description, input, actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => {
+        if (settled) return;
+        settled = true;
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      };
+      cancel.addEventListener("click", () => finish(null));
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        finish(input.value);
+      });
+      dialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        finish(null);
+      });
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog) finish(null);
+      });
+      dialog.showModal();
+      requestAnimationFrame(() => input.focus());
+    });
+  }
+
   function toast(message, status = "success") {
     const el = $("toast");
     el.dataset.status = status === "error" ? "error" : "success";
@@ -2751,12 +2818,12 @@
       $("manageCategories").onclick = async () => {
         const categories = [...new Set(products.map(p => String(p.category || "General").trim()).filter(Boolean))].sort();
         if (!categories.length) return toast("No categories found");
-        const chosen = prompt(`Categories:\n${categories.map((c,i)=>`${i+1}. ${c}`).join("\n")}\nEnter category number to manage:`);
+        const chosen = await yukkPrompt(`Categories:\n${categories.map((c,i)=>`${i+1}. ${c}`).join("\n")}\nEnter category number to manage:`);
         const oldName = categories[Number(chosen)-1]; if (!oldName) return;
-        const action = prompt(`Manage "${oldName}". Type R to rename or D to move products to General:`);
+        const action = await yukkPrompt(`Manage "${oldName}". Type R to rename or D to move products to General:`);
         if (!action) return;
         try {
-          if (action.toLowerCase() === "r") { const newName = prompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: newName.trim() }); if (error) throw error; }
+          if (action.toLowerCase() === "r") { const newName = await yukkPrompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: newName.trim() }); if (error) throw error; }
           else if (action.toLowerCase() === "d") { if (!confirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" }); if (error) throw error; }
           else return;
           await refresh(); render(); toast("Category updated");
@@ -3202,23 +3269,23 @@
       $("stockTransfer").onclick = async () => {
         const targets = branches.filter(b => b.id !== currentBranch);
         if (!targets.length) return toast("No other accessible branch available");
-        const target = prompt(`Transfer to branch:\n${targets.map((b,i)=>`${i+1}. ${b.name}`).join("\n")}\nEnter number:`);
+        const target = await yukkPrompt(`Transfer to branch:\n${targets.map((b,i)=>`${i+1}. ${b.name}`).join("\n")}\nEnter number:`);
         const dest = targets[Number(target)-1]; if (!dest) return;
-        const sku = prompt("Enter product SKU / barcode:"); if (!sku) return;
+        const sku = await yukkPrompt("Enter product SKU / barcode:"); if (!sku) return;
         const product = products.find(p => p.sku.toLowerCase() === sku.trim().toLowerCase()); if (!product) return toast("Product not found");
-        const n = Number(prompt(`Quantity to transfer (available ${qty(product.id)}):`, "1"));
+        const n = Number(await yukkPrompt(`Quantity to transfer (available ${qty(product.id)}):`, "1"));
         if (!Number.isInteger(n) || n <= 0 || n > qty(product.id)) return toast("Invalid quantity / insufficient stock");
-        const note = prompt("Reference / note (optional):", "Branch transfer") || "Branch transfer";
+        const note = await yukkPrompt("Reference / note (optional):", "Branch transfer") || "Branch transfer";
         try { const { error } = await cloud.rpc("yukk_stock_transfer", { p_from_branch_id: currentBranch, p_to_branch_id: dest.id, p_product_id: product.id, p_quantity: n, p_reference: note }); if (error) throw error; await logActivity("stock_transfer", "inventory", { product_id: product.id, quantity: n, from_branch_id: currentBranch, to_branch_id: dest.id }); await refresh(); render(); toast("Stock transferred"); } catch (err) { fail(err); }
       };
     }
     if (canAdjust) {
       $("stockTake").onclick = async () => {
-        const sku = prompt("Enter product SKU / barcode to count:"); if (!sku) return;
+        const sku = await yukkPrompt("Enter product SKU / barcode to count:"); if (!sku) return;
         const product = products.find(p => p.sku.toLowerCase() === sku.trim().toLowerCase()); if (!product) return toast("Product not found");
-        const counted = Number(prompt(`Physical counted quantity for ${product.name}:`, String(qty(product.id))));
+        const counted = Number(await yukkPrompt(`Physical counted quantity for ${product.name}:`, String(qty(product.id))));
         if (!Number.isInteger(counted) || counted < 0) return toast("Enter a valid whole number");
-        const note = prompt("Stock take note (optional):", "Stock take") || "Stock take";
+        const note = await yukkPrompt("Stock take note (optional):", "Stock take") || "Stock take";
         try { const { error } = await cloud.rpc("yukk_stock_take", { p_branch_id: currentBranch, p_product_id: product.id, p_counted_quantity: counted, p_note: note }); if (error) throw error; await logActivity("stock_take", "inventory", { product_id: product.id, counted_quantity: counted, branch_id: currentBranch }); await refresh(); render(); toast("Stock take saved"); } catch (err) { fail(err); }
       };
     }
@@ -3431,7 +3498,7 @@
             ? `តើអ្នកប្រាកដថាចង់បោះបង់ Order ${sale.invoice_no} មែនទេ? ស្តុកនឹងត្រឡប់ទៅវិញ។ ប្រសិនបើបានទទួលប្រាក់រួច ត្រូវសងប្រាក់អតិថិជនដោយដៃ។`
             : `Void order ${sale.invoice_no}? Stock will be restored. If money was already collected, refund the customer manually.`;
           if (!confirm(warning)) return;
-          const reason = prompt(lang === "km" ? "មូលហេតុនៃការបោះបង់ Order:" : "Reason for voiding this order:");
+          const reason = await yukkPrompt(lang === "km" ? "មូលហេតុនៃការបោះបង់ Order:" : "Reason for voiding this order:");
           if (reason === null || !reason.trim()) return toast(lang === "km" ? "សូមបញ្ចូលមូលហេតុ" : "A reason is required");
           btn.disabled = true;
           try {
@@ -3738,7 +3805,7 @@
     customerRows=data||[];
     root.innerHTML=`<div class="toolbar inventory-toolbar"><input id="customerSearch" placeholder="Search customer name / phone">${hasPermission("customers.manage") ? '<button class="btn primary" id="addCustomer">+ Add Customer</button>' : ""}<button class="btn outline" id="exportCustomers">Export CSV</button></div><div id="customerTable"></div>`;
     const draw=()=>{const q=$("customerSearch").value.toLowerCase();const rows=customerRows.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q));$("customerTable").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.phone||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.address||"—")}</td><td>${hasPermission("customers.manage") ? `<button class="mini" data-edit-contact="${esc(x.id)}">Edit</button>` : "—"}</td></tr>`).join("")||'<tr><td colspan="5">No customers yet</td></tr>'}</tbody></table></div>`;};
-    const edit=async row=>{const name=prompt("Customer name:",row?.name||"");if(name===null)return;const phone=prompt("Phone:",row?.phone||"")??"";const email=prompt("Email:",row?.email||"")??"";const address=prompt("Address:",row?.address||"")??"";const note=prompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"customer",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Customer saved");customersPage(root);};
+    const edit=async row=>{const name=await yukkPrompt("Customer name:",row?.name||"");if(name===null)return;const phone=await yukkPrompt("Phone:",row?.phone||"")??"";const email=await yukkPrompt("Email:",row?.email||"")??"";const address=await yukkPrompt("Address:",row?.address||"")??"";const note=await yukkPrompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"customer",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Customer saved");customersPage(root);};
     $("addCustomer")?.addEventListener("click",()=>edit(null));$("customerSearch").oninput=draw;$("exportCustomers").onclick=()=>exportCsv("customers.csv",[["Name","Phone","Email","Address"],...customerRows.map(x=>[x.name,x.phone,x.email,x.address])]);$("customerTable").onclick=e=>{const id=e.target.closest("[data-edit-contact]")?.dataset.editContact;if(id)edit(customerRows.find(x=>x.id===id));};draw();
   }
 
@@ -3750,7 +3817,7 @@
     supplierRows=data||[];
     root.innerHTML=`<div class="toolbar inventory-toolbar"><input id="supplierSearch" placeholder="Search supplier name / phone">${hasPermission("suppliers.manage") ? '<button class="btn primary" id="addSupplier">+ Add Supplier</button>' : ""}<button class="btn outline" id="exportSuppliers">Export CSV</button></div><div id="supplierTable"></div>`;
     const draw=()=>{const q=$("supplierSearch").value.toLowerCase();const rows=supplierRows.filter(x=>(x.name+x.phone+x.email).toLowerCase().includes(q));$("supplierTable").innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Supplier</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.phone||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.address||"—")}</td><td>${hasPermission("suppliers.manage") ? `<button class="mini" data-edit-supplier="${esc(x.id)}">Edit</button>` : "—"}</td></tr>`).join("")||'<tr><td colspan="5">No suppliers yet</td></tr>'}</tbody></table></div>`;};
-    const edit=async row=>{const name=prompt("Supplier name:",row?.name||"");if(name===null)return;const phone=prompt("Phone:",row?.phone||"")??"";const email=prompt("Email:",row?.email||"")??"";const address=prompt("Address:",row?.address||"")??"";const note=prompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"supplier",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Supplier saved");suppliersPage(root);};
+    const edit=async row=>{const name=await yukkPrompt("Supplier name:",row?.name||"");if(name===null)return;const phone=await yukkPrompt("Phone:",row?.phone||"")??"";const email=await yukkPrompt("Email:",row?.email||"")??"";const address=await yukkPrompt("Address:",row?.address||"")??"";const note=await yukkPrompt("Note:",row?.note||"")??"";const {error}=await cloud.rpc("yukk_upsert_contact",{p_kind:"supplier",p_id:row?.id||null,p_branch_id:currentBranch,p_name:name,p_phone:phone,p_email:email,p_address:address,p_note:note});if(error)return fail(error);toast("Supplier saved");suppliersPage(root);};
     $("addSupplier")?.addEventListener("click",()=>edit(null));$("supplierSearch").oninput=draw;$("exportSuppliers").onclick=()=>exportCsv("suppliers.csv",[["Name","Phone","Email","Address"],...supplierRows.map(x=>[x.name,x.phone,x.email,x.address])]);$("supplierTable").onclick=e=>{const id=e.target.closest("[data-edit-supplier]")?.dataset.editSupplier;if(id)edit(supplierRows.find(x=>x.id===id));};draw();
   }
 
@@ -3760,7 +3827,7 @@
     if(error){root.innerHTML='<div class="notice">Purchase module migration is required.</div>';return;}purchaseRows=rows||[];
     root.innerHTML=`<div class="toolbar inventory-toolbar">${hasPermission("purchases.manage") ? '<button class="btn primary" id="newPurchase">+ Receive Stock / New Purchase</button>' : ""}<button class="btn outline" id="exportPurchases">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Supplier</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>${purchaseRows.map(x=>`<tr><td><b>${esc(x.reference_no)}</b></td><td>${esc(x.suppliers?.name||"—")}</td><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.status)}</td><td>${money(x.subtotal)}</td></tr>`).join("")||'<tr><td colspan="5">No purchase records</td></tr>'}</tbody></table></div>`;
     $("exportPurchases").onclick=()=>exportCsv("purchases.csv",[["Reference","Supplier","Date","Status","Total"],...purchaseRows.map(x=>[x.reference_no,x.suppliers?.name,x.created_at,x.status,x.subtotal])]);
-    $("newPurchase")?.addEventListener("click",async()=>{const available=activeProducts();if(!available.length)return toast("Create products first");const productId=prompt("Enter product SKU or exact product name:\n"+available.map(p=>p.sku+" — "+p.name).join("\n"));if(!productId)return;const p=available.find(x=>x.sku.toLowerCase()===productId.toLowerCase()||x.name.toLowerCase()===productId.toLowerCase());if(!p)return toast("Product not found");const quantity=Number(prompt("Receive quantity:", "1"));if(!Number.isInteger(quantity)||quantity<=0)return toast("Invalid quantity");const cost=Number(prompt("Unit cost (USD):",String(p.cost_price||0)));if(!Number.isFinite(cost)||cost<0)return toast("Invalid cost");const supplierName=prompt("Supplier name (optional):\n"+(suppliers||[]).map(s=>s.name).join("\n"));const supplierMatch=(suppliers||[]).find(s=>s.name.toLowerCase()===String(supplierName||"").toLowerCase());if(supplierName&&supplierName.trim()&&!supplierMatch)return toast("Supplier not found");const supplierId=supplierMatch?.id||null;const ref=prompt("Reference number (optional):","")??"";const note=prompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_receive_purchase",{p_branch_id:currentBranch,p_supplier_id:supplierId||null,p_reference_no:ref,p_note:note,p_items:[{product_id:p.id,quantity,unit_cost:cost}]});if(error)return fail(error);toast("Stock received successfully");await refresh();setPage("purchases");});
+    $("newPurchase")?.addEventListener("click",async()=>{const available=activeProducts();if(!available.length)return toast("Create products first");const productId=await yukkPrompt("Enter product SKU or exact product name:\n"+available.map(p=>p.sku+" — "+p.name).join("\n"));if(!productId)return;const p=available.find(x=>x.sku.toLowerCase()===productId.toLowerCase()||x.name.toLowerCase()===productId.toLowerCase());if(!p)return toast("Product not found");const quantity=Number(await yukkPrompt("Receive quantity:", "1"));if(!Number.isInteger(quantity)||quantity<=0)return toast("Invalid quantity");const cost=Number(await yukkPrompt("Unit cost (USD):",String(p.cost_price||0)));if(!Number.isFinite(cost)||cost<0)return toast("Invalid cost");const supplierName=await yukkPrompt("Supplier name (optional):\n"+(suppliers||[]).map(s=>s.name).join("\n"));const supplierMatch=(suppliers||[]).find(s=>s.name.toLowerCase()===String(supplierName||"").toLowerCase());if(supplierName&&supplierName.trim()&&!supplierMatch)return toast("Supplier not found");const supplierId=supplierMatch?.id||null;const ref=await yukkPrompt("Reference number (optional):","")??"";const note=await yukkPrompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_receive_purchase",{p_branch_id:currentBranch,p_supplier_id:supplierId||null,p_reference_no:ref,p_note:note,p_items:[{product_id:p.id,quantity,unit_cost:cost}]});if(error)return fail(error);toast("Stock received successfully");await refresh();setPage("purchases");});
   }
 
   async function returnsPage(root) {
@@ -3770,7 +3837,7 @@
     const eligible=sales.filter(s=>s.branch_id===currentBranch&&["paid","refunded"].includes(s.payment_status));
     root.innerHTML=`<div class="toolbar inventory-toolbar">${hasPermission("returns.manage") ? '<button class="btn primary" id="newReturn">+ Process Return / Refund</button>' : ""}<button class="btn outline" id="exportReturns">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Return Ref</th><th>Sale ID</th><th>Date</th><th>Method</th><th>Refund</th><th>Reason</th></tr></thead><tbody>${returnRows.map(x=>`<tr><td><b>${esc(x.reference_no)}</b></td><td>${esc(x.sale_id.slice(0,8))}</td><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.refund_method)}</td><td>${money(x.total)}</td><td>${esc(x.reason||"—")}</td></tr>`).join("")||'<tr><td colspan="6">No returns yet</td></tr>'}</tbody></table></div>`;
     $("exportReturns").onclick=()=>exportCsv("returns.csv",[["Reference","Sale ID","Date","Method","Refund","Reason"],...returnRows.map(x=>[x.reference_no,x.sale_id,x.created_at,x.refund_method,x.total,x.reason])]);
-    $("newReturn")?.addEventListener("click",async()=>{if(!eligible.length)return toast("No eligible paid sales");const saleKey=prompt("Enter invoice number:\n"+eligible.map(s=>s.invoice_no).join("\n"));if(!saleKey)return;const sale=eligible.find(s=>s.invoice_no.toLowerCase()===saleKey.toLowerCase());if(!sale)return toast("Invoice not found");const lines=saleItems.filter(x=>x.sale_id===sale.id);const items=[];for(const line of lines){const already=returnRows.filter(r=>r.sale_id===sale.id);const qty=Number(prompt("Return quantity for "+line.product_name+" (sold "+line.quantity+") — enter 0 to skip","0"));if(!Number.isInteger(qty)||qty<0||qty>line.quantity)return toast("Invalid return quantity");if(qty)items.push({sale_item_id:line.id,quantity:qty});}if(!items.length)return toast("No return quantity entered");const reason=prompt("Return reason:","")??"";const method=prompt("Refund method (cash / bank transfer):","cash")||"cash";const {error}=await cloud.rpc("yukk_create_sale_return",{p_branch_id:currentBranch,p_sale_id:sale.id,p_reason:reason,p_refund_method:method,p_items:items});if(error)return fail(error);toast("Return processed and stock restored");await refresh();setPage("returns");});
+    $("newReturn")?.addEventListener("click",async()=>{if(!eligible.length)return toast("No eligible paid sales");const saleKey=await yukkPrompt("Enter invoice number:\n"+eligible.map(s=>s.invoice_no).join("\n"));if(!saleKey)return;const sale=eligible.find(s=>s.invoice_no.toLowerCase()===saleKey.toLowerCase());if(!sale)return toast("Invoice not found");const lines=saleItems.filter(x=>x.sale_id===sale.id);const items=[];for(const line of lines){const already=returnRows.filter(r=>r.sale_id===sale.id);const qty=Number(await yukkPrompt("Return quantity for "+line.product_name+" (sold "+line.quantity+") — enter 0 to skip","0"));if(!Number.isInteger(qty)||qty<0||qty>line.quantity)return toast("Invalid return quantity");if(qty)items.push({sale_item_id:line.id,quantity:qty});}if(!items.length)return toast("No return quantity entered");const reason=await yukkPrompt("Return reason:","")??"";const method=await yukkPrompt("Refund method (cash / bank transfer):","cash")||"cash";const {error}=await cloud.rpc("yukk_create_sale_return",{p_branch_id:currentBranch,p_sale_id:sale.id,p_reason:reason,p_refund_method:method,p_items:items});if(error)return fail(error);toast("Return processed and stock restored");await refresh();setPage("returns");});
   }
 
   async function shiftsPage(root) {
@@ -3780,8 +3847,8 @@
     const mine=shiftRows.find(x=>x.cashier_id===profile.id&&x.status==="open");
     root.innerHTML=`<div class="toolbar inventory-toolbar">${hasPermission("shifts.manage") ? (mine?`<button class="btn primary" id="closeShift">Close Current Shift</button>`:`<button class="btn primary" id="openShift">Open Cashier Shift</button>`) : ""}<button class="btn outline" id="exportShifts">Export CSV</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cashier</th><th>Opened</th><th>Closed</th><th>Opening</th><th>Expected</th><th>Closing</th><th>Variance</th><th>Status</th></tr></thead><tbody>${shiftRows.map(x=>`<tr><td>${esc(x.profiles?.full_name||x.cashier_id.slice(0,8))}</td><td>${new Date(x.opened_at).toLocaleString()}</td><td>${x.closed_at?new Date(x.closed_at).toLocaleString():"—"}</td><td>${money(x.opening_cash)}</td><td>${x.expected_cash==null?"—":money(x.expected_cash)}</td><td>${x.closing_cash==null?"—":money(x.closing_cash)}</td><td>${x.variance==null?"—":money(x.variance)}</td><td><span class="pill ${x.status==="open"?"low":""}">${esc(x.status)}</span></td></tr>`).join("")||'<tr><td colspan="8">No shifts yet</td></tr>'}</tbody></table></div>`;
     $("exportShifts").onclick=()=>exportCsv("cashier-shifts.csv",[["Cashier","Opened","Closed","Opening","Expected","Closing","Variance","Status"],...shiftRows.map(x=>[x.profiles?.full_name,x.opened_at,x.closed_at,x.opening_cash,x.expected_cash,x.closing_cash,x.variance,x.status])]);
-    $("openShift")?.addEventListener("click",async()=>{const opening=Number(prompt("Opening cash (USD):","0"));if(!Number.isFinite(opening)||opening<0)return toast("Invalid opening cash");const note=prompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_open_cashier_shift",{p_branch_id:currentBranch,p_opening_cash:opening,p_note:note});if(error)return fail(error);await shiftsPage(root);});
-    $("closeShift")?.addEventListener("click",async()=>{const closing=Number(prompt("Counted closing cash (USD):","0"));if(!Number.isFinite(closing)||closing<0)return toast("Invalid closing cash");const {data,error}=await cloud.rpc("yukk_close_cashier_shift",{p_shift_id:mine.id,p_closing_cash:closing,p_note:null});if(error)return fail(error);toast("Shift closed. Expected: "+money(data.expected_cash)+" | Variance: "+money(data.variance));await shiftsPage(root);});
+    $("openShift")?.addEventListener("click",async()=>{const opening=Number(await yukkPrompt("Opening cash (USD):","0"));if(!Number.isFinite(opening)||opening<0)return toast("Invalid opening cash");const note=await yukkPrompt("Note (optional):","")??"";const {error}=await cloud.rpc("yukk_open_cashier_shift",{p_branch_id:currentBranch,p_opening_cash:opening,p_note:note});if(error)return fail(error);await shiftsPage(root);});
+    $("closeShift")?.addEventListener("click",async()=>{const closing=Number(await yukkPrompt("Counted closing cash (USD):","0"));if(!Number.isFinite(closing)||closing<0)return toast("Invalid closing cash");const {data,error}=await cloud.rpc("yukk_close_cashier_shift",{p_shift_id:mine.id,p_closing_cash:closing,p_note:null});if(error)return fail(error);toast("Shift closed. Expected: "+money(data.expected_cash)+" | Variance: "+money(data.variance));await shiftsPage(root);});
   }
 
   function branchesPage(root) {
@@ -3822,9 +3889,9 @@
       };
       root.querySelectorAll("[data-branch-edit]").forEach(btn => btn.onclick = async () => {
         const branch = allBranches.find(x => x.id === btn.dataset.branchEdit); if (!branch) return;
-        const name = prompt("Branch name:", branch.name); if (name === null || !name.trim()) return;
-        const address = prompt("Address:", branch.address || ""); if (address === null) return;
-        const phone = prompt("Phone:", branch.phone || ""); if (phone === null) return;
+        const name = await yukkPrompt("Branch name:", branch.name); if (name === null || !name.trim()) return;
+        const address = await yukkPrompt("Address:", branch.address || ""); if (address === null) return;
+        const phone = await yukkPrompt("Phone:", branch.phone || ""); if (phone === null) return;
         const { error } = await cloud.from("branches").update({ name: name.trim(), address, phone }).eq("id", branch.id);
         if (error) return fail(error);
         await logActivity("branch_updated", "branch", { branch_id: branch.id, name: name.trim() });
@@ -3922,7 +3989,7 @@
       root.querySelectorAll("[data-sv-edit]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svEdit;render();$("staffV7Dialog")?.showModal();});
       root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!confirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
       root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!confirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
-      root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=prompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
+      root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=await yukkPrompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
       const branchSummary=$("staffV8BranchSummary");
       const branchDropdown=root.querySelector(".staff-v8-branch-dropdown");
       const updateBranchSummary=()=>{const selected=root.querySelector('input[name="staffV8Branch"]:checked');const label=selected?.closest("label")?.querySelector("span")?.textContent?.trim();if(branchSummary)branchSummary.textContent=label||"Choose a branch";};
