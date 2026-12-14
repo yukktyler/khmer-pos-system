@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process';
 const root = new URL('../', import.meta.url);
 const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
 const app = read('app.js');
+const createUserFunction = read('supabase/functions/create-user/index.ts');
+const retiredAdminCreateStaffFunction = read('supabase/functions/admin-create-staff/index.ts');
 const cloudClient = read('cloud-client.js');
 const imageGenerationFunction = read('supabase/functions/generate-product-image/index.ts');
 const imageRecognitionFunction = read('supabase/functions/identify-product-from-image/index.ts');
@@ -100,6 +102,12 @@ const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_b
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
 assert.match(app, /OWNER_PAGES = new Set\(\["dashboard","staff","settings"\]\)/);
+assert.match(createUserFunction, /callerRole === "owner" && role !== "admin"/, "Owner must only create Admin accounts through create-user");
+assert.match(createUserFunction, /callerRole === "admin" && role !== "staff"/, "Admin must only create Staff accounts");
+assert.match(createUserFunction, /branchQuery = branchQuery\\.eq\\("owner_admin_id", callerId\\)/, "Admin Staff branch assignments must remain within the Admin tenant");
+assert.doesNotMatch(app, /admin-create-staff/, "The Website and PWA must not call the retired account-creation endpoint");
+assert.match(retiredAdminCreateStaffFunction, /status:\\s*410/);
+
 assert.match(app, /const allowed = Boolean\(key && \(!isOwner\(\) \|\| OWNER_PAGES\.has\(el\.dataset\.page\)\) && hasPermission\(key\)\)/, "Owner Main Menu must be restricted to Dashboard, Admin Management and Settings; other roles require page permission");
 assert.match(app, /staffNavLabel\.dataset\.i18n = isOwner\(\) \? "nav_admin_management" : "nav_staff"/, "Owner must see Admin Management instead of Staff & Roles");
 assert.match(app, /t\(isOwner\(\) \? "nav_admin_management" : "nav_staff"\)/, "Owner Admin Management page heading must match its menu label");
@@ -892,6 +900,11 @@ assert.match(app, /zh: new Map\(UI_TEXT_PAIRS\.flatMap/);
 const uiPairsSource = app.slice(app.indexOf("const UI_TEXT_PAIRS"), app.indexOf("const UI_TRANSLATION_MAP"));
 const zhDictionarySource = app.slice(app.indexOf("const ZH_UI_TEXT"), app.indexOf("const UI_TRANSLATION_MAP"));
 const uiPairKeys = [...uiPairsSource.matchAll(/\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g)].map(match => match[1]);
+
+assert.equal(uiPairKeys.length, new Set(uiPairKeys).size, "Literal UI translation keys must be unique and unambiguous");
+for (const key of ["+ Add Customer","+ Add Supplier","+ Receive Stock / New Purchase","+ Process Return / Refund","+ Open Cashier Shift"]) {
+  assert.ok(uiPairKeys.includes(key), "Missing Khmer translation pair: " + key);
+}
 const zhDictionaryKeys = new Set([...zhDictionarySource.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => match[1]));
 assert.deepEqual(uiPairKeys.filter(key => !zhDictionaryKeys.has(key)), [], "Every literal UI translation pair must have a Simplified Chinese translation");
 assert.match(app, /function applyLanguage\(newLang\)/);
@@ -1113,6 +1126,17 @@ assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="inventory"[\
 assert.match(html, /<svg viewBox="0 0 24 24">[\s\S]*?<small data-i18n="nav_dashboard">Home<\/small>/);
 assert.match(app, /if \(document\.documentElement\.classList\.contains\("yukk-pwa-app"\)\) \{[\s\S]*?const pwaRecentSales = sales\.filter\(s => s\.branch_id === currentBranch\)/);
 assert.match(app, /class="panel pwa-quick-actions"/);
+const dashboardStart = app.indexOf("function dashboardPage(root)");
+const pwaDashboardStart = app.indexOf('if (document.documentElement.classList.contains("yukk-pwa-app"))', dashboardStart);
+const stockTableStart = app.indexOf("function stockTable(rows)", dashboardStart);
+assert.ok(pwaDashboardStart > dashboardStart && pwaDashboardStart < stockTableStart, "PWA dashboard rendering must stay inside dashboardPage scope");
+assert.match(app, /const canViewSales = hasPermission\\("sales\\.view"\\)/);
+assert.match(app, /const canUsePos = hasPermission\\("pos\\.use"\\)/);
+assert.match(app, /canViewSales \\? sales\\.filter\\(s => s\\.branch_id === currentBranch\\)/);
+assert.doesNotMatch(app, /applyMobileInputZoomGuard/);
+assert.match(styles, /iOS Safari: 16px editable text prevents focus zoom/);
+assert.match(styles, /font-size:16px!important/);
+
 assert.match(app, /class="panel pwa-recent-panel"/);
 assert.match(app, /class="panel pwa-stock-panel"/);
 assert.match(app, /data-pwa-go="pos"/);
@@ -1153,7 +1177,7 @@ assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom Khme
 assert.doesNotMatch(styles, /font-family:\s*["']Khmer Mondulkiri["']|font-family:\s*["']Noto Sans Khmer["']/, "Do not mix multiple custom Khmer fonts within a grapheme");
 assert.match(styles, /font-feature-settings:\s*"ccmp" 1,\s*"locl" 1,\s*"mark" 1,\s*"mkmk" 1/);
 assert.ok(!sw.includes("./fonts/Mondulkiri-R.ttf") && !sw.includes("./fonts/Mondulkiri-B.ttf"), "Unused fallback fonts must not be precached");
-assert.ok(html.includes("khmer-shaping-auth-diagnostics-v49") && sw.includes("khmer-shaping-auth-diagnostics-v49"), "Khmer shaping and auth diagnostics must use a fresh synchronized app cache");
+assert.ok(html.includes("full-audit-v50") && sw.includes("full-audit-v50"), "Full audit release must use a fresh synchronized app cache");
 assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
