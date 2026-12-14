@@ -14628,3 +14628,18 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
 .yukk-logo-wrap .yukk-logo-svg {
   border-radius: inherit !important;
 }
+
+
+/* Khmer-only AKbalthom font. Unicode-range keeps Latin glyphs on the native iOS/system fallback. */
+@font-face {
+  font-family: "AKbalthom KhmerNew";
+  src: url("./fonts/AKbalthom-KhmerNew.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
+}
+html:lang(km) body,
+html:lang(km) body *:not(code):not(pre):not(kbd):not(samp) {
+  font-family: "AKbalthom KhmerNew", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", "Noto Sans Khmer", Arial, sans-serif !important;
+}
