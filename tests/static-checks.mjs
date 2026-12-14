@@ -1176,7 +1176,13 @@ assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"Mondulkiri",\s
 assert.doesNotMatch(styles, /font-family:\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
 assert.match(styles, /line-height:\s*1\.75/);
 assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both Mondulkiri font weights");
-assert.ok(html.includes("khmer-mondulkiri-v51") && sw.includes("khmer-mondulkiri-v51"), "Khmer font release must use a fresh synchronized app cache");
+assert.ok(html.includes("khmer-font-selector-v52") && sw.includes("khmer-font-selector-v52"), "Khmer font selector release must use a fresh synchronized app cache");
+assert.match(app, /yukk_pos_khmer_font/);
+assert.match(app, /data-khmer-font-value="mondulkiri"/);
+assert.match(app, /data-khmer-font-value="system"/);
+assert.match(app, /setKhmerFontPreference\(button\.dataset\.khmerFontValue\)/);
+assert.match(styles, /html:lang\(km\)\[data-khmer-font="system"\] body/);
+assert.match(styles, /font-style-options/);
 assert.ok(fs.existsSync(new URL("fonts/Mondulkiri-R.ttf", root)), "Mondulkiri Regular font asset is missing");
 assert.ok(fs.existsSync(new URL("fonts/Mondulkiri-B.ttf", root)), "Mondulkiri Bold font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
