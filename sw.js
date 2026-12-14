@@ -1,4 +1,4 @@
-const CACHE = "yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29";
+const CACHE = "yukk-pos-20261214-full-website-v5-5-apple-spreadsheet-pro-v1-v30";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./styles.css?v=20261214-full-website-v5-aurora-glass-24px-v1-v29", "./app.js?v=20261214-full-website-v5-aurora-glass-24px-v1-v29", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
