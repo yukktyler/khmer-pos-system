@@ -1638,10 +1638,10 @@
             </div>
           </section>
           <section class="pwa-work-section">
-            <div class="pwa-section-heading"><div><span class="pwa-overline">${lang === "km" ? "មុខងារសំខាន់ៗ" : "YOUR WORKSPACE"}</span><h3>${lang === "km" ? "មុខងាររហ័ស" : "Quick Access"}</h3></div><button type="button" class="pwa-text-link" data-pwa-go="pwa-explore">${lang === "km" ? "មើលទាំងអស់" : "View all"} ${svgIcon("arrow-right")}</button></div>
+            <div class="pwa-section-heading"><div><span class="pwa-overline">${lang === "km" ? "មុខងារសំខាន់ៗ" : "YOUR WORKSPACE"}</span><h3>${lang === "km" ? "មុខងាររហ័ស" : "Quick Access"}</h3></div><button type="button" class="pwa-text-link" data-pwa-go="pwa-explore">${lang === "km" ? "មើលទាំងអស់" : "View all"} ${svgIcon("chevron-right")}</button></div>
             <div class="pwa-work-grid">${shortcuts.filter(item => item.page !== "pos").slice(0, 8).map(item => `<button type="button" class="pwa-work-item" data-pwa-go="${item.page}"><span class="pwa-work-icon">${svgIcon(item.icon)}</span><b>${item.title}</b><small>${item.desc}</small></button>`).join("")}</div>
           </section>
-          ${canViewSales ? `<section class="panel pwa-recent-panel"><div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="pwa-text-link" data-pwa-go="sales">${t("view_all")} ${svgIcon("arrow-right")}</button></div>${recentSales(pwaRecentSales)}</section>` : ""}
+          ${canViewSales ? `<section class="panel pwa-recent-panel"><div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="pwa-text-link" data-pwa-go="sales">${t("view_all")} ${svgIcon("chevron-right")}</button></div>${recentSales(pwaRecentSales)}</section>` : ""}
           ${canViewInventory ? `<section class="panel pwa-stock-panel"><div class="section-row"><h2>${t("inv_alerts")}</h2><span class="pwa-stock-count">${pwaLowStock.length}</span></div>${stockTable(pwaLowStock)}</section>` : ""}
         </div>`;
       root.querySelectorAll("[data-pwa-go]").forEach(button => button.addEventListener("click", () => setPage(button.dataset.pwaGo)));
