@@ -15048,6 +15048,9 @@ html body #appShell#appShell#appShell :is(
   .cart-panel,.pos-cart,.checkout-panel,
   .table-wrap,.activity-table-wrap,.staff-table-scroll,.table-container,.table-responsive,
   .product-card,.product-item,.product-tile,.product-category-group,
+  .category-permission-popover,.discount-pos-popover,.discount-preset-popover,.current-branch-menu,.staff-v7-dropdown,
+  .login-language-picker,.topbar-language-picker,.current-branch-picker,.product-photo-picker,.category-picker-trigger,
+  [role="listbox"],[role="option"],
   dialog,.language-picker-menu,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,
   button,.btn,.mini,.icon-btn,
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -15098,6 +15101,9 @@ html body #appShell#appShell#appShell .staff-v2-table th{
   .cart-panel,.pos-cart,.checkout-panel,
   .table-wrap,.activity-table-wrap,.staff-table-scroll,
   .product-card,.product-item,.product-tile,
+  .category-permission-popover,.discount-pos-popover,.discount-preset-popover,.current-branch-menu,.staff-v7-dropdown,
+  .login-language-picker,.topbar-language-picker,.current-branch-picker,.product-photo-picker,
+  [role="listbox"],
   dialog,.language-picker-menu,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,
   .mobile-menu
 ){
