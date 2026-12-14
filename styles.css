@@ -14277,3 +14277,69 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
 :root[data-theme="dark"] .language-option.active{background:rgba(16,185,129,.16)!important;color:#6ee7b7!important}
 :lang(zh){font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",Inter,sans-serif}
 @media(max-width:680px){.login-language-picker{top:12px;right:13px}.language-picker>summary{min-height:30px;padding:0 9px;font-size:10px}.language-picker-menu{min-width:160px}.topbar-language-picker .language-picker-menu{right:0}}
+
+
+/* UX/UI V1 — shared iOS-style form foundation and in-app prompt dialog.
+   Existing page layouts and Global Typography Standard V1 remain authoritative. */
+:root{
+  --yukk-control-radius:11px;
+  --yukk-surface-radius:16px;
+  --yukk-control-border:var(--line,rgba(148,163,184,.28));
+  --yukk-control-focus:var(--primary,#059669);
+  --yukk-control-shadow:0 1px 3px rgba(20,35,55,.045);
+}
+:where(button,input,select,textarea,[role="button"],summary):focus-visible{
+  outline:2px solid var(--yukk-control-focus);
+  outline-offset:2px;
+}
+:where(button,input,select,textarea){
+  accent-color:var(--yukk-control-focus);
+}
+.yukk-prompt-dialog{
+  width:min( min(92vw, 390px), calc(100vw - 28px));
+  max-width:390px;
+  max-height:min(82dvh,560px);
+  padding:0;
+  overflow:auto;
+  border:1px solid var(--yukk-control-border);
+  border-radius:20px;
+  color:var(--ink,#172033);
+  background:var(--panel,rgba(250,252,255,.97));
+  box-shadow:0 22px 70px rgba(15,23,42,.24);
+}
+.yukk-prompt-dialog::backdrop{
+  background:rgba(15,23,42,.36);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+.yukk-prompt-form{display:grid;gap:13px;padding:20px}
+.yukk-prompt-form h2{margin:0;font-size:15px;font-weight:700;line-height:1.35}
+.yukk-prompt-message{margin:0;color:var(--muted);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.yukk-prompt-form input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:9px 11px;
+  border:1px solid var(--yukk-control-border);
+  border-radius:var(--yukk-control-radius);
+  color:var(--ink);
+  background:var(--input-bg,rgba(255,255,255,.72));
+  font:inherit;
+  font-size:12px;
+  line-height:1.35;
+  box-shadow:var(--yukk-control-shadow);
+}
+.yukk-prompt-form input:focus{border-color:var(--yukk-control-focus);outline:2px solid color-mix(in srgb,var(--yukk-control-focus) 20%,transparent);outline-offset:1px}
+.yukk-prompt-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:2px}
+.yukk-prompt-actions .btn{min-height:36px;min-width:76px;border-radius:999px;font-size:11px}
+:root[data-theme="dark"] .yukk-prompt-dialog{background:var(--panel,rgba(20,32,48,.98));color:var(--ink,#e5edf7)}
+:root[data-theme="dark"] .yukk-prompt-form input{background:rgba(12,22,36,.72);color:var(--ink,#e5edf7)}
+@media(max-width:680px){
+  .yukk-prompt-dialog{width:calc(100vw - 28px);max-width:390px;border-radius:18px}
+  .yukk-prompt-form{gap:12px;padding:17px}
+  .yukk-prompt-actions .btn{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  .yukk-prompt-dialog,.yukk-prompt-dialog *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
