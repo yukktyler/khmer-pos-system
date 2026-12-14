@@ -14509,7 +14509,7 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
 
 
 /* YUKK POS V4.1 UI restoration — original clean light design with 24px surfaces. */
-#appShell :is(.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,.dashboard-recent-panel,.dashboard-low-stock-panel,.cart-panel,.pos-cart,.checkout-panel,.table-wrap,.activity-table-wrap,.staff-table-scroll,.table-container,.table-responsive,.product-card,.product-item,.product-tile,.permission-panel,dialog,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,.current-branch-menu,.staff-v7-dropdown,.language-picker-menu){border-radius:24px!important}
+#appShell :is(.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,.dashboard-recent-panel,.dashboard-low-stock-panel,.cart-panel,.pos-cart,.checkout-panel,.table-wrap,.activity-table-wrap,.staff-table-scroll,.table-container,.table-responsive,.product-card,.product-item,.product-tile,.permission-panel,dialog,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,.current-branch-menu,.staff-v7-dropdown,.language-picker-menu,[role="listbox"]){border-radius:24px!important}
 #appShell :is(button,.btn,.mini,.icon-btn,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:24px!important}
 #appShell table:not(.receipt-table) :is(thead,tbody,tfoot,tr,th,td){border-radius:0!important}
 
