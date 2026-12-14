@@ -692,12 +692,12 @@ assert.ok(checkoutIdempotencyMigration.includes("private.pos_checkout_idempotenc
 assert.ok(checkoutIdempotencyMigration.includes("pg_advisory_xact_lock"), "Concurrent checkout retries must serialize on the idempotency key");
 assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was already used for a different request"), "Reusing a key for a different cart must be rejected");
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
-assert.ok(sw.includes("yukk-pos-20261214-khmer-font-selector-v52"), "Service worker cache must be refreshed for the new UI client");
+assert.ok(sw.includes("yukk-pos-20261214-native-app-v3"), "Service worker cache must be refreshed for the new PWA UI client");
 
 assert.ok(app.includes("staff-v2-workspace") && app.includes("staff-v2-details"), "Staff & Role V2 must render the directory and detail panel");
 assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission updates must preserve secure role-specific RPCs");
 assert.ok(styles.includes("Staff & Role V2 Concept 03"), "Staff & Role V2 must include responsive styles");
-assert.ok(html.includes("20261214-khmer-font-selector-v52") && sw.includes("yukk-pos-20261214-khmer-font-selector-v52"), "Permission loading fix must use refreshed asset and service-worker caches");
+assert.ok(html.includes("20261214-khmer-font-selector-v52") && sw.includes("yukk-pos-20261214-native-app-v3"), "Permission loading fix must use refreshed asset and service-worker caches");
 
 
 // Staff & Role V2 Concept 03 regression coverage.
