@@ -1,4 +1,4 @@
-/* YUKK POS PWA V13 — CLEAN iOS LIQUID GLASS WORKSPACE
+/* YUKK POS PWA V32 — EMERALD GLASS OS
    Installed-PWA-only presentation layer. Browser Website is intentionally untouched. */
 html.yukk-pwa-app {
   --pwa-bg:#f3f7f4;
@@ -440,4 +440,70 @@ html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-overline {color:#7ed6a1}
 @media(max-width:380px) {
   html.yukk-pwa-app #pageContent .pwa-home-welcome {align-items:flex-start;flex-direction:column}
   html.yukk-pwa-app #pageContent .pwa-work-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* YUKK POS PWA V32 — Emerald Glass OS. Installed PWA only. */
+html.yukk-pwa-app {
+  --pwa-bg:#eef3ef;--pwa-surface:rgba(255,255,255,.91);--pwa-surface-soft:#f7faf8;
+  --pwa-line:rgba(24,64,45,.10);--pwa-ink:#183b29;--pwa-muted:#78877e;
+  --pwa-green:#267749;--pwa-green-soft:#e5f0e8;--pwa-shadow:0 9px 30px rgba(20,55,35,.065);
+}
+html.yukk-pwa-app #appShell .topbar {background:rgba(248,252,249,.82)!important;border-bottom:1px solid rgba(30,76,49,.08)!important;box-shadow:0 8px 28px rgba(25,58,38,.045)!important}
+html.yukk-pwa-app #appShell .topbar h1 {font-size:19px!important;font-weight:820!important;letter-spacing:-.045em!important}
+html.yukk-pwa-app #appShell .page-content {max-width:980px!important;padding:18px 14px calc(118px + env(safe-area-inset-bottom))!important;overflow-x:clip!important}
+html.yukk-pwa-app .pwa-tabbar {
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  left:50%!important;right:auto!important;width:min(590px,calc(100vw - 22px))!important;
+  transform:translateX(-50%)!important;bottom:max(10px,env(safe-area-inset-bottom))!important;
+  min-height:72px!important;padding:7px!important;border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:26px!important;background:rgba(250,253,251,.78)!important;
+  box-shadow:0 16px 42px rgba(20,53,34,.17),inset 0 1px 0 rgba(255,255,255,.95)!important;
+  backdrop-filter:blur(32px) saturate(1.8)!important;-webkit-backdrop-filter:blur(32px) saturate(1.8)!important;
+}
+html.yukk-pwa-app .pwa-tabbar button {min-width:0!important;min-height:56px!important;padding:5px 1px!important;border-radius:20px!important;gap:4px!important;color:#718077!important;background:transparent!important}
+html.yukk-pwa-app .pwa-tabbar button>span {width:25px!important;height:24px!important}
+html.yukk-pwa-app .pwa-tabbar button>span svg {width:21px!important;height:21px!important}
+html.yukk-pwa-app .pwa-tabbar button>small {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:8.5px!important;font-weight:780!important;letter-spacing:-.025em}
+html.yukk-pwa-app .pwa-tabbar button.active {color:#176d40!important;background:linear-gradient(145deg,rgba(222,242,228,.98),rgba(239,248,241,.9))!important;box-shadow:inset 0 0 0 1px rgba(38,119,73,.08)!important}
+html.yukk-pwa-app #appShell .main-area {padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+html.yukk-pwa-app #pageContent :is(.panel,.card,.section-card,.settings-card,.form-card,.report-card,.table-card,.cart-panel,.product-card,.product-item,.stat-card) {border-radius:24px!important;border:1px solid var(--pwa-line)!important;background:var(--pwa-surface)!important;box-shadow:var(--pwa-shadow)!important}
+html.yukk-pwa-app #pageContent :is(button.btn,button.mini,.btn,input,select,textarea,.category-picker-trigger,.current-branch-trigger) {border-radius:18px!important}
+html.yukk-pwa-app #pageContent input:not([type=checkbox]):not([type=radio]):not([type=range]),html.yukk-pwa-app #pageContent select,html.yukk-pwa-app #pageContent textarea {font-size:16px!important;min-width:0}
+html.yukk-pwa-app #pageContent :is(.pwa-home,.pwa-explore,.pos-layout,.products-page,.settings-page) {min-width:0;max-width:100%}
+html.yukk-pwa-app #pageContent .pwa-revenue-card {border-radius:27px!important;background:radial-gradient(circle at 95% 0,rgba(120,195,145,.25),transparent 42%),linear-gradient(145deg,#153d29,#246b43)!important;box-shadow:0 16px 38px rgba(21,75,43,.17)!important}
+html.yukk-pwa-app #pageContent .pwa-primary-action,html.yukk-pwa-app #pageContent .pwa-secondary-action,html.yukk-pwa-app #pageContent .pwa-work-item,html.yukk-pwa-app #pageContent .pwa-explore-card {min-height:64px;border-radius:22px!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html.yukk-pwa-app #pageContent .pwa-primary-action {background:linear-gradient(115deg,#e2f1e6,#f8fbf8)!important;border-color:rgba(38,119,73,.14)!important}
+html.yukk-pwa-app #pageContent .pwa-explore-search,html.yukk-pwa-app #pageContent .barcode-bar,html.yukk-pwa-app #pageContent .pos-toolbar {border-radius:22px!important}
+html.yukk-pwa-app #pageContent .pos-layout {gap:14px!important}
+html.yukk-pwa-app #pageContent .pos-products-view {min-width:0}
+html.yukk-pwa-app #pageContent .cart-panel {padding:16px!important}
+html.yukk-pwa-app #pageContent .pos-cart-floating {border-radius:22px!important}
+html.yukk-pwa-app #pageContent .pwa-settings-logout {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:17px;border:1px solid rgba(196,73,73,.15);border-radius:24px;background:var(--pwa-surface);box-shadow:var(--pwa-shadow)}
+html.yukk-pwa-app #pageContent .pwa-settings-logout>div {display:grid;gap:4px;min-width:0}
+html.yukk-pwa-app #pageContent .pwa-settings-logout>div>b {color:var(--pwa-ink);font-size:13px}
+html.yukk-pwa-app #pageContent .pwa-settings-logout>div>small {color:var(--pwa-muted);font-size:10px}
+html.yukk-pwa-app #pageContent .pwa-settings-logout button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 13px!important;border:1px solid rgba(196,73,73,.16)!important;border-radius:16px!important;background:#fff4f3!important;color:#bd4545!important;font-size:11px;font-weight:800}
+html.yukk-pwa-app #pageContent .pwa-settings-logout button svg {width:16px;height:16px}
+html.yukk-pwa-app #pageContent .data-table,html.yukk-pwa-app #pageContent .table-wrap {border-radius:22px!important;overflow:hidden}
+html.yukk-pwa-app #pageContent .data-table thead th {font-size:11px}
+html.yukk-pwa-app #pageContent .data-table tbody td {font-size:12px}
+html.yukk-pwa-app[data-theme="dark"] {--pwa-bg:#101b14;--pwa-surface:rgba(25,40,30,.94);--pwa-surface-soft:#1a2a20;--pwa-line:rgba(190,220,199,.12);--pwa-ink:#e4eee7;--pwa-muted:#a1b2a6;--pwa-green:#79d59a;--pwa-green-soft:#203b2a;--pwa-shadow:0 12px 32px rgba(0,0,0,.22)}
+html.yukk-pwa-app[data-theme="dark"] #appShell .topbar {background:rgba(15,27,19,.84)!important;border-color:var(--pwa-line)!important}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar {background:rgba(19,34,24,.84)!important;border-color:rgba(190,220,199,.14)!important;box-shadow:0 16px 42px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07)!important}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button {color:#a9b9ae!important}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active {color:#9be5b3!important;background:linear-gradient(145deg,#1d3b29,#244b32)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent :is(.panel,.card,.section-card,.settings-card,.form-card,.report-card,.table-card,.cart-panel,.product-card,.product-item,.stat-card,.pwa-settings-logout) {background:var(--pwa-surface)!important;border-color:var(--pwa-line)!important;color:var(--pwa-ink)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-primary-action {background:#1c3a28!important;color:var(--pwa-ink)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-settings-logout button {background:#482a29!important;color:#ffaaaa!important;border-color:#70403d!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-explore-icon,html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-work-icon {background:#203b2a;color:#9be0b0}
+html.yukk-pwa-app #pageContent,html.yukk-pwa-app #pageContent * {scrollbar-width:none}
+html.yukk-pwa-app #pageContent *::-webkit-scrollbar {display:none}
+@media(min-width:700px) {
+  html.yukk-pwa-app #appShell .page-content {padding-left:24px!important;padding-right:24px!important}
+  html.yukk-pwa-app .pwa-tabbar {width:min(590px,calc(100vw - 48px))!important}
+  html.yukk-pwa-app #pageContent .pos-layout {grid-template-columns:minmax(0,1fr) minmax(320px,.82fr)!important}
+}
+@media(max-width:390px) {
+  html.yukk-pwa-app .pwa-tabbar button>small {font-size:7.8px!important}
+  html.yukk-pwa-app #pageContent .pwa-settings-logout {padding:13px}
 }
