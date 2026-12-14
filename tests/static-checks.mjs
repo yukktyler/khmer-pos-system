@@ -1142,4 +1142,4 @@ assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*["']AKbalthom K
 assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
-assert.doesNotMatch(styles, /html:lang\\((?:en|zh)\\) body/, "English and Chinese must retain the existing native system font stack");
+assert.doesNotMatch(styles, /html:lang\((?:en|zh)\) body/, "English and Chinese must retain the existing native system font stack");
