@@ -17,9 +17,9 @@ html.yukk-pwa-app .pwa-tabbar button.active{background:rgba(5,150,105,.12);color
 html.yukk-pwa-app .pwa-tabbar button[hidden]{display:none}
 html.yukk-pwa-app .pwa-tabbar button>span{font-size:20px;line-height:20px;font-weight:700}
 html.yukk-pwa-app .pwa-tabbar button>small{font-size:9px}
-:root[data-theme="dark"] html.yukk-pwa-app #appShell .topbar{background:rgba(13,25,20,.88);border-color:rgba(148,210,177,.14)}
-:root[data-theme="dark"] html.yukk-pwa-app .pwa-tabbar{background:rgba(20,35,28,.88);border-color:rgba(255,255,255,.12)}
-:root[data-theme="dark"] html.yukk-pwa-app .pwa-tabbar button{color:#b5c9bd}
-:root[data-theme="dark"] html.yukk-pwa-app .pwa-tabbar button.active{color:#6ee7b7;background:rgba(16,185,129,.17)}
+html.yukk-pwa-app[data-theme="dark"] #appShell .topbar{background:rgba(13,25,20,.88);border-color:rgba(148,210,177,.14)}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar{background:rgba(20,35,28,.88);border-color:rgba(255,255,255,.12)}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button{color:#b5c9bd}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7;background:rgba(16,185,129,.17)}
 @media(min-width:681px){html.yukk-pwa-app #appShell .page-content{padding:22px 24px}html.yukk-pwa-app .pwa-tabbar{left:50%;right:auto;width:min(560px,calc(100vw - 40px));transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){html.yukk-pwa-app #appShell .sidebar{transition:none}}
