@@ -52,7 +52,7 @@ assert.match(styles, /#productDialog #productCategoryPopover\.category-permissio
 assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
 const signInBlock = app.match(/async function signIn\(e\) \{[\s\S]*?\n  \}\n\n  let logoutInProgress = false;\n\n  async function logout/);
 assert.ok(signInBlock, "Login handler must exist exactly once");
-assert.match(signInBlock[0], /if \(loginInProgress\) return/, "Concurrent login submissions must be blocked");
+assert.match(signInBlock[0], /if \(loginInProgress\) \{[\s\S]*?return;/, "Concurrent login submissions must be blocked");
 assert.match(signInBlock[0], /finally \{[\s\S]*?loginInProgress = false[\s\S]*?submitButton\.disabled = false/, "Login button and lock must always be restored");
 assert.doesNotMatch(signInBlock[0], /cloud\.auth\.signOut\(/, "A failed or overlapping login attempt must never clear a valid session");
 assert.match(signInBlock[0], /login activity log failed/, "Activity logging failure must not turn successful authentication into a login failure");
@@ -1147,20 +1147,23 @@ assert.ok(html.includes('assets/yukk-pos-icon-180.png'), "iOS Home Screen icon r
 assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon must remain present");
 
 
-// Khmer uses AKbalthom first; Unicode-range keeps Latin/Chinese glyphs on system fallbacks.
-assert.match(styles, /font-family:\s*"Khmer Mondulkiri"[\s\S]*?Mondulkiri-R\.ttf[\s\S]*?font-weight:\s*400/s, "Mondulkiri regular must provide full Khmer fallback coverage");
-assert.match(styles, /font-family:\s*"Khmer Mondulkiri"[\s\S]*?Mondulkiri-B\.ttf[\s\S]*?font-weight:\s*700/s, "Mondulkiri bold must provide full Khmer fallback coverage");
-assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both complete Khmer fallback fonts");
-assert.ok(html.includes("khmer-complete-fallback-v48") && sw.includes("khmer-complete-fallback-v48"), "Khmer font fallback must use a fresh synchronized app cache");
+// Khmer shaping V49: use one Khmer font for complete grapheme shaping; Latin/Chinese stay native.
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']AKbalthom KhmerNew["'][^}]*unicode-range:\s*U\+1780-17FF/s);
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Khmer Mondulkiri",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*-apple-system/, "Khmer graphemes must stay in one local font family instead of mixing custom fallback fonts");
+assert.doesNotMatch(styles, /font-family:\s*["']Khmer Mondulkiri["']|font-family:\s*["']Noto Sans Khmer["']/, "Do not mix multiple custom Khmer fonts within a grapheme");
+assert.match(styles, /font-feature-settings:\s*"ccmp" 1,\s*"locl" 1,\s*"mark" 1,\s*"mkmk" 1/);
+assert.ok(!sw.includes("./fonts/Mondulkiri-R.ttf") && !sw.includes("./fonts/Mondulkiri-B.ttf"), "Unused fallback fonts must not be precached");
+assert.ok(html.includes("khmer-shaping-auth-diagnostics-v49") && sw.includes("khmer-shaping-auth-diagnostics-v49"), "Khmer shaping and auth diagnostics must use a fresh synchronized app cache");
 assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
 assert.doesNotMatch(styles, /html:lang\((?:en|zh)\) body/, "English and Chinese must retain the existing native system font stack");
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Khmer Mondulkiri",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
 assert.match(styles, /font-kerning:\s*normal/);
 assert.match(app, /value\.normalize\("NFC"\)/, "Rendered Khmer text must be normalized to NFC");
 assert.match(app, /new MutationObserver\(records =>/);
 assert.match(app, /normalizeKhmerTextTree\(document\.body\)/, "Existing and dynamically rendered Khmer text must be normalized");
 assert.match(app, /textarea,\[contenteditable="true"\]/, "Unicode normalization must not modify editable text fields");
+assert.match(app, /authDiagnostic\("login-submit"\)/, "Login attempts must emit safe diagnostics");
+assert.match(app, /authDiagnostic\("login-failed", \{ stage: loginStage, errorCode:/, "Login failures must record the failed stage without credentials");
+assert.match(app, /authDiagnostic\("startup-initial-session", \{ hasSession:/, "PWA startup must record whether an initial persisted session exists");
+assert.match(cloudClient, /hasDedicatedStorageKey: Boolean\(authOptions\.storageKey\)/, "Auth diagnostics must expose whether PWA isolation is active without exposing the key");
