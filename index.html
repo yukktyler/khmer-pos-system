@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||document.referrer.startsWith("android-app://"))document.documentElement.classList.add("yukk-pwa-app");}catch(_){}</script>
   <meta name="theme-color" content="#059669">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261214-global-page-contrast-liquid-glass-v1-v35">
+  <link rel="stylesheet" href="styles.css?v=20261214-dual-ui-mode-v1-v36">
   <!-- V5.8.90 UX/UI restore; current application logic remains on the latest app.js. -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -137,6 +138,8 @@
       <button id="logoutBtn" title="Log out" aria-label="Log out"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button>
     </div>
   </aside>
+
+  <nav class="pwa-tabbar" id="pwaTabbar" aria-label="App navigation"><button type="button" data-app-page="dashboard"><span>⌂</span><small data-i18n="nav_dashboard">Home</small></button><button type="button" data-app-page="pos"><span>▣</span><small data-i18n="nav_pos">POS</small></button><button type="button" data-app-page="sales"><span>▤</span><small data-i18n="nav_sales">Sales</small></button><button type="button" data-app-page="inventory"><span>◇</span><small data-i18n="nav_inventory">Stock</small></button><button type="button" data-app-menu><span>•••</span><small>More</small></button></nav>
 
   <main class="main-area">
 
@@ -484,7 +487,7 @@
 <!-- APPLICATION SCRIPTS -->
 <script src="cloud-config.js"></script>
 <script src="cloud-client.js"></script>
-<script src="app.js?v=20261214-global-page-contrast-liquid-glass-v1-v35"></script>
+<script src="app.js?v=20261214-dual-ui-mode-v1-v36"></script>
 
 </body>
 </html>
