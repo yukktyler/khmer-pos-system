@@ -14427,3 +14427,56 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   .branch-box .current-branch-option{min-height:42px!important;padding:8px 9px!important}
 }
 /* End Dropdown Fix V5 */
+
+
+/* Language Dropdown V6 — override legacy fixed-width segmented-button rules.
+   The topbar menu is a full-width list; only the closed trigger stays compact. */
+.language-picker-menu{
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:224px!important;
+  min-width:min(224px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  padding:6px!important;
+  overflow-x:hidden!important;
+}
+.language-picker-menu>.language-option,
+.topbar .top-actions>#langToggle .language-picker-menu>.lang-btn{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-basis:auto!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:38px!important;
+  max-height:none!important;
+  padding:8px 11px!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+}
+.language-picker-menu>.language-option>span{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+}
+@media(max-width:680px){
+  .language-picker-menu{
+    width:224px!important;
+    min-width:min(224px,calc(100vw - 20px))!important;
+    max-width:calc(100vw - 20px)!important;
+    padding:6px!important;
+  }
+  .language-picker-menu>.language-option,
+  .topbar .top-actions>#langToggle .language-picker-menu>.lang-btn{
+    min-height:40px!important;
+    padding:9px 11px!important;
+  }
+}
+/* End Language Dropdown V6 */
