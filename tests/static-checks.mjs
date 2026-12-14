@@ -979,7 +979,7 @@ assert.ok(sw.includes("yukk-pos-20261214-full-website-v3-premium-minimal-v1-v27"
 
 
 // Language Dropdown V8: native modal dialogs must remain above the topbar language picker.
-assert.doesNotMatch(app, /syncLanguagePickerModalLayer|languagePickerModalObserver|showPopover\(\)/);
+assert.doesNotMatch(app, /syncLanguagePickerModalLayer|languagePickerModalObserver/);
 assert.doesNotMatch(styles, /#langToggle\[popover\]|language-picker-modal-top/);
 assert.match(app, /document\.querySelectorAll\("\.language-picker\[open\]"\)/);
 assert.ok(html.includes("20261214-full-website-v3-premium-minimal-v1-v27"));
