@@ -3809,8 +3809,8 @@
               </div></div>
               <div class="staff-v7-branch-section"><div class="staff-v7-section-title">Assigned Branch</div>
                 <details class="staff-v8-branch-dropdown">
-                  <summary><span><b id="staffV8BranchSummary">Choose branches</b><small>Assign one or more active branches</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
-                  <div class="staff-v8-branch-options">${branches.filter(b=>b.is_active!==false).map(b=>'<label class="staff-v8-branch-option"><input type="checkbox" name="staffV8Branches" value="'+esc(b.id)+'" '+(staffBranchMap.some(row=>row.user_id===user?.id&&row.branch_id===b.id)?"checked":"")+'><span>'+esc(b.name)+'</span></label>').join("") || '<p class="muted">No active branches available.</p>'}</div>
+                  <summary><span><b id="staffV8BranchSummary">Choose a branch</b><small>Select one active branch</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
+                  <div class="staff-v8-branch-options staff-v8-branch-options-single">${branches.filter(b=>b.is_active!==false).map(b=>'<label class="staff-v8-branch-option"><input type="radio" name="staffV8Branch" value="'+esc(b.id)+'" '+(staffBranchMap.some(row=>row.user_id===user?.id&&row.branch_id===b.id)?"checked":"")+'><span>'+esc(b.name)+'</span></label>').join("") || '<p class="muted">No active branches available.</p>'}</div>
                 </details>
               </div>
               <div><div class="staff-v7-section-title">Permissions</div><details class="staff-v7-dropdown">
@@ -3842,8 +3842,9 @@
       root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!confirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
       root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=prompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
       const branchSummary=$("staffV8BranchSummary");
-      const updateBranchSummary=()=>{const count=root.querySelectorAll('input[name="staffV8Branches"]:checked').length;if(branchSummary)branchSummary.textContent=count?count+" branch"+(count===1?"":"es")+" selected":"Choose branches";};
-      root.querySelectorAll('input[name="staffV8Branches"]').forEach(input=>input.addEventListener("change",updateBranchSummary));
+      const branchDropdown=root.querySelector(".staff-v8-branch-dropdown");
+      const updateBranchSummary=()=>{const selected=root.querySelector('input[name="staffV8Branch"]:checked');const label=selected?.closest("label")?.querySelector("span")?.textContent?.trim();if(branchSummary)branchSummary.textContent=label||"Choose a branch";};
+      root.querySelectorAll('input[name="staffV8Branch"]').forEach(input=>input.addEventListener("change",()=>{updateBranchSummary();if(branchDropdown)branchDropdown.open=false;}));
       updateBranchSummary();
       $("staffV7Close")?.addEventListener("click",()=> $("staffV7Dialog")?.close());
       $("staffV7Cancel")?.addEventListener("click",()=> $("staffV7Dialog")?.close());
@@ -3851,8 +3852,9 @@
         event.preventDefault();
         const current=selectedUser(), fullName=$("staffV7FullName")?.value.trim(), username=$("staffV7Username")?.value.trim().toLowerCase();
         if(!current||!fullName||!username)return toast("Full name and username are required","error");
-        const selectedBranchIds=Array.from(document.querySelectorAll('input[name="staffV8Branches"]:checked')).map(input=>input.value);
-        if(!selectedBranchIds.length)return toast("Assign at least one branch","error");
+        const selectedBranchId=document.querySelector('input[name="staffV8Branch"]:checked')?.value;
+        if(!selectedBranchId)return toast("Select one assigned branch","error");
+        const selectedBranchIds=[selectedBranchId];
         const save=$("staffV7Save");if(save)save.disabled=true;
         const payload={action:"update",user_id:current.id,full_name:fullName,username,branch_ids:selectedBranchIds};
         try{await manageUser(payload);$("staffV7Dialog")?.close();}catch(error){fail(error);}finally{if(save)save.disabled=false;}

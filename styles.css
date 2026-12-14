@@ -14201,8 +14201,10 @@ body { font-size: var(--type-body); }
 #appShell .staff-v8-branch-dropdown summary b{font-size:10px}
 #appShell .staff-v8-branch-dropdown summary small{font-size:8px;color:var(--muted)}
 #appShell .staff-v8-branch-dropdown[open] .staff-v7-chevron{transform:rotate(90deg)}
-#appShell .staff-v8-branch-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 9px 9px;max-height:190px;overflow:auto}
-#appShell .staff-v8-branch-option{display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.34);font-size:10px;line-height:1.25}
+#appShell .staff-v8-branch-options{display:grid;grid-template-columns:1fr;gap:5px;padding:0 9px 9px;max-height:190px;overflow:auto}
+#appShell .staff-v8-branch-options-single{grid-template-columns:1fr}
+#appShell .staff-v8-branch-option{display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.34);font-size:10px;line-height:1.25;cursor:pointer}
+#appShell .staff-v8-branch-option:has(input:checked){border-color:var(--primary);background:rgba(59,130,246,.08)}
 #appShell .staff-v8-branch-option input{width:13px;height:13px;flex:0 0 13px;margin:0;accent-color:var(--primary)}
 #appShell .staff-v8-branch-option span{overflow-wrap:anywhere}
 @media(max-width:680px){#appShell .staff-v8-branch-options{gap:4px;padding:0 7px 7px}#appShell .staff-v8-branch-option{padding:7px 6px;font-size:9px}}
