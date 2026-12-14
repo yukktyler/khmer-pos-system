@@ -4,6 +4,21 @@
   const cloud = window.YUKK_POS_CLOUD?.client;
   const cfg = window.YUKK_POS_CLOUD_CONFIG || {};
   const $ = id => document.getElementById(id);
+  // Safe auth diagnostics: never record usernames, passwords, JWTs, or session tokens.
+  const authDiagnostic = (event, details = {}) => {
+    const context = window.YUKK_POS_AUTH_CONTEXT || {};
+    const record = {
+      event,
+      at: new Date().toISOString(),
+      appMode: context.mode || "unknown",
+      standalone: Boolean(context.isStandalonePwa),
+      dedicatedStorageKey: Boolean(context.hasDedicatedStorageKey),
+      ...details
+    };
+    console.info("[YUKK POS AUTH]", record);
+    try { sessionStorage.setItem("yukk_pos_auth_diagnostic", JSON.stringify(record)); } catch (_) {}
+  };
+  authDiagnostic("app-boot");
   let exchangeRate = 4100;
   let displayCurrency = localStorage.getItem("yukk_pos_currency") === "KHR" ? "KHR" : "USD";
   let posCurrentView = "products";
@@ -4615,8 +4630,13 @@
   }
 
   async function showApp(user) {
+    authDiagnostic("profile-load-start");
     const { data: prof, error } = await cloud.from("profiles").select("id,full_name,role,is_active").eq("id", user.id).single();
-    if (error) throw error;
+    if (error) {
+      authDiagnostic("profile-load-failed", { errorCode: error.code || null });
+      throw error;
+    }
+    authDiagnostic("profile-load-success", { active: Boolean(prof?.is_active) });
     if (!prof.is_active) throw new Error("Account is inactive. Contact Owner.");
     profile = prof;
     $("appShell").classList.toggle("staff-account", prof.role === "cashier" || prof.role === "staff");
@@ -4656,7 +4676,12 @@
     e.preventDefault();
     // Prevent overlapping requests: a late failed attempt must never clear a
     // session created by an earlier successful tap (especially on iOS/PWA).
-    if (loginInProgress) return;
+    authDiagnostic("login-submit");
+    if (loginInProgress) {
+      authDiagnostic("login-ignored-duplicate");
+      return;
+    }
+    let loginStage = "prepare";
     loginInProgress = true;
     const form = $("loginForm");
     const submitButton = form.querySelector('button[type="submit"]');
@@ -4670,14 +4695,19 @@
       let user = null;
       if (identity.includes("@")) {
         // Owner account: normal Supabase email/password authentication.
+        loginStage = "email-auth";
+        authDiagnostic("login-auth-start", { method: "email" });
         const { data, error } = await cloud.auth.signInWithPassword({
           email: identity,
           password
         });
         if (error) throw error;
         user = data.user;
+        authDiagnostic("login-auth-success", { method: "email", hasUser: Boolean(user) });
       } else {
         // Admin/Staff account: resolve username on the server, never in the browser.
+        loginStage = "username-auth";
+        authDiagnostic("login-auth-start", { method: "username" });
         const fnName = cfg.usernameLoginEdgeFunction || "username-login";
         const { data, error } = await cloud.functions.invoke(fnName, {
           body: { username: identity.toLowerCase(), password }
@@ -4693,8 +4723,12 @@
         });
         if (sessionError) throw sessionError;
         user = sessionData.user;
+        authDiagnostic("login-auth-success", { method: "username", hasUser: Boolean(user) });
       }
       if (!user) throw new Error("Could not load authenticated user");
+      loginStage = "profile-load";
+      message.textContent = ({ km: "បានផ្ទៀងផ្ទាត់គណនី កំពុងផ្ទុកព័ត៌មាន...", en: "Account verified. Loading your profile...", zh: "账号已验证，正在加载个人资料…" })[lang];
+      authDiagnostic("login-profile-start");
       try {
         await showApp(user);
       } catch (appError) {
@@ -4704,6 +4738,8 @@
           : "Signed in, but the dashboard could not load: ") + (appError?.message || "Unknown error");
         return;
       }
+      loginStage = "complete";
+      authDiagnostic("login-ui-ready");
       // Activity logging is non-blocking for authentication. A log failure
       // must not make a successful sign-in appear to have failed.
       try {
@@ -4714,6 +4750,7 @@
     } catch (err) {
       // Do not sign out here: a failed/overlapping login request must not
       // destroy an already-established Supabase session.
+      authDiagnostic("login-failed", { stage: loginStage, errorCode: err?.code || null });
       message.textContent = err.message || (lang === "km" ? "ចូលប្រើមិនបានជោគជ័យ" : "Sign in failed");
     } finally {
       loginInProgress = false;
@@ -4930,12 +4967,16 @@
 
     // Restore the persisted Supabase session after the client has emitted
     // INITIAL_SESSION. This avoids racing the auth storage initialization on reload.
+    authDiagnostic("startup-session-restore-start");
     let session = null;
     let authSubscription = null;
     try {
       const initialSessionPromise = new Promise(resolve => {
         const listener = cloud.auth.onAuthStateChange((event, authSession) => {
-          if (event === "INITIAL_SESSION") resolve(authSession || null);
+          if (event === "INITIAL_SESSION") {
+            authDiagnostic("startup-initial-session", { hasSession: Boolean(authSession) });
+            resolve(authSession || null);
+          }
         });
         authSubscription = listener?.data?.subscription || null;
       });
@@ -4964,8 +5005,11 @@
       }
 
       if (session?.user) {
+        authDiagnostic("startup-session-found");
         await showApp(session.user);
+        authDiagnostic("startup-session-restored");
       } else {
+        authDiagnostic("startup-no-session");
         $("loginMessage").textContent = lang === "km"
           ? "រកមិនឃើញ Session ដែលបានរក្សាទុកទេ។ សូម Login ម្តងទៀត ហើយសាក Refresh។"
           : "No saved login session was found. Please sign in again and retry refresh.";
@@ -4973,6 +5017,7 @@
     } catch (e) {
       authSubscription?.unsubscribe();
       console.error("YUKK POS session restore failed:", e);
+      authDiagnostic("startup-session-restore-failed", { errorCode: e?.code || null });
       $("loginMessage").textContent = (lang === "km"
         ? "ស្ដារ Login មិនបានទេ៖ "
         : "Could not restore login: ") + (e?.message || "Unknown error");
