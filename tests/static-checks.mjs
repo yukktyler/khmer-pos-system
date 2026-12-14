@@ -1169,15 +1169,16 @@ assert.ok(html.includes('assets/yukk-pos-icon-180.png'), "iOS Home Screen icon r
 assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon must remain present");
 
 
-// Khmer shaping V49: use one Khmer font for complete grapheme shaping; Latin/Chinese stay native.
-assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']AKbalthom KhmerNew["'][^}]*unicode-range:\s*U\+1780-17FF/s);
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*-apple-system/, "Khmer graphemes must stay in one local font family instead of mixing custom fallback fonts");
-assert.doesNotMatch(styles, /font-family:\s*["']Khmer Mondulkiri["']|font-family:\s*["']Noto Sans Khmer["']/, "Do not mix multiple custom Khmer fonts within a grapheme");
-assert.match(styles, /font-feature-settings:\s*"ccmp" 1,\s*"locl" 1,\s*"mark" 1,\s*"mkmk" 1/);
-assert.ok(!sw.includes("./fonts/Mondulkiri-R.ttf") && !sw.includes("./fonts/Mondulkiri-B.ttf"), "Unused fallback fonts must not be precached");
-assert.ok(html.includes("full-audit-v50") && sw.includes("full-audit-v50"), "Full audit release must use a fresh synchronized app cache");
-assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
-assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
+// Khmer shaping V51: use the complete local Mondulkiri family for Khmer grapheme shaping.
+assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-R\.ttf/s);
+assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-B\.ttf/s);
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"Mondulkiri",\s*-apple-system/, "Khmer graphemes must stay in one local Mondulkiri family");
+assert.doesNotMatch(styles, /font-family:\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
+assert.match(styles, /line-height:\s*1\.75/);
+assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both Mondulkiri font weights");
+assert.ok(html.includes("khmer-mondulkiri-v51") && sw.includes("khmer-mondulkiri-v51"), "Khmer font release must use a fresh synchronized app cache");
+assert.ok(fs.existsSync(new URL("fonts/Mondulkiri-R.ttf", root)), "Mondulkiri Regular font asset is missing");
+assert.ok(fs.existsSync(new URL("fonts/Mondulkiri-B.ttf", root)), "Mondulkiri Bold font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
 assert.doesNotMatch(styles, /html:lang\((?:en|zh)\) body/, "English and Chinese must retain the existing native system font stack");
 assert.match(styles, /font-kerning:\s*normal/);
