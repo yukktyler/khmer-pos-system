@@ -1004,6 +1004,6 @@ assert.ok(sw.includes("yukk-pos-20261214-language-modal-layer-ios-staff-v1-v26")
 assert.match(app, /const syncLanguagePickerMenuLayer = \(\) =>/);
 assert.match(app, /menu\.showPopover\(\)/);
 assert.match(app, /topbarLanguagePicker\?\.addEventListener\("toggle", syncLanguagePickerMenuLayer\)/);
-assert.match(styles, /#langToggle\[popover\] \.language-picker-menu\[popover\][\\s\\S]*?position:fixed!important[\\s\\S]*?--language-menu-modal-top[\\s\\S]*?--language-menu-modal-right/);
+assert.match(styles, /#langToggle\[popover\] \.language-picker-menu\[popover\][\s\S]*?position:fixed!important[\\s\\S]*?--language-menu-modal-top[\\s\\S]*?--language-menu-modal-right/);
 assert.ok(html.includes("20261214-language-modal-layer-ios-staff-v1-v26"));
 assert.ok(sw.includes("yukk-pos-20261214-language-modal-layer-ios-staff-v1-v26"));
