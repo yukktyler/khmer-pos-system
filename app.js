@@ -16,7 +16,11 @@
   const money = n => formatMoney(n);
   const dualPrice = (usd, khr) => '<span class="dual-price"><b>៛' + Math.round(Number(khr || 0)).toLocaleString("en-US") + '</b><small>$' + Number(usd || 0).toFixed(2) + '</small></span>';
   const currencyLabel = key => t(key).replace(/\(\$\)/g, "(" + currencySymbol() + ")");
-  const today = () => new Date().toLocaleDateString("en-CA");
+  const localDateKey = value => {
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-CA");
+  };
+  const today = () => localDateKey(new Date());
 
   // App State
   const savedLanguage = localStorage.getItem("yukk_pos_lang");
@@ -1076,8 +1080,8 @@
     userPermissionRows = userPermissionRows.filter(row => visibleStaffIds.has(row.user_id));
   }
 
-  function stat(label, value, icon, foot) {
-    return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${svgIcon(icon)}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`;
+  function stat(label, value, icon, foot, extraClass = "") {
+    return `<div class="stat-card ${extraClass}"><div class="stat-top"><span>${label}</span><span class="stat-icon">${svgIcon(icon)}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`;
   }
 
   function updatePageHeader() {
@@ -1195,19 +1199,24 @@
       return;
     }
     const inv = branchInventory();
-    const daySales = sales.filter(s => s.branch_id === currentBranch && s.created_at.slice(0, 10) === today() && s.payment_status !== "void");
-    const revenue = daySales.filter(s => (s.currency || "USD") === displayCurrency).reduce((a, s) => a + Number(s.total), 0);
+    const daySales = sales.filter(s => s.branch_id === currentBranch
+      && localDateKey(s.created_at) === today()
+      && s.payment_status !== "void");
+    const paidDaySales = daySales.filter(s => s.payment_status === "paid");
+    const revenue = paidDaySales
+      .filter(s => (s.currency || "USD") === displayCurrency)
+      .reduce((total, sale) => total + Number(sale.total || 0), 0);
     const low = inv.filter(x => Number(x.quantity) > 0 && Number(x.quantity) <= Number(x.products?.min_stock || 0)).length;
-    const out = inv.filter(x => Number(x.quantity) === 0).length;
+    const out = inv.filter(x => Number(x.quantity) <= 0).length;
 
     root.innerHTML = `
-      <div class="stats-grid">
-        ${stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()))}
-        ${stat(t("orders_today"), daySales.length, "cart", today())}
-        ${stat(t("active_products"), activeProducts().length, "box", "Catalog")}
-        ${stat(t("accessible_branches"), branches.length, "store", profile.role.toUpperCase())}
-        ${stat(t("low_stock"), low, "alert", "Needs reorder")}
-        ${stat(t("out_of_stock"), out, "ban", "Zero stock")}
+      <div class="stats-grid dashboard-stats-grid">
+        ${stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales")}
+        ${stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders")}
+        ${stat(t("active_products"), activeProducts().length, "box", "Catalog", "dashboard-stat-card dashboard-stat-products")}
+        ${stat(t("accessible_branches"), branches.length, "store", profile.role.toUpperCase(), "dashboard-stat-card dashboard-stat-branches")}
+        ${stat(t("low_stock"), low, "alert", "Needs reorder", "dashboard-stat-card dashboard-stat-low-stock")}
+        ${stat(t("out_of_stock"), out, "ban", "Zero stock", "dashboard-stat-card dashboard-stat-out-of-stock")}
       </div>
       <div class="panel dashboard-low-stock-panel">
         <div class="section-row"><h2>${t("inv_alerts")}</h2><div class="low-stock-panel-actions"><span class="muted">${esc(branchName())}</span></div></div>
@@ -1223,7 +1232,7 @@
 
   function stockTable(rows) {
     return `<div class="table-wrap low-stock-table-wrap"><table class="data-table low-stock-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
-      rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) === 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
+      rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) <= 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
       `<tr><td colspan="5" class="empty">${t("no_data")}</td></tr>`
     }</tbody></table></div>`;
   }
