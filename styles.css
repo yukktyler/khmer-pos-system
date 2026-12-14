@@ -14630,9 +14630,8 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
 }
 
 
-/* Khmer Unicode fonts: AKbalthom is the preferred style; complete Mondulkiri
-   coverage catches Khmer codepoints absent from AKbalthom. Non-Khmer glyphs
-   continue to use the native iOS/system font stack. */
+/* Khmer text shaping V49: keep every Khmer grapheme in one shaping-capable font.
+   The Unicode range limits AKbalthom to Khmer; Latin/Chinese remain native system fonts. */
 @font-face {
   font-family: "AKbalthom KhmerNew";
   src: url("./fonts/AKbalthom-KhmerNew.woff2") format("woff2");
@@ -14641,26 +14640,11 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
   font-display: swap;
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
 }
-@font-face {
-  font-family: "Khmer Mondulkiri";
-  src: url("./fonts/Mondulkiri-R.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
-}
-@font-face {
-  font-family: "Khmer Mondulkiri";
-  src: url("./fonts/Mondulkiri-B.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
-}
 html:lang(km) body,
 html:lang(km) body *:not(code):not(pre):not(kbd):not(samp) {
-  font-family: "AKbalthom KhmerNew", "Khmer Mondulkiri", "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", Arial, sans-serif !important;
+  font-family: "AKbalthom KhmerNew", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", Arial, sans-serif !important;
   font-kerning: normal;
   font-variant-ligatures: normal;
+  font-feature-settings: "ccmp" 1, "locl" 1, "mark" 1, "mkmk" 1;
   text-rendering: optimizeLegibility;
 }
