@@ -467,7 +467,7 @@ html.yukk-pwa-app .pwa-tabbar button>small {display:block;max-width:100%;overflo
 html.yukk-pwa-app .pwa-tabbar button.active {color:#176d40!important;background:linear-gradient(145deg,rgba(222,242,228,.98),rgba(239,248,241,.9))!important;box-shadow:inset 0 0 0 1px rgba(38,119,73,.08)!important}
 html.yukk-pwa-app #appShell .main-area {padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 html.yukk-pwa-app #pageContent :is(.panel,.card,.section-card,.settings-card,.form-card,.report-card,.table-card,.cart-panel,.product-card,.product-item,.stat-card) {border-radius:24px!important;border:1px solid var(--pwa-line)!important;background:var(--pwa-surface)!important;box-shadow:var(--pwa-shadow)!important}
-html.yukk-pwa-app #pageContent :is(button.btn,button.mini,.btn,input,select,textarea,.category-picker-trigger,.current-branch-trigger) {border-radius:18px!important}
+html.yukk-pwa-app #pageContent :is(button.btn,button.mini,.btn,input,select,textarea,.category-picker-trigger,.current-branch-trigger) {border-radius:24px!important}
 html.yukk-pwa-app #pageContent input:not([type=checkbox]):not([type=radio]):not([type=range]),html.yukk-pwa-app #pageContent select,html.yukk-pwa-app #pageContent textarea {font-size:16px!important;min-width:0}
 html.yukk-pwa-app #pageContent :is(.pwa-home,.pwa-explore,.pos-layout,.products-page,.settings-page) {min-width:0;max-width:100%}
 html.yukk-pwa-app #pageContent .pwa-revenue-card {border-radius:27px!important;background:radial-gradient(circle at 95% 0,rgba(120,195,145,.25),transparent 42%),linear-gradient(145deg,#153d29,#246b43)!important;box-shadow:0 16px 38px rgba(21,75,43,.17)!important}
@@ -482,7 +482,7 @@ html.yukk-pwa-app #pageContent .pwa-settings-logout {display:flex;align-items:ce
 html.yukk-pwa-app #pageContent .pwa-settings-logout>div {display:grid;gap:4px;min-width:0}
 html.yukk-pwa-app #pageContent .pwa-settings-logout>div>b {color:var(--pwa-ink);font-size:13px}
 html.yukk-pwa-app #pageContent .pwa-settings-logout>div>small {color:var(--pwa-muted);font-size:10px}
-html.yukk-pwa-app #pageContent .pwa-settings-logout button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 13px!important;border:1px solid rgba(196,73,73,.16)!important;border-radius:16px!important;background:#fff4f3!important;color:#bd4545!important;font-size:11px;font-weight:800}
+html.yukk-pwa-app #pageContent .pwa-settings-logout button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 13px!important;border:1px solid rgba(196,73,73,.16)!important;border-radius:24px!important;background:#fff4f3!important;color:#bd4545!important;font-size:11px;font-weight:800}
 html.yukk-pwa-app #pageContent .pwa-settings-logout button svg {width:16px;height:16px}
 html.yukk-pwa-app #pageContent .data-table,html.yukk-pwa-app #pageContent .table-wrap {border-radius:22px!important;overflow:hidden}
 html.yukk-pwa-app #pageContent .data-table thead th {font-size:11px}
