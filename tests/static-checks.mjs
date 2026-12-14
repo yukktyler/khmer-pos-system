@@ -1116,6 +1116,6 @@ assert.ok(sw.includes("./styles.css?v=" + currentCacheVersion) && sw.includes(".
 const staticHtmlIds = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicateStaticHtmlIds = staticHtmlIds.filter((id, index) => staticHtmlIds.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicateStaticHtmlIds)], [], "Static HTML IDs must be unique");
-for (const selector of [".category-permission-popover", ".discount-pos-popover", ".discount-preset-popover", ".current-branch-menu", ".staff-v7-dropdown", "[role=\\"listbox\\"]"]) {
+for (const selector of [".category-permission-popover", ".discount-pos-popover", ".discount-preset-popover", ".current-branch-menu", ".staff-v7-dropdown", '[role="listbox"]']) {
   assert.ok(styles.includes(selector), "All custom dropdown and popover types must be included in the unified design system: " + selector);
 }
