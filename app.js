@@ -4014,7 +4014,7 @@
                 <label><span>Full Name</span><input id="staffV7FullName" name="full_name" required maxlength="120" value="${esc(user?.full_name||"")}" autocomplete="name"></label>
                 <label><span>Username</span><input id="staffV7Username" name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" value="${esc(user?.username||"")}" autocomplete="username"></label>
               </div></div>
-              <div class="staff-v7-branch-section"><div class="staff-v7-section-title">Assigned Branch</div>
+              <div class="staff-v7-branch-section ${isOwner() ? "hidden" : ""}"><div class="staff-v7-section-title">Assigned Branch</div>
                 <details class="staff-v8-branch-dropdown">
                   <summary><span><b id="staffV8BranchSummary">Choose a branch</b><small>Select one active branch</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
                   <div class="staff-v8-branch-options staff-v8-branch-options-single">${branches.filter(b=>b.is_active!==false).map(b=>'<label class="staff-v8-branch-option"><input type="radio" name="staffV8Branch" value="'+esc(b.id)+'" '+(staffBranchMap.some(row=>row.user_id===user?.id&&row.branch_id===b.id)?"checked":"")+'><span>'+esc(b.name)+'</span></label>').join("") || '<p class="muted">No active branches available.</p>'}</div>
@@ -4038,16 +4038,16 @@
       $("svStatus").onchange=e=>{status=e.target.value;pageNo=1;render();};
       $("svBranch")?.addEventListener("change",e=>{branch=e.target.value;pageNo=1;render();});
       $("svClear").onclick=()=>{query=role=branch=status="";pageNo=1;render();};
-      $("svPrev").onclick=()=>{pageNo=Math.max(1,pageNo-1);render();};
-      $("svNext").onclick=()=>{pageNo++;render();};
+      $("svPrev")?.addEventListener("click",()=>{pageNo=Math.max(1,pageNo-1);render();});
+      $("svNext")?.addEventListener("click",()=>{pageNo++;render();});
       root.querySelectorAll("[data-sv-select],[data-sv-open]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svSelect||el.dataset.svOpen;mobileDetail=false;tab="permissions";render();$("staffV7Dialog")?.showModal();});
       root.querySelectorAll("[data-sv-tab]").forEach(el=>el.onclick=async()=>{tab=el.dataset.svTab;render();if(tab==="activity"&&activityFor!==selectedId){activityFor=selectedId;try{const {data,error}=await cloud.rpc("yukk_get_activity_logs",{p_limit:200});if(error)throw error;activity=Array.isArray(data)?data:[];render();}catch(error){fail(error);}}});
       $("svBack")?.addEventListener("click",()=>{mobileDetail=false;render();});
       root.querySelectorAll("[data-sv-permission]").forEach(el=>el.onclick=async()=>{const previous=el.getAttribute("aria-checked")==="true";const next=!previous;el.disabled=true;el.setAttribute("aria-checked",String(next));el.classList.toggle("is-on",next);try{const {error}=await cloud.rpc(isOwner()?"owner_set_user_permission":"admin_set_staff_permission",{p_user_id:user.id,p_permission_key:el.dataset.svPermission,p_enabled:next});if(error)throw error;const row=userPermissionRows.find(x=>x.user_id===user.id&&x.permission_key===el.dataset.svPermission);if(row)row.enabled=next;else userPermissionRows.push({user_id:user.id,permission_key:el.dataset.svPermission,enabled:next});const count=root.querySelector("#staffV2PermissionCount");if(count)count.textContent=permissions.filter(([key])=>enabled(key)).length+" / "+permissions.length+" permissions enabled";const dropdownCount=root.querySelector(".staff-v7-dropdown summary small");if(dropdownCount)dropdownCount.textContent=permissions.filter(([key])=>enabled(key)).length+" permissions enabled";toast("Permission updated");}catch(error){el.setAttribute("aria-checked",String(previous));el.classList.toggle("is-on",previous);fail(error);}finally{el.disabled=false;}});
       root.querySelectorAll("[data-sv-edit]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svEdit;render();$("staffV7Dialog")?.showModal();});
-      root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!await yukkConfirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
+      root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!await yukkConfirm(next?"Activate this account?":"Deactivate this account?"))return;el.disabled=true;try{await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});}catch(error){fail(error);}finally{el.disabled=false;}});
       root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!await yukkConfirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
-      root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=await yukkPrompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
+      root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=await yukkPrompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");el.disabled=true;try{await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});}catch(error){fail(error);}finally{el.disabled=false;}});
       const branchSummary=$("staffV8BranchSummary");
       const branchDropdown=root.querySelector(".staff-v8-branch-dropdown");
       const updateBranchSummary=()=>{const selected=root.querySelector('input[name="staffV8Branch"]:checked');const label=selected?.closest("label")?.querySelector("span")?.textContent?.trim();if(branchSummary)branchSummary.textContent=label||"Choose a branch";};
@@ -4060,10 +4060,9 @@
         const current=selectedUser(), fullName=$("staffV7FullName")?.value.trim(), username=$("staffV7Username")?.value.trim().toLowerCase();
         if(!current||!fullName||!username)return toast("Full name and username are required","error");
         const selectedBranchId=document.querySelector('input[name="staffV8Branch"]:checked')?.value;
-        if(!selectedBranchId)return toast("Select one assigned branch","error");
-        const selectedBranchIds=[selectedBranchId];
+        if(!isOwner()&&!selectedBranchId)return toast("Select one assigned branch","error");
         const save=$("staffV7Save");if(save)save.disabled=true;
-        const payload={action:"update",user_id:current.id,full_name:fullName,username,branch_ids:selectedBranchIds};
+        const payload={action:"update",user_id:current.id,full_name:fullName,username,...(!isOwner()?{branch_ids:[selectedBranchId]}:{})};
         try{await manageUser(payload);$("staffV7Dialog")?.close();}catch(error){fail(error);}finally{if(save)save.disabled=false;}
       });
     };
