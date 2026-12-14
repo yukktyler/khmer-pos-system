@@ -1109,7 +1109,7 @@ assert.ok(!/:root(?:\[data-theme="dark"\]|:not\(\[data-theme="dark"\]\)) html bo
 
 
 // Current asset URLs and static document IDs must remain in sync and unique.
-const currentCacheVersion = "20261214-global-page-contrast-liquid-glass-v1-v35";
+const currentCacheVersion = "20261214-dual-ui-mode-v1-v36";
 assert.ok(html.includes(currentCacheVersion), "HTML must use the current design cache version");
 assert.ok(sw.includes("yukk-pos-" + currentCacheVersion), "Service worker cache name must match HTML");
 assert.ok(sw.includes("./styles.css?v=" + currentCacheVersion) && sw.includes("./app.js?v=" + currentCacheVersion), "Service worker precache URLs must match the current asset version");
@@ -1150,3 +1150,13 @@ assert.ok(styles.includes(":root[data-theme=\"dark\"] body #appShell#appShell#ap
 assert.match(styles, /:root\[data-theme="dark"\] body #appShell#appShell#appShell[\s\S]*?color:#e5efe9!important/);
 assert.ok(html.includes("20261214-global-page-contrast-liquid-glass-v1-v35"));
 assert.ok(sw.includes("yukk-pos-20261214-global-page-contrast-liquid-glass-v1-v35"));
+
+/* Dual UI Mode V1: standalone detection and app-only navigation. */
+assert.match(html, /display-mode.*standalone/);
+assert.match(html, /navigator\.standalone===true/);
+assert.match(html, /class="pwa-tabbar" id="pwaTabbar"/);
+assert.match(app, /function syncAppNavigation\(\)/);
+assert.match(app, /\$\("pwaTabbar"\)\.onclick/);
+assert.match(styles, /YUKK POS Dual UI Mode V1/);
+assert.match(styles, /env\(safe-area-inset-bottom\)/);
+assert.match(manifest, /"display": "standalone"/);
