@@ -1147,9 +1147,9 @@ assert.ok(html.includes('assets/yukk-pos-icon-180.png'), "iOS Home Screen icon r
 assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon must remain present");
 
 
-// Khmer Unicode uses Noto Sans Khmer first, with AKbalthom and native fonts as fallbacks.
+// Khmer uses AKbalthom first; Unicode-range keeps Latin/Chinese glyphs on system fallbacks.
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']AKbalthom KhmerNew["'][^}]*unicode-range:\s*U\+1780-17FF/s);
-assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"Noto Sans Khmer",\s*"AKbalthom KhmerNew"/, "Khmer must use a Unicode-capable Khmer font first and retain AKbalthom as fallback");
+assert.match(styles, /html:lang\(km\) body[\s\S]*?font-family:\s*"AKbalthom KhmerNew",\s*"Noto Sans Khmer"/, "Khmer must use AKbalthom first while retaining Unicode/system fallbacks");
 assert.ok(sw.includes("./fonts/AKbalthom-KhmerNew.woff2"), "Service worker must precache the Khmer font");
 assert.ok(fs.existsSync(new URL("fonts/AKbalthom-KhmerNew.woff2", root)), "AKbalthom KhmerNew font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
