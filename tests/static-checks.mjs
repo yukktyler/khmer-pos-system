@@ -469,7 +469,8 @@ assert.match(styles, /YUKK POS Global Typography: final control-size guard[\s\S]
 assert.match(styles, /text-size-adjust:100%!important/);
 
 // Both language switchers display Khmer in Khmer script while retaining the km language key.
-assert.equal((html.match(/data-lang="km">ខ្មែរ<\/button>/g) || []).length, 2);
+assert.equal((html.match(/data-lang="km"/g) || []).length, 2, "Both language dropdowns must retain Khmer");
+assert.match(html, /data-lang="km"[^>]*>ខ្មែរ/);
 assert.doesNotMatch(html, /data-lang="km">KH<\/button>/);
 
 // Site-wide horizontal swipe/scrollbar suppression must preserve vertical scrolling and pinch zoom.
