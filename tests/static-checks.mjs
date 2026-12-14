@@ -1106,3 +1106,16 @@ assert.match(foreignKeyIndexMigration, /create index if not exists pos_checkout_
 assert.match(foreignKeyIndexMigration, /create index if not exists admin_pos_settings_updated_by_idx/i);
 assert.ok(!/drop\s+(table|column|index)|truncate|delete\s+from/i.test(foreignKeyIndexMigration), "FK optimization migration must not delete existing data or indexes");
 assert.ok(!/:root(?:\[data-theme="dark"\]|:not\(\[data-theme="dark"\]\)) html body/.test(styles), "Theme selectors must not target html as a descendant of :root");
+
+
+// Current asset URLs and static document IDs must remain in sync and unique.
+const currentCacheVersion = "20261214-full-design-consistency-v1-v33";
+assert.ok(html.includes(currentCacheVersion), "HTML must use the current design cache version");
+assert.ok(sw.includes("yukk-pos-" + currentCacheVersion), "Service worker cache name must match HTML");
+assert.ok(sw.includes("./styles.css?v=" + currentCacheVersion) && sw.includes("./app.js?v=" + currentCacheVersion), "Service worker precache URLs must match the current asset version");
+const staticHtmlIds = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicateStaticHtmlIds = staticHtmlIds.filter((id, index) => staticHtmlIds.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicateStaticHtmlIds)], [], "Static HTML IDs must be unique");
+for (const selector of [".category-permission-popover", ".discount-pos-popover", ".discount-preset-popover", ".current-branch-menu", ".staff-v7-dropdown", "[role=\\"listbox\\"]"]) {
+  assert.ok(styles.includes(selector), "All custom dropdown and popover types must be included in the unified design system: " + selector);
+}
