@@ -981,6 +981,7 @@ assert.ok(sw.includes("yukk-pos-20261214-language-modal-layer-ios-staff-v1-v25")
 // Language Dropdown V7: the topbar selector is promoted above native modal dialogs
 // using the browser top layer, with its original flex footprint preserved.
 assert.match(app, /syncLanguagePickerModalLayer/);
+assert.match(app, /const supportsPopover = typeof picker\.showPopover === "function" && typeof picker\.hidePopover === "function"/);
 assert.match(app, /picker\.showPopover\(\)/);
 assert.match(app, /picker\.matches\(":popover-open"\)/);
 assert.match(app, /languagePickerModalObserver\.observe\(document\.body/);
