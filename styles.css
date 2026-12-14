@@ -14657,7 +14657,7 @@ html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active{color:#6ee7b7!imp
   font-family: "Mondulkiri";
   src: url("./fonts/Mondulkiri-B.ttf") format("truetype");
   font-style: normal;
-  font-weight: 700 900;
+  font-weight: 700;
   font-display: swap;
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
 }
