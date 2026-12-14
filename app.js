@@ -138,10 +138,29 @@
     if (themePreference === "system") applyTheme();
   });
 
+  // Per-device Khmer font preference. Mondulkiri is the default; System uses the device Khmer font stack.
+  let khmerFontPreference = ["mondulkiri", "system"].includes(localStorage.getItem("yukk_pos_khmer_font"))
+    ? localStorage.getItem("yukk_pos_khmer_font") : "mondulkiri";
+  function applyKhmerFontPreference() {
+    document.documentElement.dataset.khmerFont = khmerFontPreference;
+    document.querySelectorAll("[data-khmer-font-value]").forEach(button => {
+      const selected = button.dataset.khmerFontValue === khmerFontPreference;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+  }
+  function setKhmerFontPreference(value) {
+    if (!["mondulkiri", "system"].includes(value)) return;
+    khmerFontPreference = value;
+    localStorage.setItem("yukk_pos_khmer_font", value);
+    applyKhmerFontPreference();
+  }
+  applyKhmerFontPreference();
+
   // Centralized Language Dictionary (Khmer / English / Simplified Chinese)
   const I18N = {
     km: {
-      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ កំណត់អត្រារៀលសម្រាប់ 1 USD", exchange_rate_owner_notice: "អ្នកគ្រប់គ្រងម្នាក់ៗកំណត់អត្រាប្តូរប្រាក់ដោយឡែកពីគ្នា", exchange_rate_readonly: "អត្រាប្តូរប្រាក់ដែលកំណត់ដោយអ្នកគ្រប់គ្រងគណនីនេះ", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
+      appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ កំណត់អត្រារៀលសម្រាប់ 1 USD", exchange_rate_owner_notice: "អ្នកគ្រប់គ្រងម្នាក់ៗកំណត់អត្រាប្តូរប្រាក់ដោយឡែកពីគ្នា", exchange_rate_readonly: "អត្រាប្តូរប្រាក់ដែលកំណត់ដោយអ្នកគ្រប់គ្រងគណនីនេះ", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ", font_style_title: "រចនាប័ទ្មអក្សរខ្មែរ", font_style_desc: "ជ្រើសរើស Font ដែលអ្នកចូលចិត្តសម្រាប់ការបង្ហាញភាសាខ្មែរ។", font_style_mondulkiri: "Mondulkiri", font_style_mondulkiri_desc: "អក្សរខ្មែរច្បាស់ និងមានទម្រង់ស្អាត", font_style_system: "System Default", font_style_system_desc: "ប្រើ Font ខ្មែរលំនាំដើមរបស់ឧបករណ៍",
       login_title: "ចូលប្រើប្រព័ន្ធ",
       login_sub: "ចូលប្រើដោយប្រើគណនី YUKK POS Cloud របស់អ្នក",
       email_label: "អ៊ីមែលម្ចាស់ប្រព័ន្ធ / ឈ្មោះអ្នកប្រើប្រាស់បុគ្គលិក",
@@ -204,7 +223,7 @@
       staff_only_notice: "គណនី Staff អាចប្រើមុខងារលក់ (POS) និងមើលស្តុកតាមសាខាដែលបានកំណត់ប៉ុណ្ណោះ។"
     },
     en: {
-      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: Set the KHR rate for 1 USD", exchange_rate_owner_notice: "Each Admin manages a separate exchange rate.", exchange_rate_readonly: "Exchange rate set by your managing Admin.", theme_light: "Light", theme_dark: "Dark", theme_system: "System",
+      appearance: "Appearance", appearance_desc: "Choose your preferred appearance", exchange_rate_title: "Exchange Rate", exchange_rate_desc: "Set how many Khmer riel equal one US dollar", exchange_rate_label: "1 USD equals (KHR)", save_exchange_rate: "Save Exchange Rate", exchange_rate_saved: "Exchange rate saved", exchange_rate_example: "Example: Set the KHR rate for 1 USD", exchange_rate_owner_notice: "Each Admin manages a separate exchange rate.", exchange_rate_readonly: "Exchange rate set by your managing Admin.", theme_light: "Light", theme_dark: "Dark", theme_system: "System", font_style_title: "Khmer Font Style", font_style_desc: "Choose your preferred font for Khmer text.", font_style_mondulkiri: "Mondulkiri", font_style_mondulkiri_desc: "Clear Khmer lettering with a refined style", font_style_system: "System Default", font_style_system_desc: "Use your device's default Khmer font",
       login_title: "System Sign In",
       login_sub: "Sign in with your YUKK POS Cloud account",
       email_label: "Owner Email / Staff Username",
@@ -267,7 +286,7 @@
       staff_only_notice: "Staff accounts can process POS sales and view inventory for assigned branches."
     },
     zh: {
-      appearance: "外观", appearance_desc: "选择您偏好的外观", exchange_rate_title: "汇率", exchange_rate_desc: "设置 1 美元兑换多少柬埔寨瑞尔", exchange_rate_label: "1 美元等于（KHR）", save_exchange_rate: "保存汇率", exchange_rate_saved: "汇率已保存", exchange_rate_example: "例如：设置 1 美元对应的瑞尔汇率", exchange_rate_owner_notice: "每位管理员分别管理自己的汇率。", exchange_rate_readonly: "此账户管理员设置的汇率。", theme_light: "浅色", theme_dark: "深色", theme_system: "跟随系统",
+      appearance: "外观", appearance_desc: "选择您偏好的外观", exchange_rate_title: "汇率", exchange_rate_desc: "设置 1 美元兑换多少柬埔寨瑞尔", exchange_rate_label: "1 美元等于（KHR）", save_exchange_rate: "保存汇率", exchange_rate_saved: "汇率已保存", exchange_rate_example: "例如：设置 1 美元对应的瑞尔汇率", exchange_rate_owner_notice: "每位管理员分别管理自己的汇率。", exchange_rate_readonly: "此账户管理员设置的汇率。", theme_light: "浅色", theme_dark: "深色", theme_system: "跟随系统", font_style_title: "高棉文字字体", font_style_desc: "选择您喜欢的高棉文字字体。", font_style_mondulkiri: "Mondulkiri", font_style_mondulkiri_desc: "清晰优雅的高棉文字", font_style_system: "系统默认", font_style_system_desc: "使用设备默认的高棉字体",
       login_title: "系统登录", login_sub: "使用您的 YUKK POS 云账户登录", email_label: "所有者邮箱 / 员工用户名", username_label: "用户名", password_label: "密码", sign_in_btn: "登录", login_note: "所有者使用邮箱登录。管理员和员工使用用户名登录。",
       current_branch: "当前分店", nav_dashboard: "仪表盘", nav_pos: "销售收银", nav_products: "商品", nav_inventory: "库存管理", nav_sales: "销售记录", nav_reports: "报表", nav_branches: "分店", nav_staff: "员工与角色", nav_admin_management: "管理员管理", nav_settings: "设置",
       cloud_online: "已连接", cloud_offline: "离线", cloud_unavailable: "云服务不可用", cloud_checking: "正在检查云服务…", loading_data: "正在加载数据…",
@@ -4789,6 +4808,17 @@
           <button type="button" class="theme-option" data-theme-value="dark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg><span>${t("theme_dark")}</span></button>
           <button type="button" class="theme-option" data-theme-value="system"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>${t("theme_system")}</span></button>
         </div>
+        <div class="font-style-section">
+          <div class="font-style-heading"><b>${t("font_style_title")}</b><small>${t("font_style_desc")}</small></div>
+          <div class="font-style-options" role="group" aria-label="Khmer font style">
+            <button type="button" class="font-style-option" data-khmer-font-value="mondulkiri" aria-pressed="false">
+              <span class="font-style-option-copy"><b>${t("font_style_mondulkiri")}</b><small>${t("font_style_mondulkiri_desc")}</small><span class="font-style-preview mondulkiri-preview">សួស្តី កម្ពុជា ២០២៦</span></span><span class="font-style-selected" aria-hidden="true">${svgIcon("check")}</span>
+            </button>
+            <button type="button" class="font-style-option" data-khmer-font-value="system" aria-pressed="false">
+              <span class="font-style-option-copy"><b>${t("font_style_system")}</b><small>${t("font_style_system_desc")}</small><span class="font-style-preview system-preview">សួស្តី កម្ពុជា ២០២៦</span></span><span class="font-style-selected" aria-hidden="true">${svgIcon("check")}</span>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="panel">
         <h2>YUKK POS V4.1 — Cloud Status</h2>
@@ -4846,6 +4876,10 @@
     
     root.querySelectorAll("[data-theme-value]").forEach(button => { button.addEventListener("click", () => setThemePreference(button.dataset.themeValue)); });
     applyTheme();
+    applyKhmerFontPreference();
+    root.querySelectorAll("[data-khmer-font-value]").forEach(button => {
+      button.addEventListener("click", () => setKhmerFontPreference(button.dataset.khmerFontValue));
+    });
     $("saveExchangeRate")?.addEventListener("click", saveExchangeRate);
     root.querySelectorAll("[data-pos-setting]").forEach(control => control.addEventListener("change", () => savePosSetting(control.dataset.posSetting, control.checked)));
     const discountPresetTrigger = $("discountPresetTrigger");
