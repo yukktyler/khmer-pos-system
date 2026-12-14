@@ -985,7 +985,7 @@ assert.match(app, /const supportsPopover = typeof picker\.showPopover === "funct
 assert.match(app, /picker\.showPopover\(\)/);
 assert.match(app, /picker\.matches\(":popover-open"\)/);
 assert.match(app, /languagePickerModalObserver\.observe\(document\.body/);
-assert.match(styles, /#langToggle\[popover\][\s\S]*?position:fixed!important[\s\S]*?--language-picker-modal-top/);
+assert.ok(styles.includes("#langToggle[popover] .language-picker-menu[popover]") && styles.includes("--language-menu-modal-top") && styles.includes("--language-menu-modal-right") && styles.includes("position:fixed!important"), "Language menu must use its own fixed top-layer popover");
 assert.match(app, /placeholder\.style\.cssText/);
 assert.ok(html.includes("20261214-language-modal-layer-ios-staff-v1-v26"));
 assert.ok(sw.includes("yukk-pos-20261214-language-modal-layer-ios-staff-v1-v26"));
