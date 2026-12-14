@@ -867,7 +867,7 @@
     if (isOwner()) {
       // Owner manages Admin accounts only. Staff belongs exclusively to its Admin tenant.
       staffList = staffList.filter(user => user.role === "admin");
-      staffBranchMap = [];
+      // Retain Admin branch memberships for Staff Details branch assignment.
     } else {
       const myBranches = new Set(staffBranchMap.filter(x => x.user_id === profile.id).map(x => x.branch_id));
       staffList = staffList.filter(user => {
@@ -3768,7 +3768,7 @@
     let selectedId = users[0]?.id || null, tab = "permissions", mobileDetail = false, query = "", role = "", branch = "", status = "", pageNo = 1, activity = [], activityFor = "";
     const pageSize = 8;
     const selectedUser = () => users.find(user => user.id === selectedId) || null;
-    const branchText = user => isOwner() ? "Branch details hidden" : (staffBranchMap.filter(row => row.user_id === user.id).map(row => branchName(row.branch_id)).join(", ") || "—");
+    const branchText = user => staffBranchMap.filter(row => row.user_id === user.id).map(row => branchName(row.branch_id)).join(", ") || "—";
     const render = () => {
       const matches = users.filter(user => {
         const ids = staffBranchMap.filter(row => row.user_id === user.id).map(row => row.branch_id);
@@ -3807,6 +3807,12 @@
                 <label><span>Full Name</span><input id="staffV7FullName" name="full_name" required maxlength="120" value="${esc(user?.full_name||"")}" autocomplete="name"></label>
                 <label><span>Username</span><input id="staffV7Username" name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]+" value="${esc(user?.username||"")}" autocomplete="username"></label>
               </div></div>
+              <div class="staff-v7-branch-section"><div class="staff-v7-section-title">Assigned Branch</div>
+                <details class="staff-v8-branch-dropdown">
+                  <summary><span><b id="staffV8BranchSummary">Choose branches</b><small>Assign one or more active branches</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
+                  <div class="staff-v8-branch-options">${branches.filter(b=>b.is_active!==false).map(b=>'<label class="staff-v8-branch-option"><input type="checkbox" name="staffV8Branches" value="'+esc(b.id)+'" '+(staffBranchMap.some(row=>row.user_id===user?.id&&row.branch_id===b.id)?"checked":"")+'><span>'+esc(b.name)+'</span></label>').join("") || '<p class="muted">No active branches available.</p>'}</div>
+                </details>
+              </div>
               <div><div class="staff-v7-section-title">Permissions</div><details class="staff-v7-dropdown">
                 <summary><span><b>Choose Permissions</b><small>${permissions.filter(([key])=>enabled(key)).length} permissions enabled</small></span><span class="staff-v7-chevron"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></summary>
                 <div class="staff-v7-permissions">${permissions.map(([key,label])=>'<div class="staff-v2-permission"><span class="staff-v2-permission-name">'+esc(label)+'</span><button type="button" class="staff-v2-switch '+(enabled(key)?"is-on":"")+'" role="switch" aria-label="Toggle '+esc(label)+'" aria-checked="'+(enabled(key)?"true":"false")+'" data-sv-permission="'+esc(key)+'"><span></span></button></div>').join("")}</div>
@@ -3835,6 +3841,10 @@
       root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!confirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
       root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!confirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
       root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=prompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
+      const branchSummary=$("staffV8BranchSummary");
+      const updateBranchSummary=()=>{const count=root.querySelectorAll('input[name="staffV8Branches"]:checked').length;if(branchSummary)branchSummary.textContent=count?count+" branch"+(count===1?"":"es")+" selected":"Choose branches";};
+      root.querySelectorAll('input[name="staffV8Branches"]').forEach(input=>input.addEventListener("change",updateBranchSummary));
+      updateBranchSummary();
       $("staffV7Close")?.addEventListener("click",()=> $("staffV7Dialog")?.close());
       $("staffV7Cancel")?.addEventListener("click",()=> $("staffV7Dialog")?.close());
       $("staffV7Form")?.addEventListener("submit",async event=>{
@@ -3842,8 +3852,9 @@
         const current=selectedUser(), fullName=$("staffV7FullName")?.value.trim(), username=$("staffV7Username")?.value.trim().toLowerCase();
         if(!current||!fullName||!username)return toast("Full name and username are required","error");
         const save=$("staffV7Save");if(save)save.disabled=true;
-        const payload={action:"update",user_id:current.id,full_name:fullName,username};
-        if(!isOwner())payload.branch_ids=staffBranchMap.filter(row=>row.user_id===current.id).map(row=>row.branch_id);
+        const selectedBranchIds=Array.from(document.querySelectorAll('input[name="staffV8Branches"]:checked')).map(input=>input.value);
+        if(!selectedBranchIds.length)return toast("Assign at least one branch","error");
+        const payload={action:"update",user_id:current.id,full_name:fullName,username,branch_ids:selectedBranchIds};
         try{await manageUser(payload);$("staffV7Dialog")?.close();}catch(error){fail(error);}finally{if(save)save.disabled=false;}
       });
     };
