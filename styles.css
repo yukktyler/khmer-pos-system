@@ -14480,3 +14480,42 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   }
 }
 /* End Language Dropdown V6 */
+
+
+/* Language Dropdown V7 — elevate the topbar picker above native modal dialogs. */
+#langToggle[popover]{
+  position:fixed!important;
+  inset:auto!important;
+  top:var(--language-picker-modal-top,0px)!important;
+  left:var(--language-picker-modal-left,0px)!important;
+  right:auto!important;
+  bottom:auto!important;
+  margin:0!important;
+  z-index:auto!important;
+}
+#langToggle[popover] .language-picker-menu{z-index:1!important}
+
+/* Staff Details iOS V1 — reliable tap target and native dialog surface. */
+#appShell .staff-v2-list-row{
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:rgba(16,185,129,.16)!important;
+  cursor:pointer!important;
+}
+.staff-v7-dialog{
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y pinch-zoom!important;
+}
+@media(max-width:680px){
+  .staff-v7-dialog{
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+    max-height:calc(100dvh - 24px)!important;
+    margin:auto!important;
+    padding:0!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  .staff-v7-dialog .staff-v7-form{min-height:0!important}
+}
