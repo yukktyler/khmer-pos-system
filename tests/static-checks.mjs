@@ -1230,6 +1230,7 @@ assert.doesNotMatch(pwaAppStyles, /^\.pwa-home|^\.pwa-explore/m, "V13 workspace 
 // PWA V32 Emerald Glass OS: five permission-aware workspaces and app-only styling.
 assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="pos"[\s\S]*?data-app-page="products"[\s\S]*?data-app-page="pwa-explore"[\s\S]*?data-app-page="settings"/);
 assert.match(app, /root\.querySelector\("\[data-pwa-logout\]"\)\?\.addEventListener\("click", event => logout\(event\)\.catch\(fail\)\)/);
+assert.ok(svgRegistryNames.has("logout"), "PWA Settings logout icon must use the shared SVG registry");
 assert.match(pwaAppStyles, /YUKK POS PWA V32 — Emerald Glass OS/);
 assert.match(pwaAppStyles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
 assert.match(pwaAppStyles, /\.pwa-settings-logout/);
