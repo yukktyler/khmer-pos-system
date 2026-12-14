@@ -1565,8 +1565,18 @@
   function dashboardPage(root) {
     if (isOwner()) {
       const admins = staffList.filter(user => user.role === "admin");
-      root.innerHTML = `<div class="stats-grid">${stat(lang === "km" ? "ចំនួន Admin" : "Admin Accounts", admins.length, "users", "Business accounts")}${stat(lang === "km" ? "Admin សកម្ម" : "Active Admins", admins.filter(user => user.is_active).length, "shield", "Currently active")}${stat(lang === "km" ? "សិទ្ធិគ្រប់គ្រង" : "Access Scope", lang === "km" ? "Admin ប៉ុណ្ណោះ" : "Admins only", "shield", "Staff is managed by each Admin")}</div><div class="panel"><h2>${lang === "km" ? "ការគ្រប់គ្រងប្រព័ន្ធ" : "System Administration"}</h2><p class="muted">${lang === "km" ? "Owner អាចគ្រប់គ្រងតែគណនី Admin ប៉ុណ្ណោះ។ Staff និង Branch របស់ Admin នីមួយៗត្រូវបានបំបែកដាច់ដោយឡែក។" : "Owner manages Admin accounts only. Each Admin exclusively manages their own Staff and branches."}</p><button class="btn primary" id="ownerOpenStaff">${lang === "km" ? "គ្រប់គ្រង Admin" : "Manage Admins"}</button></div>`;
-      $("ownerOpenStaff").onclick = () => setPage("staff");
+      if (document.documentElement.classList.contains("yukk-pwa-app")) {
+        root.innerHTML = `<div class="pwa-home">
+          <section class="pwa-home-welcome"><div><span class="pwa-overline">SYSTEM ADMINISTRATION</span><h2>${lang === "km" ? "សូមស្វាគមន៍ 👋" : "Welcome, Owner."}</h2><p>${lang === "km" ? "គ្រប់គ្រងគណនី Admin របស់អ្នក" : "Manage your YUKK POS platform."}</p></div></section>
+          <section class="pwa-revenue-card"><div class="pwa-card-topline"><span>ADMIN ACCOUNTS</span><span class="pwa-live-indicator"><i></i>SECURE ACCESS</span></div><strong>${admins.length}</strong><small>${lang === "km" ? "គណនី Admin សរុប" : "Total Admin accounts"}</small><div class="pwa-revenue-metrics"><div><b>${admins.filter(user => user.is_active).length}</b><span>${lang === "km" ? "សកម្ម" : "Active"}</span></div><div><b>${admins.filter(user => !user.is_active).length}</b><span>${lang === "km" ? "អសកម្ម" : "Inactive"}</span></div><div><b>1</b><span>${lang === "km" ? "Owner" : "Owner"}</span></div></div></section>
+          <section class="pwa-start-section"><div class="pwa-section-heading"><div><span class="pwa-overline">ADMINISTRATION</span><h3>${lang === "km" ? "គ្រប់គ្រងប្រព័ន្ធ" : "System Management"}</h3></div></div><button type="button" class="pwa-primary-action" data-pwa-go="staff"><span class="pwa-action-symbol">${svgIcon("shield")}</span><span><b>${lang === "km" ? "គ្រប់គ្រង Admin" : "Manage Admins"}</b><small>${lang === "km" ? "បង្កើត និងគ្រប់គ្រងគណនី Admin" : "Create and manage Admin accounts"}</small></span>${svgIcon("chevron-right")}</button></section>
+          <section class="panel"><h2>${lang === "km" ? "សិទ្ធិ និងសុវត្ថិភាព" : "Access & Security"}</h2><p class="muted">${lang === "km" ? "Owner គ្រប់គ្រងតែគណនី Admin ប៉ុណ្ណោះ។ Staff និង Branch របស់ Admin នីមួយៗត្រូវបានបំបែកដាច់ដោយឡែក។" : "Owner manages Admin accounts only. Each Admin manages their own staff and branches."}</p></section>
+        </div>`;
+        root.querySelector('[data-pwa-go="staff"]')?.addEventListener("click", () => setPage("staff"));
+      } else {
+        root.innerHTML = `<div class="stats-grid">${stat(lang === "km" ? "ចំនួន Admin" : "Admin Accounts", admins.length, "users", "Business accounts")}${stat(lang === "km" ? "Admin សកម្ម" : "Active Admins", admins.filter(user => user.is_active).length, "shield", "Currently active")}${stat(lang === "km" ? "សិទ្ធិគ្រប់គ្រង" : "Access Scope", lang === "km" ? "Admin ប៉ុណ្ណោះ" : "Admins only", "shield", "Staff is managed by each Admin")}</div><div class="panel"><h2>${lang === "km" ? "ការគ្រប់គ្រងប្រព័ន្ធ" : "System Administration"}</h2><p class="muted">${lang === "km" ? "Owner អាចគ្រប់គ្រងតែគណនី Admin ប៉ុណ្ណោះ។ Staff និង Branch របស់ Admin នីមួយៗត្រូវបានបំបែកដាច់ដោយឡែក។" : "Owner manages Admin accounts only. Each Admin exclusively manages their own Staff and branches."}</p><button class="btn primary" id="ownerOpenStaff">${lang === "km" ? "គ្រប់គ្រង Admin" : "Manage Admins"}</button></div>`;
+        $("ownerOpenStaff").onclick = () => setPage("staff");
+      }
       return;
     }
     const inv = branchInventory();
@@ -1594,14 +1604,14 @@
       const shortcuts = [
         { page:"pos", icon:"basket", title:lang === "km" ? "លក់ថ្មី" : "New Sale", desc:lang === "km" ? "ចាប់ផ្តើមការលក់" : "Start checkout", primary:true },
         { page:"products", icon:"box", title:lang === "km" ? "មុខទំនិញ" : "Products", desc:lang === "km" ? "គ្រប់គ្រងមុខទំនិញ" : "Product catalog" },
-        { page:"customers", icon:"users", title:lang === "km" ? "អតិថិជន" : "Customers", desc:lang === "km" ? "គ្រប់គ្រងអតិថិជន" : "Customer directory" },
+        { page:"customers", icon:"branch", title:lang === "km" ? "អតិថិជន" : "Customers", desc:lang === "km" ? "គ្រប់គ្រងអតិថិជន" : "Customer directory" },
         { page:"sales", icon:"receipt", title:lang === "km" ? "ប្រវត្តិលក់" : "Sales History", desc:lang === "km" ? "មើលប្រតិបត្តិការ" : "Review transactions" },
         { page:"inventory", icon:"box", title:lang === "km" ? "ស្តុក" : "Inventory", desc:lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Stock control" },
         { page:"reports", icon:"trend", title:lang === "km" ? "របាយការណ៍" : "Reports", desc:lang === "km" ? "វិភាគអាជីវកម្ម" : "Business analytics" },
         { page:"purchases", icon:"cart", title:lang === "km" ? "ការទិញចូល" : "Purchases", desc:lang === "km" ? "គ្រប់គ្រងការទិញ" : "Supplier purchases" },
-        { page:"suppliers", icon:"truck", title:lang === "km" ? "អ្នកផ្គត់ផ្គង់" : "Suppliers", desc:lang === "km" ? "បញ្ជីអ្នកផ្គត់ផ្គង់" : "Supplier directory" },
+        { page:"suppliers", icon:"store", title:lang === "km" ? "អ្នកផ្គត់ផ្គង់" : "Suppliers", desc:lang === "km" ? "បញ្ជីអ្នកផ្គត់ផ្គង់" : "Supplier directory" },
         { page:"returns", icon:"refresh", title:lang === "km" ? "ការបង្វិលទំនិញ" : "Returns", desc:lang === "km" ? "គ្រប់គ្រងការបង្វិល" : "Sales returns" },
-        { page:"shifts", icon:"clock", title:lang === "km" ? "វេនអ្នកគិតលុយ" : "Cashier Shifts", desc:lang === "km" ? "គ្រប់គ្រងវេន" : "Cashier sessions" }
+        { page:"shifts", icon:"refresh", title:lang === "km" ? "វេនអ្នកគិតលុយ" : "Cashier Shifts", desc:lang === "km" ? "គ្រប់គ្រងវេន" : "Cashier sessions" }
       ].filter(item => canOpen(item.page));
       root.innerHTML = `
         <div class="pwa-home">
@@ -1622,7 +1632,7 @@
           <section class="pwa-start-section">
             <div class="pwa-section-heading"><div><span class="pwa-overline">${lang === "km" ? "ចាប់ផ្តើមលក់" : "GET STARTED"}</span><h3>${lang === "km" ? "អ្វីដែលអ្នកចង់ធ្វើ?" : "What would you like to do?"}</h3></div></div>
             <div class="pwa-primary-actions">
-              ${canUsePos ? `<button type="button" class="pwa-primary-action" data-pwa-go="pos"><span class="pwa-action-symbol">${svgIcon("basket")}</span><span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "បើកផ្ទាំងគិតលុយ" : "Open POS checkout"}</small></span>${svgIcon("arrow-right")}</button>` : ""}
+              ${canUsePos ? `<button type="button" class="pwa-primary-action" data-pwa-go="pos"><span class="pwa-action-symbol">${svgIcon("basket")}</span><span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "បើកផ្ទាំងគិតលុយ" : "Open POS checkout"}</small></span>${svgIcon("chevron-right")}</button>` : ""}
               ${canUsePos ? `<button type="button" class="pwa-secondary-action" data-pwa-scan><span class="pwa-action-symbol">${svgIcon("scan")}</span><span><b>${lang === "km" ? "ស្កេនបាកូដ" : "Scan Item"}</b><small>${lang === "km" ? "ស្វែងរកទំនិញរហ័ស" : "Find products quickly"}</small></span>${svgIcon("chevron-right")}</button>` : ""}
             </div>
           </section>
@@ -1679,7 +1689,7 @@
       return `<section class="pwa-explore-group" data-explore-group="${group.key}"><h3>${group.title}</h3><div class="pwa-explore-grid">${items.map(item => {
         const key = item.dataset.page;
         const label = item.querySelector("span:not(.nav-ico)")?.textContent?.trim() || item.textContent.trim();
-        const icon = item.querySelector(".nav-ico")?.innerHTML || svgIcon("grid");
+        const icon = item.querySelector(".nav-ico")?.innerHTML || svgIcon("box");
         return `<button type="button" class="pwa-explore-card" data-explore-go="${key}" data-explore-search="${esc(label.toLowerCase())}"><span class="pwa-explore-icon">${icon}</span><span class="pwa-explore-copy"><b>${esc(label)}</b><small>${lang === "km" ? "បើកមុខងារ" : "Open workspace"}</small></span>${svgIcon("chevron-right")}</button>`;
       }).join("")}</div></section>`;
     }).join("");
