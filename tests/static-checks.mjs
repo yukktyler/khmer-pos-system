@@ -1211,7 +1211,8 @@ assert.match(pwaAppStyles, /dialog::backdrop/);
 assert.match(pwaAppStyles, /^html\.yukk-pwa-app/m, "PWA styles must be scoped to installed PWA mode");
 assert.doesNotMatch(pwaAppStyles, /^(?:body|#appShell|#pageContent)\s*\{/m, "PWA styles must not alter the browser Website");
 
-\n// PWA V13: Home / Explore / Settings workflow navigation is standalone-only and permission-aware.
+
+// PWA V13: Home / Explore / Settings workflow navigation is standalone-only and permission-aware.
 assert.match(html, /data-app-page="pwa-explore"/, "Installed PWA must expose the Explore workspace tab");
 assert.match(html, /data-app-page="settings"/, "Installed PWA must expose Settings in the bottom navigation");
 assert.match(app, /function pwaExplorePage\(root\)/, "PWA Explore page must be implemented");

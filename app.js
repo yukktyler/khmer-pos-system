@@ -1675,7 +1675,7 @@
   }
 
 
-  // PWA-only Explore library. Every destination is sourced from the existing permission-filtered navigation.
+  // PWA V13 Explore library. Every destination is sourced from the existing permission-filtered navigation.
   function pwaExplorePage(root) {
     const groups = [
       { key:"sales", title:lang === "km" ? "លក់ និងប្រតិបត្តិការ" : "Sales & Transactions", pages:["pos","sales","purchases","returns","shifts"] },
