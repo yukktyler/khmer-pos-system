@@ -951,7 +951,7 @@ assert.ok(sw.includes("yukk-pos-20261214-language-dropdown-full-layout-v6-v23"),
 
 // Language Dropdown V6: override legacy fixed 34–39px topbar button sizing.
 const languageDropdownV6 = styles.slice(styles.lastIndexOf("/* Language Dropdown V6"));
-assert.match(languageDropdownV6, /width:224px!important[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
+assert.match(languageDropdownV6, /grid-template-columns:minmax\(0,1fr\)!important[\s\S]*?width:224px!important/);
 assert.match(languageDropdownV6, /#langToggle \.language-picker-menu>\.lang-btn[\s\S]*?flex-basis:auto!important[\s\S]*?width:100%!important[\s\S]*?min-height:38px!important[\s\S]*?max-width:none!important/);
 assert.match(languageDropdownV6, /\.language-picker-menu>\.language-option>span\{[\s\S]*?white-space:nowrap!important/);
 assert.match(languageDropdownV6, /@media\(max-width:680px\)\{[\s\S]*?\.language-picker-menu\{[\s\S]*?max-width:calc\(100vw - 20px\)!important/);
