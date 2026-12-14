@@ -14255,3 +14255,25 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
 .activity-details[open]>summary .ui-icon{transform:rotate(180deg)}
 .live-dot-indicator{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:middle;box-shadow:0 0 0 3px rgba(5,150,105,.10)}
 @media(max-width:680px){#appShell .staff-v2-header>.btn .ui-icon{width:13px!important;height:13px!important;flex-basis:13px!important}.activity-action-icon .activity-svg-icon{width:15px;height:15px}}
+
+
+/* YUKK POS Language V4 — compact iOS minimal dropdown */
+.language-picker{position:relative;display:inline-block;z-index:30;font-family:inherit}
+.language-picker>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px;padding:0 11px;border:1px solid rgba(148,163,184,.28);border-radius:999px;background:rgba(245,248,251,.78);color:var(--ink);font-size:11px;font-weight:650;cursor:pointer;user-select:none;backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);box-shadow:0 1px 3px rgba(20,35,55,.05)}
+.language-picker>summary::-webkit-details-marker{display:none}
+.language-picker-icon{font-size:13px;font-weight:700;line-height:1}
+.language-picker-chevron{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.language-picker[open]>summary .language-picker-chevron{transform:rotate(180deg)}
+.language-picker-menu{position:absolute;top:calc(100% + 7px);right:0;min-width:174px;padding:5px;border:1px solid rgba(148,163,184,.25);border-radius:15px;background:rgba(250,252,255,.96);box-shadow:0 12px 32px rgba(20,35,55,.16);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);display:grid;gap:2px;z-index:1000}
+.language-option{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:34px;padding:0 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:var(--ink)!important;font-size:11px!important;font-weight:650!important;text-align:left;box-shadow:none!important;cursor:pointer}
+.language-option span{color:var(--muted);font-size:9px;font-weight:500}
+.language-option.active{background:rgba(16,185,129,.10)!important;color:#087b60!important}
+.language-option:focus-visible,.language-picker>summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.login-language-picker{position:absolute;top:18px;right:20px}
+.topbar-language-picker{margin:0;flex:0 0 auto}
+:root[data-theme="dark"] .language-picker>summary{background:rgba(25,39,57,.82);border-color:rgba(148,163,184,.2);color:#e5edf7}
+:root[data-theme="dark"] .language-picker-menu{background:rgba(20,32,48,.97);border-color:rgba(148,163,184,.2)}
+:root[data-theme="dark"] .language-option{color:#e5edf7!important}
+:root[data-theme="dark"] .language-option.active{background:rgba(16,185,129,.16)!important;color:#6ee7b7!important}
+:lang(zh){font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",Inter,sans-serif}
+@media(max-width:680px){.login-language-picker{top:12px;right:13px}.language-picker>summary{min-height:30px;padding:0 9px;font-size:10px}.language-picker-menu{min-width:160px}.topbar-language-picker .language-picker-menu{right:0}}
