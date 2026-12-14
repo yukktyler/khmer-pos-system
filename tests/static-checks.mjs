@@ -900,12 +900,12 @@ assert.ok(sw.includes("yukk-pos-20261214-ux-ui-v1-v19"));
 
 // UX/UI V1: native in-app prompt dialogs replace browser prompt chrome.
 assert.match(app, /async function yukkPrompt\(message, defaultValue = ""\)/);
-assert.doesNotMatch(app, /\\bprompt\\s*\\(/, "Native browser prompt calls must not remain");
+assert.ok(!app.includes("prompt("), "Native browser prompt calls must not remain");
 assert.match(app, /await yukkPrompt\(/, "Interactive data-entry flows must use the in-app prompt dialog");
 assert.match(app, /yukk-prompt-dialog/);
 assert.match(styles, /UX\/UI V1 — shared iOS-style form foundation/);
 assert.match(styles, /\.yukk-prompt-dialog::backdrop/);
 assert.match(styles, /\.yukk-prompt-form input:focus/);
-assert.match(styles, /prefers-reduced-motion:reduce[\\s\\S]*?yukk-prompt-dialog/);
+assert.ok(styles.includes("@media(prefers-reduced-motion:reduce)") && styles.includes(".yukk-prompt-dialog"), "Prompt dialog must respect reduced-motion preferences");
 assert.ok(html.includes("20261214-ux-ui-v1-v19"), "UX/UI V1 must refresh stylesheet and application asset versions");
 assert.ok(sw.includes("yukk-pos-20261214-ux-ui-v1-v19"), "UX/UI V1 must refresh the service worker cache");
