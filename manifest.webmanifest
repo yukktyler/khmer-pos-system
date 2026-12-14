@@ -3,11 +3,14 @@
   "short_name": "YUKK POS",
   "description": "YUKK POS multi-branch sales and inventory system",
   "version": "4.1.0",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#073b2b",
-  "theme_color": "#00d66b",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "assets/yukk-pos-icon-180.png",
