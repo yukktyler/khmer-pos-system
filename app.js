@@ -271,11 +271,20 @@
       trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
       save: '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
       search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
-      print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>'
+      print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+      download: '<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 20h14"/>',
+      view: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
     };
     return `<svg class="ui-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || paths.box}</svg>`;
   }
 
+
+  // Create every automatically assigned action icon from the shared SVG registry above.
+  function createIconElement(name, extraClass = "button-auto-icon") {
+    const template = document.createElement("template");
+    template.innerHTML = svgIcon(name, extraClass);
+    return template.content.firstElementChild;
+  }
 
   // Auto icons are reserved for compact icon-only actions. Primary actions keep clear text labels.
   function stripLeadingButtonGlyph(button) {
@@ -289,24 +298,14 @@
   }
 
   function ensureButtonSvgIcons(root = document) {
-    const icons = {
-      trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
-      edit: '<path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>',
-      print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
-      ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'
-    };
+    const icons = { trash: "trash", edit: "edit", print: "print", ban: "ban" };
     root.querySelectorAll("button").forEach(button => {
       const hint = [button.id, button.className, button.getAttribute("aria-label"), button.title, button.getAttribute("data-print"), button.textContent].join(" ").toLowerCase().trim();
       if (!/print|បោះពុម្ព/.test(hint) && !button.hasAttribute("data-print")) return;
       const labelText = button.getAttribute("aria-label") || button.title || button.textContent.trim() || "Print";
       if (!button.getAttribute("aria-label")) button.setAttribute("aria-label", labelText);
       if (!button.title) button.title = labelText;
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("class", "ui-icon button-auto-icon");
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("focusable", "false");
-      svg.innerHTML = icons.print;
+      const svg = createIconElement(icons.print);
       button.replaceChildren(svg);
       button.classList.add("print-icon-button");
     });
@@ -323,12 +322,7 @@
       else if (/deactivate|disable|inactive/.test(hint)) iconName = "ban";
       else if (/print|បោះពុម្ព/.test(hint)) iconName = "print";
       if (!iconName) return;
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("class", "ui-icon button-auto-icon");
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("focusable", "false");
-      svg.innerHTML = icons[iconName];
+      const svg = createIconElement(icons[iconName]);
       if (iconName === "trash" || iconName === "edit" || iconName === "ban") {
         const labelText = button.textContent.trim();
         if (labelText && !button.getAttribute("aria-label")) button.setAttribute("aria-label", labelText);
@@ -340,14 +334,14 @@
     });
     // Add meaningful inline SVGs to labelled action buttons without replacing their text.
     const actionIcons = {
-      add:'<path d="M12 5v14M5 12h14"/>',
-      download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 20h14"/>',
-      save:'<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
-      search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
-      close:'<path d="m6 6 12 12M18 6 6 18"/>',
-      scan:'<path d="M4 7V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-2"/><path d="M7 12h10"/>',
-      refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/>',
-      view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+      add: "plus",
+      download: "download",
+      save: "save",
+      search: "search",
+      close: "close",
+      scan: "scan",
+      refresh: "refresh",
+      view: "view"
     };
     root.querySelectorAll("button.btn:not(.nav-link):not(.product-tile):not([data-no-auto-icon])").forEach(button => {
       if (button.querySelector("svg")) { stripLeadingButtonGlyph(button); return; }
@@ -362,12 +356,7 @@
       else if (/view|detail|មើល/.test(hint)) iconName = "view";
       else if (/add|new |create|receive|process|បន្ថែម|បង្កើត|ទទួល/.test(hint)) iconName = "add";
       if (!iconName) return;
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("class", "ui-icon button-auto-icon");
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("focusable", "false");
-      svg.innerHTML = actionIcons[iconName];
+      const svg = createIconElement(actionIcons[iconName]);
       button.insertBefore(svg, button.firstChild);
       stripLeadingButtonGlyph(button);
     });
