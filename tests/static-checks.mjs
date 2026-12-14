@@ -296,7 +296,7 @@ assert.match(html, /YUKK POS · CLOUD EDITION V4\.1/);
 assert.match(html, /YUKK POS SYSTEM V4\.1/);
 assert.match(app, /YUKK POS V4\.1 — Cloud Status/);
 assert.match(manifest, /"version": "4\.1\.0"/);
-assert.ok(sw.includes("yukk-pos-20261214-khmer-font-selector-v52"), "Service worker cache must be bumped for the Staff & Role UI");
+assert.ok(sw.includes("yukk-pos-20261214-native-app-v3"), "Service worker cache must be bumped for the PWA Native App V3 UI");
 assert.ok(sw.includes("20261214-khmer-font-selector-v52"), "Service worker shell asset query must match the Staff & Role UI");
 const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
@@ -1208,4 +1208,5 @@ assert.match(pwaAppStyles, /html\.yukk-pwa-app \.pwa-tabbar/);
 assert.match(pwaAppStyles, /html\.yukk-pwa-app #pageContent \.pos-layout/);
 assert.match(pwaAppStyles, /html\.yukk-pwa-app\[data-theme="dark"\]/);
 assert.match(pwaAppStyles, /dialog::backdrop/);
-assert.doesNotMatch(pwaAppStyles, /(^|\\n)(?![^\\n]*html\\.yukk-pwa-app)[^\\n]*\\{/m, 'Every PWA redesign selector must be scoped to installed PWA mode');
+assert.match(pwaAppStyles, /^html\.yukk-pwa-app/m, "PWA styles must be scoped to installed PWA mode");
+assert.doesNotMatch(pwaAppStyles, /^(?:body|#appShell|#pageContent)\s*\{/m, "PWA styles must not alter the browser Website");
