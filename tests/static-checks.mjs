@@ -52,7 +52,7 @@ assert.match(app, /usernameLoginEdgeFunction\s*\|\|\s*"username-login"/);
 const signInBlock = app.match(/async function signIn\(e\) \{[\s\S]*?\n  \}\n\n  async function logout/);
 assert.ok(signInBlock, "Login handler must exist exactly once");
 assert.match(signInBlock[0], /if \(loginInProgress\) return/, "Concurrent login submissions must be blocked");
-assert.match(signInBlock[0], /finally \{[\\s\\S]*?loginInProgress = false[\\s\\S]*?submitButton\.disabled = false/, "Login button and lock must always be restored");
+assert.match(signInBlock[0], /finally \{[\s\S]*?loginInProgress = false[\s\S]*?submitButton\.disabled = false/, "Login button and lock must always be restored");
 assert.doesNotMatch(signInBlock[0], /cloud\.auth\.signOut\(/, "A failed or overlapping login attempt must never clear a valid session");
 assert.match(signInBlock[0], /login activity log failed/, "Activity logging failure must not turn successful authentication into a login failure");
 assert.match(app, /cloud\.functions\.invoke\("manage-user",\s*\{\s*body:\s*payload\s*\}\)/);
