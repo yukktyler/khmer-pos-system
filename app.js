@@ -337,6 +337,7 @@
       search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
       print: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
       download: '<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 20h14"/>',
+      logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
       view: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
     };
     return `<svg class="ui-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || paths.box}</svg>`;
@@ -4915,7 +4916,7 @@
         <div id="activityLogs" class="activity-content" aria-live="polite"><div class="activity-loading">Loading activity history…</div></div><div id="activityPagination" class="activity-pagination"></div>
       </section>    `;
     if (document.documentElement.classList.contains("yukk-pwa-app")) {
-      root.insertAdjacentHTML("beforeend", `<section class="pwa-settings-logout"><div><span class="pwa-overline">ACCOUNT</span><b>${lang === "km" ? "ចេញពីគណនី" : lang === "zh" ? "退出登录" : "Sign out"}</b><small>${lang === "km" ? "ចាកចេញពីគណនី YUKK POS នេះ" : lang === "zh" ? "退出当前 YUKK POS 账户" : "Sign out of this YUKK POS account"}</small></div><button type="button" data-pwa-logout aria-label="Logout">${svgIcon("log-out")}<span>${lang === "km" ? "ចេញ" : lang === "zh" ? "退出" : "Logout"}</span></button></section>`);
+      root.insertAdjacentHTML("beforeend", `<section class="pwa-settings-logout"><div><span class="pwa-overline">ACCOUNT</span><b>${lang === "km" ? "ចេញពីគណនី" : lang === "zh" ? "退出登录" : "Sign out"}</b><small>${lang === "km" ? "ចាកចេញពីគណនី YUKK POS នេះ" : lang === "zh" ? "退出当前 YUKK POS 账户" : "Sign out of this YUKK POS account"}</small></div><button type="button" data-pwa-logout aria-label="Logout">${svgIcon("logout")}<span>${lang === "km" ? "ចេញ" : lang === "zh" ? "退出" : "Logout"}</span></button></section>`);
       root.querySelector("[data-pwa-logout]")?.addEventListener("click", event => logout(event).catch(fail));
     }
     let activityRows = [];
