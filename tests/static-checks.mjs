@@ -744,7 +744,7 @@ assert.match(app, /staff-v7-dropdown[\s\S]*?data-sv-permission=/);
 assert.match(app, /data-sv-reset=/);
 assert.match(app, /data-sv-delete=/);
 assert.match(app, /id="staffV7Save"/);
-assert.match(app, /payload\.branch_ids=staffBranchMap\.filter/);
+assert.match(app, /branch_ids:selectedBranchIds/);
 assert.match(styles, /\.staff-v7-dropdown \.staff-v7-permissions[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(styles, /\.staff-v7-account-actions[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.ok(html.includes("20261214-staff-details-branch-v8"));
