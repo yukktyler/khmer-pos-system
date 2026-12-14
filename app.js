@@ -4666,7 +4666,8 @@
       const picker = $("langToggle");
       if (!picker) return;
       const modalOpen = document.querySelector("dialog[open]");
-      if (modalOpen && typeof picker.showPopover === "function") {
+      const supportsPopover = typeof picker.showPopover === "function" && typeof picker.hidePopover === "function";
+      if (modalOpen && supportsPopover) {
         if (!picker.matches(":popover-open")) {
           const rect = picker.getBoundingClientRect();
           const placeholder = document.createElement("span");
@@ -4687,7 +4688,7 @@
           }
         }
       } else {
-        if (picker.matches(":popover-open")) picker.hidePopover();
+        if (supportsPopover && picker.matches(":popover-open")) picker.hidePopover();
         picker.removeAttribute("popover");
         picker._yukkModalPlaceholder?.remove();
         delete picker._yukkModalPlaceholder;
