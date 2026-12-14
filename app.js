@@ -245,6 +245,15 @@
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
       "arrow-left": '<path d="m15 18-6-6 6-6"/><path d="M20 12H9"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
+      minus: '<path d="M5 12h14"/>',
+      "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+      "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+      "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+      refresh: '<path d="M20 7v5h-5"/><path d="M4.9 9A7.5 7.5 0 0 1 18 6l2 6M4 17v-5h5"/><path d="M19.1 15A7.5 7.5 0 0 1 6 18l-2-6"/>',
+      "arrow-up-right": '<path d="M7 17 17 7M8 7h9v9"/>',
+      "arrows-up-down": '<path d="M12 3v18m-5-5 5 5 5-5M7 8l5-5 5 5"/>',
+      layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+      "circle-dot": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/>',
       edit: '<path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>',
       branch: '<path d="M6 3v12a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>',
       check: '<path d="m5 12 4 4L19 6"/>',
@@ -526,7 +535,7 @@
     const status = $("connectionStatus");
     if (!status) return;
     const key = cloudConnectionState === "online" ? "cloud_online" : cloudConnectionState === "offline" ? "cloud_offline" : cloudConnectionState === "unavailable" ? "cloud_unavailable" : "cloud_checking";
-    status.textContent = "● " + (I18N[lang]?.[key] || I18N.en[key] || "Checking Cloud…");
+    status.innerHTML = svgIcon("circle-dot") + " " + (I18N[lang]?.[key] || I18N.en[key] || "Checking Cloud…");
     status.classList.toggle("is-online", cloudConnectionState === "online");
     status.classList.toggle("is-offline", cloudConnectionState !== "online");
     status.classList.toggle("is-checking", cloudConnectionState === "checking");
@@ -825,7 +834,7 @@
     $("currentBranchLabel").textContent = branchName(currentBranch) || (lang === "km" ? "ជ្រើសរើសសាខា" : "Select branch");
     $("currentBranchMenu").innerHTML = branches.map(branch => `
       <button type="button" class="current-branch-option ${branch.id === currentBranch ? "active" : ""}" role="option" aria-selected="${branch.id === currentBranch}" data-current-branch="${branch.id}">
-        <span class="current-branch-option-icon">${svgIcon("branch")}</span><span>${esc(branch.name)}</span>${branch.id === currentBranch ? '<span class="current-branch-check">✓</span>' : ""}
+        <span class="current-branch-option-icon">${svgIcon("branch")}</span><span>${esc(branch.name)}</span>${branch.id === currentBranch ? '<span class="current-branch-check">${svgIcon("check")}</span>' : ""}
       </button>`).join("") || '<div class="current-branch-empty">No branches available</div>';
     $("currentBranchTrigger").disabled = branches.length <= 1;
     $("currentBranchTrigger").setAttribute("aria-expanded", "false");
@@ -3782,7 +3791,7 @@
       const enabled=key=>{const saved=userPermissionRows.find(row=>row.user_id===user?.id&&row.permission_key===key);return saved?saved.enabled:(user?.role==="admin"?key!=="finance.manage":["dashboard.view","pos.use","products.view","inventory.view"].includes(key));};
       root.innerHTML = `
         <section class="staff-v2-page">
-          <header class="staff-v2-header"><div><small>YUKK POS · ACCOUNT SECURITY</small><h2>${t(isOwner() ? "nav_admin_management" : "nav_staff")}</h2><p class="muted">${isOwner()?"Manage Admin accounts and their access":"Manage Staff accounts, roles and branch access"}</p></div><button class="btn primary" id="svAdd">＋ Add Staff</button></header>
+          <header class="staff-v2-header"><div><small>YUKK POS · ACCOUNT SECURITY</small><h2>${t(isOwner() ? "nav_admin_management" : "nav_staff")}</h2><p class="muted">${isOwner()?"Manage Admin accounts and their access":"Manage Staff accounts, roles and branch access"}</p></div><button class="btn primary" id="svAdd">${svgIcon("plus")}<span>Add Staff</span></button></header>
           <div class="staff-v2-stats"><div><small>Total Accounts</small><b>${users.length}</b></div><div><small>Active</small><b>${users.filter(x=>x.is_active).length}</b></div><div><small>Inactive</small><b>${users.filter(x=>!x.is_active).length}</b></div></div>
           <div class="staff-v2-workspace">
             <section class="staff-v2-directory">
@@ -3790,9 +3799,9 @@
               <div class="staff-v2-search-row"><input class="staff-v2-search" id="svSearch" type="search" value="${esc(query)}" placeholder="Search staff, username or branch..."><button class="btn outline staff-v2-clear" id="svClear" type="button">Clear</button></div>
               <div class="staff-v2-filters staff-v2-filters-one-row"><select id="svRole"><option value="">All Role</option><option value="admin" ${role==="admin"?"selected":""}>Admin</option><option value="cashier" ${role==="cashier"?"selected":""}>Staff / Cashier</option></select><select id="svBranch" ${isOwner()?"disabled aria-label=\"Branch filter unavailable for Admin accounts\"":""}><option value="">All Branches</option>${isOwner()?"":[...new Set(staffBranchMap.map(x=>x.branch_id))].map(id=>'<option value="'+esc(id)+'" '+(branch===id?"selected":"")+'>'+esc(branchName(id))+'</option>').join("")}</select><select id="svStatus"><option value="">All Status</option><option value="active" ${status==="active"?"selected":""}>Active</option><option value="inactive" ${status==="inactive"?"selected":""}>Inactive</option></select></div>
               <div class="staff-v2-list">
-                ${rows.map(x=>'<button type="button" class="staff-v2-list-row '+(x.id===selectedId?"selected":"")+'" data-sv-select="'+esc(x.id)+'"><span class="staff-v2-avatar">'+esc((x.full_name||"U").trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase())+'</span><span class="staff-v2-identity"><b>'+esc(x.full_name||"User")+'</b><small>'+esc(x.username||"—")+' · '+esc(branchText(x))+'</small></span><span class="staff-v2-meta"><b>'+esc(x.role==="cashier"?"Staff":x.role)+'</b><small class="'+(x.is_active?"active":"inactive")+'">'+(x.is_active?"Active":"Inactive")+'</small></span><span class="staff-v2-chevron">›</span></button>').join("")||'<div class="staff-v2-empty">No matching accounts found</div>'}
+                ${rows.map(x=>'<button type="button" class="staff-v2-list-row '+(x.id===selectedId?"selected":"")+'" data-sv-select="'+esc(x.id)+'"><span class="staff-v2-avatar">'+esc((x.full_name||"U").trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase())+'</span><span class="staff-v2-identity"><b>'+esc(x.full_name||"User")+'</b><small>'+esc(x.username||"—")+' · '+esc(branchText(x))+'</small></span><span class="staff-v2-meta"><b>'+esc(x.role==="cashier"?"Staff":x.role)+'</b><small class="'+(x.is_active?"active":"inactive")+'">'+(x.is_active?"Active":"Inactive")+'</small></span><span class="staff-v2-chevron">'+svgIcon("chevron-right")+'</span></button>').join("")||'<div class="staff-v2-empty">No matching accounts found</div>'}
               </div>
-              <footer class="staff-v2-pagination"><span class="staff-v2-pagination-range">Showing ${matches.length?(pageNo-1)*pageSize+1:0}–${Math.min(pageNo*pageSize,matches.length)} of ${matches.length}</span><div class="staff-v2-pagination-controls"><button type="button" id="svPrev" aria-label="Previous page" ${pageNo===1?"disabled":""}>‹</button><span class="staff-v2-pagination-current">${pageNo} / ${pages}</span><button type="button" id="svNext" aria-label="Next page" ${pageNo===pages?"disabled":""}>›</button></div></footer>
+              <footer class="staff-v2-pagination"><span class="staff-v2-pagination-range">Showing \${matches.length?(pageNo-1)*pageSize+1:0}–\${Math.min(pageNo*pageSize,matches.length)} of \${matches.length}</span>\${matches.length>pageSize?'<div class="staff-v2-pagination-controls"><button type="button" id="svPrev" aria-label="Previous page" '+(pageNo===1?"disabled":"")+'>'+svgIcon("chevron-left")+'</button><span class="staff-v2-pagination-current">'+pageNo+' / '+pages+'</span><button type="button" id="svNext" aria-label="Next page" '+(pageNo===pages?"disabled":"")+'>'+svgIcon("chevron-right")+'</button></div>':""}</footer>
             </section>
             <aside class="staff-v2-details ${mobileDetail?"mobile-open":""}">
               ${user?'<header><div><h3>Staff Details</h3><small>Account profile and access control</small></div><button id="svBack" class="staff-v2-back" type="button" aria-label="Close staff details" title="Close">'+svgIcon("close")+'</button></header><div class="staff-v2-profile-grid"><div><small>NAME</small><b>'+esc(user.full_name||"—")+'</b></div><div><small>USERNAME</small><b>'+esc(user.username||"—")+'</b></div><div><small>STATUS</small><b class="'+(user.is_active?"active":"inactive")+'">'+(user.is_active?"Active":"Inactive")+'</b></div><div><small>BRANCH</small><b>'+esc(branchText(user))+'</b></div></div><nav class="staff-v2-tabs"><button data-sv-tab="permissions" class="'+(tab==="permissions"?"active":"") +'">Permissions</button><button data-sv-tab="info" class="'+(tab==="info"?"active":"") +'">Info</button><button data-sv-tab="activity" class="'+(tab==="activity"?"active":"") +'">Activity</button></nav>'+
@@ -4189,7 +4198,7 @@
       </div>
       <div class="panel">
         <h2>YUKK POS V4.1 — Cloud Status</h2>
-        <p><span class="live-dot">● Connected to Supabase Cloud</span></p>
+        <p><span class="live-dot"><span class="live-dot-indicator" aria-hidden="true"></span>Connected to Supabase Cloud</span></p>
         <p class="muted">Account: <b>${esc(profile?.full_name || "User")}</b> (${esc(profile?.role?.toUpperCase() || "")})</p>
         <p class="muted">Supabase Endpoint: <code>${esc(cfg.supabaseUrl)}</code></p>
         <div class="notice">
@@ -4197,7 +4206,7 @@
         </div>
       </div>
       <section class="activity-dashboard" aria-labelledby="activityHeading">
-        <div class="activity-heading"><div><p class="activity-eyebrow">SYSTEM MONITOR</p><h2 id="activityHeading">Activity Logs</h2><p class="muted">Track important actions across your business.</p></div><button type="button" class="btn outline" id="refreshActivity">↻ Refresh</button></div>
+        <div class="activity-heading"><div><p class="activity-eyebrow">SYSTEM MONITOR</p><h2 id="activityHeading">Activity Logs</h2><p class="muted">Track important actions across your business.</p></div><button type="button" class="btn outline" id="refreshActivity">${svgIcon("refresh")}<span>Refresh</span></button></div>
         <div class="activity-stats" id="activityStats"><article class="activity-stat"><span>Total activities</span><strong>—</strong></article><article class="activity-stat"><span>POS checkouts</span><strong>—</strong></article><article class="activity-stat"><span>Today</span><strong>—</strong></article></div>
         <div class="activity-toolbar"><label class="activity-search">${svgIcon("search")}<input id="activitySearch" type="search" placeholder="Search user, invoice, action..." autocomplete="off"></label><select id="activityActionFilter" aria-label="Filter by action"><option value="">All actions</option></select><select id="activityBranchFilter" aria-label="Filter by branch"><option value="">All branches</option></select><input id="activityDateFilter" type="date" aria-label="Filter by date"></div>
         <div class="activity-results-line"><span id="activityResultCount">Loading activities…</span><span>Latest 100 records</span></div>
@@ -4215,10 +4224,10 @@
       const rows=filteredRows(),pages=Math.max(1,Math.ceil(rows.length/pageSize));activityPage=Math.min(activityPage,pages);
       const from=(activityPage-1)*pageSize,part=rows.slice(from,from+pageSize);
       $("activityResultCount").textContent=rows.length?"Showing "+(from+1)+"–"+Math.min(from+pageSize,rows.length)+" of "+rows.length+" activities":"No matching activities";
-      const detail=r=>{const m=metaOf(r),entries=Object.entries(m);return '<details class="activity-details"><summary>View details⌄</summary><div class="activity-detail-panel">'+(entries.length?'<dl class="activity-detail-grid">'+entries.map(([k,v])=>'<div><dt>'+esc(titleOf(k))+'</dt><dd>'+esc(typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"—"))+'</dd></div>').join("")+'</dl>':'<p>No additional details recorded.</p>')+(r.entity_id?'<p class="activity-id"><b>Record ID</b><code>'+esc(r.entity_id)+'</code></p>':"")+'<details class="activity-json"><summary>Raw metadata</summary><pre>'+esc(JSON.stringify(m,null,2))+'</pre></details></div></details>';};
+      const detail=r=>{const m=metaOf(r),entries=Object.entries(m);return '<details class="activity-details"><summary>View details'+svgIcon("chevron-down")+'</summary><div class="activity-detail-panel">'+(entries.length?'<dl class="activity-detail-grid">'+entries.map(([k,v])=>'<div><dt>'+esc(titleOf(k))+'</dt><dd>'+esc(typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"—"))+'</dd></div>').join("")+'</dl>':'<p>No additional details recorded.</p>')+(r.entity_id?'<p class="activity-id"><b>Record ID</b><code>'+esc(r.entity_id)+'</code></p>':"")+'<details class="activity-json"><summary>Raw metadata</summary><pre>'+esc(JSON.stringify(m,null,2))+'</pre></details></div></details>';};
       if(!part.length)$("activityLogs").innerHTML='<div class="activity-empty"><b>No activities found</b><p>Try changing your search or filters.</p></div>';
       else {
-        const cards=part.map(r=>{const m=metaOf(r),u=r.full_name||r.username||(r.user_id||"System activity"),d=new Date(r.created_at),dt=Number.isNaN(d.getTime())?"Unknown date":d.toLocaleString(),a=String(r.action||""),tone=a.includes("checkout")?"sale":a.includes("deactivat")||a.includes("delete")?"danger":a.includes("stock")||a.includes("adjust")?"stock":a.includes("upsert")?"create":"update",icon=tone==="sale"?"↗":tone==="danger"?"×":tone==="stock"?"⇅":tone==="create"?"▣":"•",invoice=m.invoice?'<small class="activity-invoice">'+esc(m.invoice)+'</small>':"";return {u,dt,tone,icon,invoice,action:titleOf(a),entity:esc(r.entity||"—"),details:detail(r)};});
+        const cards=part.map(r=>{const m=metaOf(r),u=r.full_name||r.username||(r.user_id||"System activity"),d=new Date(r.created_at),dt=Number.isNaN(d.getTime())?"Unknown date":d.toLocaleString(),a=String(r.action||""),tone=a.includes("checkout")?"sale":a.includes("deactivat")||a.includes("delete")?"danger":a.includes("stock")||a.includes("adjust")?"stock":a.includes("upsert")?"create":"update",iconName=tone==="sale"?"arrow-up-right":tone==="danger"?"close":tone==="stock"?"arrows-up-down":tone==="create"?"layers":"circle-dot",icon=svgIcon(iconName,"activity-svg-icon"),invoice=m.invoice?'<small class="activity-invoice">'+esc(m.invoice)+'</small>':"";return {u,dt,tone,icon,invoice,action:titleOf(a),entity:esc(r.entity||"—"),details:detail(r)};});
         $("activityLogs").innerHTML='<div class="activity-table-wrap"><table class="activity-table"><thead><tr><th>Activity</th><th>User</th><th>Date & time</th><th>Entity</th><th>Details</th></tr></thead><tbody>'+cards.map(v=>'<tr><td><span class="activity-action-icon '+v.tone+'">'+v.icon+'</span><span class="activity-action-cell"><b>'+esc(v.action)+'</b>'+v.invoice+'</span></td><td>'+esc(v.u)+'</td><td class="activity-date">'+esc(v.dt)+'</td><td><span class="activity-entity">'+v.entity+'</span></td><td>'+v.details+'</td></tr>').join("")+'</tbody></table></div><div class="activity-mobile-list">'+cards.map(v=>'<article class="activity-mobile-card"><div class="activity-mobile-top"><span class="activity-action-icon '+v.tone+'">'+v.icon+'</span><div class="activity-mobile-title"><b>'+esc(v.action)+'</b>'+v.invoice+'</div><span class="activity-entity">'+v.entity+'</span></div><div class="activity-mobile-meta">'+esc(v.u)+' · '+esc(v.dt)+'</div>'+v.details+'</article>').join("")+'</div>';
       }
       $("activityPagination").innerHTML=rows.length>pageSize?'<button class="mini" id="activityPrev" '+(activityPage===1?"disabled":"")+'>Previous</button><span>Page '+activityPage+' of '+pages+'</span><button class="mini" id="activityNext" '+(activityPage===pages?"disabled":"")+'>Next</button>':"";
@@ -4236,7 +4245,7 @@
         $("activityStats").innerHTML='<article class="activity-stat"><span>Total activities</span><strong>'+activityRows.length+'</strong><small>Latest records</small></article><article class="activity-stat"><span>POS checkouts</span><strong>'+checkout+'</strong><small>Sales recorded</small></article><article class="activity-stat"><span>Today</span><strong>'+todayCount+'</strong><small>Activities today</small></article>';
         renderActivity();
       } catch(error) { console.error(error);$("activityLogs").innerHTML='<div class="activity-error"><b>Could not load activity logs</b><p>'+esc(error.message||"Please try again.")+'</p></div>'; }
-      finally {button.disabled=false;button.textContent="↻ Refresh";}
+      finally {button.disabled=false;button.innerHTML=svgIcon("refresh")+'<span>Refresh</span>';}
     };
     $("refreshActivity").addEventListener("click",loadLogs);
     ["activitySearch","activityActionFilter","activityBranchFilter","activityDateFilter"].forEach(id=>$(id).addEventListener(id==="activitySearch"?"input":"change",()=>{activityPage=1;renderActivity();}));
