@@ -14980,3 +14980,54 @@ html body #appShell#appShell#appShell :is(table,thead,tbody,tfoot,tr,th,td):not(
   #appShell .data-table tbody td,
   #appShell .activity-table tbody td{padding:11px 12px!important}
 }
+
+
+/* V5.6 — unified crisp SVG icon rendering and one table-header standard.
+   Preserve per-control icon sizing while normalizing stroke clarity and alignment. */
+#appShell svg.ui-icon,
+#loginScreen svg.ui-icon{
+  display:inline-block!important;
+  min-width:12px;
+  min-height:12px;
+  flex-shrink:0!important;
+  fill:none;
+  stroke:currentColor!important;
+  stroke-width:2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  opacity:1!important;
+  shape-rendering:geometricPrecision;
+  overflow:visible;
+  vertical-align:middle;
+}
+#appShell button>svg.ui-icon,
+#loginScreen button>svg.ui-icon{
+  display:block!important;
+}
+#appShell .nav-ico>svg,
+#appShell #mainNav .nav-link .nav-ico svg{
+  stroke-width:2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  opacity:1!important;
+  shape-rendering:geometricPrecision;
+}
+
+/* Every operational table shares the exact Apple Spreadsheet Pro header tone.
+   Receipt tables are excluded because their print layout has its own paper styling. */
+#appShell table:not(.receipt-table) thead th,
+#appShell .staff-v2-table th{
+  color:#66766d!important;
+  background:#f1f4f2!important;
+  border-color:#e3e9e5!important;
+  border-bottom:1px solid #e3e9e5!important;
+  font-weight:750!important;
+  letter-spacing:.055em!important;
+}
+:root[data-theme="dark"] #appShell table:not(.receipt-table) thead th,
+:root[data-theme="dark"] #appShell .staff-v2-table th{
+  color:#b9c9bf!important;
+  background:#24342b!important;
+  border-color:rgba(190,210,198,.16)!important;
+  border-bottom-color:rgba(190,210,198,.16)!important;
+}
