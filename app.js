@@ -4624,13 +4624,22 @@
     }
   }
 
+  let loginInProgress = false;
+
   async function signIn(e) {
     e.preventDefault();
+    // Prevent overlapping requests: a late failed attempt must never clear a
+    // session created by an earlier successful tap (especially on iOS/PWA).
+    if (loginInProgress) return;
+    loginInProgress = true;
+    const form = $("loginForm");
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
     const identity = $("email").value.trim();
     const password = $("password").value;
     const message = $("loginMessage");
     message.textContent = ({ km: "កំពុងចូលប្រើ...", en: "Signing in...", zh: "正在登录…" })[lang];
-    let authenticated = false;
     try {
       let user = null;
       if (identity.includes("@")) {
@@ -4660,7 +4669,6 @@
         user = sessionData.user;
       }
       if (!user) throw new Error("Could not load authenticated user");
-      authenticated = true;
       try {
         await showApp(user);
       } catch (appError) {
@@ -4670,10 +4678,20 @@
           : "Signed in, but the dashboard could not load: ") + (appError?.message || "Unknown error");
         return;
       }
-      await logActivity("login", "auth", { role: profile?.role || null });
+      // Activity logging is non-blocking for authentication. A log failure
+      // must not make a successful sign-in appear to have failed.
+      try {
+        await logActivity("login", "auth", { role: profile?.role || null });
+      } catch (activityError) {
+        console.warn("YUKK POS login activity log failed:", activityError);
+      }
     } catch (err) {
+      // Do not sign out here: a failed/overlapping login request must not
+      // destroy an already-established Supabase session.
       message.textContent = err.message || (lang === "km" ? "ចូលប្រើមិនបានជោគជ័យ" : "Sign in failed");
-      if (!authenticated) await cloud.auth.signOut();
+    } finally {
+      loginInProgress = false;
+      if (submitButton) submitButton.disabled = false;
     }
   }
 
