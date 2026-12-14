@@ -418,54 +418,349 @@
   // Translate remaining literal UI copy in both directions. User-entered names,
   // product names, categories, and account names are intentionally preserved.
   const UI_TEXT_PAIRS = [
-    ["Dashboard","ផ្ទាំងគ្រប់គ្រង"],["Returns","ការបង្វិលទំនិញ"],["Log out","ចាកចេញ"],["Open menu","បើកម៉ឺនុយ"],["Language","ភាសា"],["Display currency","បង្ហាញរូបិយប័ណ្ណ"],["Show Khmer riel","បង្ហាញប្រាក់រៀល"],["Show US dollars","បង្ហាញប្រាក់ដុល្លារ"],["Role","តួនាទី"],["Role Security","សុវត្ថិភាពតាមតួនាទី"],["MULTI-BRANCH","ច្រើនសាខា"],["owner@example.com or staff username","អ៊ីមែលម្ចាស់ប្រព័ន្ធ ឬឈ្មោះអ្នកប្រើប្រាស់បុគ្គលិក"],["Scan barcode or enter SKU & press Enter...","ស្កេនបាកូដ ឬបញ្ចូល SKU រួចចុច Enter..."],["Filter by product name or category...","ស្វែងរកតាមឈ្មោះមុខទំនិញ ឬប្រភេទ..."],["Cash (សាច់ប្រាក់)","សាច់ប្រាក់"],["Bank Transfer","ផ្ទេរប្រាក់តាមធនាគារ"],["Show Current Order","បង្ហាញការបញ្ជាទិញបច្ចុប្បន្ន"],["Hide Current Order","លាក់ការបញ្ជាទិញបច្ចុប្បន្ន"],["Hold order","រក្សាទុកការបញ្ជាទិញ"],["Resume order","បន្តការបញ្ជាទិញ"],["Tap to copy username","ចុចដើម្បីចម្លងឈ្មោះអ្នកប្រើប្រាស់"],["Staff actions","សកម្មភាពបុគ្គលិក"],["Export products","នាំចេញមុខទំនិញ"],["Import products","នាំចូលមុខទំនិញ"],["Manage categories","គ្រប់គ្រងប្រភេទទំនិញ"],["Edit product","កែប្រែមុខទំនិញ"],["Print barcode label","បោះពុម្ពស្លាកបាកូដ"],["Deactivate product","បិទដំណើរការមុខទំនិញ"],["Delete category","លុបប្រភេទទំនិញ"],["Delete user","លុបគណនី"],["Edit staff","កែប្រែបុគ្គលិក"],["Reset password","កំណត់ពាក្យសម្ងាត់ឡើងវិញ"],["Receive Stock / New Purchase","ទទួលស្តុក / បង្កើតការទិញចូល"],["Process Return / Refund","ដំណើរការបង្វិលទំនិញ / សងប្រាក់"],["Open Cashier Shift","បើកវេនអ្នកគិតលុយ"],["Close Current Shift","បិទវេនបច្ចុប្បន្ន"],["Return Ref","លេខយោងការបង្វិល"],["Sale ID","លេខសម្គាល់ការលក់"],["Method","វិធីសាស្ត្រ"],["Opening cash","សាច់ប្រាក់ពេលបើកវេន"],["Expected cash","សាច់ប្រាក់រំពឹងទុក"],["Closing cash","សាច់ប្រាក់ពេលបិទវេន"],["Variance","ចំនួនខុសគ្នា"],["CASHIER","អ្នកគិតលុយ"],["OPENED","ពេលបើក"],["CLOSED","ពេលបិទ"],["OPENING","សមតុល្យដើម"],["EXPECTED","ចំនួនរំពឹងទុក"],["CLOSING","សមតុល្យចុងក្រោយ"],["VARIANCE","ចំនួនខុសគ្នា"],["No permissions have been enabled for this account. Please contact the Owner.","គណនីនេះមិនទាន់មានសិទ្ធិប្រើប្រាស់ទេ។ សូមទាក់ទងម្ចាស់ប្រព័ន្ធ។"],["You do not have permission to access this page.","អ្នកមិនមានសិទ្ធិចូលប្រើទំព័រនេះទេ។"],["You do not have permission to access this page","អ្នកមិនមានសិទ្ធិចូលប្រើទំព័រនេះទេ"],["POS permission required","ត្រូវការសិទ្ធិប្រើប្រាស់ប្រព័ន្ធលក់"],["Product management permission required","ត្រូវការសិទ្ធិគ្រប់គ្រងមុខទំនិញ"],["Stock adjustment permission required","ត្រូវការសិទ្ធិកែសម្រួលស្តុក"],["Customer module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងអតិថិជនជាមុន។"],["Supplier module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងអ្នកផ្គត់ផ្គង់ជាមុន។"],["Purchase module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងការទិញចូលជាមុន។"],["Return module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងការបង្វិលទំនិញជាមុន។"],["Cashier shift module migration is required or shift permission is disabled.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងវេនអ្នកគិតលុយ ឬបើកសិទ្ធិប្រើប្រាស់វេន។"],["Camera scanner library offline. Use USB scanner.","បណ្ណាល័យស្កេនតាមកាមេរ៉ាមិនដំណើរការទេ។ សូមប្រើម៉ាស៊ីនស្កេន USB។"],["Camera permission denied or unavailable.","មិនអនុញ្ញាតឱ្យប្រើកាមេរ៉ា ឬកាមេរ៉ាមិនអាចប្រើបានទេ។"],["Customer (optional)","អតិថិជន (មិនចាំបាច់)"],["Walk-in Customer","អតិថិជនមកទិញផ្ទាល់"],["Barcode Label","ស្លាកបាកូដ"],["Barcode not found:","រកមិនឃើញបាកូដ៖"],["Payment pending verification","រង់ចាំការផ្ទៀងផ្ទាត់ការទូទាត់"],["Payment successful:","ទូទាត់ប្រាក់ជោគជ័យ៖"],["QR expired. Please create a new payment.","QR ផុតកំណត់។ សូមបង្កើតការទូទាត់ថ្មី។"],["Stock updated","បានកែប្រែស្តុក"],["Stock transferred","បានផ្ទេរស្តុក"],["Stock take saved","បានរក្សាទុកការរាប់ស្តុក"],["Sale completed","ការលក់បានបញ្ចប់"],["Sale completed; customer link failed:","ការលក់បានជោគជ័យ ប៉ុន្តែភ្ជាប់អតិថិជនមិនបាន៖"],["No categories found","រកមិនឃើញប្រភេទទំនិញទេ"],["No categories yet","មិនទាន់មានប្រភេទទំនិញទេ"],["Categories","ប្រភេទទំនិញ"],["New category name:","ឈ្មោះប្រភេទថ្មី៖"],["Delete category","លុបប្រភេទទំនិញ"],["Deactivate this product? Existing sales history will be preserved.","បិទដំណើរការមុខទំនិញនេះ? ប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុកដដែល។"],["Product deactivated","បានបិទដំណើរការមុខទំនិញ"],["Imported","បាននាំចូល"],["Branch name:","ឈ្មោះសាខា៖"],["Address (optional):","អាសយដ្ឋាន (មិនចាំបាច់)៖"],["Phone (optional):","លេខទូរស័ព្ទ (មិនចាំបាច់)៖"],["Full name:","ឈ្មោះពេញ៖"],["Username:","ឈ្មោះអ្នកប្រើប្រាស់៖"],["Assigned branch names, separated by commas:","ឈ្មោះសាខាដែលបានកំណត់ (បំបែកដោយសញ្ញាក្បៀស)៖"],["Select at least one valid branch name","សូមជ្រើសរើសឈ្មោះសាខាដែលត្រឹមត្រូវយ៉ាងហោចណាស់មួយ"],["Enter new password (minimum 8 characters):","បញ្ចូលពាក្យសម្ងាត់ថ្មី (យ៉ាងហោចណាស់ ៨ តួអក្សរ)៖"],["Password must be at least 8 characters","ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៨ តួអក្សរ"],["Delete this user permanently? This cannot be undone.","តើអ្នកចង់លុបគណនីនេះជាអចិន្ត្រៃយ៍មែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។"],["Activate this account?","តើអ្នកចង់បើកដំណើរការគណនីនេះមែនទេ?"],["Deactivate this account?","តើអ្នកចង់បិទដំណើរការគណនីនេះមែនទេ?"],["Permissions","សិទ្ធិ"],["Reset password","កំណត់ពាក្យសម្ងាត់ឡើងវិញ"],["Edit staff","កែប្រែបុគ្គលិក"],["Delete staff","លុបបុគ្គលិក"],["បានរក្សាទុក Order រង់ចាំ","បានរក្សាទុកការបញ្ជាទិញរង់ចាំ"],["គ្មាន Order រង់ចាំទេ","មិនមានការបញ្ជាទិញរង់ចាំទេ"],["បានបន្ត Order","បានបន្តការបញ្ជាទិញ"],["Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ","ម្ចាស់ប្រព័ន្ធមិនអាចចូលមើលទិន្នន័យសាខារបស់អ្នកគ្រប់គ្រងបានទេ"],["Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។","ម្ចាស់ប្រព័ន្ធមិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម និងសាខារបស់អ្នកគ្រប់គ្រងបានទេ។"],["Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។","ម្ចាស់ប្រព័ន្ធមិនទាន់បើកសិទ្ធិឱ្យគណនីនេះទេ។ សូមទាក់ទងម្ចាស់ប្រព័ន្ធ។"],["Owner មិនមានសិទ្ធិមើល ឬគ្រប់គ្រង Branch របស់ Admin ទេ។","ម្ចាស់ប្រព័ន្ធមិនមានសិទ្ធិមើល ឬគ្រប់គ្រងសាខារបស់អ្នកគ្រប់គ្រងទេ។"],["គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា","គ្រប់គ្រងគណនីម្ចាស់ប្រព័ន្ធ អ្នកគ្រប់គ្រង បុគ្គលិក និងសិទ្ធិតាមសាខា"],["បាន Copy Username ហើយ","បានចម្លងឈ្មោះអ្នកប្រើប្រាស់ហើយ"],["ចុចដើម្បី Copy Username","ចុចដើម្បីចម្លងឈ្មោះអ្នកប្រើប្រាស់"],["គ្រប់សាខាទាំងអស់ (All Branches)","គ្រប់សាខាទាំងអស់"],["បានលុប Category ហើយ","បានលុបប្រភេទទំនិញហើយ"],["សូមជ្រើស Category ជាមុន","សូមជ្រើសរើសប្រភេទជាមុន"],["មិនអាចលុប Other បានទេ","មិនអាចលុបប្រភេទផ្សេងៗបានទេ"],["សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន","សូមដំឡើងមុខងារគ្រប់គ្រងប្រភេទចំណូល និងចំណាយជាមុន"],["រក្សាទុកទំនិញជោគជ័យ!","បានរក្សាទុកមុខទំនិញជោគជ័យ!"],["បាន Copy Username ហើយ","បានចម្លងឈ្មោះអ្នកប្រើប្រាស់ហើយ"],["បន្ថែមទៅកន្ត្រក","បន្ថែមទៅក្នុងកន្ត្រក"],["PRODUCT","មុខទំនិញ"],["PRODUCTS","មុខទំនិញ"],["BARCODE","បាកូដ"],["ON HAND","ចំនួននៅសល់"],["MIN STOCK","ស្តុកអប្បបរមា"],["QUICK ADJUST","កែសម្រួលរហ័ស"],["COST","តម្លៃដើម"],["PRICE","តម្លៃលក់"],["STOCK","ស្តុក"],["INVOICE","វិក្កយបត្រ"],["DATE","កាលបរិច្ឆេទ"],["PAYMENT","ការទូទាត់"],["STATUS","ស្ថានភាព"],["TOTAL","សរុប"],["RECEIPT","វិក្កយបត្រ"],["Item","មុខទំនិញ"],["Qty","ចំនួន"],["Subtotal:","សរុបរង៖"],["Discount:","បញ្ចុះតម្លៃ៖"],["PAYMENT METHOD","វិធីសាស្ត្រទូទាត់"],["TRANSACTIONS","ប្រតិបត្តិការ"],["TOTAL AMOUNT","ទឹកប្រាក់សរុប"],["Account","គណនី"],["Income","ចំណូល"],["Expense","ចំណាយ"],["Net","សមតុល្យសុទ្ធ"],["Units Sold","ចំនួនដែលបានលក់"],["Best Selling Products","មុខទំនិញលក់ដាច់"],["Sales by Payment Method","ការលក់តាមវិធីទូទាត់"],["Cash / Bank by Currency","សាច់ប្រាក់ / ធនាគារតាមរូបិយប័ណ្ណ"],["Record Income / Expense","កត់ត្រាចំណូល / ចំណាយ"],["Income & Expense Ledger","បញ្ជីចំណូល និងចំណាយ"],["Finance category","ប្រភេទហិរញ្ញវត្ថុ"],["Add category","បន្ថែមប្រភេទ"],["Delete category","លុបប្រភេទ"],["Amount","ចំនួនទឹកប្រាក់"],["Description","ការពិពណ៌នា"],["Optional","មិនចាំបាច់"],["Select category","ជ្រើសរើសប្រភេទ"],["From","ចាប់ពី"],["To","ដល់"],["Print Report","បោះពុម្ពរបាយការណ៍"],["Print","បោះពុម្ព"],["Void","បោះបង់"],["Reason for voiding this order:","មូលហេតុនៃការបោះបង់ការបញ្ជាទិញនេះ៖"],["A reason is required","ត្រូវបញ្ចូលមូលហេតុ"],["Order voided and stock restored","បានបោះបង់ការបញ្ជាទិញ និងស្តារស្តុកវិញ"],["Invoice:","វិក្កយបត្រ៖"],["Date:","កាលបរិច្ឆេទ៖"],["Staff:","បុគ្គលិក៖"],["Payment:","ការទូទាត់៖"],["Status:","ស្ថានភាព៖"],["Quantity × Cost Price","ចំនួន × តម្លៃដើម"],["Stock Transfer","ផ្ទេរស្តុក"],["Stock Take","រាប់ស្តុក"],["Save Record","រក្សាទុក"],["Record saved successfully","បានរក្សាទុកទិន្នន័យជោគជ័យ"],["Imported","បាននាំចូល"],["Category deleted","បានលុបប្រភេទ"],["Category updated","បានកែប្រែប្រភេទ"],["Product saved to Cloud","បានរក្សាទុកមុខទំនិញក្នុង Cloud"],["Product management permission required","ត្រូវការសិទ្ធិគ្រប់គ្រងមុខទំនិញ"],["Stock adjustment permission required","ត្រូវការសិទ្ធិកែសម្រួលស្តុក"],["No other accessible branch available","មិនមានសាខាផ្សេងទៀតដែលអាចប្រើបានទេ"],["Transfer to branch:","ផ្ទេរទៅសាខា៖"],["Enter number:","បញ្ចូលលេខ៖"],["Enter product SKU / barcode:","បញ្ចូល SKU / បាកូដទំនិញ៖"],["Quantity to transfer (available","ចំនួនត្រូវផ្ទេរ (មានស្តុក"],["Reference / note (optional):","លេខយោង / កំណត់ចំណាំ (មិនចាំបាច់)៖"],["Stock transferred","បានផ្ទេរស្តុក"],["Enter product SKU / barcode to count:","បញ្ចូល SKU / បាកូដទំនិញដើម្បីរាប់៖"],["Physical counted quantity for","ចំនួនដែលរាប់បានសម្រាប់"],["Stock take note (optional):","កំណត់ចំណាំការរាប់ស្តុក (មិនចាំបាច់)៖"],["Stock take saved","បានរក្សាទុកការរាប់ស្តុក"],["Inventory Value ·","តម្លៃស្តុក ·"],["Filter movement history","ស្វែងរកប្រវត្តិចលនាស្តុក"],["Products","មុខទំនិញ"],["Inventory","ស្តុក"],["Stock In / Stock Out","ស្តុកចូល / ស្តុកចេញ"],["Stock In","ស្តុកចូល"],["Stock Out","ស្តុកចេញ"],["Barcode / SKU","បាកូដ / SKU"],["Current Stock","ស្តុកបច្ចុប្បន្ន"],["Movement Type","ប្រភេទចលនាស្តុក"],["Note / Reference (optional)","ចំណាំ / លេខយោង (មិនចាំបាច់)"],["Camera","កាមេរ៉ា"],["Confirm Stock Movement","បញ្ជាក់ការកែប្រែស្តុក"],["Scan or type barcode, then press Enter","ស្កេន ឬវាយបាកូដ រួចចុច Enter"],["USB/Bluetooth scanners work directly in the barcode field.","អាចប្រើម៉ាស៊ីនស្កេន USB/Bluetooth ដោយផ្ទាល់ក្នុងប្រអប់បាកូដ។"],["Stock after movement: —","ស្តុកក្រោយកែប្រែ៖ —"],["e.g. New delivery / Damaged items","ឧ. ទំនិញចូលថ្មី / ទំនិញខូច"],["Sales History","ប្រវត្តិលក់"],
-    ["Reports","របាយការណ៍"],["Branches","សាខា"],["Staff & Roles","បុគ្គលិក និងសិទ្ធិ"],["Settings","ការកំណត់"],
-    ["Customers","អតិថិជន"],["Suppliers","អ្នកផ្គត់ផ្គង់"],["Purchases","ការទិញចូល"],["Sales Returns","ការបង្វិលទំនិញ"],["Cashier Shifts","វេនអ្នកគិតលុយ"],
-    ["Search","ស្វែងរក"],["Search product or barcode...","ស្វែងរកមុខទំនិញ ឬបាកូដ..."],["Search product / SKU","ស្វែងរកមុខទំនិញ / SKU"],
-    ["Search customer name / phone","ស្វែងរកឈ្មោះអតិថិជន / លេខទូរស័ព្ទ"],["Search supplier name / phone","ស្វែងរកឈ្មោះអ្នកផ្គត់ផ្គង់ / លេខទូរស័ព្ទ"],
-    ["Search invoice number...","ស្វែងរកលេខវិក្កយបត្រ..."],["Filter movement history","ស្វែងរកប្រវត្តិចលនាស្តុក"],["Search admin name or username...","ស្វែងរកឈ្មោះ Admin ឬ Username..."],
-    ["Export CSV","នាំចេញ CSV"],["Import CSV","នាំចូល CSV"],["Categories","ប្រភេទទំនិញ"],["Add Product","បន្ថែមទំនិញ"],["Add Customer","បន្ថែមអតិថិជន"],
-    ["Add Supplier","បន្ថែមអ្នកផ្គត់ផ្គង់"],["Add Branch","បន្ថែមសាខា"],["Edit","កែប្រែ"],["Delete","លុប"],["Save","រក្សាទុក"],["Cancel","បោះបង់"],
-    ["Close","បិទ"],["Refresh","ផ្ទុកឡើងវិញ"],["Loading...","កំពុងដំណើរការ..."],["Loading customers…","កំពុងទាញយកទិន្នន័យអតិថិជន…"],
-    ["Loading suppliers…","កំពុងទាញយកទិន្នន័យអ្នកផ្គត់ផ្គង់…"],["Loading activity log…","កំពុងទាញយកប្រវត្តិសកម្មភាព…"],
-    ["No records found","មិនមានទិន្នន័យទេ"],["No customers yet","មិនទាន់មានអតិថិជនទេ"],["No suppliers yet","មិនទាន់មានអ្នកផ្គត់ផ្គង់ទេ"],
-    ["No purchase records","មិនមានប្រវត្តិទិញចូលទេ"],["No returns yet","មិនទាន់មានប្រវត្តិបង្វិលទំនិញទេ"],["No shifts yet","មិនទាន់មានប្រវត្តិវេនទេ"],
-    ["Name","ឈ្មោះ"],["Phone","លេខទូរស័ព្ទ"],["Email","អ៊ីមែល"],["Address","អាសយដ្ឋាន"],["Action","សកម្មភាព"],["Actions","សកម្មភាព"],
-    ["Product Name","ឈ្មោះទំនិញ"],["Barcode / SKU","បាកូដ / SKU"],["Category","ប្រភេទ"],["Stock","ស្តុក"],["Min","អប្បបរមា"],
-    ["Status","ស្ថានភាព"],["Active","សកម្ម"],["Inactive","អសកម្ម"],["Available","មាន"],["Out of Stock","អស់ស្តុក"],["Low Stock","ស្តុកជិតអស់"],
-    ["FULL NAME","ឈ្មោះពេញ"],["USERNAME","ឈ្មោះអ្នកប្រើប្រាស់"],["ROLE","តួនាទី"],["ASSIGNED BRANCHES","សាខាដែលបានកំណត់"],
-    ["STATUS","ស្ថានភាព"],["ACTIONS","សកម្មភាព"],["All Branches","គ្រប់សាខាទាំងអស់"],["Your assigned branches","សាខាដែលបានកំណត់ឱ្យអ្នក"],
-    ["Manage your business branches","គ្រប់គ្រងសាខាអាជីវកម្មរបស់អ្នក"],["Switch to Branch","ប្តូរទៅសាខានេះ"],["Deactivate","បិទដំណើរការ"],
-    ["Activate","បើកដំណើរការ"],["Current Order","ការបញ្ជាទិញបច្ចុប្បន្ន"],["Show Current Order","បង្ហាញការបញ្ជាទិញ"],
-    ["Hide Current Order","លាក់ការបញ្ជាទិញ"],["Hold order","រក្សាទុកការបញ្ជាទិញ"],["Resume order","បន្តការបញ្ជាទិញ"],
-    ["Decrease quantity","បន្ថយចំនួន"],["Increase quantity","បង្កើនចំនួន"],["Quantity","ចំនួន"],["Remove item","ដកទំនិញចេញ"],
-    ["Customer (optional)","អតិថិជន (មិនចាំបាច់)"],["Walk-in Customer","អតិថិជនមកទិញផ្ទាល់"],["Payment Method","វិធីសាស្ត្រទូទាត់"],
-    ["Cash","សាច់ប្រាក់"],["Bank Transfer","ផ្ទេរប្រាក់តាមធនាគារ"],["Card","កាត"],["Stock Quantity","ចំនួនស្តុក"],
-    ["Minimum Stock","ស្តុកអប្បបរមា"],["Target Branch","សាខាគោលដៅ"],["Inventory History","ប្រវត្តិស្តុក"],
-    ["Reference","លេខយោង"],["Supplier","អ្នកផ្គត់ផ្គង់"],["Date","កាលបរិច្ឆេទ"],["Total","សរុប"],["Refund","ប្រាក់សងវិញ"],
-    ["Reason","មូលហេតុ"],["Cashier","អ្នកគិតលុយ"],["Opened","ពេលបើក"],["Closed","ពេលបិទ"],["Opening","សមតុល្យដើម"],
-    ["Expected","ចំនួនរំពឹងទុក"],["Closing","សមតុល្យចុងក្រោយ"],["Variance","ខុសគ្នា"],["Activity Log","ប្រវត្តិសកម្មភាព"],
-    ["Choose appearance","ជ្រើសរើសរូបរាង"],["Light","ភ្លឺ"],["Dark","ងងឹត"],["System","តាមប្រព័ន្ធ"],
+    ["Dashboard","ផ្ទាំងគ្រប់គ្រង"],
+    ["Returns","ការបង្វិលទំនិញ"],
+    ["Log out","ចាកចេញ"],
+    ["Open menu","បើកម៉ឺនុយ"],
+    ["Language","ភាសា"],
+    ["Display currency","បង្ហាញរូបិយប័ណ្ណ"],
+    ["Show Khmer riel","បង្ហាញប្រាក់រៀល"],
+    ["Show US dollars","បង្ហាញប្រាក់ដុល្លារ"],
+    ["Role","តួនាទី"],
+    ["Role Security","សុវត្ថិភាពតាមតួនាទី"],
+    ["MULTI-BRANCH","ច្រើនសាខា"],
+    ["owner@example.com or staff username","អ៊ីមែលម្ចាស់ប្រព័ន្ធ ឬឈ្មោះអ្នកប្រើប្រាស់បុគ្គលិក"],
+    ["Scan barcode or enter SKU & press Enter...","ស្កេនបាកូដ ឬបញ្ចូល SKU រួចចុច Enter..."],
+    ["Filter by product name or category...","ស្វែងរកតាមឈ្មោះមុខទំនិញ ឬប្រភេទ..."],
+    ["Cash (សាច់ប្រាក់)","សាច់ប្រាក់"],
+    ["Bank Transfer","ផ្ទេរប្រាក់តាមធនាគារ"],
+    ["Show Current Order","បង្ហាញការបញ្ជាទិញបច្ចុប្បន្ន"],
+    ["Hide Current Order","លាក់ការបញ្ជាទិញបច្ចុប្បន្ន"],
+    ["Hold order","រក្សាទុកការបញ្ជាទិញ"],
+    ["Resume order","បន្តការបញ្ជាទិញ"],
+    ["Tap to copy username","ចុចដើម្បីចម្លងឈ្មោះអ្នកប្រើប្រាស់"],
+    ["Staff actions","សកម្មភាពបុគ្គលិក"],
+    ["Export products","នាំចេញមុខទំនិញ"],
+    ["Import products","នាំចូលមុខទំនិញ"],
+    ["Manage categories","គ្រប់គ្រងប្រភេទទំនិញ"],
+    ["Edit product","កែប្រែមុខទំនិញ"],
+    ["Print barcode label","បោះពុម្ពស្លាកបាកូដ"],
+    ["Deactivate product","បិទដំណើរការមុខទំនិញ"],
+    ["Delete category","លុបប្រភេទទំនិញ"],
+    ["Delete user","លុបគណនី"],
+    ["Edit staff","កែប្រែបុគ្គលិក"],
+    ["Reset password","កំណត់ពាក្យសម្ងាត់ឡើងវិញ"],
+    ["Receive Stock / New Purchase","ទទួលស្តុក / បង្កើតការទិញចូល"],
+    ["Process Return / Refund","ដំណើរការបង្វិលទំនិញ / សងប្រាក់"],
+    ["Open Cashier Shift","បើកវេនអ្នកគិតលុយ"],
+    ["Close Current Shift","បិទវេនបច្ចុប្បន្ន"],
+    ["Return Ref","លេខយោងការបង្វិល"],
+    ["Sale ID","លេខសម្គាល់ការលក់"],
+    ["Method","វិធីសាស្ត្រ"],
+    ["Opening cash","សាច់ប្រាក់ពេលបើកវេន"],
+    ["Expected cash","សាច់ប្រាក់រំពឹងទុក"],
+    ["Closing cash","សាច់ប្រាក់ពេលបិទវេន"],
+    ["Variance","ចំនួនខុសគ្នា"],
+    ["CASHIER","អ្នកគិតលុយ"],
+    ["OPENED","ពេលបើក"],
+    ["CLOSED","ពេលបិទ"],
+    ["OPENING","សមតុល្យដើម"],
+    ["EXPECTED","ចំនួនរំពឹងទុក"],
+    ["CLOSING","សមតុល្យចុងក្រោយ"],
+    ["VARIANCE","ចំនួនខុសគ្នា"],
+    ["No permissions have been enabled for this account. Please contact the Owner.","គណនីនេះមិនទាន់មានសិទ្ធិប្រើប្រាស់ទេ។ សូមទាក់ទងម្ចាស់ប្រព័ន្ធ។"],
+    ["You do not have permission to access this page.","អ្នកមិនមានសិទ្ធិចូលប្រើទំព័រនេះទេ។"],
+    ["You do not have permission to access this page","អ្នកមិនមានសិទ្ធិចូលប្រើទំព័រនេះទេ"],
+    ["POS permission required","ត្រូវការសិទ្ធិប្រើប្រាស់ប្រព័ន្ធលក់"],
+    ["Product management permission required","ត្រូវការសិទ្ធិគ្រប់គ្រងមុខទំនិញ"],
+    ["Stock adjustment permission required","ត្រូវការសិទ្ធិកែសម្រួលស្តុក"],
+    ["Customer module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងអតិថិជនជាមុន។"],
+    ["Supplier module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងអ្នកផ្គត់ផ្គង់ជាមុន។"],
+    ["Purchase module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងការទិញចូលជាមុន។"],
+    ["Return module migration is required.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងការបង្វិលទំនិញជាមុន។"],
+    ["Cashier shift module migration is required or shift permission is disabled.","ត្រូវដំឡើងមុខងារគ្រប់គ្រងវេនអ្នកគិតលុយ ឬបើកសិទ្ធិប្រើប្រាស់វេន។"],
+    ["Camera scanner library offline. Use USB scanner.","បណ្ណាល័យស្កេនតាមកាមេរ៉ាមិនដំណើរការទេ។ សូមប្រើម៉ាស៊ីនស្កេន USB។"],
+    ["Camera permission denied or unavailable.","មិនអនុញ្ញាតឱ្យប្រើកាមេរ៉ា ឬកាមេរ៉ាមិនអាចប្រើបានទេ។"],
+    ["Customer (optional)","អតិថិជន (មិនចាំបាច់)"],
+    ["Walk-in Customer","អតិថិជនមកទិញផ្ទាល់"],
+    ["Barcode Label","ស្លាកបាកូដ"],
+    ["Barcode not found:","រកមិនឃើញបាកូដ៖"],
+    ["Payment pending verification","រង់ចាំការផ្ទៀងផ្ទាត់ការទូទាត់"],
+    ["Payment successful:","ទូទាត់ប្រាក់ជោគជ័យ៖"],
+    ["QR expired. Please create a new payment.","QR ផុតកំណត់។ សូមបង្កើតការទូទាត់ថ្មី។"],
+    ["Stock updated","បានកែប្រែស្តុក"],
+    ["Stock transferred","បានផ្ទេរស្តុក"],
+    ["Stock take saved","បានរក្សាទុកការរាប់ស្តុក"],
+    ["Sale completed","ការលក់បានបញ្ចប់"],
+    ["Sale completed; customer link failed:","ការលក់បានជោគជ័យ ប៉ុន្តែភ្ជាប់អតិថិជនមិនបាន៖"],
+    ["No categories found","រកមិនឃើញប្រភេទទំនិញទេ"],
+    ["No categories yet","មិនទាន់មានប្រភេទទំនិញទេ"],
+    ["Categories","ប្រភេទទំនិញ"],
+    ["New category name:","ឈ្មោះប្រភេទថ្មី៖"],
+    ["Deactivate this product? Existing sales history will be preserved.","បិទដំណើរការមុខទំនិញនេះ? ប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុកដដែល។"],
+    ["Product deactivated","បានបិទដំណើរការមុខទំនិញ"],
+    ["Imported","បាននាំចូល"],
+    ["Branch name:","ឈ្មោះសាខា៖"],
+    ["Address (optional):","អាសយដ្ឋាន (មិនចាំបាច់)៖"],
+    ["Phone (optional):","លេខទូរស័ព្ទ (មិនចាំបាច់)៖"],
+    ["Full name:","ឈ្មោះពេញ៖"],
+    ["Username:","ឈ្មោះអ្នកប្រើប្រាស់៖"],
+    ["Assigned branch names, separated by commas:","ឈ្មោះសាខាដែលបានកំណត់ (បំបែកដោយសញ្ញាក្បៀស)៖"],
+    ["Select at least one valid branch name","សូមជ្រើសរើសឈ្មោះសាខាដែលត្រឹមត្រូវយ៉ាងហោចណាស់មួយ"],
+    ["Enter new password (minimum 8 characters):","បញ្ចូលពាក្យសម្ងាត់ថ្មី (យ៉ាងហោចណាស់ ៨ តួអក្សរ)៖"],
+    ["Password must be at least 8 characters","ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៨ តួអក្សរ"],
+    ["Delete this user permanently? This cannot be undone.","តើអ្នកចង់លុបគណនីនេះជាអចិន្ត្រៃយ៍មែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។"],
+    ["Activate this account?","តើអ្នកចង់បើកដំណើរការគណនីនេះមែនទេ?"],
+    ["Deactivate this account?","តើអ្នកចង់បិទដំណើរការគណនីនេះមែនទេ?"],
+    ["Permissions","សិទ្ធិ"],
+    ["Delete staff","លុបបុគ្គលិក"],
+    ["បានរក្សាទុក Order រង់ចាំ","បានរក្សាទុកការបញ្ជាទិញរង់ចាំ"],
+    ["គ្មាន Order រង់ចាំទេ","មិនមានការបញ្ជាទិញរង់ចាំទេ"],
+    ["បានបន្ត Order","បានបន្តការបញ្ជាទិញ"],
+    ["Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ","ម្ចាស់ប្រព័ន្ធមិនអាចចូលមើលទិន្នន័យសាខារបស់អ្នកគ្រប់គ្រងបានទេ"],
+    ["Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។","ម្ចាស់ប្រព័ន្ធមិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម និងសាខារបស់អ្នកគ្រប់គ្រងបានទេ។"],
+    ["Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។","ម្ចាស់ប្រព័ន្ធមិនទាន់បើកសិទ្ធិឱ្យគណនីនេះទេ។ សូមទាក់ទងម្ចាស់ប្រព័ន្ធ។"],
+    ["Owner មិនមានសិទ្ធិមើល ឬគ្រប់គ្រង Branch របស់ Admin ទេ។","ម្ចាស់ប្រព័ន្ធមិនមានសិទ្ធិមើល ឬគ្រប់គ្រងសាខារបស់អ្នកគ្រប់គ្រងទេ។"],
+    ["គ្រប់គ្រងគណនី Owner / Admin / Staff និងសិទ្ធិតាមសាខា","គ្រប់គ្រងគណនីម្ចាស់ប្រព័ន្ធ អ្នកគ្រប់គ្រង បុគ្គលិក និងសិទ្ធិតាមសាខា"],
+    ["បាន Copy Username ហើយ","បានចម្លងឈ្មោះអ្នកប្រើប្រាស់ហើយ"],
+    ["ចុចដើម្បី Copy Username","ចុចដើម្បីចម្លងឈ្មោះអ្នកប្រើប្រាស់"],
+    ["គ្រប់សាខាទាំងអស់ (All Branches)","គ្រប់សាខាទាំងអស់"],
+    ["បានលុប Category ហើយ","បានលុបប្រភេទទំនិញហើយ"],
+    ["សូមជ្រើស Category ជាមុន","សូមជ្រើសរើសប្រភេទជាមុន"],
+    ["មិនអាចលុប Other បានទេ","មិនអាចលុបប្រភេទផ្សេងៗបានទេ"],
+    ["សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន","សូមដំឡើងមុខងារគ្រប់គ្រងប្រភេទចំណូល និងចំណាយជាមុន"],
+    ["រក្សាទុកទំនិញជោគជ័យ!","បានរក្សាទុកមុខទំនិញជោគជ័យ!"],
+    ["បន្ថែមទៅកន្ត្រក","បន្ថែមទៅក្នុងកន្ត្រក"],
+    ["PRODUCT","មុខទំនិញ"],
+    ["PRODUCTS","មុខទំនិញ"],
+    ["BARCODE","បាកូដ"],
+    ["ON HAND","ចំនួននៅសល់"],
+    ["MIN STOCK","ស្តុកអប្បបរមា"],
+    ["QUICK ADJUST","កែសម្រួលរហ័ស"],
+    ["COST","តម្លៃដើម"],
+    ["PRICE","តម្លៃលក់"],
+    ["STOCK","ស្តុក"],
+    ["INVOICE","វិក្កយបត្រ"],
+    ["DATE","កាលបរិច្ឆេទ"],
+    ["PAYMENT","ការទូទាត់"],
+    ["STATUS","ស្ថានភាព"],
+    ["TOTAL","សរុប"],
+    ["RECEIPT","វិក្កយបត្រ"],
+    ["Item","មុខទំនិញ"],
+    ["Qty","ចំនួន"],
+    ["Subtotal:","សរុបរង៖"],
+    ["Discount:","បញ្ចុះតម្លៃ៖"],
+    ["PAYMENT METHOD","វិធីសាស្ត្រទូទាត់"],
+    ["TRANSACTIONS","ប្រតិបត្តិការ"],
+    ["TOTAL AMOUNT","ទឹកប្រាក់សរុប"],
+    ["Account","គណនី"],
+    ["Income","ចំណូល"],
+    ["Expense","ចំណាយ"],
+    ["Net","សមតុល្យសុទ្ធ"],
+    ["Units Sold","ចំនួនដែលបានលក់"],
+    ["Best Selling Products","មុខទំនិញលក់ដាច់"],
+    ["Sales by Payment Method","ការលក់តាមវិធីទូទាត់"],
+    ["Cash / Bank by Currency","សាច់ប្រាក់ / ធនាគារតាមរូបិយប័ណ្ណ"],
+    ["Record Income / Expense","កត់ត្រាចំណូល / ចំណាយ"],
+    ["Income & Expense Ledger","បញ្ជីចំណូល និងចំណាយ"],
+    ["Finance category","ប្រភេទហិរញ្ញវត្ថុ"],
+    ["Add category","បន្ថែមប្រភេទ"],
+    ["Amount","ចំនួនទឹកប្រាក់"],
+    ["Description","ការពិពណ៌នា"],
+    ["Optional","មិនចាំបាច់"],
+    ["Select category","ជ្រើសរើសប្រភេទ"],
+    ["From","ចាប់ពី"],
+    ["To","ដល់"],
+    ["Print Report","បោះពុម្ពរបាយការណ៍"],
+    ["Print","បោះពុម្ព"],
+    ["Void","បោះបង់"],
+    ["Reason for voiding this order:","មូលហេតុនៃការបោះបង់ការបញ្ជាទិញនេះ៖"],
+    ["A reason is required","ត្រូវបញ្ចូលមូលហេតុ"],
+    ["Order voided and stock restored","បានបោះបង់ការបញ្ជាទិញ និងស្តារស្តុកវិញ"],
+    ["Invoice:","វិក្កយបត្រ៖"],
+    ["Date:","កាលបរិច្ឆេទ៖"],
+    ["Staff:","បុគ្គលិក៖"],
+    ["Payment:","ការទូទាត់៖"],
+    ["Status:","ស្ថានភាព៖"],
+    ["Quantity × Cost Price","ចំនួន × តម្លៃដើម"],
+    ["Stock Transfer","ផ្ទេរស្តុក"],
+    ["Stock Take","រាប់ស្តុក"],
+    ["Save Record","រក្សាទុក"],
+    ["Record saved successfully","បានរក្សាទុកទិន្នន័យជោគជ័យ"],
+    ["Category deleted","បានលុបប្រភេទ"],
+    ["Category updated","បានកែប្រែប្រភេទ"],
+    ["Product saved to Cloud","បានរក្សាទុកមុខទំនិញក្នុង Cloud"],
+    ["No other accessible branch available","មិនមានសាខាផ្សេងទៀតដែលអាចប្រើបានទេ"],
+    ["Transfer to branch:","ផ្ទេរទៅសាខា៖"],
+    ["Enter number:","បញ្ចូលលេខ៖"],
+    ["Enter product SKU / barcode:","បញ្ចូល SKU / បាកូដទំនិញ៖"],
+    ["Quantity to transfer (available","ចំនួនត្រូវផ្ទេរ (មានស្តុក"],
+    ["Reference / note (optional):","លេខយោង / កំណត់ចំណាំ (មិនចាំបាច់)៖"],
+    ["Enter product SKU / barcode to count:","បញ្ចូល SKU / បាកូដទំនិញដើម្បីរាប់៖"],
+    ["Physical counted quantity for","ចំនួនដែលរាប់បានសម្រាប់"],
+    ["Stock take note (optional):","កំណត់ចំណាំការរាប់ស្តុក (មិនចាំបាច់)៖"],
+    ["Inventory Value ·","តម្លៃស្តុក ·"],
+    ["Filter movement history","ស្វែងរកប្រវត្តិចលនាស្តុក"],
+    ["Products","មុខទំនិញ"],
+    ["Inventory","ស្តុក"],
+    ["Stock In / Stock Out","ស្តុកចូល / ស្តុកចេញ"],
+    ["Stock In","ស្តុកចូល"],
+    ["Stock Out","ស្តុកចេញ"],
+    ["Barcode / SKU","បាកូដ / SKU"],
+    ["Current Stock","ស្តុកបច្ចុប្បន្ន"],
+    ["Movement Type","ប្រភេទចលនាស្តុក"],
+    ["Note / Reference (optional)","ចំណាំ / លេខយោង (មិនចាំបាច់)"],
+    ["Camera","កាមេរ៉ា"],
+    ["Confirm Stock Movement","បញ្ជាក់ការកែប្រែស្តុក"],
+    ["Scan or type barcode, then press Enter","ស្កេន ឬវាយបាកូដ រួចចុច Enter"],
+    ["USB/Bluetooth scanners work directly in the barcode field.","អាចប្រើម៉ាស៊ីនស្កេន USB/Bluetooth ដោយផ្ទាល់ក្នុងប្រអប់បាកូដ។"],
+    ["Stock after movement: —","ស្តុកក្រោយកែប្រែ៖ —"],
+    ["e.g. New delivery / Damaged items","ឧ. ទំនិញចូលថ្មី / ទំនិញខូច"],
+    ["Sales History","ប្រវត្តិលក់"],
+    ["Reports","របាយការណ៍"],
+    ["Branches","សាខា"],
+    ["Staff & Roles","បុគ្គលិក និងសិទ្ធិ"],
+    ["Settings","ការកំណត់"],
+    ["Customers","អតិថិជន"],
+    ["Suppliers","អ្នកផ្គត់ផ្គង់"],
+    ["Purchases","ការទិញចូល"],
+    ["Sales Returns","ការបង្វិលទំនិញ"],
+    ["Cashier Shifts","វេនអ្នកគិតលុយ"],
+    ["Search","ស្វែងរក"],
+    ["Search product or barcode...","ស្វែងរកមុខទំនិញ ឬបាកូដ..."],
+    ["Search product / SKU","ស្វែងរកមុខទំនិញ / SKU"],
+    ["Search customer name / phone","ស្វែងរកឈ្មោះអតិថិជន / លេខទូរស័ព្ទ"],
+    ["Search supplier name / phone","ស្វែងរកឈ្មោះអ្នកផ្គត់ផ្គង់ / លេខទូរស័ព្ទ"],
+    ["Search invoice number...","ស្វែងរកលេខវិក្កយបត្រ..."],
+    ["Search admin name or username...","ស្វែងរកឈ្មោះ Admin ឬ Username..."],
+    ["Export CSV","នាំចេញ CSV"],
+    ["Import CSV","នាំចូល CSV"],
+    ["Add Product","បន្ថែមទំនិញ"],
+    ["Add Customer","បន្ថែមអតិថិជន"],
+    ["Add Supplier","បន្ថែមអ្នកផ្គត់ផ្គង់"],
+    ["Add Branch","បន្ថែមសាខា"],
+    ["Edit","កែប្រែ"],
+    ["Delete","លុប"],
+    ["Save","រក្សាទុក"],
+    ["Cancel","បោះបង់"],
+    ["Close","បិទ"],
+    ["Refresh","ផ្ទុកឡើងវិញ"],
+    ["Loading...","កំពុងដំណើរការ..."],
+    ["Loading customers…","កំពុងទាញយកទិន្នន័យអតិថិជន…"],
+    ["Loading suppliers…","កំពុងទាញយកទិន្នន័យអ្នកផ្គត់ផ្គង់…"],
+    ["Loading activity log…","កំពុងទាញយកប្រវត្តិសកម្មភាព…"],
+    ["No records found","មិនមានទិន្នន័យទេ"],
+    ["No customers yet","មិនទាន់មានអតិថិជនទេ"],
+    ["No suppliers yet","មិនទាន់មានអ្នកផ្គត់ផ្គង់ទេ"],
+    ["No purchase records","មិនមានប្រវត្តិទិញចូលទេ"],
+    ["No returns yet","មិនទាន់មានប្រវត្តិបង្វិលទំនិញទេ"],
+    ["No shifts yet","មិនទាន់មានប្រវត្តិវេនទេ"],
+    ["Name","ឈ្មោះ"],
+    ["Phone","លេខទូរស័ព្ទ"],
+    ["Email","អ៊ីមែល"],
+    ["Address","អាសយដ្ឋាន"],
+    ["Action","សកម្មភាព"],
+    ["Actions","សកម្មភាព"],
+    ["Product Name","ឈ្មោះទំនិញ"],
+    ["Category","ប្រភេទ"],
+    ["Stock","ស្តុក"],
+    ["Min","អប្បបរមា"],
+    ["Status","ស្ថានភាព"],
+    ["Active","សកម្ម"],
+    ["Inactive","អសកម្ម"],
+    ["Available","មាន"],
+    ["Out of Stock","អស់ស្តុក"],
+    ["Low Stock","ស្តុកជិតអស់"],
+    ["FULL NAME","ឈ្មោះពេញ"],
+    ["USERNAME","ឈ្មោះអ្នកប្រើប្រាស់"],
+    ["ROLE","តួនាទី"],
+    ["ASSIGNED BRANCHES","សាខាដែលបានកំណត់"],
+    ["ACTIONS","សកម្មភាព"],
+    ["All Branches","គ្រប់សាខាទាំងអស់"],
+    ["Your assigned branches","សាខាដែលបានកំណត់ឱ្យអ្នក"],
+    ["Manage your business branches","គ្រប់គ្រងសាខាអាជីវកម្មរបស់អ្នក"],
+    ["Switch to Branch","ប្តូរទៅសាខានេះ"],
+    ["Deactivate","បិទដំណើរការ"],
+    ["Activate","បើកដំណើរការ"],
+    ["Current Order","ការបញ្ជាទិញបច្ចុប្បន្ន"],
+    ["Decrease quantity","បន្ថយចំនួន"],
+    ["Increase quantity","បង្កើនចំនួន"],
+    ["Quantity","ចំនួន"],
+    ["Remove item","ដកទំនិញចេញ"],
+    ["Payment Method","វិធីសាស្ត្រទូទាត់"],
+    ["Cash","សាច់ប្រាក់"],
+    ["Card","កាត"],
+    ["Stock Quantity","ចំនួនស្តុក"],
+    ["Minimum Stock","ស្តុកអប្បបរមា"],
+    ["Target Branch","សាខាគោលដៅ"],
+    ["Inventory History","ប្រវត្តិស្តុក"],
+    ["Reference","លេខយោង"],
+    ["Supplier","អ្នកផ្គត់ផ្គង់"],
+    ["Date","កាលបរិច្ឆេទ"],
+    ["Total","សរុប"],
+    ["Refund","ប្រាក់សងវិញ"],
+    ["Reason","មូលហេតុ"],
+    ["Cashier","អ្នកគិតលុយ"],
+    ["Opened","ពេលបើក"],
+    ["Closed","ពេលបិទ"],
+    ["Opening","សមតុល្យដើម"],
+    ["Expected","ចំនួនរំពឹងទុក"],
+    ["Closing","សមតុល្យចុងក្រោយ"],
+    ["Activity Log","ប្រវត្តិសកម្មភាព"],
+    ["Choose appearance","ជ្រើសរើសរូបរាង"],
+    ["Light","ភ្លឺ"],
+    ["Dark","ងងឹត"],
+    ["System","តាមប្រព័ន្ធ"],
     ["Select an active branch first.","សូមជ្រើសរើសសាខាដែលកំពុងដំណើរការជាមុនសិន។"],
-    ["Admin or Owner access required.","ត្រូវការសិទ្ធិ Admin ឬ Owner។"],["Create products first","សូមបង្កើតមុខទំនិញជាមុនសិន"],
-    ["Product not found","រកមិនឃើញមុខទំនិញទេ"],["Invalid quantity","ចំនួនមិនត្រឹមត្រូវ"],["Invalid quantity / insufficient stock","ចំនួនមិនត្រឹមត្រូវ ឬស្តុកមិនគ្រប់គ្រាន់"],
-    ["Enter a valid whole number","សូមបញ្ចូលចំនួនគត់ឱ្យបានត្រឹមត្រូវ"],["No eligible paid sales","មិនមានការលក់ដែលអាចបង្វិលទំនិញបានទេ"],
-    ["Invoice not found","រកមិនឃើញលេខវិក្កយបត្រទេ"],["Sale processed successfully","ដំណើរការការលក់បានជោគជ័យ"],
-    ["Stock received successfully","ទទួលស្តុកបានជោគជ័យ"],["Customer saved","បានរក្សាទុកអតិថិជន"],["Supplier saved","បានរក្សាទុកអ្នកផ្គត់ផ្គង់"],
-    ["Branch created","បានបង្កើតសាខា"],["Branch updated","បានកែប្រែសាខា"],["Branch activated","បានបើកដំណើរការសាខា"],
-    ["Branch deactivated","បានបិទដំណើរការសាខា"],["Username copied","បានចម្លង Username"],["Copy is not supported by this browser","កម្មវិធីរុករកនេះមិនគាំទ្រការចម្លងទេ"],
+    ["Admin or Owner access required.","ត្រូវការសិទ្ធិ Admin ឬ Owner។"],
+    ["Create products first","សូមបង្កើតមុខទំនិញជាមុនសិន"],
+    ["Product not found","រកមិនឃើញមុខទំនិញទេ"],
+    ["Invalid quantity","ចំនួនមិនត្រឹមត្រូវ"],
+    ["Invalid quantity / insufficient stock","ចំនួនមិនត្រឹមត្រូវ ឬស្តុកមិនគ្រប់គ្រាន់"],
+    ["Enter a valid whole number","សូមបញ្ចូលចំនួនគត់ឱ្យបានត្រឹមត្រូវ"],
+    ["No eligible paid sales","មិនមានការលក់ដែលអាចបង្វិលទំនិញបានទេ"],
+    ["Invoice not found","រកមិនឃើញលេខវិក្កយបត្រទេ"],
+    ["Sale processed successfully","ដំណើរការការលក់បានជោគជ័យ"],
+    ["Stock received successfully","ទទួលស្តុកបានជោគជ័យ"],
+    ["Customer saved","បានរក្សាទុកអតិថិជន"],
+    ["Supplier saved","បានរក្សាទុកអ្នកផ្គត់ផ្គង់"],
+    ["Branch created","បានបង្កើតសាខា"],
+    ["Branch updated","បានកែប្រែសាខា"],
+    ["Branch activated","បានបើកដំណើរការសាខា"],
+    ["Branch deactivated","បានបិទដំណើរការសាខា"],
+    ["Username copied","បានចម្លង Username"],
+    ["Copy is not supported by this browser","កម្មវិធីរុករកនេះមិនគាំទ្រការចម្លងទេ"],
     ["Allow pop-ups to print barcode labels","សូមអនុញ្ញាត Pop-up ដើម្បីបោះពុម្ពស្លាកបាកូដ"],
-    ["Please choose an image file","សូមជ្រើសរើសឯកសាររូបភាព"],["Image must be 8 MB or smaller","ទំហំរូបភាពត្រូវតែតិចជាង ឬស្មើ 8 MB"],
-    ["Could not process image","មិនអាចដំណើរការរូបភាពបានទេ"],["Failed to save exchange rate","មិនអាចរក្សាទុកអត្រាប្តូរប្រាក់បានទេ"],
+    ["Please choose an image file","សូមជ្រើសរើសឯកសាររូបភាព"],
+    ["Image must be 8 MB or smaller","ទំហំរូបភាពត្រូវតែតិចជាង ឬស្មើ 8 MB"],
+    ["Could not process image","មិនអាចដំណើរការរូបភាពបានទេ"],
+    ["Failed to save exchange rate","មិនអាចរក្សាទុកអត្រាប្តូរប្រាក់បានទេ"],
     ["Account is inactive. Contact Owner.","គណនីនេះត្រូវបានបិទដំណើរការ។ សូមទាក់ទង Owner។"],
-    ["Please select at least one branch.","សូមជ្រើសរើសយ៉ាងហោចណាស់មួយសាខា។"],["Creating...","កំពុងបង្កើត..."],
-    ["User account created!","បានបង្កើតគណនីជោគជ័យ!"],["Failed to create account","មិនអាចបង្កើតគណនីបានទេ"],
-    ["User updated","បានកែប្រែគណនី"],["Only the Admin can change this business exchange rate","មានតែ Admin ប៉ុណ្ណោះដែលអាចកែប្រែអត្រាប្តូរប្រាក់នេះបាន"],
+    ["Please select at least one branch.","សូមជ្រើសរើសយ៉ាងហោចណាស់មួយសាខា។"],
+    ["Creating...","កំពុងបង្កើត..."],
+    ["User account created!","បានបង្កើតគណនីជោគជ័យ!"],
+    ["Failed to create account","មិនអាចបង្កើតគណនីបានទេ"],
+    ["User updated","បានកែប្រែគណនី"],
+    ["Only the Admin can change this business exchange rate","មានតែ Admin ប៉ុណ្ណោះដែលអាចកែប្រែអត្រាប្តូរប្រាក់នេះបាន"],
     ["Enter a valid exchange rate","សូមបញ្ចូលអត្រាប្តូរប្រាក់ឱ្យបានត្រឹមត្រូវ"],
-    ["Refresh activity","ផ្ទុកប្រវត្តិសកម្មភាពឡើងវិញ"],["Connected to Supabase Cloud","បានភ្ជាប់ទៅ Supabase Cloud"],
-    ["Cloud Status","ស្ថានភាព Cloud"],["Security Active","សុវត្ថិភាពកំពុងដំណើរការ"],["Loading cloud data...","កំពុងទាញយកទិន្នន័យពី Cloud..."]
+    ["Refresh activity","ផ្ទុកប្រវត្តិសកម្មភាពឡើងវិញ"],
+    ["Connected to Supabase Cloud","បានភ្ជាប់ទៅ Supabase Cloud"],
+    ["Cloud Status","ស្ថានភាព Cloud"],
+    ["Security Active","សុវត្ថិភាពកំពុងដំណើរការ"],
+    ["Loading cloud data...","កំពុងទាញយកទិន្នន័យពី Cloud..."],
+    ["+ Add Customer","បន្ថែមអតិថិជន"],
+    ["+ Add Supplier","បន្ថែមអ្នកផ្គត់ផ្គង់"],
+    ["+ Receive Stock / New Purchase","ទទួលស្តុក / បង្កើតការទិញចូល"],
+    ["+ Process Return / Refund","ដំណើរការបង្វិលទំនិញ / សងប្រាក់"],
+    ["+ Open Cashier Shift","បើកវេនអ្នកគិតលុយ"]
   ];
   const ZH_UI_TEXT = {
+    "+ Add Customer":"添加客户",
+    "+ Add Supplier":"添加供应商",
+    "+ Receive Stock / New Purchase":"收货 / 新采购",
+    "+ Process Return / Refund":"处理退货 / 退款",
+    "+ Open Cashier Shift":"开启收银班次",
+
     "Dashboard":"仪表盘","Returns":"退货","Log out":"退出登录","Open menu":"打开菜单","Language":"语言","Display currency":"显示货币","Show Khmer riel":"显示柬埔寨瑞尔","Show US dollars":"显示美元","Role":"角色","Role Security":"角色权限安全","MULTI-BRANCH":"多分店","Bank Transfer":"银行转账","Show Current Order":"显示当前订单","Hide Current Order":"隐藏当前订单","Hold order":"暂存订单","Resume order":"恢复订单","Tap to copy username":"点击复制用户名","Staff actions":"员工操作","Export products":"导出商品","Import products":"导入商品","Manage categories":"管理类别","Edit product":"编辑商品","Print barcode label":"打印条码标签","Deactivate product":"停用商品","Delete category":"删除类别","Delete user":"删除用户","Edit staff":"编辑员工","Reset password":"重置密码","Receive Stock / New Purchase":"收货 / 新采购","Process Return / Refund":"处理退货 / 退款","Open Cashier Shift":"开启收银班次","Close Current Shift":"关闭当前班次","Return Ref":"退货参考号","Sale ID":"销售编号","Method":"方式","Opening cash":"期初现金","Expected cash":"预期现金","Closing cash":"期末现金","Variance":"差额","CASHIER":"收银员","OPENED":"已开启","CLOSED":"已关闭","OPENING":"期初","EXPECTED":"预期","CLOSING":"期末","VARIANCE":"差额",
     "No permissions have been enabled for this account. Please contact the Owner.":"此账户尚未启用任何权限。请联系所有者。","You do not have permission to access this page.":"您没有权限访问此页面。","You do not have permission to access this page":"您没有权限访问此页面","POS permission required":"需要销售收银权限","Product management permission required":"需要商品管理权限","Stock adjustment permission required":"需要库存调整权限","Customer module migration is required.":"需要先启用客户模块。","Supplier module migration is required.":"需要先启用供应商模块。","Purchase module migration is required.":"需要先启用采购模块。","Return module migration is required.":"需要先启用退货模块。","Cashier shift module migration is required or shift permission is disabled.":"需要启用收银班次模块或班次权限。","Camera scanner library offline. Use USB scanner.":"摄像头扫描组件不可用，请使用 USB 扫描器。","Camera permission denied or unavailable.":"摄像头权限被拒绝或无法使用。","Customer (optional)":"客户（可选）","Walk-in Customer":"现场客户","Barcode Label":"条码标签","Barcode not found:":"未找到条码：","Payment pending verification":"付款待验证","Payment successful:":"付款成功：","QR expired. Please create a new payment.":"二维码已过期，请重新创建付款。","Stock updated":"库存已更新","Stock transferred":"库存已调拨","Stock take saved":"盘点已保存","Sale completed":"销售已完成","Sale completed; customer link failed:":"销售已完成，但客户关联失败：","No categories found":"未找到类别","No categories yet":"暂无类别","Categories":"类别","New category name:":"新类别名称：","Deactivate this product? Existing sales history will be preserved.":"确定停用此商品？现有销售记录将保留。","Product deactivated":"商品已停用","Imported":"已导入","Branch name:":"分店名称：","Address (optional):":"地址（可选）：","Phone (optional):":"电话（可选）：","Full name:":"姓名：","Username:":"用户名：","Assigned branch names, separated by commas:":"分配的分店名称，以逗号分隔：","Select at least one valid branch name":"请至少选择一个有效的分店名称","Enter new password (minimum 8 characters):":"输入新密码（至少 8 个字符）：","Password must be at least 8 characters":"密码至少需要 8 个字符","Delete this user permanently? This cannot be undone.":"确定永久删除此用户？此操作无法撤销。","Activate this account?":"确定启用此账户？","Deactivate this account?":"确定停用此账户？","Permissions":"权限","Reset password":"重置密码","Delete staff":"删除员工","PRODUCT":"商品","PRODUCTS":"商品","BARCODE":"条码","ON HAND":"现有库存","MIN STOCK":"最低库存","QUICK ADJUST":"快速调整","COST":"成本","PRICE":"价格","STOCK":"库存","INVOICE":"发票","DATE":"日期","PAYMENT":"付款","STATUS":"状态","TOTAL":"总计","RECEIPT":"收据","Item":"商品","Qty":"数量","Subtotal:":"小计：","Discount:":"折扣：","PAYMENT METHOD":"付款方式","TRANSACTIONS":"交易记录","TOTAL AMOUNT":"总金额","Account":"账户","Income":"收入","Expense":"支出","Net":"净额","Units Sold":"售出数量","Best Selling Products":"畅销商品","Sales by Payment Method":"按付款方式统计销售","Cash / Bank by Currency":"按货币统计现金 / 银行","Record Income / Expense":"记录收入 / 支出","Income & Expense Ledger":"收支明细账","Finance category":"财务类别","Add category":"添加类别","Delete category":"删除类别","Amount":"金额","Description":"说明","Optional":"可选","Select category":"选择类别","From":"开始日期","To":"结束日期","Print Report":"打印报表","Print":"打印","Void":"作废","Reason for voiding this order:":"订单作废原因：","A reason is required":"请填写原因","Order voided and stock restored":"订单已作废，库存已恢复","Invoice:":"发票：","Date:":"日期：","Staff:":"员工：","Payment:":"付款：","Status:":"状态：","Quantity × Cost Price":"数量 × 成本价","Stock Transfer":"库存调拨","Stock Take":"库存盘点","Save Record":"保存记录","Record saved successfully":"记录保存成功","Category deleted":"类别已删除","Category updated":"类别已更新","Product saved to Cloud":"商品已保存到云端","No other accessible branch available":"没有其他可访问的分店","Transfer to branch:":"调拨至分店：","Enter number:":"输入数字：","Enter product SKU / barcode:":"输入商品 SKU / 条码：","Quantity to transfer (available":"调拨数量（可用库存","Reference / note (optional):":"参考编号 / 备注（可选）：","Enter product SKU / barcode to count:":"输入要盘点的商品 SKU / 条码：","Physical counted quantity for":"实盘数量：","Stock take note (optional):":"盘点备注（可选）：","Inventory Value ·":"库存价值 ·","Filter movement history":"筛选库存变动记录","Products":"商品","Inventory":"库存","Stock In / Stock Out":"入库 / 出库","Stock In":"入库","Stock Out":"出库","Current Stock":"当前库存","Movement Type":"变动类型","Note / Reference (optional)":"备注 / 参考编号（可选）","Camera":"摄像头","Confirm Stock Movement":"确认库存变动","Scan or type barcode, then press Enter":"扫描或输入条码，然后按 Enter","USB/Bluetooth scanners work directly in the barcode field.":"USB / 蓝牙扫描器可直接在条码栏使用。","Stock after movement: —":"变动后的库存：—","Sales History":"销售记录","Reports":"报表","Branches":"分店","Staff & Roles":"员工与角色","Settings":"设置","Customers":"客户","Suppliers":"供应商","Purchases":"采购","Sales Returns":"销售退货","Cashier Shifts":"收银班次","Search":"搜索","Search product or barcode...":"搜索商品或条码…","Search product / SKU":"搜索商品 / SKU","Search customer name / phone":"搜索客户姓名 / 电话","Search supplier name / phone":"搜索供应商姓名 / 电话","Search invoice number...":"搜索发票号码…","Filter movement history":"筛选库存变动记录","Search admin name or username...":"搜索管理员姓名或用户名…","Export CSV":"导出 CSV","Import CSV":"导入 CSV","Add Product":"添加商品","Add Customer":"添加客户","Add Supplier":"添加供应商","Add Branch":"添加分店","Edit":"编辑","Delete":"删除","Save":"保存","Cancel":"取消","Close":"关闭","Refresh":"刷新","Loading...":"加载中…","Loading customers…":"正在加载客户…","Loading suppliers…":"正在加载供应商…","Loading activity log…":"正在加载活动记录…","No records found":"未找到记录","No customers yet":"暂无客户","No suppliers yet":"暂无供应商","No purchase records":"暂无采购记录","No returns yet":"暂无退货记录","No shifts yet":"暂无班次记录","Name":"名称","Phone":"电话","Email":"邮箱","Address":"地址","Action":"操作","Actions":"操作","Product Name":"商品名称","Barcode / SKU":"条码 / SKU","Category":"类别","Stock":"库存","Min":"最低","Status":"状态","Active":"启用","Inactive":"停用","Available":"可用","Out of Stock":"缺货","Low Stock":"库存不足","FULL NAME":"姓名","USERNAME":"用户名","ROLE":"角色","ASSIGNED BRANCHES":"分配的分店","STATUS":"状态","ACTIONS":"操作","All Branches":"所有分店","Your assigned branches":"分配给您的分店","Manage your business branches":"管理您的业务分店","Switch to Branch":"切换到此分店","Deactivate":"停用","Activate":"启用","Current Order":"当前订单","Decrease quantity":"减少数量","Increase quantity":"增加数量","Quantity":"数量","Remove item":"移除商品","Payment Method":"付款方式","Cash":"现金","Card":"银行卡","Stock Quantity":"库存数量","Minimum Stock":"最低库存","Target Branch":"目标分店","Inventory History":"库存历史","Reference":"参考编号","Supplier":"供应商","Refund":"退款","Reason":"原因","Cashier":"收银员","Opened":"已开启","Closed":"已关闭","Opening":"期初","Expected":"预期","Closing":"期末","Variance":"差额","Activity Log":"活动日志","Choose appearance":"选择外观","Light":"浅色","Dark":"深色","System":"跟随系统","Select an active branch first.":"请先选择一个启用的分店。","Admin or Owner access required.":"需要管理员或所有者权限。","Create products first":"请先创建商品","Product not found":"未找到商品","Invalid quantity":"数量无效","Invalid quantity / insufficient stock":"数量无效或库存不足","Enter a valid whole number":"请输入有效整数","No eligible paid sales":"没有符合条件的已付款销售记录","Invoice not found":"未找到发票","Sale processed successfully":"销售处理成功","Stock received successfully":"收货成功","Customer saved":"客户已保存","Supplier saved":"供应商已保存","Branch created":"分店已创建","Branch updated":"分店已更新","Branch activated":"分店已启用","Branch deactivated":"分店已停用","Username copied":"用户名已复制","Copy is not supported by this browser":"此浏览器不支持复制","Allow pop-ups to print barcode labels":"请允许弹出窗口以打印条码标签","Please choose an image file":"请选择图片文件","Image must be 8 MB or smaller":"图片大小不能超过 8 MB","Could not process image":"无法处理图片","Failed to save exchange rate":"保存汇率失败","Account is inactive. Contact Owner.":"账户已停用，请联系所有者。","Please select at least one branch.":"请至少选择一个分店。","Creating...":"正在创建…","User account created!":"用户账户已创建！","Failed to create account":"创建账户失败","User updated":"用户已更新","Only the Admin can change this business exchange rate":"只有管理员可以更改此业务汇率","Enter a valid exchange rate":"请输入有效汇率","Refresh activity":"刷新活动记录","Connected to Supabase Cloud":"已连接到 Supabase 云服务","Cloud Status":"云服务状态","Security Active":"安全保护已启用","Loading cloud data...":"正在加载云端数据…",
     "owner@example.com or staff username":"所有者邮箱或员工用户名",
@@ -1261,31 +1556,14 @@
       .reduce((total, sale) => total + Number(sale.total || 0), 0);
     const low = inv.filter(x => Number(x.quantity) > 0 && Number(x.quantity) <= Number(x.products?.min_stock || 0)).length;
     const out = inv.filter(x => Number(x.quantity) <= 0).length;
-
-    root.innerHTML = `
-      <div class="stats-grid dashboard-stats-grid">
-        ${stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales")}
-        ${stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders")}
-        ${stat(t("active_products"), activeProducts().length, "box", "Catalog", "dashboard-stat-card dashboard-stat-products")}
-        ${stat(t("accessible_branches"), branches.length, "store", profile.role.toUpperCase(), "dashboard-stat-card dashboard-stat-branches")}
-        ${stat(t("low_stock"), low, "alert", "Needs reorder", "dashboard-stat-card dashboard-stat-low-stock")}
-        ${stat(t("out_of_stock"), out, "ban", "Zero stock", "dashboard-stat-card dashboard-stat-out-of-stock")}
-      </div>
-      <div class="panel dashboard-low-stock-panel">
-        <div class="section-row"><h2>${t("inv_alerts")}</h2><div class="low-stock-panel-actions"><span class="muted">${esc(branchName())}</span></div></div>
-        ${stockTable(inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)))}
-      </div>
-      <div class="panel dashboard-recent-panel">
-        <div class="section-row"><h2>${t("recent_tx")}</h2><button class="btn ghost" data-go="sales">${t("view_all")}</button></div>
-        ${recentSales(sales.filter(s => s.branch_id === currentBranch).slice(0, 6))}
-      </div>
-    `;
-    root.querySelector("[data-go]")?.addEventListener("click", () => setPage("sales"));
-  }
+    const canViewSales = hasPermission("sales.view");
+    const canUsePos = hasPermission("pos.use");
+    const canViewProducts = hasPermission("products.view");
+    const canViewInventory = hasPermission("inventory.view");
 
     if (document.documentElement.classList.contains("yukk-pwa-app")) {
-      const pwaRecentSales = sales.filter(s => s.branch_id === currentBranch).slice(0, 4);
-      const pwaLowStock = inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0));
+      const pwaRecentSales = canViewSales ? sales.filter(s => s.branch_id === currentBranch).slice(0, 4) : [];
+      const pwaLowStock = canViewInventory ? inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)) : [];
       root.innerHTML = `
         <div class="pwa-dashboard">
           <div class="pwa-dashboard-heading">
@@ -1293,23 +1571,23 @@
             <span class="pwa-branch-chip">${esc(branchName())}</span>
           </div>
           <div class="stats-grid pwa-stats-grid">
-            ${stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales")}
-            ${stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders")}
-            ${stat(t("active_products"), activeProducts().length, "box", lang === "km" ? "មុខទំនិញសកម្ម" : "In catalog", "dashboard-stat-card dashboard-stat-products")}
-            ${stat(t("low_stock"), low, "alert", out + " " + (lang === "km" ? "អស់ស្តុក" : "out of stock"), "dashboard-stat-card dashboard-stat-low-stock")}
+            ${canViewSales ? stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales") : ""}
+            ${canViewSales ? stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders") : ""}
+            ${canViewProducts ? stat(t("active_products"), activeProducts().length, "box", lang === "km" ? "មុខទំនិញសកម្ម" : "In catalog", "dashboard-stat-card dashboard-stat-products") : ""}
+            ${canViewInventory ? stat(t("low_stock"), low, "alert", out + " " + (lang === "km" ? "អស់ស្តុក" : "out of stock"), "dashboard-stat-card dashboard-stat-low-stock") : ""}
           </div>
-          <section class="panel pwa-quick-actions">
+          <section class="panel pwa-quick-actions" ${(canUsePos || canViewSales) ? "" : "hidden"}>
             <div class="section-row"><h2>${lang === "km" ? "សកម្មភាពរហ័ស" : "Quick Actions"}</h2></div>
             <div class="pwa-action-grid">
-              <button type="button" class="pwa-action" data-pwa-go="pos">${svgIcon("basket")}<span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "ចាប់ផ្តើមការលក់" : "Start a new checkout"}</small></span>${svgIcon("chevron-right")}</button>
-              <button type="button" class="pwa-action" data-pwa-go="sales">${svgIcon("trend")}<span><b>${lang === "km" ? "ប្រវត្តិលក់" : "Sales History"}</b><small>${lang === "km" ? "មើលប្រតិបត្តិការ" : "Review transactions"}</small></span>${svgIcon("chevron-right")}</button>
+              <button type="button" class="pwa-action" data-pwa-go="pos" ${canUsePos ? "" : "hidden"}>${svgIcon("basket")}<span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "ចាប់ផ្តើមការលក់" : "Start a new checkout"}</small></span>${svgIcon("chevron-right")}</button>
+              <button type="button" class="pwa-action" data-pwa-go="sales" ${canViewSales ? "" : "hidden"}>${svgIcon("trend")}<span><b>${lang === "km" ? "ប្រវត្តិលក់" : "Sales History"}</b><small>${lang === "km" ? "មើលប្រតិបត្តិការ" : "Review transactions"}</small></span>${svgIcon("chevron-right")}</button>
             </div>
           </section>
-          <section class="panel pwa-recent-panel">
-            <div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="btn ghost" data-pwa-go="sales">${t("view_all")}</button></div>
+          <section class="panel pwa-recent-panel" ${canViewSales ? "" : "hidden"}>
+            <div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="btn ghost" data-pwa-go="sales" ${canViewSales ? "" : "hidden"}>${t("view_all")}</button></div>
             ${recentSales(pwaRecentSales)}
           </section>
-          <section class="panel pwa-stock-panel">
+          <section class="panel pwa-stock-panel" ${canViewInventory ? "" : "hidden"}>
             <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="pwa-stock-count">${pwaLowStock.length}</span></div>
             ${stockTable(pwaLowStock)}
           </section>
@@ -1320,6 +1598,29 @@
       });
       return;
     }
+
+
+    root.innerHTML = `
+      <div class="stats-grid dashboard-stats-grid">
+        ${canViewSales ? stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales") : ""}
+        ${canViewSales ? stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders") : ""}
+        ${canViewProducts ? stat(t("active_products"), activeProducts().length, "box", "Catalog", "dashboard-stat-card dashboard-stat-products") : ""}
+        ${stat(t("accessible_branches"), branches.length, "store", profile.role.toUpperCase(), "dashboard-stat-card dashboard-stat-branches")}
+        ${canViewInventory ? stat(t("low_stock"), low, "alert", "Needs reorder", "dashboard-stat-card dashboard-stat-low-stock") : ""}
+        ${canViewInventory ? stat(t("out_of_stock"), out, "ban", "Zero stock", "dashboard-stat-card dashboard-stat-out-of-stock") : ""}
+      </div>
+      <div class="panel dashboard-low-stock-panel" ${canViewInventory ? "" : "hidden"}>
+        <div class="section-row"><h2>${t("inv_alerts")}</h2><div class="low-stock-panel-actions"><span class="muted">${esc(branchName())}</span></div></div>
+        ${stockTable(canViewInventory ? inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)) : [])}
+      </div>
+      <div class="panel dashboard-recent-panel" ${canViewSales ? "" : "hidden"}>
+        <div class="section-row"><h2>${t("recent_tx")}</h2><button class="btn ghost" data-go="sales" ${canViewSales ? "" : "hidden"}>${t("view_all")}</button></div>
+        ${recentSales(canViewSales ? sales.filter(s => s.branch_id === currentBranch).slice(0, 6) : [])}
+      </div>
+    `;
+    root.querySelector("[data-go]")?.addEventListener("click", () => setPage("sales"));
+  }
+
 
   function stockTable(rows) {
     return `<div class="table-wrap low-stock-table-wrap"><table class="data-table low-stock-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
@@ -5024,20 +5325,7 @@
     }
   }
 
-  // Keep all editable form text on the approved compact 12px typography scale.
-  // Covers dynamically-rendered fields and contenteditable text boxes.
-  const applyMobileInputZoomGuard = target => {
-    if (!window.matchMedia("(max-width: 1024px)").matches) return;
-    const field = target instanceof Element
-      ? target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]), select, textarea, [contenteditable="true"], [role="textbox"]')
-      : null;
-    if (!field) return;
-    field.style.setProperty("font-size", "12px", "important");
-    field.style.setProperty("-webkit-text-size-adjust", "100%", "important");
-  };
-  document.addEventListener("pointerdown", event => applyMobileInputZoomGuard(event.target), true);
-  document.addEventListener("touchstart", event => applyMobileInputZoomGuard(event.target), { capture: true, passive: true });
-  document.addEventListener("focusin", event => applyMobileInputZoomGuard(event.target), true);
+  // iOS input zoom is prevented by the 16px mobile form-control rule in styles.css.
 
 
   // Native mobile number pads + a small KHR quick-entry accessory.
