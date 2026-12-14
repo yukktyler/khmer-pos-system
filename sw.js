@@ -1,5 +1,5 @@
-const CACHE = "yukk-pos-20261214-native-app-v3";
-const SHELL = ["./", "./index.html", "./styles.css", "./pwa-app.css", "./pwa-app.css?v=20261214-native-app-v3", "./app.js", "./app.js?v=20261214-native-app-v3", "./styles.css?v=20261214-native-app-v3", "./app.js", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
+const CACHE = "yukk-pos-20261214-pwa-v13";
+const SHELL = ["./", "./index.html", "./styles.css", "./pwa-app.css", "./pwa-app.css?v=20261214-pwa-v13", "./app.js", "./app.js?v=20261214-pwa-v13", "./styles.css?v=20261214-pwa-v13", "./app.js", "./cloud-config.js", "./cloud-client.js", "./manifest.webmanifest", "./assets/yukk-pos-icon.svg", "./assets/yukk-pos-icon-180.png", "./assets/yukk-pos-glass-192.jpg", "./fonts/Mondulkiri-R.ttf", "./fonts/Mondulkiri-B.ttf"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", event => {

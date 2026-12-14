@@ -1449,7 +1449,7 @@
       reports: t("nav_reports"),
       branches: t("nav_branches"),
       staff: t("nav_staff"),
-      settings: t("nav_settings"), customers:"Customers", suppliers:"Suppliers", purchases:"Purchases", returns:"Sales Returns", shifts:"Cashier Shifts"
+      settings: t("nav_settings"), "pwa-explore": lang === "km" ? "ស្វែងរក" : "Explore", customers:"Customers", suppliers:"Suppliers", purchases:"Purchases", returns:"Sales Returns", shifts:"Cashier Shifts"
     };
     $("pageTitle").textContent = titles[page] || "Dashboard";
   }
@@ -1457,11 +1457,15 @@
   const PAGE_PERMISSION = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
 
   function syncAppNavigation() {
+    const isPwa = document.documentElement.classList.contains("yukk-pwa-app");
     document.querySelectorAll("#pwaTabbar [data-app-page]").forEach(tab => {
-      const source = document.querySelector(`#mainNav [data-page="${tab.dataset.appPage}"]`);
-      tab.hidden = !source || source.hidden;
-      tab.classList.toggle("active", tab.dataset.appPage === page);
-      tab.setAttribute("aria-current", tab.dataset.appPage === page ? "page" : "false");
+      const key = tab.dataset.appPage;
+      const source = document.querySelector(`#mainNav [data-page="${key}"]`);
+      tab.hidden = key === "pwa-explore"
+        ? (!isPwa || (!isOwner() && !myPermissionsLoaded))
+        : (!source || source.hidden);
+      tab.classList.toggle("active", key === page);
+      tab.setAttribute("aria-current", key === page ? "page" : "false");
     });
   }
 
@@ -1488,7 +1492,7 @@
       el.classList.toggle("hidden", !allowed);
     });
     $("branchSelect")?.closest(".branch-box")?.classList.toggle("hidden", isOwner());
-    const activeAllowed = Boolean(PAGE_PERMISSION[page] && (!isOwner() || OWNER_PAGES.has(page)) && hasPermission(PAGE_PERMISSION[page]));
+    const activeAllowed = (document.documentElement.classList.contains("yukk-pwa-app") && page === "pwa-explore") || Boolean(PAGE_PERMISSION[page] && (!isOwner() || OWNER_PAGES.has(page)) && hasPermission(PAGE_PERMISSION[page]));
     if (!activeAllowed) {
       const firstAllowed = navItems.find(el => !el.hidden);
       page = firstAllowed?.dataset.page || "no-access";
@@ -1498,7 +1502,7 @@
     syncAppNavigation();
   }
   function setPage(next) {
-    if (isOwner() && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
+    if (isOwner() && !(document.documentElement.classList.contains("yukk-pwa-app") && next === "pwa-explore") && !OWNER_PAGES.has(next)) return toast(lang === "km" ? "Owner មិនអាចចូលមើលទិន្នន័យ Branch របស់ Admin បានទេ" : "Owner cannot access Admin business pages");
     if (PAGE_PERMISSION[next] && !hasPermission(PAGE_PERMISSION[next])) return toast(lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page");
     if (next !== "pos") posCurrentView = "products";
     page = next;
@@ -1535,10 +1539,10 @@
       shifts: shiftsPage
     };
     const pagePermission = { dashboard:"dashboard.view", pos:"pos.use", products:"products.view", inventory:"inventory.view", sales:"sales.view", reports:"reports.view", branches:"branches.manage", staff:"staff.manage", settings:"settings.manage", customers:"customers.view", suppliers:"suppliers.view", purchases:"purchases.view", returns:"returns.view", shifts:"shifts.view" };
-    if (isOwner() && !OWNER_PAGES.has(page)) { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។" : "Owner cannot view or use Admin business or branch data."}</div>`; return; }
+    if (isOwner() && !(document.documentElement.classList.contains("yukk-pwa-app") && page === "pwa-explore") && !OWNER_PAGES.has(page)) { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។" : "Owner cannot view or use Admin business or branch data."}</div>`; return; }
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
-    (pages[page] || dashboardPage)(root);
+    if (document.documentElement.classList.contains("yukk-pwa-app") && page === "pwa-explore") pwaExplorePage(root);\n    else (pages[page] || dashboardPage)(root);
 
     // Page-level title headers are intentionally omitted across all screens.
 
@@ -1583,37 +1587,56 @@
     if (document.documentElement.classList.contains("yukk-pwa-app")) {
       const pwaRecentSales = canViewSales ? sales.filter(s => s.branch_id === currentBranch).slice(0, 4) : [];
       const pwaLowStock = canViewInventory ? inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0)) : [];
+      const canOpen = key => {
+        const item = document.querySelector(`#mainNav [data-page="${key}"]`);
+        return Boolean(item && !item.hidden);
+      };
+      const shortcuts = [
+        { page:"pos", icon:"basket", title:lang === "km" ? "លក់ថ្មី" : "New Sale", desc:lang === "km" ? "ចាប់ផ្តើមការលក់" : "Start checkout", primary:true },
+        { page:"products", icon:"box", title:lang === "km" ? "មុខទំនិញ" : "Products", desc:lang === "km" ? "គ្រប់គ្រងមុខទំនិញ" : "Product catalog" },
+        { page:"customers", icon:"users", title:lang === "km" ? "អតិថិជន" : "Customers", desc:lang === "km" ? "គ្រប់គ្រងអតិថិជន" : "Customer directory" },
+        { page:"sales", icon:"receipt", title:lang === "km" ? "ប្រវត្តិលក់" : "Sales History", desc:lang === "km" ? "មើលប្រតិបត្តិការ" : "Review transactions" },
+        { page:"inventory", icon:"box", title:lang === "km" ? "ស្តុក" : "Inventory", desc:lang === "km" ? "ត្រួតពិនិត្យស្តុក" : "Stock control" },
+        { page:"reports", icon:"trend", title:lang === "km" ? "របាយការណ៍" : "Reports", desc:lang === "km" ? "វិភាគអាជីវកម្ម" : "Business analytics" },
+        { page:"purchases", icon:"cart", title:lang === "km" ? "ការទិញចូល" : "Purchases", desc:lang === "km" ? "គ្រប់គ្រងការទិញ" : "Supplier purchases" },
+        { page:"suppliers", icon:"truck", title:lang === "km" ? "អ្នកផ្គត់ផ្គង់" : "Suppliers", desc:lang === "km" ? "បញ្ជីអ្នកផ្គត់ផ្គង់" : "Supplier directory" },
+        { page:"returns", icon:"refresh", title:lang === "km" ? "ការបង្វិលទំនិញ" : "Returns", desc:lang === "km" ? "គ្រប់គ្រងការបង្វិល" : "Sales returns" },
+        { page:"shifts", icon:"clock", title:lang === "km" ? "វេនអ្នកគិតលុយ" : "Cashier Shifts", desc:lang === "km" ? "គ្រប់គ្រងវេន" : "Cashier sessions" }
+      ].filter(item => canOpen(item.page));
       root.innerHTML = `
-        <div class="pwa-dashboard">
-          <div class="pwa-dashboard-heading">
-            <div><div class="eyebrow">${lang === "km" ? "សង្ខេបអាជីវកម្ម" : "BUSINESS OVERVIEW"}</div><h2>${lang === "km" ? "សូមស្វាគមន៍ 👋" : "Good afternoon 👋"}</h2><p>${lang === "km" ? "នេះជាស្ថានភាពអាជីវកម្មថ្ងៃនេះ" : "Here's your business at a glance."}</p></div>
+        <div class="pwa-home">
+          <section class="pwa-home-welcome">
+            <div><span class="pwa-overline">${lang === "km" ? "មជ្ឈមណ្ឌលប្រតិបត្តិការ" : "DAILY OPERATIONS"}</span><h2>${lang === "km" ? "សូមស្វាគមន៍ 👋" : "Let's get to work."}</h2><p>${lang === "km" ? "គ្រប់គ្រងអាជីវកម្មរបស់អ្នកនៅកន្លែងតែមួយ" : "Everything you need to run your business."}</p></div>
             <span class="pwa-branch-chip">${esc(branchName())}</span>
-          </div>
-          <div class="stats-grid pwa-stats-grid">
-            ${canViewSales ? stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales") : ""}
-            ${canViewSales ? stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders") : ""}
-            ${canViewProducts ? stat(t("active_products"), activeProducts().length, "box", lang === "km" ? "មុខទំនិញសកម្ម" : "In catalog", "dashboard-stat-card dashboard-stat-products") : ""}
-            ${canViewInventory ? stat(t("low_stock"), low, "alert", out + " " + (lang === "km" ? "អស់ស្តុក" : "out of stock"), "dashboard-stat-card dashboard-stat-low-stock") : ""}
-          </div>
-          <section class="panel pwa-quick-actions" ${(canUsePos || canViewSales) ? "" : "hidden"}>
-            <div class="section-row"><h2>${lang === "km" ? "សកម្មភាពរហ័ស" : "Quick Actions"}</h2></div>
-            <div class="pwa-action-grid">
-              <button type="button" class="pwa-action" data-pwa-go="pos" ${canUsePos ? "" : "hidden"}>${svgIcon("basket")}<span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "ចាប់ផ្តើមការលក់" : "Start a new checkout"}</small></span>${svgIcon("chevron-right")}</button>
-              <button type="button" class="pwa-action" data-pwa-go="sales" ${canViewSales ? "" : "hidden"}>${svgIcon("trend")}<span><b>${lang === "km" ? "ប្រវត្តិលក់" : "Sales History"}</b><small>${lang === "km" ? "មើលប្រតិបត្តិការ" : "Review transactions"}</small></span>${svgIcon("chevron-right")}</button>
+          </section>
+          <section class="pwa-revenue-card">
+            <div class="pwa-card-topline"><span>${lang === "km" ? "ចំណូលថ្ងៃនេះ" : "TODAY'S REVENUE"}</span><span class="pwa-live-indicator"><i></i>${lang === "km" ? "ទិន្នន័យផ្ទាល់" : "LIVE DATA"}</span></div>
+            <strong>${canViewSales ? formatMoney(revenue, displayCurrency) : "—"}</strong>
+            <small>${lang === "km" ? "សរុបប្រតិបត្តិការដែលបានបង់ប្រាក់" : "Paid transactions · " + esc(branchName())}</small>
+            <div class="pwa-revenue-metrics">
+              <div><b>${canViewSales ? daySales.length : "—"}</b><span>${lang === "km" ? "ប្រតិបត្តិការ" : "Orders today"}</span></div>
+              <div><b>${canViewProducts ? activeProducts().length : "—"}</b><span>${lang === "km" ? "មុខទំនិញសកម្ម" : "Active products"}</span></div>
+              <div><b>${canViewInventory ? low : "—"}</b><span>${lang === "km" ? "ស្តុកជិតអស់" : "Low stock"}</span></div>
             </div>
           </section>
-          <section class="panel pwa-recent-panel" ${canViewSales ? "" : "hidden"}>
-            <div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="btn ghost" data-pwa-go="sales" ${canViewSales ? "" : "hidden"}>${t("view_all")}</button></div>
-            ${recentSales(pwaRecentSales)}
+          <section class="pwa-start-section">
+            <div class="pwa-section-heading"><div><span class="pwa-overline">${lang === "km" ? "ចាប់ផ្តើមលក់" : "GET STARTED"}</span><h3>${lang === "km" ? "អ្វីដែលអ្នកចង់ធ្វើ?" : "What would you like to do?"}</h3></div></div>
+            <div class="pwa-primary-actions">
+              ${canUsePos ? `<button type="button" class="pwa-primary-action" data-pwa-go="pos"><span class="pwa-action-symbol">${svgIcon("basket")}</span><span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "បើកផ្ទាំងគិតលុយ" : "Open POS checkout"}</small></span>${svgIcon("arrow-right")}</button>` : ""}
+              ${canUsePos ? `<button type="button" class="pwa-secondary-action" data-pwa-scan><span class="pwa-action-symbol">${svgIcon("scan")}</span><span><b>${lang === "km" ? "ស្កេនបាកូដ" : "Scan Item"}</b><small>${lang === "km" ? "ស្វែងរកទំនិញរហ័ស" : "Find products quickly"}</small></span>${svgIcon("chevron-right")}</button>` : ""}
+            </div>
           </section>
-          <section class="panel pwa-stock-panel" ${canViewInventory ? "" : "hidden"}>
-            <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="pwa-stock-count">${pwaLowStock.length}</span></div>
-            ${stockTable(pwaLowStock)}
+          <section class="pwa-work-section">
+            <div class="pwa-section-heading"><div><span class="pwa-overline">${lang === "km" ? "មុខងារសំខាន់ៗ" : "YOUR WORKSPACE"}</span><h3>${lang === "km" ? "មុខងាររហ័ស" : "Quick Access"}</h3></div><button type="button" class="pwa-text-link" data-pwa-go="pwa-explore">${lang === "km" ? "មើលទាំងអស់" : "View all"} ${svgIcon("arrow-right")}</button></div>
+            <div class="pwa-work-grid">${shortcuts.filter(item => item.page !== "pos").slice(0, 8).map(item => `<button type="button" class="pwa-work-item" data-pwa-go="${item.page}"><span class="pwa-work-icon">${svgIcon(item.icon)}</span><b>${item.title}</b><small>${item.desc}</small></button>`).join("")}</div>
           </section>
-        </div>
-      `;
-      root.querySelectorAll("[data-pwa-go]").forEach(button => {
-        button.addEventListener("click", () => setPage(button.dataset.pwaGo));
+          ${canViewSales ? `<section class="panel pwa-recent-panel"><div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="pwa-text-link" data-pwa-go="sales">${t("view_all")} ${svgIcon("arrow-right")}</button></div>${recentSales(pwaRecentSales)}</section>` : ""}
+          ${canViewInventory ? `<section class="panel pwa-stock-panel"><div class="section-row"><h2>${t("inv_alerts")}</h2><span class="pwa-stock-count">${pwaLowStock.length}</span></div>${stockTable(pwaLowStock)}</section>` : ""}
+        </div>`;
+      root.querySelectorAll("[data-pwa-go]").forEach(button => button.addEventListener("click", () => setPage(button.dataset.pwaGo)));
+      root.querySelector("[data-pwa-scan]")?.addEventListener("click", () => {
+        setPage("pos");
+        $("openPosScanner")?.click();
       });
       return;
     }
@@ -1640,6 +1663,50 @@
     root.querySelector("[data-go]")?.addEventListener("click", () => setPage("sales"));
   }
 
+
+  // PWA-only Explore library. Every destination is sourced from the existing permission-filtered navigation.
+  function pwaExplorePage(root) {
+    const groups = [
+      { key:"sales", title:lang === "km" ? "លក់ និងប្រតិបត្តិការ" : "Sales & Transactions", pages:["pos","sales","purchases","returns","shifts"] },
+      { key:"catalog", title:lang === "km" ? "ទំនិញ និងស្តុក" : "Products & Inventory", pages:["products","inventory"] },
+      { key:"people", title:lang === "km" ? "អតិថិជន និងក្រុមការងារ" : "People & Team", pages:["customers","suppliers","staff"] },
+      { key:"business", title:lang === "km" ? "គ្រប់គ្រងអាជីវកម្ម" : "Business Management", pages:["reports","branches","settings"] }
+    ];
+    const allowed = new Map(Array.from(document.querySelectorAll("#mainNav .nav-link")).filter(item => !item.hidden).map(item => [item.dataset.page,item]));
+    const cards = groups.map(group => {
+      const items = group.pages.map(key => allowed.get(key)).filter(Boolean);
+      if (!items.length) return "";
+      return `<section class="pwa-explore-group" data-explore-group="${group.key}"><h3>${group.title}</h3><div class="pwa-explore-grid">${items.map(item => {
+        const key = item.dataset.page;
+        const label = item.querySelector("span:not(.nav-ico)")?.textContent?.trim() || item.textContent.trim();
+        const icon = item.querySelector(".nav-ico")?.innerHTML || svgIcon("grid");
+        return `<button type="button" class="pwa-explore-card" data-explore-go="${key}" data-explore-search="${esc(label.toLowerCase())}"><span class="pwa-explore-icon">${icon}</span><span class="pwa-explore-copy"><b>${esc(label)}</b><small>${lang === "km" ? "បើកមុខងារ" : "Open workspace"}</small></span>${svgIcon("chevron-right")}</button>`;
+      }).join("")}</div></section>`;
+    }).join("");
+    root.innerHTML = `<div class="pwa-explore"><div class="pwa-explore-intro"><span class="pwa-overline">${lang === "km" ? "បណ្ណាល័យមុខងារ" : "WORKSPACE LIBRARY"}</span><h2>${lang === "km" ? "ស្វែងរកមុខងារ" : "Explore tools"}</h2><p>${lang === "km" ? "មុខងារទាំងអស់ដែលគណនីរបស់អ្នកមានសិទ្ធិប្រើ" : "All tools available to your account."}</p></div><label class="pwa-explore-search"><span>${svgIcon("search")}</span><input id="pwaExploreSearch" type="search" placeholder="${lang === "km" ? "ស្វែងរកមុខងារ..." : "Search functions..."}" autocomplete="off"></label><div class="pwa-explore-filters" role="group" aria-label="Filter functions"><button type="button" class="active" data-explore-filter="all">${lang === "km" ? "ទាំងអស់" : "All"}</button>${groups.map(group => `<button type="button" data-explore-filter="${group.key}">${group.title}</button>`).join("")}</div><div class="pwa-explore-groups">${cards || `<div class="empty">${lang === "km" ? "មិនមានមុខងារដែលអាចប្រើបានទេ" : "No available tools."}</div>`}</div></div>`;
+    let activeFilter = "all";
+    const search = $("pwaExploreSearch");
+    const applyFilter = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      root.querySelectorAll(".pwa-explore-group").forEach(group => {
+        const groupMatch = activeFilter === "all" || group.dataset.exploreGroup === activeFilter;
+        let visible = 0;
+        group.querySelectorAll(".pwa-explore-card").forEach(card => {
+          const show = groupMatch && (!query || card.dataset.exploreSearch.includes(query));
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        group.hidden = visible === 0;
+      });
+    };
+    search.addEventListener("input", applyFilter);
+    root.querySelectorAll("[data-explore-filter]").forEach(button => button.addEventListener("click", () => {
+      activeFilter = button.dataset.exploreFilter;
+      root.querySelectorAll("[data-explore-filter]").forEach(item => item.classList.toggle("active", item === button));
+      applyFilter();
+    }));
+    root.querySelectorAll("[data-explore-go]").forEach(button => button.addEventListener("click", () => setPage(button.dataset.exploreGo)));
+  }
 
   function stockTable(rows) {
     return `<div class="table-wrap low-stock-table-wrap"><table class="data-table low-stock-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
