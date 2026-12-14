@@ -14353,3 +14353,77 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
 }
 .yukk-prompt-actions .btn.danger:hover{background:#b91c1c}
 :root[data-theme="dark"] .yukk-prompt-actions .btn.danger{background:#dc2626;color:#fff}
+
+
+/* Dropdown Fix V5 — stable single-line language and branch option layouts. */
+.language-picker-menu{
+  box-sizing:border-box!important;
+  width:max-content!important;
+  min-width:174px!important;
+  max-width:calc(100vw - 24px)!important;
+  overflow-x:hidden!important;
+}
+.language-picker-menu .language-option{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  text-align:left!important;
+}
+.language-picker-menu .language-option>span{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+}
+.branch-box .current-branch-menu{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow-x:hidden!important;
+}
+.branch-box .current-branch-option{
+  box-sizing:border-box!important;
+  flex-flow:row nowrap!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+}
+.branch-box .current-branch-option>span:not(.current-branch-option-icon):not(.current-branch-check){
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.branch-box .current-branch-check{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 16px!important;
+  width:16px!important;
+  height:16px!important;
+  margin-left:auto!important;
+}
+.branch-box .current-branch-check svg{
+  display:block!important;
+  width:14px!important;
+  height:14px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+@media(max-width:680px){
+  .language-picker-menu{min-width:168px!important;max-width:calc(100vw - 20px)!important}
+  .branch-box .current-branch-option{min-height:42px!important;padding:8px 9px!important}
+}
+/* End Dropdown Fix V5 */
