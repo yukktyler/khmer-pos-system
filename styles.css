@@ -14343,3 +14343,13 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
 @media(prefers-reduced-motion:reduce){
   .yukk-prompt-dialog,.yukk-prompt-dialog *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* UX/UI V1 — semantic destructive confirmation action. */
+.yukk-prompt-actions .btn.danger{
+  border:1px solid rgba(220,38,38,.18);
+  color:#fff;
+  background:#dc2626;
+  box-shadow:0 1px 2px rgba(127,29,29,.12);
+}
+.yukk-prompt-actions .btn.danger:hover{background:#b91c1c}
+:root[data-theme="dark"] .yukk-prompt-actions .btn.danger{background:#dc2626;color:#fff}
