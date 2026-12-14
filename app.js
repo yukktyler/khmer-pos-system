@@ -1242,6 +1242,44 @@
     root.querySelector("[data-go]")?.addEventListener("click", () => setPage("sales"));
   }
 
+    if (document.documentElement.classList.contains("yukk-pwa-app")) {
+      const pwaRecentSales = sales.filter(s => s.branch_id === currentBranch).slice(0, 4);
+      const pwaLowStock = inv.filter(x => Number(x.quantity) <= Number(x.products?.min_stock || 0));
+      root.innerHTML = `
+        <div class="pwa-dashboard">
+          <div class="pwa-dashboard-heading">
+            <div><div class="eyebrow">${lang === "km" ? "សង្ខេបអាជីវកម្ម" : "BUSINESS OVERVIEW"}</div><h2>${lang === "km" ? "សូមស្វាគមន៍ 👋" : "Good afternoon 👋"}</h2><p>${lang === "km" ? "នេះជាស្ថានភាពអាជីវកម្មថ្ងៃនេះ" : "Here's your business at a glance."}</p></div>
+            <span class="pwa-branch-chip">${esc(branchName())}</span>
+          </div>
+          <div class="stats-grid pwa-stats-grid">
+            ${stat(t("today_sales"), formatMoney(revenue, displayCurrency), "trend", esc(branchName()), "dashboard-stat-card dashboard-stat-today-sales")}
+            ${stat(t("orders_today"), daySales.length, "cart", today(), "dashboard-stat-card dashboard-stat-orders")}
+            ${stat(t("active_products"), activeProducts().length, "box", lang === "km" ? "មុខទំនិញសកម្ម" : "In catalog", "dashboard-stat-card dashboard-stat-products")}
+            ${stat(t("low_stock"), low, "alert", out + " " + (lang === "km" ? "អស់ស្តុក" : "out of stock"), "dashboard-stat-card dashboard-stat-low-stock")}
+          </div>
+          <section class="panel pwa-quick-actions">
+            <div class="section-row"><h2>${lang === "km" ? "សកម្មភាពរហ័ស" : "Quick Actions"}</h2></div>
+            <div class="pwa-action-grid">
+              <button type="button" class="pwa-action" data-pwa-go="pos">${svgIcon("basket")}<span><b>${lang === "km" ? "លក់ថ្មី" : "New Sale"}</b><small>${lang === "km" ? "ចាប់ផ្តើមការលក់" : "Start a new checkout"}</small></span>${svgIcon("chevron-right")}</button>
+              <button type="button" class="pwa-action" data-pwa-go="sales">${svgIcon("trend")}<span><b>${lang === "km" ? "ប្រវត្តិលក់" : "Sales History"}</b><small>${lang === "km" ? "មើលប្រតិបត្តិការ" : "Review transactions"}</small></span>${svgIcon("chevron-right")}</button>
+            </div>
+          </section>
+          <section class="panel pwa-recent-panel">
+            <div class="section-row"><h2>${t("recent_tx")}</h2><button type="button" class="btn ghost" data-pwa-go="sales">${t("view_all")}</button></div>
+            ${recentSales(pwaRecentSales)}
+          </section>
+          <section class="panel pwa-stock-panel">
+            <div class="section-row"><h2>${t("inv_alerts")}</h2><span class="pwa-stock-count">${pwaLowStock.length}</span></div>
+            ${stockTable(pwaLowStock)}
+          </section>
+        </div>
+      `;
+      root.querySelectorAll("[data-pwa-go]").forEach(button => {
+        button.addEventListener("click", () => setPage(button.dataset.pwaGo));
+      });
+      return;
+    }
+
   function stockTable(rows) {
     return `<div class="table-wrap low-stock-table-wrap"><table class="data-table low-stock-table"><thead><tr><th>PRODUCT</th><th>BARCODE / SKU</th><th>STOCK</th><th>MIN</th><th>STATUS</th></tr></thead><tbody>${
       rows.map(x => `<tr><td><b>${esc(x.products?.name || "")}</b></td><td>${esc(x.products?.sku || "")}</td><td><b>${x.quantity}</b></td><td>${x.products?.min_stock ?? 0}</td><td>${Number(x.quantity) <= 0 ? '<span class="pill out">Out</span>' : '<span class="pill low">Low</span>'}</td></tr>`).join("") ||
