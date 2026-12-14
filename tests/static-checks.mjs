@@ -1021,8 +1021,8 @@ assert.ok(app.includes("function applyLanguage(newLang)"), "Existing language sw
 
 // Full Website V5 — Aurora Glass with one exact 24px radius for every app UI element.
 assert.ok(styles.includes("YUKK POS V5 — Aurora Glass + unified 24px geometry"), "V5 Aurora Glass layer must exist");
-assert.match(styles, /html body #appShell \*:[\s\S]*?border-radius:24px!important/);
-assert.match(styles, /html body \.login-screen \*:[\s\S]*?border-radius:24px!important/);
+assert.match(styles, /html body #appShell#appShell#appShell \*:[\s\S]*?border-radius:24px!important/);
+assert.match(styles, /html body #loginScreen#loginScreen#loginScreen \*:[\s\S]*?border-radius:24px!important/);
 assert.match(styles, /backdrop-filter:saturate\(180%\) blur\(22px\)!important/);
 assert.match(styles, /backdrop-filter:saturate\(180%\) blur\(24px\)!important/);
 assert.match(styles, /:root\[data-theme="dark"\] #appShell \.topbar/);
