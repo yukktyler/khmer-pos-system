@@ -14519,3 +14519,15 @@ body :is(dialog,#appShell,#loginScreen):is(dialog,#appShell,#loginScreen) :is(
   }
   .staff-v7-dialog .staff-v7-form{min-height:0!important}
 }
+
+
+/* Language Dropdown V8 — elevate the options panel itself above every native modal. */
+#langToggle[popover] .language-picker-menu[popover]{
+  position:fixed!important;
+  top:var(--language-menu-modal-top,0px)!important;
+  right:var(--language-menu-modal-right,12px)!important;
+  left:auto!important;
+  bottom:auto!important;
+  z-index:auto!important;
+  margin:0!important;
+}
