@@ -455,7 +455,9 @@
     "សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន":"请先运行财务类别数据库迁移",
     "e.g. New delivery / Damaged items":"例如：新到货 / 商品损坏",
     "Date":"日期",
-    "Total":"总计"
+    "Total":"总计",
+    "រក្សាទុកទំនិញជោគជ័យ!":"商品保存成功！",
+    "បន្ថែមទៅកន្ត្រក":"加入购物车"
   };
   const UI_TRANSLATION_MAP = {
     km: new Map(UI_TEXT_PAIRS.map(([en, km]) => [en, km])),
