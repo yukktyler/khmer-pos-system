@@ -727,6 +727,61 @@
     });
   }
 
+  // Native YUKK POS confirmation dialog for destructive and state-changing actions.
+  async function yukkConfirm(message) {
+    if (document.querySelector("dialog.yukk-prompt-dialog[open]")) return false;
+    const dialog = document.createElement("dialog");
+    dialog.className = "yukk-prompt-dialog";
+    dialog.setAttribute("aria-labelledby", "yukkConfirmTitle");
+    const form = document.createElement("form");
+    form.className = "yukk-prompt-form";
+    const title = document.createElement("h2");
+    title.id = "yukkConfirmTitle";
+    title.textContent = lang === "km" ? "បញ្ជាក់សកម្មភាព" : lang === "zh" ? "确认操作" : "Confirm action";
+    const description = document.createElement("p");
+    description.className = "yukk-prompt-message";
+    description.textContent = translateUiString(message);
+    const actions = document.createElement("div");
+    actions.className = "yukk-prompt-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn ghost";
+    cancel.textContent = t("cancel");
+    const approve = document.createElement("button");
+    approve.type = "submit";
+    const destructive = /delete|permanently|void|deactivate|លុប|បោះបង់|បិទដំណើរការ/i.test(String(message));
+    approve.className = destructive ? "btn danger" : "btn primary";
+    approve.textContent = lang === "km" ? "បញ្ជាក់" : lang === "zh" ? "确认" : "Confirm";
+    actions.append(cancel, approve);
+    form.append(title, description, actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => {
+        if (settled) return;
+        settled = true;
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      };
+      cancel.addEventListener("click", () => finish(false));
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        finish(true);
+      });
+      dialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        finish(false);
+      });
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog) finish(false);
+      });
+      dialog.showModal();
+      requestAnimationFrame(() => (destructive ? cancel : approve).focus());
+    });
+  }
+
   function toast(message, status = "success") {
     const el = $("toast");
     el.dataset.status = status === "error" ? "error" : "success";
@@ -2775,7 +2830,7 @@
       const promptText = lang === "km"
         ? "លុបមុខទំនិញចំនួន " + ids.length + " ជាអចិន្ត្រៃយ៍មែនទេ? ស្តុក និងប្រវត្តិចលនាស្តុកនឹងត្រូវលុប ប៉ុន្តែប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុក។"
         : "Permanently delete " + ids.length + " selected products? Their inventory and stock movement history will be removed, while historical sales records are preserved.";
-      if (!confirm(promptText)) return;
+      if (!await yukkConfirm(promptText)) return;
       const button = $("deleteSelectedProducts");
       if (button) {
         button.disabled = true;
@@ -2824,7 +2879,7 @@
         if (!action) return;
         try {
           if (action.toLowerCase() === "r") { const newName = await yukkPrompt("New category name:", oldName); if (!newName?.trim()) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: newName.trim() }); if (error) throw error; }
-          else if (action.toLowerCase() === "d") { if (!confirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" }); if (error) throw error; }
+          else if (action.toLowerCase() === "d") { if (!await yukkConfirm(`Move all products in ${oldName} to General?`)) return; const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" }); if (error) throw error; }
           else return;
           await refresh(); render(); toast("Category updated");
         } catch (err) { fail(err); }
@@ -2861,7 +2916,7 @@
         const editId = e.target.closest("[data-edit]")?.dataset.edit;
         if (editId) openProduct(products.find(p => p.id === editId));
         const disableId = e.target.closest("[data-product-disable]")?.dataset.productDisable;
-        if (disableId && confirm(lang === "km" ? "តើអ្នកចង់បិទដំណើរការមុខទំនិញនេះមែនទេ? អ្នកអាចបើកដំណើរការវាវិញបាន។" : "Deactivate this product? You can activate it again later.")) {
+        if (disableId && await yukkConfirm(lang === "km" ? "តើអ្នកចង់បិទដំណើរការមុខទំនិញនេះមែនទេ? អ្នកអាចបើកដំណើរការវាវិញបាន។" : "Deactivate this product? You can activate it again later.")) {
           const { error } = await cloud.rpc("admin_set_product_active", { p_product_id: disableId, p_is_active: false });
           if (error) return fail(error);
           await refresh(); render(); toast(lang === "km" ? "បានបិទដំណើរការមុខទំនិញ" : "Product deactivated");
@@ -2875,7 +2930,7 @@
           return;
         }
         const deleteId = e.target.closest("[data-product-delete]")?.dataset.productDelete;
-        if (deleteId && isAdminOrOwner() && confirm(lang === "km" ? "លុបមុខទំនិញនេះជាអចិន្ត្រៃយ៍មែនទេ? ស្តុក និងប្រវត្តិចលនាស្តុកនឹងត្រូវលុប ប៉ុន្តែប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុក។" : "Permanently delete this product? Its inventory and stock movement history will be removed, while historical sales records are preserved.")) {
+        if (deleteId && isAdminOrOwner() && await yukkConfirm(lang === "km" ? "លុបមុខទំនិញនេះជាអចិន្ត្រៃយ៍មែនទេ? ស្តុក និងប្រវត្តិចលនាស្តុកនឹងត្រូវលុប ប៉ុន្តែប្រវត្តិលក់ចាស់នឹងនៅរក្សាទុក។" : "Permanently delete this product? Its inventory and stock movement history will be removed, while historical sales records are preserved.")) {
           const { error } = await cloud.rpc("admin_delete_product", { p_product_id: deleteId });
           if (error) return fail(error);
           await refresh(); render(); toast(lang === "km" ? "បានលុបមុខទំនិញជាស្ថាពរ" : "Product permanently deleted");
@@ -2991,7 +3046,7 @@
       if (!deleteButton || deleteButton.disabled) return;
       const oldName = deleteButton.dataset.categoryDelete;
       if (!oldName || oldName.toLowerCase() === "general") return;
-      if (!confirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងត្រូវដកចេញពី Category នេះ។" : "? Products will be moved to the default category."))) return;
+      if (!await yukkConfirm((lang === "km" ? "លុបប្រភេទ " : "Delete category ") + oldName + (lang === "km" ? "? ទំនិញទាំងអស់នឹងត្រូវដកចេញពី Category នេះ។" : "? Products will be moved to the default category."))) return;
       try {
         deleteButton.disabled = true;
         const { error } = await cloud.rpc("admin_update_product_category", { p_old_category: oldName, p_new_category: "General" });
@@ -3497,7 +3552,7 @@
           const warning = lang === "km"
             ? `តើអ្នកប្រាកដថាចង់បោះបង់ Order ${sale.invoice_no} មែនទេ? ស្តុកនឹងត្រឡប់ទៅវិញ។ ប្រសិនបើបានទទួលប្រាក់រួច ត្រូវសងប្រាក់អតិថិជនដោយដៃ។`
             : `Void order ${sale.invoice_no}? Stock will be restored. If money was already collected, refund the customer manually.`;
-          if (!confirm(warning)) return;
+          if (!await yukkConfirm(warning)) return;
           const reason = await yukkPrompt(lang === "km" ? "មូលហេតុនៃការបោះបង់ Order:" : "Reason for voiding this order:");
           if (reason === null || !reason.trim()) return toast(lang === "km" ? "សូមបញ្ចូលមូលហេតុ" : "A reason is required");
           btn.disabled = true;
@@ -3713,7 +3768,7 @@
           if (!remove) return;
           const oldName = remove.dataset.financeDeleteCategory;
           if (oldName === "Other") return toast(label("មិនអាចលុប Other បានទេ","The Other category cannot be deleted"));
-          if (!confirm(label("លុប Category ", "Delete category ") + oldName + label("? កំណត់ត្រាចាស់នឹងផ្លាស់ទៅ Other ដោយរក្សាចំនួនទឹកប្រាក់ដដែល។", "? Existing records will be moved to Other; amounts will be preserved."))) return;
+          if (!await yukkConfirm(label("លុប Category ", "Delete category ") + oldName + label("? កំណត់ត្រាចាស់នឹងផ្លាស់ទៅ Other ដោយរក្សាចំនួនទឹកប្រាក់ដដែល។", "? Existing records will be moved to Other; amounts will be preserved."))) return;
           remove.disabled = true;
           try {
             if (!financeCategoryTableReady) throw new Error(label("សូមដំណើរការ SQL Migration សម្រាប់ Finance Categories ជាមុន", "Run the Finance Categories SQL migration first"));
@@ -3899,7 +3954,7 @@
       });
       root.querySelectorAll("[data-branch-toggle]").forEach(btn => btn.onclick = async () => {
         const active = btn.dataset.active !== "true";
-        if (!confirm(active ? "Activate this branch?" : "Deactivate this branch?")) return;
+        if (!await yukkConfirm(active ? "Activate this branch?" : "Deactivate this branch?")) return;
         const { error } = await cloud.from("branches").update({ is_active: active }).eq("id", btn.dataset.branchToggle);
         if (error) return fail(error);
         await logActivity(active ? "branch_activated" : "branch_deactivated", "branch", { branch_id: btn.dataset.branchToggle });
@@ -3987,8 +4042,8 @@
       $("svBack")?.addEventListener("click",()=>{mobileDetail=false;render();});
       root.querySelectorAll("[data-sv-permission]").forEach(el=>el.onclick=async()=>{const previous=el.getAttribute("aria-checked")==="true";const next=!previous;el.disabled=true;el.setAttribute("aria-checked",String(next));el.classList.toggle("is-on",next);try{const {error}=await cloud.rpc(isOwner()?"owner_set_user_permission":"admin_set_staff_permission",{p_user_id:user.id,p_permission_key:el.dataset.svPermission,p_enabled:next});if(error)throw error;const row=userPermissionRows.find(x=>x.user_id===user.id&&x.permission_key===el.dataset.svPermission);if(row)row.enabled=next;else userPermissionRows.push({user_id:user.id,permission_key:el.dataset.svPermission,enabled:next});const count=root.querySelector("#staffV2PermissionCount");if(count)count.textContent=permissions.filter(([key])=>enabled(key)).length+" / "+permissions.length+" permissions enabled";const dropdownCount=root.querySelector(".staff-v7-dropdown summary small");if(dropdownCount)dropdownCount.textContent=permissions.filter(([key])=>enabled(key)).length+" permissions enabled";toast("Permission updated");}catch(error){el.setAttribute("aria-checked",String(previous));el.classList.toggle("is-on",previous);fail(error);}finally{el.disabled=false;}});
       root.querySelectorAll("[data-sv-edit]").forEach(el=>el.onclick=()=>{selectedId=el.dataset.svEdit;render();$("staffV7Dialog")?.showModal();});
-      root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!confirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
-      root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!confirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
+      root.querySelectorAll("[data-sv-toggle]").forEach(el=>el.onclick=async()=>{const next=el.dataset.active!=="true";if(!await yukkConfirm(next?"Activate this account?":"Deactivate this account?"))return;await manageUser({action:"set_active",user_id:el.dataset.svToggle,is_active:next});});
+      root.querySelectorAll("[data-sv-delete]").forEach(el=>el.onclick=async()=>{if(!await yukkConfirm("Delete this user permanently? This cannot be undone."))return;try{await manageUser({action:"delete",user_id:el.dataset.svDelete});}catch(error){fail(error);}});
       root.querySelectorAll("[data-sv-reset]").forEach(el=>el.onclick=async()=>{const password=await yukkPrompt("Enter new password (minimum 8 characters):");if(password===null)return;if(password.length<8)return toast("Password must be at least 8 characters");await manageUser({action:"reset_password",user_id:el.dataset.svReset,password});});
       const branchSummary=$("staffV8BranchSummary");
       const branchDropdown=root.querySelector(".staff-v8-branch-dropdown");
