@@ -19,7 +19,8 @@
   const today = () => new Date().toLocaleDateString("en-CA");
 
   // App State
-  let lang = localStorage.getItem("yukk_pos_lang") || "km";
+  const savedLanguage = localStorage.getItem("yukk_pos_lang");
+  let lang = ["km", "en", "zh"].includes(savedLanguage) ? savedLanguage : "km";
   let profile = null;
   let branches = [];
   let allBranches = [];
@@ -92,7 +93,7 @@
     if (themePreference === "system") applyTheme();
   });
 
-  // Bilingual Dictionary (Khmer / English)
+  // Centralized Language Dictionary (Khmer / English / Simplified Chinese)
   const I18N = {
     km: {
       appearance: "រូបរាង", appearance_desc: "ជ្រើសរើសរូបរាងដែលអ្នកចូលចិត្ត", exchange_rate_title: "អត្រាប្តូរប្រាក់", exchange_rate_desc: "កំណត់តម្លៃរៀលសម្រាប់ 1 ដុល្លារ", exchange_rate_label: "1 USD ស្មើនឹង (KHR)", save_exchange_rate: "រក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_saved: "បានរក្សាទុកអត្រាប្តូរប្រាក់", exchange_rate_example: "ឧទាហរណ៍៖ កំណត់អត្រារៀលសម្រាប់ 1 USD", exchange_rate_owner_notice: "អ្នកគ្រប់គ្រងម្នាក់ៗកំណត់អត្រាប្តូរប្រាក់ដោយឡែកពីគ្នា", exchange_rate_readonly: "អត្រាប្តូរប្រាក់ដែលកំណត់ដោយអ្នកគ្រប់គ្រងគណនីនេះ", theme_light: "ភ្លឺ", theme_dark: "ងងឹត", theme_system: "តាមប្រព័ន្ធ",
@@ -218,7 +219,17 @@
       complete_sale: "Complete Sale & Receipt",
       cart_empty: "Cart is empty",
       no_data: "No records found",
-      staff_only_notice: "Staff accounts can process POS sales and view inventory for assigned branches."
+      staff_only_notice: "员工账户只能处理销售并查看已分配分店的库存。"
+    },
+    zh: {
+      appearance: "外观", appearance_desc: "选择您偏好的外观", exchange_rate_title: "汇率", exchange_rate_desc: "设置 1 美元兑换多少柬埔寨瑞尔", exchange_rate_label: "1 美元等于（KHR）", save_exchange_rate: "保存汇率", exchange_rate_saved: "汇率已保存", exchange_rate_example: "例如：设置 1 美元对应的瑞尔汇率", exchange_rate_owner_notice: "每位管理员分别管理自己的汇率。", exchange_rate_readonly: "此账户管理员设置的汇率。", theme_light: "浅色", theme_dark: "深色", theme_system: "跟随系统",
+      login_title: "系统登录", login_sub: "使用您的 YUKK POS 云账户登录", email_label: "所有者邮箱 / 员工用户名", username_label: "用户名", password_label: "密码", sign_in_btn: "登录", login_note: "所有者使用邮箱登录。管理员和员工使用用户名登录。",
+      current_branch: "当前分店", nav_dashboard: "仪表盘", nav_pos: "销售收银", nav_products: "商品", nav_inventory: "库存管理", nav_sales: "销售记录", nav_reports: "报表", nav_branches: "分店", nav_staff: "员工与角色", nav_admin_management: "管理员管理", nav_settings: "设置",
+      cloud_online: "已连接", cloud_offline: "离线", cloud_unavailable: "云服务不可用", cloud_checking: "正在检查云服务…", loading_data: "正在加载数据…",
+      prod_name: "商品名称", prod_sku: "条码 / SKU", prod_cat: "商品类别", prod_cost: "成本价 ($)", prod_price: "售价 ($)", prod_stock: "库存数量", prod_min: "最低库存", prod_branch: "分店",
+      cancel: "取消", save: "保存", close: "关闭", scan_barcode_title: "扫描商品条码", scan_hint: "将条码对准摄像头，或直接使用 USB / 蓝牙扫描器。", add_staff_title: "创建新员工账户", staff_fullname: "姓名", staff_role: "角色", assign_branches: "分配分店", create_account_btn: "创建账户",
+      receipt_title: "销售收据", print_receipt: "打印收据", today_sales: "今日销售额", orders_today: "今日订单", active_products: "在售商品", accessible_branches: "可访问的分店", low_stock: "库存不足", out_of_stock: "缺货", inv_alerts: "低库存提醒", recent_tx: "最近交易", view_all: "查看全部", add_product_btn: "添加商品", scan_btn: "扫描条码",
+      current_order: "当前订单", clear_cart: "清空", discount_label: "折扣 ($)", subtotal_label: "小计", total_label: "应付总额", payment_method: "付款方式", complete_sale: "完成销售并生成收据", cart_empty: "购物车为空", no_data: "暂无数据", staff_only_notice: "员工账户只能处理销售并查看已分配分店的库存。"
     }
   };
 
@@ -420,9 +431,14 @@
     ["Refresh activity","ផ្ទុកប្រវត្តិសកម្មភាពឡើងវិញ"],["Connected to Supabase Cloud","បានភ្ជាប់ទៅ Supabase Cloud"],
     ["Cloud Status","ស្ថានភាព Cloud"],["Security Active","សុវត្ថិភាពកំពុងដំណើរការ"],["Loading cloud data...","កំពុងទាញយកទិន្នន័យពី Cloud..."]
   ];
+  const ZH_UI_TEXT = {
+    "Dashboard":"仪表盘","Returns":"退货","Log out":"退出登录","Open menu":"打开菜单","Language":"语言","Display currency":"显示货币","Show Khmer riel":"显示柬埔寨瑞尔","Show US dollars":"显示美元","Role":"角色","Role Security":"角色权限安全","MULTI-BRANCH":"多分店","Bank Transfer":"银行转账","Show Current Order":"显示当前订单","Hide Current Order":"隐藏当前订单","Hold order":"暂存订单","Resume order":"恢复订单","Tap to copy username":"点击复制用户名","Staff actions":"员工操作","Export products":"导出商品","Import products":"导入商品","Manage categories":"管理类别","Edit product":"编辑商品","Print barcode label":"打印条码标签","Deactivate product":"停用商品","Delete category":"删除类别","Delete user":"删除用户","Edit staff":"编辑员工","Reset password":"重置密码","Receive Stock / New Purchase":"收货 / 新采购","Process Return / Refund":"处理退货 / 退款","Open Cashier Shift":"开启收银班次","Close Current Shift":"关闭当前班次","Return Ref":"退货参考号","Sale ID":"销售编号","Method":"方式","Opening cash":"期初现金","Expected cash":"预期现金","Closing cash":"期末现金","Variance":"差额","CASHIER":"收银员","OPENED":"已开启","CLOSED":"已关闭","OPENING":"期初","EXPECTED":"预期","CLOSING":"期末","VARIANCE":"差额",
+    "No permissions have been enabled for this account. Please contact the Owner.":"此账户尚未启用任何权限。请联系所有者。","You do not have permission to access this page.":"您没有权限访问此页面。","You do not have permission to access this page":"您没有权限访问此页面","POS permission required":"需要销售收银权限","Product management permission required":"需要商品管理权限","Stock adjustment permission required":"需要库存调整权限","Customer module migration is required.":"需要先启用客户模块。","Supplier module migration is required.":"需要先启用供应商模块。","Purchase module migration is required.":"需要先启用采购模块。","Return module migration is required.":"需要先启用退货模块。","Cashier shift module migration is required or shift permission is disabled.":"需要启用收银班次模块或班次权限。","Camera scanner library offline. Use USB scanner.":"摄像头扫描组件不可用，请使用 USB 扫描器。","Camera permission denied or unavailable.":"摄像头权限被拒绝或无法使用。","Customer (optional)":"客户（可选）","Walk-in Customer":"现场客户","Barcode Label":"条码标签","Barcode not found:":"未找到条码：","Payment pending verification":"付款待验证","Payment successful:":"付款成功：","QR expired. Please create a new payment.":"二维码已过期，请重新创建付款。","Stock updated":"库存已更新","Stock transferred":"库存已调拨","Stock take saved":"盘点已保存","Sale completed":"销售已完成","Sale completed; customer link failed:":"销售已完成，但客户关联失败：","No categories found":"未找到类别","No categories yet":"暂无类别","Categories":"类别","New category name:":"新类别名称：","Deactivate this product? Existing sales history will be preserved.":"确定停用此商品？现有销售记录将保留。","Product deactivated":"商品已停用","Imported":"已导入","Branch name:":"分店名称：","Address (optional):":"地址（可选）：","Phone (optional):":"电话（可选）：","Full name:":"姓名：","Username:":"用户名：","Assigned branch names, separated by commas:":"分配的分店名称，以逗号分隔：","Select at least one valid branch name":"请至少选择一个有效的分店名称","Enter new password (minimum 8 characters):":"输入新密码（至少 8 个字符）：","Password must be at least 8 characters":"密码至少需要 8 个字符","Delete this user permanently? This cannot be undone.":"确定永久删除此用户？此操作无法撤销。","Activate this account?":"确定启用此账户？","Deactivate this account?":"确定停用此账户？","Permissions":"权限","Reset password":"重置密码","Delete staff":"删除员工","PRODUCT":"商品","PRODUCTS":"商品","BARCODE":"条码","ON HAND":"现有库存","MIN STOCK":"最低库存","QUICK ADJUST":"快速调整","COST":"成本","PRICE":"价格","STOCK":"库存","INVOICE":"发票","DATE":"日期","PAYMENT":"付款","STATUS":"状态","TOTAL":"总计","RECEIPT":"收据","Item":"商品","Qty":"数量","Subtotal:":"小计：","Discount:":"折扣：","PAYMENT METHOD":"付款方式","TRANSACTIONS":"交易记录","TOTAL AMOUNT":"总金额","Account":"账户","Income":"收入","Expense":"支出","Net":"净额","Units Sold":"售出数量","Best Selling Products":"畅销商品","Sales by Payment Method":"按付款方式统计销售","Cash / Bank by Currency":"按货币统计现金 / 银行","Record Income / Expense":"记录收入 / 支出","Income & Expense Ledger":"收支明细账","Finance category":"财务类别","Add category":"添加类别","Delete category":"删除类别","Amount":"金额","Description":"说明","Optional":"可选","Select category":"选择类别","From":"开始日期","To":"结束日期","Print Report":"打印报表","Print":"打印","Void":"作废","Reason for voiding this order:":"订单作废原因：","A reason is required":"请填写原因","Order voided and stock restored":"订单已作废，库存已恢复","Invoice:":"发票：","Date:":"日期：","Staff:":"员工：","Payment:":"付款：","Status:":"状态：","Quantity × Cost Price":"数量 × 成本价","Stock Transfer":"库存调拨","Stock Take":"库存盘点","Save Record":"保存记录","Record saved successfully":"记录保存成功","Category deleted":"类别已删除","Category updated":"类别已更新","Product saved to Cloud":"商品已保存到云端","No other accessible branch available":"没有其他可访问的分店","Transfer to branch:":"调拨至分店：","Enter number:":"输入数字：","Enter product SKU / barcode:":"输入商品 SKU / 条码：","Quantity to transfer (available":"调拨数量（可用库存","Reference / note (optional):":"参考编号 / 备注（可选）：","Enter product SKU / barcode to count:":"输入要盘点的商品 SKU / 条码：","Physical counted quantity for":"实盘数量：","Stock take note (optional):":"盘点备注（可选）：","Inventory Value ·":"库存价值 ·","Filter movement history":"筛选库存变动记录","Products":"商品","Inventory":"库存","Stock In / Stock Out":"入库 / 出库","Stock In":"入库","Stock Out":"出库","Current Stock":"当前库存","Movement Type":"变动类型","Note / Reference (optional)":"备注 / 参考编号（可选）","Camera":"摄像头","Confirm Stock Movement":"确认库存变动","Scan or type barcode, then press Enter":"扫描或输入条码，然后按 Enter","USB/Bluetooth scanners work directly in the barcode field.":"USB / 蓝牙扫描器可直接在条码栏使用。","Stock after movement: —":"变动后的库存：—","Sales History":"销售记录","Reports":"报表","Branches":"分店","Staff & Roles":"员工与角色","Settings":"设置","Customers":"客户","Suppliers":"供应商","Purchases":"采购","Sales Returns":"销售退货","Cashier Shifts":"收银班次","Search":"搜索","Search product or barcode...":"搜索商品或条码…","Search product / SKU":"搜索商品 / SKU","Search customer name / phone":"搜索客户姓名 / 电话","Search supplier name / phone":"搜索供应商姓名 / 电话","Search invoice number...":"搜索发票号码…","Filter movement history":"筛选库存变动记录","Search admin name or username...":"搜索管理员姓名或用户名…","Export CSV":"导出 CSV","Import CSV":"导入 CSV","Add Product":"添加商品","Add Customer":"添加客户","Add Supplier":"添加供应商","Add Branch":"添加分店","Edit":"编辑","Delete":"删除","Save":"保存","Cancel":"取消","Close":"关闭","Refresh":"刷新","Loading...":"加载中…","Loading customers…":"正在加载客户…","Loading suppliers…":"正在加载供应商…","Loading activity log…":"正在加载活动记录…","No records found":"未找到记录","No customers yet":"暂无客户","No suppliers yet":"暂无供应商","No purchase records":"暂无采购记录","No returns yet":"暂无退货记录","No shifts yet":"暂无班次记录","Name":"名称","Phone":"电话","Email":"邮箱","Address":"地址","Action":"操作","Actions":"操作","Product Name":"商品名称","Barcode / SKU":"条码 / SKU","Category":"类别","Stock":"库存","Min":"最低","Status":"状态","Active":"启用","Inactive":"停用","Available":"可用","Out of Stock":"缺货","Low Stock":"库存不足","FULL NAME":"姓名","USERNAME":"用户名","ROLE":"角色","ASSIGNED BRANCHES":"分配的分店","STATUS":"状态","ACTIONS":"操作","All Branches":"所有分店","Your assigned branches":"分配给您的分店","Manage your business branches":"管理您的业务分店","Switch to Branch":"切换到此分店","Deactivate":"停用","Activate":"启用","Current Order":"当前订单","Decrease quantity":"减少数量","Increase quantity":"增加数量","Quantity":"数量","Remove item":"移除商品","Payment Method":"付款方式","Cash":"现金","Card":"银行卡","Stock Quantity":"库存数量","Minimum Stock":"最低库存","Target Branch":"目标分店","Inventory History":"库存历史","Reference":"参考编号","Supplier":"供应商","Refund":"退款","Reason":"原因","Cashier":"收银员","Opened":"已开启","Closed":"已关闭","Opening":"期初","Expected":"预期","Closing":"期末","Variance":"差额","Activity Log":"活动日志","Choose appearance":"选择外观","Light":"浅色","Dark":"深色","System":"跟随系统","Select an active branch first.":"请先选择一个启用的分店。","Admin or Owner access required.":"需要管理员或所有者权限。","Create products first":"请先创建商品","Product not found":"未找到商品","Invalid quantity":"数量无效","Invalid quantity / insufficient stock":"数量无效或库存不足","Enter a valid whole number":"请输入有效整数","No eligible paid sales":"没有符合条件的已付款销售记录","Invoice not found":"未找到发票","Sale processed successfully":"销售处理成功","Stock received successfully":"收货成功","Customer saved":"客户已保存","Supplier saved":"供应商已保存","Branch created":"分店已创建","Branch updated":"分店已更新","Branch activated":"分店已启用","Branch deactivated":"分店已停用","Username copied":"用户名已复制","Copy is not supported by this browser":"此浏览器不支持复制","Allow pop-ups to print barcode labels":"请允许弹出窗口以打印条码标签","Please choose an image file":"请选择图片文件","Image must be 8 MB or smaller":"图片大小不能超过 8 MB","Could not process image":"无法处理图片","Failed to save exchange rate":"保存汇率失败","Account is inactive. Contact Owner.":"账户已停用，请联系所有者。","Please select at least one branch.":"请至少选择一个分店。","Creating...":"正在创建…","User account created!":"用户账户已创建！","Failed to create account":"创建账户失败","User updated":"用户已更新","Only the Admin can change this business exchange rate":"只有管理员可以更改此业务汇率","Enter a valid exchange rate":"请输入有效汇率","Refresh activity":"刷新活动记录","Connected to Supabase Cloud":"已连接到 Supabase 云服务","Cloud Status":"云服务状态","Security Active":"安全保护已启用","Loading cloud data...":"正在加载云端数据…"
+  };
   const UI_TRANSLATION_MAP = {
     km: new Map(UI_TEXT_PAIRS.map(([en, km]) => [en, km])),
-    en: new Map(UI_TEXT_PAIRS.map(([en, km]) => [km, en]))
+    en: new Map(UI_TEXT_PAIRS.map(([en, km]) => [km, en])),
+    zh: new Map(UI_TEXT_PAIRS.flatMap(([en, km]) => [[en, ZH_UI_TEXT[en] || en], [km, ZH_UI_TEXT[en] || en]]))
   };
   function translateUiString(value) {
     const original = String(value ?? "");
@@ -455,6 +471,23 @@
       ["ចំនួនត្រូវផ្ទេរ (មានស្តុក ", "Quantity to transfer (available "],
       ["បាកូដ៖ ", "Barcode: "]
     ];
+    if (lang === "zh") {
+      const zhPrefixes = [
+        ["Enter product SKU or exact product name:", "请输入商品 SKU 或准确名称："],
+        ["Enter invoice number:", "请输入发票号码："],
+        ["Enter product SKU / barcode:", "请输入商品 SKU / 条码："],
+        ["Enter product SKU / barcode to count:", "请输入要盘点的商品 SKU / 条码："],
+        ["Transfer to branch:", "调拨至分店："],
+        ["Categories:", "类别："],
+        ["Manage \"", "管理类别“"],
+        ["Physical counted quantity for ", "实盘数量："],
+        ["Quantity to transfer (available ", "调拨数量（可用库存 "],
+        ["Barcode: ", "条码："],
+        ["Customer name:", "客户姓名："], ["Supplier name:", "供应商名称："], ["Phone:", "电话："], ["Email:", "邮箱："], ["Address:", "地址："], ["Note:", "备注："], ["Reference number (optional):", "参考编号（可选）："], ["Receive quantity:", "收货数量："], ["Unit cost (USD):", "单位成本（美元）："], ["Supplier name (optional):", "供应商名称（可选）："], ["Return reason:", "退货原因："], ["Refund method (cash / bank transfer):", "退款方式（现金 / 银行转账）："], ["Opening cash (USD):", "期初现金（美元）："], ["Counted closing cash (USD):", "实点期末现金（美元）："], ["Return quantity for ", "退货数量："]
+      ];
+      const match = zhPrefixes.find(([from]) => trimmed.startsWith(from));
+      if (match) return original.replace(trimmed, match[1] + trimmed.slice(match[0].length));
+    }
     const match = prefixes.find(([from]) => trimmed.startsWith(from));
     return match ? original.replace(trimmed, match[1] + trimmed.slice(match[0].length)) : value;
   }
@@ -570,9 +603,15 @@
       const k = el.getAttribute("data-i18n");
       if (I18N[lang]?.[k]) el.textContent = I18N[lang][k];
     });
-    document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.lang === lang);
+    document.querySelectorAll(".language-picker [data-lang]").forEach(btn => {
+      const selected = btn.dataset.lang === lang;
+      btn.classList.toggle("active", selected);
+      btn.setAttribute("aria-checked", selected ? "true" : "false");
     });
+    document.querySelectorAll("[data-language-label]").forEach(label => {
+      label.textContent = ({ km: "ខ្មែរ", en: "English", zh: "中文" })[lang] || "ខ្មែរ";
+    });
+    document.querySelectorAll(".language-picker").forEach(picker => { picker.open = false; });
     applyCurrency();
     renderConnectionStatus();
     document.documentElement.lang = lang;
@@ -4368,9 +4407,7 @@
       try { render(); } catch (renderError) {
         console.error("YUKK POS fallback render failed:", renderError);
       }
-      toast((lang === "km"
-        ? "បាន Login ហើយ ប៉ុន្តែមានបញ្ហាផ្ទុកទិន្នន័យ៖ "
-        : "Signed in, but some data could not load: ") + (dataError?.message || "Unknown error"));
+      toast((({ km: "បាន Login ហើយ ប៉ុន្តែមានបញ្ហាផ្ទុកទិន្នន័យ៖ ", en: "Signed in, but some data could not load: ", zh: "已登录，但部分数据加载失败：" })[lang]) + (dataError?.message || "Unknown error"));
     }
   }
 
@@ -4379,7 +4416,7 @@
     const identity = $("email").value.trim();
     const password = $("password").value;
     const message = $("loginMessage");
-    message.textContent = lang === "km" ? "កំពុងចូលប្រើ..." : "Signing in...";
+    message.textContent = ({ km: "កំពុងចូលប្រើ...", en: "Signing in...", zh: "正在登录…" })[lang];
     let authenticated = false;
     try {
       let user = null;
@@ -4450,12 +4487,12 @@
       navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker registration failed", err));
     }
     checkCloudConnection();
-    window.addEventListener("offline", () => { checkCloudConnection(); toast(lang === "km" ? "គ្មានការតភ្ជាប់ Internet" : "You are offline"); });
-    window.addEventListener("online", () => { checkCloudConnection(); toast(lang === "km" ? "បានភ្ជាប់ Internet វិញ" : "Connection restored"); });
+    window.addEventListener("offline", () => { checkCloudConnection(); toast(({ km: "គ្មានការតភ្ជាប់ Internet", en: "You are offline", zh: "当前处于离线状态" })[lang]); });
+    window.addEventListener("online", () => { checkCloudConnection(); toast(({ km: "បានភ្ជាប់ Internet វិញ", en: "Connection restored", zh: "网络连接已恢复" })[lang]); });
     window.setInterval(checkCloudConnection, 45000);
 
     // Language switchers
-    document.querySelectorAll(".lang-btn, .lang-chip").forEach(btn => {
+    document.querySelectorAll(".language-picker [data-lang]").forEach(btn => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
     });
     document.addEventListener("click", event => {
