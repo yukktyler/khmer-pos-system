@@ -15031,3 +15031,146 @@ html body #appShell#appShell#appShell :is(table,thead,tbody,tfoot,tr,th,td):not(
   border-color:rgba(190,210,198,.16)!important;
   border-bottom-color:rgba(190,210,198,.16)!important;
 }
+
+
+/* YUKK POS V5.7 — Full-site Liquid Glass consistency lock.
+   One component radius, one table-header palette, readable frosted surfaces.
+   Presentation-only: no business logic, permissions, or data behavior changes. */
+:root{
+  --yukk-component-radius:24px;
+  --yukk-glass-border:rgba(255,255,255,.76);
+  --yukk-glass-shadow:0 10px 30px rgba(6,78,59,.075);
+}
+html body #appShell#appShell#appShell :is(
+  .topbar,.sidebar,.mobile-menu,.nav-link,
+  .panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
+  .dashboard-recent-panel,.dashboard-low-stock-panel,
+  .cart-panel,.pos-cart,.checkout-panel,
+  .table-wrap,.activity-table-wrap,.staff-table-scroll,.table-container,.table-responsive,
+  .product-card,.product-item,.product-tile,.product-category-group,
+  dialog,.language-picker-menu,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,
+  button,.btn,.mini,.icon-btn,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea,
+  .toolbar,.permission-panel,.permission-toggle,
+  .staff-v2-search,.staff-v2-filters,.staff-v2-pagination,.staff-pagination,.activity-pagination,
+  .pill,.badge,.role-tag,.product-management-actions .product-icon-action
+){
+  border-radius:24px!important;
+}
+html body #loginScreen#loginScreen#loginScreen :is(
+  .login-card,button,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea,.login-lang-switch
+){
+  border-radius:24px!important;
+}
+
+/* Tables keep 24px outer geometry; internal grid cells remain square. */
+html body #appShell#appShell#appShell table:not(.receipt-table){
+  border-radius:24px!important;
+  overflow:hidden!important;
+}
+html body #appShell#appShell#appShell :is(thead,tbody,tfoot,tr,th,td){
+  border-radius:0!important;
+}
+html body #appShell#appShell#appShell table:not(.receipt-table) thead th,
+html body #appShell#appShell#appShell .staff-v2-table th{
+  color:#66766d!important;
+  background:#f1f4f2!important;
+  border-color:#e3e9e5!important;
+  border-bottom:1px solid #e3e9e5!important;
+  font-weight:750!important;
+  letter-spacing:.055em!important;
+}
+:root[data-theme="dark"] html body #appShell#appShell#appShell table:not(.receipt-table) thead th,
+:root[data-theme="dark"] html body #appShell#appShell#appShell .staff-v2-table th{
+  color:#b9c9bf!important;
+  background:#24342b!important;
+  border-color:rgba(190,210,198,.16)!important;
+  border-bottom-color:rgba(190,210,198,.16)!important;
+}
+
+/* Fresh Green stays the brand color; Liquid Glass is the surface language. */
+:root:not([data-theme="dark"]) html body #appShell#appShell#appShell :is(
+  .topbar,.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
+  .dashboard-recent-panel,.dashboard-low-stock-panel,
+  .cart-panel,.pos-cart,.checkout-panel,
+  .table-wrap,.activity-table-wrap,.staff-table-scroll,
+  .product-card,.product-item,.product-tile,
+  dialog,.language-picker-menu,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,
+  .mobile-menu
+){
+  background:rgba(255,255,255,.80)!important;
+  border-color:rgba(255,255,255,.90)!important;
+  box-shadow:var(--yukk-glass-shadow),inset 0 1px 0 rgba(255,255,255,.82)!important;
+  -webkit-backdrop-filter:saturate(170%) blur(20px)!important;
+  backdrop-filter:saturate(170%) blur(20px)!important;
+}
+:root[data-theme="dark"] html body #appShell#appShell#appShell :is(
+  .topbar,.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
+  .dashboard-recent-panel,.dashboard-low-stock-panel,
+  .cart-panel,.pos-cart,.checkout-panel,
+  .table-wrap,.activity-table-wrap,.staff-table-scroll,
+  .product-card,.product-item,.product-tile,
+  dialog,.language-picker-menu,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,
+  .mobile-menu
+){
+  background:rgba(15,23,42,.80)!important;
+  border-color:rgba(255,255,255,.13)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:saturate(160%) blur(20px)!important;
+  backdrop-filter:saturate(160%) blur(20px)!important;
+}
+:root:not([data-theme="dark"]) html body #appShell#appShell#appShell .btn.primary{
+  color:#fff!important;
+  background:linear-gradient(135deg,#0bb978,#07875e)!important;
+  border-color:rgba(255,255,255,.30)!important;
+  box-shadow:0 7px 18px rgba(5,150,105,.20),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+html body #appShell#appShell#appShell svg.ui-icon,
+html body #loginScreen#loginScreen#loginScreen svg.ui-icon{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  stroke:currentColor!important;
+  stroke-width:2.1!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  fill:none!important;
+  opacity:1!important;
+  shape-rendering:geometricPrecision!important;
+  vertical-align:middle!important;
+}
+html body #appShell#appShell#appShell :is(button,a,[role="button"],input,select,textarea){
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+html body #appShell#appShell#appShell :is(button,a,[role="button"]):focus-visible,
+html body #appShell#appShell#appShell :is(input,select,textarea):focus-visible{
+  outline:2px solid #16a879!important;
+  outline-offset:2px!important;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root:not([data-theme="dark"]) html body #appShell#appShell#appShell :is(
+    .topbar,.panel,.stat-card,.branch-card,.content-card,.activity-dashboard,
+    .dashboard-recent-panel,.dashboard-low-stock-panel,.cart-panel,.pos-cart,.checkout-panel,
+    .table-wrap,.activity-table-wrap,.staff-table-scroll,.product-card,.product-item,.product-tile,
+    dialog,.language-picker-menu,.staff-v7-dialog,.staff-v8-branch-dropdown,.staff-create-branch-dropdown,.mobile-menu
+  ){background:#fff!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  html body #appShell#appShell#appShell *{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html body #appShell#appShell#appShell *,
+  html body #appShell#appShell#appShell *::before,
+  html body #appShell#appShell#appShell *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
