@@ -825,7 +825,7 @@ assert.ok(app.includes('name="staffV8Branch"'), "Staff Details must use a single
 assert.ok(app.includes('branch_ids:selectedBranchIds'), "Staff Details must submit one selected branch ID through the secure function");
 assert.ok(app.includes("Select one assigned branch"), "Staff Details must require one assigned branch");
 assert.ok(app.includes("Retain Admin branch memberships"), "Owner branch membership data must remain available");
-assert.match(styles, /staff-v8-branch-dropdown[\\s\\S]*?border-radius:11px/);
-assert.match(styles, /staff-v8-branch-options-single[\\s\\S]*?grid-template-columns:1fr/);
+assert.ok(styles.includes("#appShell .staff-v8-branch-dropdown{") && styles.includes("border-radius:11px"), "Assigned Branch dropdown must retain its rounded border");
+assert.ok(styles.includes(".staff-v8-branch-options-single{grid-template-columns:1fr}"), "Assigned Branch options must use a single-column list");
 assert.ok(html.includes("20261214-staff-details-single-branch-v9"), "Staff Details V9 must refresh app assets");
 assert.ok(sw.includes("yukk-pos-20261214-staff-details-single-branch-v9"), "Staff Details V9 must refresh service worker cache");
