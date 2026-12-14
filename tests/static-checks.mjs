@@ -272,8 +272,8 @@ assert.match(html, /YUKK POS · CLOUD EDITION V4\.1/);
 assert.match(html, /YUKK POS SYSTEM V4\.1/);
 assert.match(app, /YUKK POS V4\.1 — Cloud Status/);
 assert.match(manifest, /"version": "4\.1\.0"/);
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker cache must be bumped for the Staff & Role UI");
-assert.ok(sw.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Service worker shell asset query must match the Staff & Role UI");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker cache must be bumped for the Staff & Role UI");
+assert.ok(sw.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker shell asset query must match the Staff & Role UI");
 const cachePaths = [...sw.matchAll(/"(\.\/[^"]+)"/g)].map(match => match[1]);
 for (const path of cachePaths) {
   assert.ok(fs.existsSync(new URL(path.slice(2), root)), 'Service worker precache file is missing: ' + path);
@@ -568,19 +568,19 @@ assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#productDialog #product
 // Product card photos themselves must be clipped to rounded corners on mobile and desktop.
 assert.match(styles, /\.product-management-row \.product-management-image img\{[\s\S]*?border-radius:12px!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Product image corner CSS cache version must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Product image corner CSS cache version must be refreshed");
 
 
 // #pageContent has no data-page attribute; target its actual Products card markup.
 assert.match(styles, /#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
 assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?#pageContent \.product-category-group \.product-management-row \.product-management-image img\{[\s\S]*?clip-path:inset\(0 round 10px\)!important;/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Corrected product image CSS cache version must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Corrected product image CSS cache version must be refreshed");
 
 
 // Product card photos use an explicit nested clipping wrapper for reliable iOS rounded corners.
 assert.match(app, /product-management-image-clip[\s\S]*?clip-path:inset\(0 round 12px\)/);
 assert.match(styles, /\.product-management-image \.product-management-image-clip\{[\s\S]*?overflow:hidden!important;[\s\S]*?clip-path:inset\(0 round 12px\)!important;/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Product photo clipping CSS cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Product photo clipping CSS cache must be refreshed");
 
 
 // AI-generated product images are saved as real transparent rounded PNG files, and upload preserves alpha.
@@ -617,7 +617,7 @@ assert.match(styles, /\.branch-card \.branch-actions > button\{[\s\S]*?height:36
 assert.match(app, /\$\("branchDialog"\)\.showModal\(\)/);
 assert.match(app, /\$\("branchForm"\)\.addEventListener\("submit"/);
 assert.match(html, /id="branchDialog"[\s\S]*?id="branchForm"[\s\S]*?id="branchName"[\s\S]*?id="branchAddress"[\s\S]*?id="branchPhone"/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "App cache version must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "App cache version must be refreshed");
 assert.match(app, /document\.addEventListener\("pointerdown", event => \{[\s\S]*?mobileSidebar\?\.classList\.contains\("open"\)[\s\S]*?event\.target\.closest\("#sidebar"\)[\s\S]*?closeMobileSidebar\(\)/, "Tapping the page outside an open mobile Main Menu must close it");
 assert.match(app, /document\.addEventListener\("keydown", event => \{\s*if \(event\.key === "Escape"\) closeMobileSidebar\(\)/, "Escape must close the mobile Main Menu");
 assert.match(styles, /\.pos-cart-floating\{[\s\S]*?width:54px!important;height:54px!important;[\s\S]*?border-radius:18px!important/);
@@ -639,7 +639,7 @@ assert.match(app, /data-current-branch/);
 assert.match(app, /currentBranchTrigger.*onclick/);
 assert.match(app, /closeCurrentBranchMenu/);
 assert.match(styles, /\.branch-box \.current-branch-menu\{position:absolute/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Current Branch popup cache version must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Current Branch popup cache version must be refreshed");
 
 
 // Phase 1 security remediation: privileged AI endpoints must reject inactive accounts.
@@ -669,12 +669,12 @@ assert.ok(checkoutIdempotencyMigration.includes("private.pos_checkout_idempotenc
 assert.ok(checkoutIdempotencyMigration.includes("pg_advisory_xact_lock"), "Concurrent checkout retries must serialize on the idempotency key");
 assert.ok(checkoutIdempotencyMigration.includes("Checkout idempotency key was already used for a different request"), "Reusing a key for a different cart must be rejected");
 assert.match(checkoutIdempotencyMigration, /p_currency\s*,\s*gen_random_uuid\(\)/, "Legacy checkout calls must remain backward compatible");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker cache must be refreshed for the new UI client");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker cache must be refreshed for the new UI client");
 
 assert.ok(app.includes("staff-v2-workspace") && app.includes("staff-v2-details"), "Staff & Role V2 must render the directory and detail panel");
 assert.ok(app.includes("owner_set_user_permission") && app.includes("admin_set_staff_permission"), "Permission updates must preserve secure role-specific RPCs");
 assert.ok(styles.includes("Staff & Role V2 Concept 03"), "Staff & Role V2 must include responsive styles");
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28") && sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Permission loading fix must use refreshed asset and service-worker caches");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29") && sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Permission loading fix must use refreshed asset and service-worker caches");
 
 
 // Staff & Role V2 Concept 03 regression coverage.
@@ -704,8 +704,8 @@ assert.match(app, /<select id="svStatus"/);
 assert.match(styles, /staff-v2-search-row/);
 assert.match(styles, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(styles, /staff-v2-details/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff & Role UI assets must use the refreshed cache version");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker cache must be refreshed for Staff & Role UI");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff & Role UI assets must use the refreshed cache version");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker cache must be refreshed for Staff & Role UI");
 
 // Staff Directory must render compact horizontal rows rather than the legacy table.
 assert.match(app, /class="staff-v2-list"/);
@@ -726,8 +726,8 @@ assert.match(styles, /staff-v2-profile-grid[\s\S]*?grid-template-columns:repeat\
 assert.match(styles, /staff-v2-permissions[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(styles, /staff-v2-switch\.is-on/);
 assert.match(styles, /staff-v2-icon-btn/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff Details UI cache must be refreshed");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Staff Details service worker cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff Details UI cache must be refreshed");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff Details service worker cache must be refreshed");
 
 
 // Staff Details V7 modal: editable identity, expandable permission switches and account actions.
@@ -742,8 +742,8 @@ assert.match(app, /id="staffV7Save"/);
 assert.match(app, /\.\.\.\(!isOwner\(\)\?\{branch_ids:\[selectedBranchId\]\}:\{\}\)/, "Staff Details assigns one branch for Staff and preserves Admin branches for Owner edits");
 assert.match(styles, /\.staff-v7-dropdown \.staff-v7-permissions[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(styles, /\.staff-v7-account-actions[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 // Global Typography Standard V1 — shared tokens and semantic scale across the app.
@@ -758,8 +758,8 @@ assert.match(styles, /--type-label:\s*10px/);
 assert.match(styles, /--type-caption:\s*9px/);
 assert.match(styles, /--type-badge:\s*9px/);
 assert.ok(styles.includes("YUKK POS Global Typography Standard V1"));
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Global typography asset version must be refreshed");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Global typography service worker cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Global typography asset version must be refreshed");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Global typography service worker cache must be refreshed");
 
 
 // Staff Directory shows the exact range and hides controls when one page is sufficient.
@@ -773,8 +773,8 @@ assert.doesNotMatch(staffPageSource, /[＋›‹]/, "Staff Directory must not us
 assert.match(styles, /\.staff-v2-pagination-range[\s\S]*?border-radius:999px!important/);
 assert.match(styles, /\.staff-v2-pagination-controls[\s\S]*?border-radius:999px!important/);
 assert.match(styles, /\.staff-v2-pagination-current[\s\S]*?font-variant-numeric:tabular-nums!important/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff pagination assets must use the refreshed cache version");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Staff pagination service worker cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff pagination assets must use the refreshed cache version");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff pagination service worker cache must be refreshed");
 
 
 // Shared SVG icon registry covers quantity, navigation and activity actions.
@@ -792,8 +792,8 @@ assert.match(styles, /activity-details>summary \.ui-icon/);
 assert.match(styles, /\.staff-v2-switch[\s\S]*?height:10px!important[\s\S]*?max-height:10px!important/);
 assert.match(styles, /\.staff-v2-switch>span[\s\S]*?width:6px!important[\s\S]*?height:6px!important/);
 assert.match(styles, /\.staff-v2-switch\.is-on>span\{transform:translateX\(8px\)!important\}/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Permission switch asset cache must be refreshed");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Permission switch service worker cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Permission switch asset cache must be refreshed");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Permission switch service worker cache must be refreshed");
 
 
 // Approved Staff & Role mockup: section headings are unnumbered and all filters share one row on mobile and desktop.
@@ -804,8 +804,8 @@ assert.ok(!/staff-v7-section-title[^\\n]*0[1-3] —/.test(app), "Staff Details s
 assert.ok(styles.includes("Approved Staff & Role final refinements: unnumbered modal sections and one-row filters"));
 assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important"));
 assert.ok(styles.includes("@media(max-width:680px){\n  #appShell .staff-v2-filters{\n    grid-template-columns:repeat(3,minmax(0,1fr))!important;"), "All three Staff filters must remain on one row on mobile");
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff & Role asset cache must be refreshed");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker cache must be refreshed for approved Staff & Role UI");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff & Role asset cache must be refreshed");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker cache must be refreshed for approved Staff & Role UI");
 
 
 // Staff filter CSS hotfix: dedicated selector enforces three equal columns on all viewports.
@@ -813,22 +813,22 @@ assert.ok(app.includes('class="staff-v2-filters staff-v2-filters-one-row"'), "St
 assert.ok(app.includes('<option value="">All Role</option>'), "Role filter label must match the approved mockup");
 assert.ok(styles.includes("#appShell .staff-v2-directory > .staff-v2-filters.staff-v2-filters-one-row"));
 assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important"));
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 assert.match(styles, /#appShell \.staff-v2-switch\{[\s\S]*?background:rgba\(239,68,68/);
 assert.match(styles, /#appShell \.staff-v2-switch\.is-on\{[\s\S]*?background:rgba\(34,197,94/);
 assert.match(styles, /:root\[data-theme="dark"\] #appShell \.staff-v2-switch\.is-on\{[\s\S]*?background:rgba\(74,222,128/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Permission switch red/green asset cache must be refreshed");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Permission switch red/green service worker cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Permission switch red/green asset cache must be refreshed");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Permission switch red/green service worker cache must be refreshed");
 
 
 // iOS Safari Staff Details permission switches must use a horizontal native-button reset and fixed 18x10 geometry.
 assert.match(styles, /staff-v7-dropdown \.staff-v2-permission > button\.staff-v2-switch[\s\S]*?writing-mode:horizontal-tb!important[\s\S]*?flex-flow:row nowrap!important[\s\S]*?width:18px!important[\s\S]*?height:10px!important/);
 assert.match(styles, /staff-v7-dropdown \.staff-v2-permission > button\.staff-v2-switch > span[\s\S]*?width:6px!important[\s\S]*?height:6px!important/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff switch horizontal fix must refresh the app asset cache");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Staff switch horizontal fix must refresh the service worker cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff switch horizontal fix must refresh the app asset cache");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff switch horizontal fix must refresh the service worker cache");
 
 
 // Staff Details V9 branch assignment is a compact single-select popup.
@@ -839,8 +839,8 @@ assert.ok(app.includes("Select one assigned branch"), "Staff Details must requir
 assert.ok(app.includes("Retain Admin branch memberships"), "Owner branch membership data must remain available");
 assert.ok(styles.includes("#appShell .staff-v8-branch-dropdown{") && styles.includes("border-radius:11px"), "Assigned Branch dropdown must retain its rounded border");
 assert.ok(styles.includes(".staff-v8-branch-options-single{grid-template-columns:1fr}"), "Assigned Branch options must use a single-column list");
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff Details V9 must refresh app assets");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Staff Details V9 must refresh service worker cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff Details V9 must refresh app assets");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff Details V9 must refresh service worker cache");
 
 
 // Create Staff/Admin: single-branch popup and authenticated Supabase invocation.
@@ -858,8 +858,8 @@ assert.ok(!app.includes('input type="checkbox" name="staffBranches"'), "Legacy m
 assert.ok(styles.includes(".staff-create-branch-dropdown{"), "Create Staff/Admin branch popup must have dedicated compact styling");
 assert.ok(styles.includes("Global Typography: final control-size guard") && styles.includes("font-size:12px!important;"), "Editable text fields must stay on the compact 12px scale, including focus");
 
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Create Staff/Admin UI fix must refresh app assets");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Create Staff/Admin UI fix must refresh service worker cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Create Staff/Admin UI fix must refresh app assets");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Create Staff/Admin UI fix must refresh service worker cache");
 
 
 // Language V4: compact iOS dropdowns and centralized Khmer / English / Simplified Chinese dictionaries.
@@ -883,8 +883,8 @@ assert.match(app, /document\.querySelectorAll\("\.language-picker \[data-lang\]"
 assert.match(styles, /YUKK POS Language V4 — compact iOS minimal dropdown/);
 assert.match(styles, /\.language-picker-menu\{/);
 assert.match(styles, /:lang\(zh\)/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 // Language V4 regression: allow switching back from Chinese-translated DOM text.
@@ -894,8 +894,8 @@ assert.match(app, /const ZH_TO_EN = new Map\(Object\.entries\(ZH_UI_TEXT\)/);
 assert.match(app, /const ZH_TO_KM = new Map\(Object\.entries\(ZH_UI_TEXT\)/);
 assert.match(app, /km: new Map\(\[\.\.\.UI_TEXT_PAIRS, \.\.\.ZH_TO_KM\]\)/);
 assert.match(app, /en: new Map\(\[\.\.\.KM_TO_EN, \.\.\.ZH_TO_EN\]\)/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 // UX/UI V1: native in-app prompt dialogs replace browser prompt chrome.
@@ -907,8 +907,8 @@ assert.match(styles, /UX\/UI V1 — shared iOS-style form foundation/);
 assert.match(styles, /\.yukk-prompt-dialog::backdrop/);
 assert.match(styles, /\.yukk-prompt-form input:focus/);
 assert.ok(styles.includes("@media(prefers-reduced-motion:reduce)") && styles.includes(".yukk-prompt-dialog"), "Prompt dialog must respect reduced-motion preferences");
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "UX/UI V1 must refresh stylesheet and application asset versions");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "UX/UI V1 must refresh the service worker cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "UX/UI V1 must refresh stylesheet and application asset versions");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "UX/UI V1 must refresh the service worker cache");
 
 
 // UX/UI V1: destructive confirmations also use the shared in-app dialog.
@@ -917,8 +917,8 @@ assert.ok(!app.includes("confirm("), "Native browser confirm calls must not rema
 assert.match(app, /await yukkConfirm\(/);
 assert.match(app, /className = destructive \? "btn danger" : "btn primary"/);
 assert.match(styles, /\.yukk-prompt-actions \.btn\.danger/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 // Language dropdown UX audit: valid toggle semantics, translated accessible labels,
@@ -932,8 +932,8 @@ assert.ok(app.includes('const activePicker = target?.closest(".language-picker")
 assert.match(app, /document\.querySelectorAll\("\.language-picker\[open\]"\)/);
 assert.ok(app.includes('document.addEventListener("keydown", event => {') && app.includes('if (event.key !== "Escape") return;'), "Escape must close the language dropdown");
 assert.match(app, /openPicker\.querySelector\("summary"\)\?\.focus\(\)/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 // Dropdown Fix V5: prevent literal SVG template text and keep language/branch options on one line.
@@ -945,8 +945,8 @@ assert.match(styles, /\.language-picker-menu \.language-option>span\{[\s\S]*?whi
 assert.match(styles, /\.branch-box \.current-branch-option\{[\s\S]*?flex-flow:row nowrap!important[\s\S]*?white-space:nowrap!important/);
 assert.match(styles, /\.branch-box \.current-branch-option>span:not\(\.current-branch-option-icon\):not\(\.current-branch-check\)\{[\s\S]*?text-overflow:ellipsis!important/);
 assert.match(styles, /\.branch-box \.current-branch-check svg\{[\s\S]*?width:14px!important[\s\S]*?height:14px!important/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "HTML must load Dropdown Fix V5 assets");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker must use Dropdown Fix V5 cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "HTML must load Dropdown Fix V5 assets");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker must use Dropdown Fix V5 cache");
 
 
 // Language Dropdown V6: override legacy fixed 34–39px topbar button sizing.
@@ -961,8 +961,8 @@ assert.ok(languageDropdownV6.includes("min-height:38px!important"));
 assert.ok(languageDropdownV6.includes("max-width:none!important"));
 assert.ok(languageDropdownV6.includes("white-space:nowrap!important"));
 assert.ok(languageDropdownV6.includes("max-width:calc(100vw - 20px)!important"));
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "HTML must load Language Dropdown V6 stylesheet");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker must use Language Dropdown V6 cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "HTML must load Language Dropdown V6 stylesheet");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker must use Language Dropdown V6 cache");
 
 
 // Staff Runtime Fix V1: safe pagination controls, Owner Admin edits without branch access,
@@ -974,16 +974,16 @@ assert.match(app, /if\(!isOwner\(\)&&!selectedBranchId\)/, "Only Admin editing S
 assert.match(app, /\.\.\.\(!isOwner\(\)\?\{branch_ids:\[selectedBranchId\]\}:\{\}\)/, "Owner profile updates must omit branch_ids and preserve Admin branch memberships");
 assert.match(app, /data-sv-toggle[\s\S]*?try\{await manageUser\(\{action:"set_active"/, "Activate/deactivate errors must be caught and shown");
 assert.match(app, /data-sv-reset[\s\S]*?try\{await manageUser\(\{action:"reset_password"/, "Reset-password errors must be caught and shown");
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "Staff Runtime Fix V1 must refresh app asset cache");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Staff Runtime Fix V1 must refresh service worker cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff Runtime Fix V1 must refresh app asset cache");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Staff Runtime Fix V1 must refresh service worker cache");
 
 
 // Language Dropdown V8: native modal dialogs must remain above the topbar language picker.
 assert.doesNotMatch(app, /syncLanguagePickerModalLayer|languagePickerModalObserver/);
 assert.doesNotMatch(styles, /#langToggle\[popover\]|language-picker-modal-top/);
 assert.match(app, /document\.querySelectorAll\("\.language-picker\[open\]"\)/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 // Staff Details iOS V1: defer native dialog opening until the freshly rendered
 // dialog is attached and the current tap event has completed.
@@ -992,8 +992,8 @@ assert.match(app, /window\.requestAnimationFrame\(showDialog\)/);
 assert.match(app, /dialog\.showModal\(\)/);
 assert.match(styles, /\.staff-v7-dialog\{[\s\S]*?-webkit-overflow-scrolling:touch!important/);
 assert.match(styles, /#appShell \.staff-v2-list-row\{[\s\S]*?touch-action:manipulation!important/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"));
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"));
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"));
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"));
 
 
 // Full Website V3 — Premium Minimal visual system and fresh cache.
@@ -1002,8 +1002,8 @@ assert.match(styles, /--primary:#2563eb/);
 assert.match(styles, /#mainNav \.nav-link\.active[\s\S]*?background:#edf3ff!important/);
 assert.match(styles, /:root\[data-theme="dark"\][\s\S]*?--primary:#60a5fa!important/);
 assert.match(styles, /#appShell input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)[\s\S]*?font-size:16px!important/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "V3 app assets must use the refreshed cache version");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "V3 service worker cache must be refreshed");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "V3 app assets must use the refreshed cache version");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "V3 service worker cache must be refreshed");
 
 
 // Full Website V4 — Fresh Green presentation layer; preserve existing app/Supabase logic.
@@ -1012,8 +1012,22 @@ assert.match(styles, /--primary:#07966b/);
 assert.match(styles, /background:linear-gradient\(180deg,#064e3b 0%,#064735 62%,#08734e 100%\)/);
 assert.match(styles, /#mainNav \.nav-link\.active[\s\S]*?background:linear-gradient\(100deg,#0ca66f,#07875e\)/);
 assert.match(styles, /\.stat-card:first-child[\s\S]*?background:linear-gradient\(135deg,#0bb978,#087d59\)/);
-assert.ok(html.includes("20261214-full-website-v4-fresh-green-v1-v28"), "HTML must request Fresh Green V4 assets");
-assert.ok(sw.includes("yukk-pos-20261214-full-website-v4-fresh-green-v1-v28"), "Service worker must use the Fresh Green V4 cache");
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "HTML must request Fresh Green V4 assets");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker must use the Fresh Green V4 cache");
 assert.ok(app.includes("cloud.functions.invoke(fnName, { body: payload })"), "Fresh Green must preserve authenticated Supabase function calls");
 assert.ok(app.includes("function dashboardPage(root)"), "Existing dashboard renderer must remain in place");
 assert.ok(app.includes("function applyLanguage(newLang)"), "Existing language switching must remain in place");
+
+
+// Full Website V5 — Aurora Glass with one exact 24px radius for every app UI element.
+assert.ok(styles.includes("YUKK POS V5 — Aurora Glass + unified 24px geometry"), "V5 Aurora Glass layer must exist");
+assert.match(styles, /html body #appShell \*:[\s\S]*?border-radius:24px!important/);
+assert.match(styles, /html body \.login-screen \*:[\s\S]*?border-radius:24px!important/);
+assert.match(styles, /backdrop-filter:saturate\(180%\) blur\(22px\)!important/);
+assert.match(styles, /backdrop-filter:saturate\(180%\) blur\(24px\)!important/);
+assert.match(styles, /:root\[data-theme="dark"\] #appShell \.topbar/);
+assert.ok(html.includes("20261214-full-website-v5-aurora-glass-24px-v1-v29"), "HTML must load V5 assets");
+assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-aurora-glass-24px-v1-v29"), "Service worker must use the V5 cache");
+assert.ok(app.includes("cloud.functions.invoke(fnName, { body: payload })"), "V5 must preserve authenticated Supabase calls");
+assert.ok(app.includes("function dashboardPage(root)"), "V5 must preserve the existing dashboard renderer");
+assert.ok(app.includes("function applyLanguage(newLang)"), "V5 must preserve existing language switching");
