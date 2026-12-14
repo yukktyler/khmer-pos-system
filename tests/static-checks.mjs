@@ -949,10 +949,11 @@ assert.ok(html.includes("20261214-language-dropdown-full-layout-v6-v23"), "HTML 
 assert.ok(sw.includes("yukk-pos-20261214-language-dropdown-full-layout-v6-v23"), "Service worker must use Dropdown Fix V5 cache");
 
 
-// Language Dropdown V6: the menu must override legacy fixed 34–39px topbar button sizing.
-assert.match(styles, /\.language-picker-menu\{[\s\S]*?width:224px!important[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
-assert.match(styles, /\.topbar \.top-actions>#langToggle \.language-picker-menu>\.lang-btn\{[\s\S]*?flex-basis:auto!important[\s\S]*?width:100%!important[\s\S]*?min-height:38px!important[\s\S]*?max-width:none!important/);
-assert.match(styles, /\.language-picker-menu>\.language-option>span\{[\s\S]*?white-space:nowrap!important/);
-assert.match(styles, /@media\(max-width:680px\)\{[\s\S]*?\.language-picker-menu\{[\s\S]*?max-width:calc\(100vw - 20px\)!important/);
+// Language Dropdown V6: override legacy fixed 34–39px topbar button sizing.
+const languageDropdownV6 = styles.slice(styles.lastIndexOf("/* Language Dropdown V6"));
+assert.match(languageDropdownV6, /width:224px!important[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
+assert.match(languageDropdownV6, /#langToggle \.language-picker-menu>\.lang-btn[\s\S]*?flex-basis:auto!important[\s\S]*?width:100%!important[\s\S]*?min-height:38px!important[\s\S]*?max-width:none!important/);
+assert.match(languageDropdownV6, /\.language-picker-menu>\.language-option>span\{[\s\S]*?white-space:nowrap!important/);
+assert.match(languageDropdownV6, /@media\(max-width:680px\)\{[\s\S]*?\.language-picker-menu\{[\s\S]*?max-width:calc\(100vw - 20px\)!important/);
 assert.ok(html.includes("20261214-language-dropdown-full-layout-v6-v23"), "HTML must load Language Dropdown V6 stylesheet");
 assert.ok(sw.includes("yukk-pos-20261214-language-dropdown-full-layout-v6-v23"), "Service worker must use Language Dropdown V6 cache");
