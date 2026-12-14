@@ -1196,3 +1196,16 @@ assert.match(app, /authDiagnostic\("login-submit"\)/, "Login attempts must emit 
 assert.match(app, /authDiagnostic\("login-failed", \{ stage: loginStage, errorCode:/, "Login failures must record the failed stage without credentials");
 assert.match(app, /authDiagnostic\("startup-initial-session", \{ hasSession:/, "PWA startup must record whether an initial persisted session exists");
 assert.match(cloudClient, /hasDedicatedStorageKey: Boolean\(authOptions\.storageKey\)/, "Auth diagnostics must expose whether PWA isolation is active without exposing the key");
+
+
+// PWA Native App V3: a standalone-only full-app presentation layer is loaded and precached.
+const pwaAppStyles = read('pwa-app.css');
+assert.match(html, /pwa-app\.css\?v=20261214-native-app-v3/);
+assert.match(sw, /yukk-pos-20261214-native-app-v3/);
+assert.match(sw, /\.\/pwa-app\.css/);
+assert.match(pwaAppStyles, /html\.yukk-pwa-app #appShell \.sidebar/);
+assert.match(pwaAppStyles, /html\.yukk-pwa-app \.pwa-tabbar/);
+assert.match(pwaAppStyles, /html\.yukk-pwa-app #pageContent \.pos-layout/);
+assert.match(pwaAppStyles, /html\.yukk-pwa-app\[data-theme="dark"\]/);
+assert.match(pwaAppStyles, /dialog::backdrop/);
+assert.doesNotMatch(pwaAppStyles, /(^|\\n)(?![^\\n]*html\\.yukk-pwa-app)[^\\n]*\\{/m, 'Every PWA redesign selector must be scoped to installed PWA mode');

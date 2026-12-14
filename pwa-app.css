@@ -1,0 +1,335 @@
+/* YUKK POS PWA Native App V3
+   Installed-PWA-only presentation layer. Browser Website is intentionally untouched. */
+html.yukk-pwa-app {
+  --pwa-bg:#f3f7f4;
+  --pwa-surface:rgba(255,255,255,.94);
+  --pwa-surface-soft:#f7faf8;
+  --pwa-line:rgba(24,64,45,.09);
+  --pwa-ink:#17271f;
+  --pwa-muted:#77867d;
+  --pwa-green:#07845d;
+  --pwa-green-soft:#e8f5ee;
+  --pwa-shadow:0 8px 28px rgba(24,55,39,.055);
+  color-scheme:light;
+  background:var(--pwa-bg);
+}
+html.yukk-pwa-app body {
+  background:var(--pwa-bg)!important;
+  color:var(--pwa-ink);
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+html.yukk-pwa-app #appShell {
+  background:var(--pwa-bg)!important;
+  isolation:isolate;
+}
+html.yukk-pwa-app #appShell .main-area {
+  background:var(--pwa-bg)!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(80,120,99,.25) transparent;
+}
+html.yukk-pwa-app #appShell .topbar {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:68px!important;
+  padding:calc(10px + env(safe-area-inset-top)) 17px 11px!important;
+  background:rgba(248,252,249,.88)!important;
+  border:0!important;
+  border-bottom:1px solid var(--pwa-line)!important;
+  box-shadow:0 3px 18px rgba(20,55,38,.035)!important;
+  backdrop-filter:blur(28px) saturate(1.65);
+  -webkit-backdrop-filter:blur(28px) saturate(1.65);
+}
+html.yukk-pwa-app #appShell .topbar-heading {min-width:0;flex:1}
+html.yukk-pwa-app #appShell .topbar h1 {
+  margin:0!important;
+  color:var(--pwa-ink)!important;
+  font-size:18px!important;
+  line-height:1.25!important;
+  font-weight:780!important;
+  letter-spacing:-.035em!important;
+}
+html.yukk-pwa-app #appShell .topbar .eyebrow,
+html.yukk-pwa-app #appShell .top-actions .today {display:none!important}
+html.yukk-pwa-app #appShell .top-actions {display:flex;align-items:center;gap:8px;margin-left:auto}
+html.yukk-pwa-app #appShell .top-actions .live-dot {
+  display:inline-flex;align-items:center;gap:5px;
+  min-height:28px;padding:5px 9px!important;
+  border:1px solid rgba(5,150,105,.12);
+  border-radius:30px!important;background:rgba(5,150,105,.075)!important;
+  color:#087d59!important;font-size:9px!important;font-weight:800;letter-spacing:.04em;
+}
+html.yukk-pwa-app #appShell .topbar-language-picker>summary {
+  display:flex;align-items:center;gap:5px;min-height:34px;padding:0 9px;
+  border:1px solid var(--pwa-line);border-radius:30px!important;
+  background:rgba(255,255,255,.72);font-size:10px;font-weight:700;
+}
+html.yukk-pwa-app #appShell .page-content {
+  width:100%;max-width:980px!important;margin:0 auto!important;
+  padding:18px 15px calc(34px + env(safe-area-inset-bottom))!important;
+  overflow:visible;
+}
+html.yukk-pwa-app #appShell footer {display:none!important}
+html.yukk-pwa-app #appShell .mobile-menu {display:none!important}
+
+/* Native-feeling More drawer: every permission-filtered module remains available. */
+html.yukk-pwa-app #appShell .sidebar {
+  z-index:1400!important;width:min(340px,88vw)!important;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))!important;
+  background:rgba(250,253,251,.97)!important;
+  border-right:1px solid var(--pwa-line);
+  box-shadow:22px 0 70px rgba(12,35,23,.18)!important;
+  backdrop-filter:blur(30px);
+  -webkit-backdrop-filter:blur(30px);
+}
+html.yukk-pwa-app #appShell .sidebar .brand {
+  display:flex;align-items:center;gap:11px;padding:4px 5px 18px;
+  border-bottom:1px solid var(--pwa-line);margin-bottom:15px;
+}
+html.yukk-pwa-app #appShell .sidebar .brand b {font-size:16px;font-weight:850;letter-spacing:-.04em}
+html.yukk-pwa-app #appShell .sidebar .version-label {font-size:9px;color:var(--pwa-muted);letter-spacing:.08em}
+html.yukk-pwa-app #appShell .branch-box {
+  padding:12px;margin:0 0 14px;border:1px solid var(--pwa-line);
+  border-radius:20px!important;background:var(--pwa-surface-soft);
+}
+html.yukk-pwa-app #appShell #mainNav {display:grid;gap:4px;overflow:auto;padding:2px 0 12px}
+html.yukk-pwa-app #appShell #mainNav .nav-link {
+  display:flex;align-items:center;gap:12px;width:100%;min-height:48px;
+  padding:9px 12px!important;border:1px solid transparent!important;
+  border-radius:16px!important;background:transparent!important;
+  color:#52645a!important;font-size:13px;font-weight:650;text-align:left;
+  box-shadow:none!important;
+}
+html.yukk-pwa-app #appShell #mainNav .nav-link .nav-ico {display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:#edf4ef;color:#61786a}
+html.yukk-pwa-app #appShell #mainNav .nav-link .nav-ico svg {width:17px;height:17px}
+html.yukk-pwa-app #appShell #mainNav .nav-link.active {
+  color:#087d59!important;background:#e8f5ee!important;border-color:rgba(5,150,105,.09)!important;
+}
+html.yukk-pwa-app #appShell #mainNav .nav-link.active .nav-ico {background:#d6efe1;color:#07845d}
+html.yukk-pwa-app #appShell .sidebar-bottom {
+  position:sticky;bottom:0;margin-top:auto;padding:13px 4px 0;
+  border-top:1px solid var(--pwa-line);background:inherit;
+}
+html.yukk-pwa-app #appShell .sidebar-bottom #logoutBtn {
+  display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--pwa-line);
+  border-radius:14px!important;background:white;color:#b45353;
+}
+
+/* Bottom app navigation */
+html.yukk-pwa-app .pwa-tabbar {
+  position:fixed!important;z-index:1100!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  left:12px!important;right:12px!important;bottom:max(9px,env(safe-area-inset-bottom))!important;
+  width:auto!important;min-height:67px!important;padding:7px!important;
+  border:1px solid rgba(255,255,255,.88)!important;border-radius:25px!important;
+  background:rgba(250,253,251,.88)!important;
+  box-shadow:0 10px 38px rgba(17,55,35,.16),inset 0 1px rgba(255,255,255,.95)!important;
+  backdrop-filter:blur(30px) saturate(1.7)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.7)!important;
+}
+html.yukk-pwa-app .pwa-tabbar button {
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;min-width:0;min-height:51px;padding:4px 2px!important;
+  border:0!important;border-radius:18px!important;background:transparent!important;
+  color:#77867d!important;font-size:9px;font-weight:700;box-shadow:none!important;
+}
+html.yukk-pwa-app .pwa-tabbar button>span {display:grid;place-items:center;width:25px;height:23px;font-size:19px;line-height:1}
+html.yukk-pwa-app .pwa-tabbar button>span svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.yukk-pwa-app .pwa-tabbar button>small {font-size:9px;line-height:1.1;white-space:nowrap}
+html.yukk-pwa-app .pwa-tabbar button.active {background:#e8f5ee!important;color:#087d59!important}
+html.yukk-pwa-app .pwa-tabbar button[hidden] {display:none!important}
+html.yukk-pwa-app #appShell .main-area {padding-bottom:calc(91px + env(safe-area-inset-bottom))!important}
+
+/* Consistent native surfaces across every module. */
+html.yukk-pwa-app #pageContent :is(.panel,.card,.section-card,.settings-card,.form-card,.report-card,.table-card) {
+  min-width:0;border:1px solid var(--pwa-line)!important;border-radius:24px!important;
+  background:var(--pwa-surface)!important;box-shadow:var(--pwa-shadow)!important;
+}
+html.yukk-pwa-app #pageContent .panel {padding:15px!important;margin:0 0 13px!important}
+html.yukk-pwa-app #pageContent :is(h2,h3) {letter-spacing:-.025em}
+html.yukk-pwa-app #pageContent .section-row {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;margin:0 0 12px!important;
+}
+html.yukk-pwa-app #pageContent .section-row h2,
+html.yukk-pwa-app #pageContent .panel>h2 {margin:0!important;font-size:14px!important;font-weight:780!important}
+html.yukk-pwa-app #pageContent .muted,
+html.yukk-pwa-app #pageContent .hint {color:var(--pwa-muted)}
+html.yukk-pwa-app #pageContent .toolbar,
+html.yukk-pwa-app #pageContent .filters,
+html.yukk-pwa-app #pageContent .filter-bar {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px!important;margin:0 0 12px!important;
+  border:1px solid var(--pwa-line);border-radius:20px!important;background:rgba(255,255,255,.78);
+}
+html.yukk-pwa-app #pageContent :is(button,.btn,.mini,.icon-btn,.pos-cart-toggle,.pos-cart-floating) {
+  min-height:40px;border-radius:15px!important;font-weight:700;
+  -webkit-tap-highlight-color:transparent;transition:transform .16s ease,background .16s ease,box-shadow .16s ease;
+}
+html.yukk-pwa-app #pageContent :is(button,.btn,.mini,.icon-btn):active {transform:scale(.975)}
+html.yukk-pwa-app #pageContent .btn.primary,
+html.yukk-pwa-app #pageContent button.primary {
+  border:1px solid #07845d!important;background:linear-gradient(135deg,#0a9a6b,#087d59)!important;
+  color:white!important;box-shadow:0 5px 13px rgba(5,150,105,.18)!important;
+}
+html.yukk-pwa-app #pageContent .btn.ghost,
+html.yukk-pwa-app #pageContent .btn.outline {
+  border:1px solid var(--pwa-line)!important;background:#fff!important;color:#3e5b4b!important;
+}
+html.yukk-pwa-app #pageContent :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {
+  min-height:43px;max-width:100%;border:1px solid rgba(85,115,96,.2)!important;
+  border-radius:15px!important;background:#fff!important;color:var(--pwa-ink)!important;
+  box-shadow:none!important;font-size:13px;
+}
+html.yukk-pwa-app #pageContent textarea {min-height:88px}
+html.yukk-pwa-app #pageContent :is(input,select,textarea):focus {
+  outline:0!important;border-color:rgba(5,150,105,.58)!important;
+  box-shadow:0 0 0 3px rgba(5,150,105,.09)!important;
+}
+html.yukk-pwa-app #pageContent label {gap:6px;color:#506257;font-size:11px;font-weight:700}
+html.yukk-pwa-app #pageContent .form-grid {gap:12px!important}
+html.yukk-pwa-app #pageContent .stat-card {
+  min-width:0;border:1px solid var(--pwa-line)!important;border-radius:22px!important;
+  background:var(--pwa-surface)!important;box-shadow:var(--pwa-shadow)!important;
+}
+html.yukk-pwa-app #pageContent .stats-grid {gap:10px!important}
+
+/* Data-heavy screens: horizontally scrollable, clean, readable tables. */
+html.yukk-pwa-app #pageContent .table-wrap {
+  max-width:100%;overflow:auto!important;border:1px solid var(--pwa-line);
+  border-radius:17px!important;background:#fff;overscroll-behavior-x:contain;
+}
+html.yukk-pwa-app #pageContent table.data-table {
+  width:100%;border-collapse:separate!important;border-spacing:0!important;
+  background:#fff;font-size:11px;
+}
+html.yukk-pwa-app #pageContent table.data-table thead th {
+  position:sticky;top:0;z-index:1;padding:11px 10px!important;
+  background:#edf5f0!important;color:#52675a!important;
+  border-bottom:1px solid var(--pwa-line)!important;
+  font-size:9px!important;font-weight:800!important;letter-spacing:.045em;
+  white-space:nowrap;
+}
+html.yukk-pwa-app #pageContent table.data-table tbody td {
+  padding:11px 10px!important;border-bottom:1px solid rgba(24,64,45,.065)!important;
+  color:#405348;font-size:11px;vertical-align:middle;
+}
+html.yukk-pwa-app #pageContent table.data-table tbody tr:last-child td {border-bottom:0!important}
+html.yukk-pwa-app #pageContent .empty {padding:24px 12px;color:var(--pwa-muted);text-align:center;font-size:12px}
+
+/* Product catalogue and inventory cards */
+html.yukk-pwa-app #pageContent :is(.product-card,.product-item,.inventory-card,.category-card,.product-tile) {
+  overflow:hidden;border:1px solid var(--pwa-line)!important;border-radius:21px!important;
+  background:#fff!important;box-shadow:0 5px 18px rgba(24,55,39,.045)!important;
+}
+html.yukk-pwa-app #pageContent :is(.product-grid,.products-grid,.inventory-grid) {gap:10px!important}
+html.yukk-pwa-app #pageContent :is(.product-card,.product-item) :is(b,strong,.price) {font-weight:760}
+html.yukk-pwa-app #pageContent .pill {border-radius:30px!important}
+
+/* POS: checkout-first layout with stable mobile scrolling. */
+html.yukk-pwa-app #pageContent .pos-layout {
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  min-width:0;width:100%;
+}
+html.yukk-pwa-app #pageContent .pos-products-view {min-width:0;width:100%}
+html.yukk-pwa-app #pageContent .barcode-bar,
+html.yukk-pwa-app #pageContent .pos-toolbar {display:flex;gap:8px;align-items:center;min-width:0}
+html.yukk-pwa-app #pageContent .barcode-bar input,
+html.yukk-pwa-app #pageContent .pos-toolbar>input {flex:1;min-width:0}
+html.yukk-pwa-app #pageContent .pos-category-list {min-width:0}
+html.yukk-pwa-app #pageContent .cart-panel {
+  width:100%;max-width:none!important;margin:0!important;padding:14px!important;
+  border:1px solid var(--pwa-line)!important;border-radius:24px!important;
+  background:#fff!important;box-shadow:var(--pwa-shadow)!important;
+}
+html.yukk-pwa-app #pageContent .pos-cart-floating {
+  position:fixed!important;z-index:1050!important;right:18px!important;
+  bottom:calc(91px + env(safe-area-inset-bottom))!important;
+  width:54px;height:54px;min-height:54px!important;border-radius:19px!important;
+  background:#07845d!important;color:white!important;box-shadow:0 8px 25px rgba(5,110,76,.28)!important;
+}
+html.yukk-pwa-app #pageContent .pos-cart-toggle {min-width:45px;background:var(--pwa-green-soft)!important;color:var(--pwa-green)!important}
+html.yukk-pwa-app #pageContent .pos-order-header {gap:7px}
+html.yukk-pwa-app #pageContent .pos-order-header h2 {flex:1;min-width:0}
+html.yukk-pwa-app #pageContent .row-actions {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+html.yukk-pwa-app #pageContent .pos-order-header .mini {min-width:35px;min-height:35px}
+
+/* Dialogs, popovers and menus should feel like native sheets on iPhone. */
+html.yukk-pwa-app dialog {
+  width:min(94vw,620px)!important;max-width:94vw!important;max-height:88dvh!important;
+  padding:0!important;border:1px solid rgba(255,255,255,.75)!important;
+  border-radius:27px!important;background:#fbfdfb!important;color:var(--pwa-ink);
+  box-shadow:0 24px 90px rgba(8,28,17,.28)!important;
+}
+html.yukk-pwa-app dialog::backdrop {background:rgba(11,27,18,.43);backdrop-filter:blur(5px)}
+html.yukk-pwa-app dialog :is(.modal-head,.dialog-head) {
+  position:sticky;top:0;z-index:2;padding:17px!important;
+  background:rgba(250,253,251,.94);border-bottom:1px solid var(--pwa-line);
+  backdrop-filter:blur(20px);
+}
+html.yukk-pwa-app dialog :is(.form-grid,.modal-body,.dialog-body) {padding:15px!important}
+html.yukk-pwa-app .language-picker-menu,
+html.yukk-pwa-app .current-branch-menu,
+html.yukk-pwa-app .category-permission-popover {
+  border:1px solid var(--pwa-line)!important;border-radius:19px!important;
+  background:rgba(255,255,255,.97)!important;box-shadow:0 15px 45px rgba(12,35,23,.16)!important;
+  backdrop-filter:blur(22px);
+}
+html.yukk-pwa-app .toast {border-radius:16px!important;box-shadow:0 10px 35px rgba(0,0,0,.16)}
+
+/* Dark appearance remains native and high contrast. */
+html.yukk-pwa-app[data-theme="dark"] {
+  --pwa-bg:#0d1712;--pwa-surface:rgba(23,38,30,.96);--pwa-surface-soft:#17271e;
+  --pwa-line:rgba(190,220,201,.12);--pwa-ink:#edf7f0;--pwa-muted:#9bad9f;
+  --pwa-green:#53d6a3;--pwa-green-soft:#173c2d;--pwa-shadow:0 8px 28px rgba(0,0,0,.16);
+  color-scheme:dark;
+}
+html.yukk-pwa-app[data-theme="dark"] body,
+html.yukk-pwa-app[data-theme="dark"] #appShell,
+html.yukk-pwa-app[data-theme="dark"] #appShell .main-area {background:var(--pwa-bg)!important;color:var(--pwa-ink)}
+html.yukk-pwa-app[data-theme="dark"] #appShell .topbar,
+html.yukk-pwa-app[data-theme="dark"] #appShell .sidebar,
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar {background:rgba(16,29,22,.91)!important;border-color:var(--pwa-line)!important}
+html.yukk-pwa-app[data-theme="dark"] #appShell .topbar h1,
+html.yukk-pwa-app[data-theme="dark"] #pageContent :is(h2,h3,b,strong) {color:var(--pwa-ink)}
+html.yukk-pwa-app[data-theme="dark"] #pageContent :is(.panel,.card,.section-card,.settings-card,.form-card,.report-card,.table-card,.stat-card,.product-card,.product-item,.inventory-card,.category-card,.product-tile,.cart-panel) {
+  background:var(--pwa-surface)!important;border-color:var(--pwa-line)!important;color:var(--pwa-ink);
+}
+html.yukk-pwa-app[data-theme="dark"] #pageContent :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),
+html.yukk-pwa-app[data-theme="dark"] #pageContent .table-wrap,
+html.yukk-pwa-app[data-theme="dark"] #pageContent table.data-table {background:#17271f!important;color:var(--pwa-ink)!important;border-color:var(--pwa-line)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent table.data-table thead th {background:#20372a!important;color:#c3d8c9!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent table.data-table tbody td {color:#d1e0d5!important;border-color:var(--pwa-line)!important}
+html.yukk-pwa-app[data-theme="dark"] #pageContent .toolbar,
+html.yukk-pwa-app[data-theme="dark"] #pageContent .filters,
+html.yukk-pwa-app[data-theme="dark"] #pageContent .filter-bar {background:#17271f;border-color:var(--pwa-line)}
+html.yukk-pwa-app[data-theme="dark"] #appShell #mainNav .nav-link {color:#c4d5ca!important}
+html.yukk-pwa-app[data-theme="dark"] #appShell #mainNav .nav-link .nav-ico {background:#20372a;color:#a8c9b4}
+html.yukk-pwa-app[data-theme="dark"] #appShell #mainNav .nav-link.active {background:#173c2d!important;color:#70e0b1!important}
+html.yukk-pwa-app[data-theme="dark"] #appShell #mainNav .nav-link.active .nav-ico {background:#20543d;color:#70e0b1}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button {color:#a7b9ad!important}
+html.yukk-pwa-app[data-theme="dark"] .pwa-tabbar button.active {background:#173c2d!important;color:#70e0b1!important}
+html.yukk-pwa-app[data-theme="dark"] dialog {background:#14231a!important;color:var(--pwa-ink)}
+html.yukk-pwa-app[data-theme="dark"] dialog :is(.modal-head,.dialog-head) {background:rgba(20,35,26,.96);border-color:var(--pwa-line)}
+html.yukk-pwa-app[data-theme="dark"] .language-picker-menu,
+html.yukk-pwa-app[data-theme="dark"] .current-branch-menu,
+html.yukk-pwa-app[data-theme="dark"] .category-permission-popover {background:#17271f!important;color:var(--pwa-ink)!important}
+
+/* Responsive behavior and motion preferences */
+@media(min-width:700px) {
+  html.yukk-pwa-app #appShell .page-content {padding:24px 26px calc(40px + env(safe-area-inset-bottom))!important}
+  html.yukk-pwa-app .pwa-tabbar {left:50%!important;right:auto!important;width:min(560px,calc(100vw - 48px))!important;transform:translateX(-50%)}
+  html.yukk-pwa-app #pageContent .pos-layout {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,.82fr)!important;align-items:start}
+  html.yukk-pwa-app #pageContent .cart-panel {position:sticky;top:12px}
+}
+@media(max-width:420px) {
+  html.yukk-pwa-app #appShell .page-content {padding-left:12px!important;padding-right:12px!important}
+  html.yukk-pwa-app #pageContent .panel {padding:12px!important}
+  html.yukk-pwa-app #pageContent .form-grid {grid-template-columns:minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  html.yukk-pwa-app *,
+  html.yukk-pwa-app *::before,
+  html.yukk-pwa-app *::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
