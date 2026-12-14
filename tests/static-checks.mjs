@@ -900,7 +900,7 @@ const zhDictionarySource = app.slice(app.indexOf("const ZH_UI_TEXT"), app.indexO
 const uiPairKeys = [...uiPairsSource.matchAll(/\["((?:\\.|[^"\\])*)","((?:\\.|[^"\\])*)"\]/g)].map(match => match[1]);
 
 assert.equal(uiPairKeys.length, new Set(uiPairKeys).size, "Literal UI translation keys must be unique and unambiguous");
-for (const key of ["+ Add Customer","+ Add Supplier","+ Receive Stock / New Purchase","+ Process Return / Refund","+ Open Cashier Shift"]) {
+for (const key of ["+ Add Customer","+ Add Supplier","Add Customer","Add Supplier","+ Receive Stock / New Purchase","+ Process Return / Refund","+ Open Cashier Shift"]) {
   assert.ok(uiPairKeys.includes(key), "Missing Khmer translation pair: " + key);
 }
 const zhDictionaryKeys = new Set([...zhDictionarySource.matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => match[1]));
