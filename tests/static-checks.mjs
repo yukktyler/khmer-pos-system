@@ -938,7 +938,7 @@ assert.ok(sw.includes("yukk-pos-20261214-dropdown-fix-v5-v22"));
 
 // Dropdown Fix V5: prevent literal SVG template text and keep language/branch options on one line.
 assert.ok(app.includes('class="current-branch-check" aria-hidden="true">${svgIcon("check")}</span>'), "Selected branch must render its checkmark through a nested template literal");
-assert.ok(!app.includes("current-branch-check">\u0024{svgIcon"), "Branch checkmark must not remain inside a plain quoted string");
+assert.ok(!app.includes("'<span class=\\"current-branch-check\\">${svgIcon(\\"check\\")}</span>'"), "Branch checkmark must not remain inside a plain quoted string");
 assert.match(styles, /\.language-picker-menu\{[\s\S]*?width:max-content!important[\s\S]*?max-width:calc\(100vw - 24px\)!important/);
 assert.match(styles, /\.language-picker-menu \.language-option\{[\s\S]*?flex-flow:row nowrap!important[\s\S]*?white-space:nowrap!important/);
 assert.match(styles, /\.language-picker-menu \.language-option>span\{[\s\S]*?white-space:nowrap!important/);
