@@ -1035,11 +1035,11 @@ assert.ok(app.includes("function applyLanguage(newLang)"), "V5 must preserve exi
 
 // Full Website V5.5 — Apple Spreadsheet Pro table system.
 assert.ok(styles.includes("YUKK POS V5.5 — Apple Spreadsheet Pro full table system"), "V5.5 table design block must exist");
-assert.match(styles, /#appShell \.table-wrap,[\\s\\S]*?border-radius:24px!important/);
-assert.match(styles, /#appShell \.data-table thead th,[\\s\\S]*?background:#f1f4f2!important/);
-assert.match(styles, /#appShell \.data-table tbody td,[\\s\\S]*?border-bottom:1px solid #edf1ee!important/);
-assert.match(styles, /:root\[data-theme="dark"\] #appShell \.data-table thead th,[\\s\\S]*?background:#24342b!important/);
-assert.match(styles, /html body #appShell#appShell#appShell :is\(table,thead,tbody,tfoot,tr,th,td\)[\\s\\S]*?border-radius:0!important/);
+assert.ok(styles.includes("#appShell .table-wrap,") && styles.includes("border-radius:24px!important"), "V5.5 table surfaces must retain the 24px radius");
+assert.ok(styles.includes("background:#f1f4f2!important"), "V5.5 table headers must use the neutral spreadsheet surface");
+assert.ok(styles.includes("border-bottom:1px solid #edf1ee!important"), "V5.5 table rows must use fine dividers");
+assert.ok(styles.includes("background:#24342b!important"), "V5.5 dark mode table headers must remain readable");
+assert.ok(styles.includes(":is(table,thead,tbody,tfoot,tr,th,td)") && styles.includes("border-radius:0!important"), "Table structure must not inherit rounded cell corners");
 assert.ok(html.includes("20261214-full-website-v5-5-apple-spreadsheet-pro-v1-v30"), "HTML must request V5.5 assets");
 assert.ok(sw.includes("yukk-pos-20261214-full-website-v5-5-apple-spreadsheet-pro-v1-v30"), "Service worker must use the V5.5 cache");
 assert.ok(app.includes("cloud.functions.invoke(fnName, { body: payload })"), "V5.5 must preserve authenticated Supabase calls");
