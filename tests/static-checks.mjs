@@ -1087,7 +1087,7 @@ assert.deepEqual([...new Set(duplicateFunctionNames)], [], "JavaScript function 
 
 // V5.7 — full-site Liquid Glass / Fresh Green / 24px consistency contract.
 assert.ok(styles.includes("YUKK POS V5.7 — Full-site Liquid Glass consistency lock"), "V5.7 design consistency layer must exist");
-assert.ok(styles.includes("--yukk-component-radius:24px"), "The shared UI radius token must remain exactly 24px");
+assert.ok(styles.includes("--yukk-component-radius:24px") && styles.includes("border-radius:var(--yukk-component-radius)!important"), "The shared UI radius token must remain exactly 24px and drive the component radius");
 assert.ok(styles.includes("html body #appShell#appShell#appShell :is(") && styles.includes(".topbar,.sidebar,.mobile-menu,.nav-link,") && styles.includes("border-radius:24px!important"), "The high-specificity 24px rule must cover application surfaces and controls");
 assert.ok(styles.includes("html body #appShell#appShell#appShell table:not(.receipt-table) thead th"), "Every operational table header must use the same high-specificity rule");
 assert.ok(styles.includes("background:#f1f4f2!important") && styles.includes("background:#24342b!important"), "Table header colors must match in light and dark themes");
@@ -1097,3 +1097,12 @@ assert.ok(styles.includes("prefers-reduced-transparency:reduce"), "Reduced-trans
 assert.ok(styles.includes("prefers-reduced-motion:reduce"), "Reduced-motion accessibility must be supported");
 assert.ok(styles.includes("focus-visible"), "Keyboard focus must remain visible");
 assert.ok(styles.includes("Receipt tables are excluded") && styles.includes("table:not(.receipt-table)"), "Receipt print tables must keep their dedicated paper styling");
+
+
+// Database migration V1: verified non-destructive indexes for all three uncovered FKs.
+const foreignKeyIndexMigration = read("supabase/migrations/20261214064607_add_missing_foreign_key_indexes.sql");
+assert.match(foreignKeyIndexMigration, /create index if not exists pos_checkout_idempotency_branch_id_idx/i);
+assert.match(foreignKeyIndexMigration, /create index if not exists pos_checkout_idempotency_sale_id_idx/i);
+assert.match(foreignKeyIndexMigration, /create index if not exists admin_pos_settings_updated_by_idx/i);
+assert.doesNotMatch(foreignKeyIndexMigration, /drop\\s+(table|column|index)|truncate|delete\\s+from/i, "FK optimization migration must not delete existing data or indexes");
+assert.doesNotMatch(styles, /:root(?:\\[data-theme="dark"\\]|:not\\(\\[data-theme="dark"\\]\\)) html body/, "Theme selectors must not target html as a descendant of :root");
