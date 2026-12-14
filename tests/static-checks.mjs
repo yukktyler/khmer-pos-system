@@ -1083,3 +1083,17 @@ assert.match(autoIconFunction[1], /createIconElement\(actionIcons\[iconName\]\)/
 const declaredFunctions = [...app.matchAll(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map(match => match[1]);
 const duplicateFunctionNames = declaredFunctions.filter((name, index) => declaredFunctions.indexOf(name) !== index);
 assert.deepEqual([...new Set(duplicateFunctionNames)], [], "JavaScript function declarations must not be duplicated");
+
+
+// V5.7 — full-site Liquid Glass / Fresh Green / 24px consistency contract.
+assert.ok(styles.includes("YUKK POS V5.7 — Full-site Liquid Glass consistency lock"), "V5.7 design consistency layer must exist");
+assert.ok(styles.includes("--yukk-component-radius:24px"), "The shared UI radius token must remain exactly 24px");
+assert.match(styles, /html body #appShell#appShell#appShell :is\\([\\s\\S]*?\\.topbar[\\s\\S]*?\\.table-wrap[\\s\\S]*?button[\\s\\S]*?select,textarea[\\s\\S]*?border-radius:24px!important/);
+assert.ok(styles.includes("html body #appShell#appShell#appShell table:not(.receipt-table) thead th"), "Every operational table header must use the same high-specificity rule");
+assert.ok(styles.includes("background:#f1f4f2!important") && styles.includes("background:#24342b!important"), "Table header colors must match in light and dark themes");
+assert.ok(styles.includes("backdrop-filter:saturate(170%) blur(20px)!important"), "Light surfaces must use the Liquid Glass treatment");
+assert.ok(styles.includes("backdrop-filter:saturate(160%) blur(20px)!important"), "Dark surfaces must use the Liquid Glass treatment");
+assert.ok(styles.includes("prefers-reduced-transparency:reduce"), "Reduced-transparency accessibility must be supported");
+assert.ok(styles.includes("prefers-reduced-motion:reduce"), "Reduced-motion accessibility must be supported");
+assert.ok(styles.includes("focus-visible"), "Keyboard focus must remain visible");
+assert.ok(styles.includes("Receipt tables are excluded") && styles.includes("table:not(.receipt-table)"), "Receipt print tables must keep their dedicated paper styling");
