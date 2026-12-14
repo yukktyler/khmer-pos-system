@@ -1542,7 +1542,8 @@
     if (isOwner() && !(document.documentElement.classList.contains("yukk-pwa-app") && page === "pwa-explore") && !OWNER_PAGES.has(page)) { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនអាចមើល ឬប្រើទិន្នន័យអាជីវកម្ម/Branch របស់ Admin បានទេ។" : "Owner cannot view or use Admin business or branch data."}</div>`; return; }
     if (page === "no-access") { root.innerHTML = `<div class="notice">${lang === "km" ? "Owner មិនទាន់បើក Permission ឱ្យគណនីនេះទេ។ សូមទាក់ទង Owner។" : "No permissions have been enabled for this account. Please contact the Owner."}</div>`; return; }
     if (pagePermission[page] && !hasPermission(pagePermission[page])) { root.innerHTML = `<div class="notice">${lang === "km" ? "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ" : "You do not have permission to access this page."}</div>`; return; }
-    if (document.documentElement.classList.contains("yukk-pwa-app") && page === "pwa-explore") pwaExplorePage(root);\n    else (pages[page] || dashboardPage)(root);
+    if (document.documentElement.classList.contains("yukk-pwa-app") && page === "pwa-explore") pwaExplorePage(root);
+    else (pages[page] || dashboardPage)(root);
 
     // Page-level title headers are intentionally omitted across all screens.
 
