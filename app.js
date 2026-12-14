@@ -4914,6 +4914,10 @@
         <div class="activity-results-line"><span id="activityResultCount">Loading activities…</span><span>Latest 100 records</span></div>
         <div id="activityLogs" class="activity-content" aria-live="polite"><div class="activity-loading">Loading activity history…</div></div><div id="activityPagination" class="activity-pagination"></div>
       </section>    `;
+    if (document.documentElement.classList.contains("yukk-pwa-app")) {
+      root.insertAdjacentHTML("beforeend", `<section class="pwa-settings-logout"><div><span class="pwa-overline">ACCOUNT</span><b>${lang === "km" ? "ចេញពីគណនី" : lang === "zh" ? "退出登录" : "Sign out"}</b><small>${lang === "km" ? "ចាកចេញពីគណនី YUKK POS នេះ" : lang === "zh" ? "退出当前 YUKK POS 账户" : "Sign out of this YUKK POS account"}</small></div><button type="button" data-pwa-logout aria-label="Logout">${svgIcon("log-out")}<span>${lang === "km" ? "ចេញ" : lang === "zh" ? "退出" : "Logout"}</span></button></section>`);
+      root.querySelector("[data-pwa-logout]")?.addEventListener("click", event => logout(event).catch(fail));
+    }
     let activityRows = [];
     let activityPage = 1;
     const pageSize = 10;
