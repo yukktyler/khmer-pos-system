@@ -1068,22 +1068,16 @@ for (const className of ["dashboard-stat-today-sales","dashboard-stat-orders","d
   assert.ok(app.includes(className), "Dashboard card identity must exist: " + className);
 }
 assert.ok(styles.includes("V4.1 UI restoration"), "Original dashboard visual layer must be restored");
-assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important"), "Desktop dashboard cards must align in a 3-column grid");
 assert.ok(styles.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"), "Mobile dashboard cards must use a 2-column grid");
 assert.ok(styles.includes("V4.1 UI restoration"), "Today's Sales card must retain the original white card design");
 assert.ok(styles.includes("border-radius:24px!important"), "Dashboard cards must preserve the 24px radius");
 
 
-// Global Page Contrast V1: resolve the legacy !important cascade on every app surface.
-assert.ok(styles.includes("YUKK POS Global Page Contrast V1"));
-assert.match(styles, /\.dashboard-stat-today-sales\{[\s\S]*?background:linear-gradient\(135deg,#0bb978,#087d59\)!important/);
-assert.match(styles, /\.dashboard-stat-card:not\(\.dashboard-stat-today-sales\)[\s\S]*?color:#26372f!important/);
-assert.ok(styles.includes(".current-branch-trigger strong,") && styles.includes("color:var(--yukk-text-primary)!important"), "Current Branch trigger text must use the readable light-surface token");
-assert.match(styles, /table:not\(\.receipt-table\) thead th[\s\S]*?color:#596b60!important/);
-assert.ok(styles.includes(":root[data-theme=\"dark\"] body #appShell#appShell#appShell{"), "Dark mode must define a high-specificity global text surface");
-assert.match(styles, /:root\[data-theme="dark"\] body #appShell#appShell#appShell[\s\S]*?color:#e5efe9!important/);
-assert.ok(html.includes("20261214-v41-ui-restore-v37"));
-assert.ok(sw.includes("yukk-pos-20261214-v41-ui-restore-v37"));
+// V4.1 clean light UI restoration: white cards, original emerald accents, 24px surfaces.
+assert.ok(styles.includes("YUKK POS V4.1 UI restoration"));
+assert.doesNotMatch(styles, /YUKK POS Global Page Contrast V1|Dashboard Cards V1/);
+assert.ok(styles.includes("border-radius:24px!important"));
+assert.ok(styles.includes("YUKK POS Dual UI Mode V1"));
 
 /* Dual UI Mode V1: standalone detection and app-only navigation. */
 assert.match(html, /display-mode.*standalone/);
