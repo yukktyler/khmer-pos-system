@@ -675,3 +675,18 @@ html.yukk-pwa-app[data-theme="dark"] #pageContent .pwa-secondary-action {backgro
   html.yukk-pwa-app #pageContent .pos-product-card .tile-image {height:88px}
   html.yukk-pwa-app #pageContent .product-management-numbers {gap:9px}
 }
+
+
+/* Global iOS no-focus-zoom guard — match Staff & Role search behavior across every app surface. */
+@media only screen and (max-width:1024px) {
+  html body :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+    select,
+    textarea,
+    [contenteditable="true"],
+    [role="textbox"]
+  ):focus {
+    font-size:16px!important;
+    line-height:1.3!important;
+  }
+}
