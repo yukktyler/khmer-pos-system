@@ -1207,7 +1207,7 @@ assert.match(sw, /\.\/pwa-app\.css/);
 assert.match(pwaAppStyles, /html\.yukk-pwa-app #appShell \.sidebar/);
 assert.match(pwaAppStyles, /html\.yukk-pwa-app \.pwa-tabbar/);
 assert.match(pwaAppStyles, /html\.yukk-pwa-app #pageContent \.pos-layout/);
-assert.match(pwaAppStyles, /Global iOS no-focus-zoom guard[\\s\\S]*?:focus[\\s\\S]*?font-size:16px!important/, "Every editable field must use the Staff & Role 16px focus behavior on mobile");
+assert.match(pwaAppStyles, /Global iOS no-focus-zoom guard[\s\S]*?:focus[\s\S]*?font-size:16px!important/, "Every editable field must use the Staff & Role 16px focus behavior on mobile");
 assert.match(pwaAppStyles, /html\.yukk-pwa-app\[data-theme="dark"\]/);
 assert.match(pwaAppStyles, /dialog::backdrop/);
 assert.match(pwaAppStyles, /^html\.yukk-pwa-app/m, "PWA styles must be scoped to installed PWA mode");
