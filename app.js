@@ -5214,9 +5214,6 @@
     $("todayLabel").textContent = new Date().toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     applyLanguage(lang);
     applyTheme();
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker registration failed", err));
-    }
     checkCloudConnection();
     window.addEventListener("offline", () => { checkCloudConnection(); toast(({ km: "គ្មានការតភ្ជាប់ Internet", en: "You are offline", zh: "当前处于离线状态" })[lang]); });
     window.addEventListener("online", () => { checkCloudConnection(); toast(({ km: "បានភ្ជាប់ Internet វិញ", en: "Connection restored", zh: "网络连接已恢复" })[lang]); });
