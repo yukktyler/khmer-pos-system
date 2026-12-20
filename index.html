@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.getRegistrations().then(regs => regs.filter(reg => new URL(reg.scope).pathname.startsWith(location.pathname)).forEach(reg => reg.unregister())).catch(() => {})); }</script>
   <meta name="theme-color" content="#059669">
   <meta name="description" content="YUKK POS Cloud Multi-Branch Point of Sale System">
   <meta name="application-version" content="4.1">
