@@ -1108,76 +1108,35 @@ assert.doesNotMatch(styles, /YUKK POS Global Page Contrast V1|Dashboard Cards V1
 assert.ok(styles.includes("border-radius:24px!important"));
 assert.ok(styles.includes("YUKK POS Dual UI Mode V1"));
 
-/* Dual UI Mode V1: standalone detection and app-only navigation. */
-assert.match(html, /display-mode.*standalone/);
-assert.match(html, /navigator\.standalone===true/);
-assert.match(html, /class="pwa-tabbar" id="pwaTabbar"/);
-assert.match(app, /function syncAppNavigation\(\)/);
-assert.match(app, /\$\("pwaTabbar"\)\.onclick/);
+/* Website-only mode: legacy PWA registration is retired; the browser Website remains the sole active UI. */
+assert.match(html, /navigator\.serviceWorker\.getRegistrations\(\)/, "Website startup must find prior service-worker registrations");
+assert.match(html, /reg\.unregister\(\)/, "Website startup must unregister legacy PWA service workers");
+assert.doesNotMatch(html, /<link[^>]+rel=["']manifest["']/i, "Website-only mode must not advertise an installable PWA manifest");
+assert.doesNotMatch(html, /display-mode.*standalone|navigator\.standalone/, "Website-only HTML must not activate standalone app presentation");
+assert.match(html, /class="pwa-tabbar" id="pwaTabbar"[^>]*hidden/, "Legacy app navigation must remain hidden in Website-only mode");
+assert.doesNotMatch(html, /pwa-app\.css/, "Website-only mode must not load the legacy PWA stylesheet");
 assert.match(styles, /YUKK POS Dual UI Mode V1/);
-assert.match(styles, /env\(safe-area-inset-bottom\)/);
-assert.match(manifest, /"display": "standalone"/);
-
-
-// PWA App UI V2: the redesigned dashboard and shell are standalone-only.
-// Browser Website UI, permissions, routing, and existing live data sources stay intact.
-assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="pwa-explore"[\s\S]*?data-app-page="settings"/);
-assert.match(html, /data-app-page="dashboard" aria-label="Dashboard"[\s\S]*?<small data-i18n="nav_dashboard">Dashboard<\/small>/, "PWA Dashboard tab must use the translated label");
-assert.match(app, /if \(document\.documentElement\.classList\.contains\("yukk-pwa-app"\)\) \{[\s\S]*?const pwaRecentSales = canViewSales \? sales\.filter\(s => s\.branch_id === currentBranch\)/);
-assert.match(app, /class="pwa-home"/);
-assert.match(app, /class="pwa-start-section"/);
-const dashboardStart = app.indexOf("function dashboardPage(root)");
-const pwaDashboardStart = app.indexOf('if (document.documentElement.classList.contains("yukk-pwa-app"))', dashboardStart);
-const stockTableStart = app.indexOf("function stockTable(rows)", dashboardStart);
-assert.ok(pwaDashboardStart > dashboardStart && pwaDashboardStart < stockTableStart, "PWA dashboard rendering must stay inside dashboardPage scope");
-assert.match(app, /const canViewSales = hasPermission\("sales\.view"\)/);
-assert.match(app, /const canUsePos = hasPermission\("pos\.use"\)/);
-assert.match(app, /canViewSales \? sales\.filter\(s => s\.branch_id === currentBranch\)/);
-assert.match(styles, /iOS Safari: 16px editable text prevents focus zoom/);
-assert.match(styles, /font-size:16px!important/);
-
-assert.match(app, /class="panel pwa-recent-panel"/);
-assert.match(app, /class="panel pwa-stock-panel"/);
-assert.match(app, /data-pwa-go="pos"/);
-assert.match(app, /data-pwa-go="sales"/);
-assert.match(app, /root\.querySelectorAll\("\[data-pwa-go\]"\)/);
-assert.match(app, /function setPage\(next\)/);
-assert.match(app, /const PAGE_PERMISSION =/);
-assert.match(styles, /YUKK POS PWA App UI V2 — installed app only; browser Website UI is untouched/);
-assert.match(styles, /html\.yukk-pwa-app #appShell \.pwa-stats-grid/);
-assert.match(styles, /html\.yukk-pwa-app \.pwa-tabbar button>span svg/);
-assert.match(styles, /html\.yukk-pwa-app\[data-theme="dark"\]/);
 assert.match(styles, /border-radius:24px!important/);
-assert.match(sw, /yukk-pos-20261215-ios-focus-v36/);
-assert.ok(html.includes("20261215-ios-focus-v36"));
+assert.match(html, /id="logoutBtn"/, "Website logout control must remain available");
+assert.match(html, /data-page="dashboard"/, "Website Dashboard navigation must remain available");
+assert.match(html, /data-page="pos"/, "Website POS navigation must remain available");
+assert.match(html, /data-page="products"/, "Website Products navigation must remain available");
+assert.match(html, /data-page="settings"/, "Website Settings navigation must remain available");
 
 
-// YUKK POS simple PWA icon: iOS Home Screen PNG and cross-platform SVG must match the new identity.
-assert.match(html, /apple-touch-icon[^>]+assets\/yukk-pos-icon-180\.png/);
-assert.match(manifest, /assets\/yukk-pos-icon-180\.png/);
-assert.match(manifest, /assets\/yukk-pos-icon\.svg/);
-assert.match(sw, /assets\/yukk-pos-icon-180\.png/);
-assert.match(html, /assets\/yukk-pos-icon\.svg/);
-
-
-// YUKK Logo Shape V1: Login and Website logo wrappers are clipped to the approved
-// 25% iOS rounded-square shape; the PWA icon asset references remain unchanged.
+/* YUKK Logo Shape V1: Login and Website logo wrappers retain the approved rounded-square shape. */
 assert.match(styles, /\.yukk-logo-wrap\s*\{[^}]*border-radius:\s*25%\s*!important[^}]*overflow:\s*hidden\s*!important/s);
 assert.match(styles, /\.yukk-logo-wrap \.yukk-logo-svg\s*\{[^}]*border-radius:\s*inherit\s*!important/s);
 assert.equal((html.match(/class="yukk-logo-wrap(?: large)?"/g) || []).length, 2, "Both Login and Website logo wrappers must remain present");
 assert.equal((html.split('src="assets/yukk-pos-icon.svg"').length - 1), 2, "Both Website and Login must keep the original logo asset");
-assert.ok(html.includes('assets/yukk-pos-icon-180.png'), "iOS Home Screen icon reference must remain present");
-assert.ok(manifest.includes("assets/yukk-pos-icon-180.png"), "PWA manifest icon must remain present");
 
 
-// Khmer shaping V51: use the complete local Mondulkiri family for Khmer grapheme shaping.
+/* Khmer shaping V51: keep local Khmer fonts, language controls, and Unicode normalization. */
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-R\.ttf/s);
 assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-B\.ttf/s);
 assert.match(styles, /html:lang\(km\)(?::not\(\[data-khmer-font="system"\]\))? body[\s\S]*?font-family:\s*"Mondulkiri",\s*-apple-system/, "Khmer graphemes must stay in one local Mondulkiri family when selected");
 assert.doesNotMatch(styles, /font-family:\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
 assert.match(styles, /line-height:\s*1\.75/);
-assert.ok(sw.includes("./fonts/Mondulkiri-R.ttf") && sw.includes("./fonts/Mondulkiri-B.ttf"), "PWA must precache both Mondulkiri font weights");
-assert.ok(html.includes("ios-focus-v36") && sw.includes("ios-focus-v36"), "Asset and service worker cache must use the synchronized iOS focus-zoom V36 version");
 assert.match(app, /yukk_pos_khmer_font/);
 assert.match(app, /data-khmer-font-value="mondulkiri"/);
 assert.match(app, /data-khmer-font-value="system"/);
@@ -1195,49 +1154,5 @@ assert.match(app, /normalizeKhmerTextTree\(document\.body\)/, "Existing and dyna
 assert.match(app, /textarea,\[contenteditable="true"\]/, "Unicode normalization must not modify editable text fields");
 assert.match(app, /authDiagnostic\("login-submit"\)/, "Login attempts must emit safe diagnostics");
 assert.match(app, /authDiagnostic\("login-failed", \{ stage: loginStage, errorCode:/, "Login failures must record the failed stage without credentials");
-assert.match(app, /authDiagnostic\("startup-initial-session", \{ hasSession:/, "PWA startup must record whether an initial persisted session exists");
-assert.match(cloudClient, /hasDedicatedStorageKey: Boolean\(authOptions\.storageKey\)/, "Auth diagnostics must expose whether PWA isolation is active without exposing the key");
-
-
-// PWA Native App V3: a standalone-only full-app presentation layer is loaded and precached.
-const pwaAppStyles = read('pwa-app.css');
-assert.match(html, /pwa-app\.css\?v=20261215-ios-focus-v36/);
-assert.match(sw, /yukk-pos-20261215-ios-focus-v36/);
-assert.match(sw, /\.\/pwa-app\.css/);
-assert.match(pwaAppStyles, /html\.yukk-pwa-app #appShell \.sidebar/);
-assert.match(pwaAppStyles, /html\.yukk-pwa-app \.pwa-tabbar/);
-assert.match(pwaAppStyles, /html\.yukk-pwa-app #pageContent \.pos-layout/);
-assert.match(pwaAppStyles, /Global iOS no-focus-zoom guard[\s\S]*?:focus[\s\S]*?font-size:16px!important/, "Every editable field must use the Staff & Role 16px focus behavior on mobile");
-assert.match(pwaAppStyles, /html\.yukk-pwa-app\[data-theme="dark"\]/);
-assert.match(pwaAppStyles, /dialog::backdrop/);
-assert.match(pwaAppStyles, /^html\.yukk-pwa-app/m, "PWA styles must be scoped to installed PWA mode");
-assert.doesNotMatch(pwaAppStyles, /^(?:body|#appShell|#pageContent)\s*\{/m, "PWA styles must not alter the browser Website");
-
-
-// PWA V13: Home / Explore / Settings workflow navigation is standalone-only and permission-aware.
-assert.match(html, /data-app-page="pwa-explore"/, "Installed PWA must expose the Explore workspace tab");
-assert.match(html, /data-app-page="settings"/, "Installed PWA must expose Settings in the bottom navigation");
-assert.match(app, /function pwaExplorePage\(root\)/, "PWA Explore page must be implemented");
-assert.match(app, /#mainNav \.nav-link/);
-assert.match(app, /data-explore-go/);
-assert.match(app, /document\.documentElement\.classList\.contains\("yukk-pwa-app"\) && page === "pwa-explore"/, "Explore must only be available in installed PWA mode");
-assert.match(app, /data-pwa-scan/, "PWA Home must provide a barcode scan shortcut");
-assert.match(pwaAppStyles, /html\.yukk-pwa-app #pageContent \.pwa-home/);
-assert.match(pwaAppStyles, /html\.yukk-pwa-app #pageContent \.pwa-explore/);
-assert.match(pwaAppStyles, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-assert.doesNotMatch(pwaAppStyles, /^\.pwa-home|^\.pwa-explore/m, "V13 workspace styles must remain scoped to installed PWA mode");
-
-
-// PWA V35 Soft Mint Workspace: five permission-aware workspaces and app-only styling.
-assert.match(html, /data-app-page="dashboard"[\s\S]*?data-app-page="pos"[\s\S]*?data-app-page="products"[\s\S]*?data-app-page="pwa-explore"[\s\S]*?data-app-page="settings"/);
-assert.match(app, /root\.querySelector\("\[data-pwa-logout\]"\)\?\.addEventListener\("click", event => logout\(event\)\.catch\(fail\)\)/);
-assert.ok(svgRegistryNames.has("logout"), "PWA Settings logout icon must use the shared SVG registry");
-assert.match(app, /nav_explore:\s*"ស្វែងរក"/);
-assert.match(app, /nav_explore:\s*"Explore"/);
-assert.match(app, /nav_explore:\s*"探索"/);
-assert.match(pwaAppStyles, /YUKK POS PWA V35 — SOFT MINT WORKSPACE/);
-assert.match(pwaAppStyles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
-assert.match(pwaAppStyles, /\.pwa-settings-logout/);
-assert.match(pwaAppStyles, /html\.yukk-pwa-app\[data-theme="dark"\]/);
-assert.match(sw, /yukk-pos-20261215-ios-focus-v36/);
-assert.ok(html.includes("20261215-ios-focus-v36"));
+assert.match(app, /authDiagnostic\("startup-initial-session", \{ hasSession:/, "Startup must record whether an initial persisted session exists");
+assert.match(cloudClient, /hasDedicatedStorageKey: Boolean\(authOptions\.storageKey\)/, "Auth diagnostics must expose whether session isolation is active without exposing the key");
