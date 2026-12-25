@@ -1,3 +1,16 @@
+async function constantTimeSecretMatch(candidate: string, expected: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const [left, right] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(candidate)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+  ]);
+  const a = new Uint8Array(left);
+  const b = new Uint8Array(right);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -108,6 +121,7 @@ Deno.serve(async (req: Request) => {
     const username = String(body.username ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
     const role = String(body.role ?? "").trim().toLowerCase();
+    const ownerKey = String(body.owner_key ?? "");
 
     const branchIds = Array.isArray(body.branch_ids)
       ? [...new Set(body.branch_ids.map((id: unknown) => String(id)))]
@@ -123,14 +137,27 @@ Deno.serve(async (req: Request) => {
       }, 400);
     }
 
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 128) {
       return response({
-        error: "Password must be at least 8 characters",
+        error: "Password must be 8–128 characters",
       }, 400);
     }
 
-    if (!["admin", "staff"].includes(role)) {
+    if (!["admin", "staff", "owner"].includes(role)) {
       return response({ error: "Invalid role" }, 400);
+    }
+
+    if (role === "owner") {
+      if (callerRole !== "owner") {
+        return response({ error: "Only an Owner can create another Owner" }, 403);
+      }
+      const configuredKey = Deno.env.get("OWNER_MASTER_KEY") ?? "";
+      if (!configuredKey || !ownerKey || !(await constantTimeSecretMatch(ownerKey, configuredKey))) {
+        return response({ error: "Owner Key is invalid or not configured" }, 403);
+      }
+      if (branchIds.length > 0) {
+        return response({ error: "Owner accounts do not use branch assignments" }, 400);
+      }
     }
 
     const databaseRole = role === "staff" ? "cashier" : role;
@@ -152,10 +179,10 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Username is already in use" }, 409);
     }
 
-    if (callerRole === "owner" && role !== "admin") {
+    if (callerRole === "owner" && !["admin", "owner"].includes(role)) {
       console.error("OWNER_ROLE_DENIED");
       return response({
-        error: "Owners can create Admin accounts only",
+        error: "Owners can create Admin or Owner accounts only",
       }, 403);
     }
 
