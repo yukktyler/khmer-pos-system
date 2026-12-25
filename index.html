@@ -45,8 +45,8 @@
     <p data-i18n="login_sub">Sign in with your YUKK POS Cloud account</p>
 
     <label>
-      <span data-i18n="email_label">Username / ឈ្មោះអ្នកប្រើប្រាស់</span>
-      <input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Enter your username">
+      <span data-i18n="email_label">Owner Email / Staff Username</span>
+      <input id="email" type="text" autocomplete="username" required placeholder="owner@example.com or staff username">
     </label>
 
     <label>
@@ -58,29 +58,10 @@
       ចូលប្រើប្រព័ន្ធ / Sign In
     </button>
 
-    <button class="btn ghost full" type="button" id="openOwnerReset" style="margin-top:10px">Reset Owner Password / កំណត់ពាក្យសម្ងាត់ Owner ឡើងវិញ</button>
     <div id="loginMessage" class="message"></div>
-    <small data-i18n="login_note">ប្រើ Username និង Password របស់គណនី Owner, Admin ឬ Staff។</small>
+    <small data-i18n="login_note">ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។</small>
   </form>
 </div>
-
-<dialog id="ownerResetDialog">
-  <form id="ownerResetForm" class="login-card" style="width:min(100%,460px)">
-    <div class="modal-head">
-      <div><div class="eyebrow">OWNER ACCOUNT SECURITY</div><h2>Reset Owner Password</h2></div>
-      <button type="button" class="icon-btn" id="closeOwnerReset" aria-label="Close">×</button>
-    </div>
-    <label><span>Owner Username / ឈ្មោះអ្នកប្រើប្រាស់</span><input id="resetOwnerUsername" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" value="yukktyler007"></label>
-    <label><span>Owner Key / សោ Owner</span><input id="resetOwnerKey" type="password" required autocomplete="off"></label>
-    <label><span>New Password / ពាក្យសម្ងាត់ថ្មី</span><input id="resetOwnerPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
-    <label><span>Confirm New Password / បញ្ជាក់ពាក្យសម្ងាត់</span><input id="resetOwnerPasswordConfirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
-    <div id="ownerResetMessage" class="message" role="status" aria-live="polite"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn ghost" id="cancelOwnerReset">Cancel</button>
-      <button type="submit" class="btn primary" id="submitOwnerReset">Reset Password</button>
-    </div>
-  </form>
-</dialog>
 
 <!-- MAIN APP SHELL -->
 <div class="app-shell hidden" id="appShell">
@@ -433,11 +414,6 @@
       <label>
         <span data-i18n="password_label">ពាក្យសម្ងាត់ / Password</span>
         <input id="sPassword" type="password" minlength="8" required placeholder="Min 8 characters">
-      </label>
-
-      <label id="ownerKeyCreateField" class="hidden">
-        <span>Owner Key / សោ Owner</span>
-        <input id="sOwnerKey" type="password" autocomplete="off" placeholder="Enter Owner Key">
       </label>
 
       <label>

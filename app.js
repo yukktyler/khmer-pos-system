@@ -4566,9 +4566,9 @@
   function openStaffModal() {
     $("staffForm").reset();
     $("staffFormMsg").textContent = "";
-    // Owner can create Owner/Admin; Admin can create Staff only.
+    // Only Owner can create Admin accounts; Admin can create Staff accounts
     $("sRole").innerHTML = isOwner()
-      ? `<option value="admin">Admin (Separate Business & Main Branch)</option><option value="owner">Owner (Full System Access)</option>`
+      ? `<option value="admin">Admin (Separate Business & Main Branch)</option>`
       : `<option value="staff">Staff (POS & Sales)</option>`;
 
     const branchOptions = branches.filter(b => b.is_active !== false).map(b => `
@@ -4587,14 +4587,10 @@
       if (branchSummary) branchSummary.textContent = label || (lang === "km" ? "ជ្រើសរើសសាខា" : "Choose a branch");
     };
     const updateBranchAssignment = () => {
-      const selectedRole = $("sRole").value;
-      const adminAutoBranch = isOwner() && selectedRole === "admin";
-      const ownerNoBranch = isOwner() && selectedRole === "owner";
-      branchAssignment.classList.toggle("hidden", adminAutoBranch || ownerNoBranch);
+      const adminAutoBranch = isOwner() && $("sRole").value === "admin";
+      branchAssignment.classList.toggle("hidden", adminAutoBranch);
       branchPicker.innerHTML = adminAutoBranch
         ? '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>'
-        : ownerNoBranch
-          ? '<p class="muted">Owner accounts have full system access and do not need branch assignment.</p>'
         : (branchOptions || '<p class="muted">No active branches available.</p>');
       if (branchDropdown) branchDropdown.open = false;
       branchPicker.querySelectorAll('input[name="staffBranches"]').forEach(input => {
@@ -4605,15 +4601,8 @@
       });
       updateBranchSummary();
     };
-    $("sRole").onchange = () => {
-      updateBranchAssignment();
-      const ownerKeyField = $("ownerKeyCreateField");
-      const ownerKeyInput = $("sOwnerKey");
-      const needsOwnerKey = isOwner() && $("sRole").value === "owner";
-      ownerKeyField?.classList.toggle("hidden", !needsOwnerKey);
-      if (ownerKeyInput) ownerKeyInput.required = needsOwnerKey;
-    };
-    $("sRole").onchange();
+    $("sRole").onchange = updateBranchAssignment;
+    updateBranchAssignment();
     $("staffDialog").showModal();
   }
 
@@ -4638,8 +4627,7 @@
     const selectedBranchId = document.querySelector('input[name="staffBranches"]:checked')?.value;
     const selectedBranches = selectedBranchId ? [selectedBranchId] : [];
     const creatingAdmin = isOwner() && $("sRole").value === "admin";
-    const creatingOwner = isOwner() && $("sRole").value === "owner";
-    if (!creatingAdmin && !creatingOwner && !selectedBranchId) {
+    if (!creatingAdmin && !selectedBranchId) {
       msg.textContent = lang === "km" ? "សូមជ្រើសរើសសាខាមួយ!" : "Please select one branch.";
       return;
     }
@@ -4653,8 +4641,7 @@
         password: $("sPassword").value,
         full_name: $("sFullName").value.trim(),
         role: $("sRole").value,
-        branch_ids: (creatingAdmin || creatingOwner) ? [] : selectedBranches,
-        ...(creatingOwner ? { owner_key: $("sOwnerKey").value } : {})
+        branch_ids: creatingAdmin ? [] : selectedBranches
       };
 
       // Invoke deployed Supabase Edge Function (create-user)
@@ -4668,7 +4655,7 @@
       await logActivity("user_created", "user", { username: payload.username, role: payload.role, branch_ids: data?.user?.branch_ids || selectedBranches });
       await loadStaffData();
       render();
-      toast(lang === "km" ? "បង្កើតគណនីជោគជ័យ!" : "User account created!");
+      toast(lang === "km" ? "បង្កើតគណនីបុគ្គលិកជោគជ័យ!" : "User account created!");
     } catch (err) {
       console.error(err);
       msg.textContent = err.message || "Failed to create account";
@@ -5124,25 +5111,38 @@
     message.textContent = ({ km: "កំពុងចូលប្រើ...", en: "Signing in...", zh: "正在登录…" })[lang];
     try {
       let user = null;
-      // All account types (Owner, Admin and Staff) sign in with username only.
-      loginStage = "username-auth";
-      authDiagnostic("login-auth-start", { method: "username" });
-      const fnName = cfg.usernameLoginEdgeFunction || "username-login";
-      const { data, error } = await cloud.functions.invoke(fnName, {
-        body: { username: identity.toLowerCase(), password }
-      });
-      if (error) throw new Error(data?.error || error.message || "Username login failed");
-      if (data?.error) throw new Error(data.error);
-      if (!data?.session?.access_token || !data?.session?.refresh_token) {
-        throw new Error("Login service did not return a valid session");
+      if (identity.includes("@")) {
+        // Owner account: normal Supabase email/password authentication.
+        loginStage = "email-auth";
+        authDiagnostic("login-auth-start", { method: "email" });
+        const { data, error } = await cloud.auth.signInWithPassword({
+          email: identity,
+          password
+        });
+        if (error) throw error;
+        user = data.user;
+        authDiagnostic("login-auth-success", { method: "email", hasUser: Boolean(user) });
+      } else {
+        // Admin/Staff account: resolve username on the server, never in the browser.
+        loginStage = "username-auth";
+        authDiagnostic("login-auth-start", { method: "username" });
+        const fnName = cfg.usernameLoginEdgeFunction || "username-login";
+        const { data, error } = await cloud.functions.invoke(fnName, {
+          body: { username: identity.toLowerCase(), password }
+        });
+        if (error) throw new Error(data?.error || error.message || "Username login failed");
+        if (data?.error) throw new Error(data.error);
+        if (!data?.session?.access_token || !data?.session?.refresh_token) {
+          throw new Error("Login service did not return a valid session");
+        }
+        const { data: sessionData, error: sessionError } = await cloud.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token
+        });
+        if (sessionError) throw sessionError;
+        user = sessionData.user;
+        authDiagnostic("login-auth-success", { method: "username", hasUser: Boolean(user) });
       }
-      const { data: sessionData, error: sessionError } = await cloud.auth.setSession({
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token
-      });
-      if (sessionError) throw sessionError;
-      user = sessionData.user;
-      authDiagnostic("login-auth-success", { method: "username", hasUser: Boolean(user) });
       if (!user) throw new Error("Could not load authenticated user");
       loginStage = "profile-load";
       message.textContent = ({ km: "បានផ្ទៀងផ្ទាត់គណនី កំពុងផ្ទុកព័ត៌មាន...", en: "Account verified. Loading your profile...", zh: "账号已验证，正在加载个人资料…" })[lang];
@@ -5248,46 +5248,6 @@
     applyCurrency();
 
     $("loginForm").addEventListener("submit", e => signIn(e).catch(fail));
-    const ownerResetDialog = $("ownerResetDialog");
-    $("openOwnerReset").addEventListener("click", () => {
-      $("ownerResetMessage").textContent = "";
-      ownerResetDialog.showModal();
-    });
-    $("closeOwnerReset").addEventListener("click", () => ownerResetDialog.close());
-    $("cancelOwnerReset").addEventListener("click", () => ownerResetDialog.close());
-    $("ownerResetForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      const message = $("ownerResetMessage");
-      const button = $("submitOwnerReset");
-      const newPassword = $("resetOwnerPassword").value;
-      if (newPassword !== $("resetOwnerPasswordConfirm").value) {
-        message.textContent = lang === "km" ? "ពាក្យសម្ងាត់មិនត្រូវគ្នាទេ។" : "Passwords do not match.";
-        return;
-      }
-      button.disabled = true;
-      message.textContent = lang === "km" ? "កំពុងផ្ទៀងផ្ទាត់..." : "Verifying Owner Key...";
-      try {
-        const { data, error } = await cloud.functions.invoke("reset-owner-password", {
-          body: {
-            username: $("resetOwnerUsername").value.trim().toLowerCase(),
-            owner_key: $("resetOwnerKey").value,
-            new_password: newPassword
-          }
-        });
-        if (error) throw new Error(await getFunctionErrorMessage(error));
-        if (data?.error) throw new Error(data.error);
-        message.textContent = lang === "km" ? "បានកំណត់ពាក្យសម្ងាត់ថ្មីជោគជ័យ។ សូមចូលដោយ Username និង Password ថ្មី។" : "Password reset. Sign in with your username and new password.";
-        $("password").value = "";
-        $("email").value = $("resetOwnerUsername").value.trim().toLowerCase();
-        $("resetOwnerKey").value = "";
-        $("resetOwnerPassword").value = "";
-        $("resetOwnerPasswordConfirm").value = "";
-      } catch (error) {
-        message.textContent = error.message || "Password reset failed.";
-      } finally {
-        button.disabled = false;
-      }
-    });
     $("logoutBtn").onclick = event => logout(event).catch(fail);
     $("mainNav").onclick = e => {
       const b = e.target.closest("[data-page]");
