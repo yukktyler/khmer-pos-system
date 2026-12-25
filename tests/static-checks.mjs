@@ -102,7 +102,7 @@ const roleBoundary = read("supabase/migrations/20261210_v5_5_9_role_permission_b
 assert.match(roleBoundary, /New Staff accounts start with operational access only/);
 assert.match(roleBoundary, /This permission is not available to Staff/);
 assert.match(app, /OWNER_PAGES = new Set\(\["dashboard","staff","settings"\]\)/);
-assert.match(createUserFunction, /callerRole === "owner" && !\["admin", "owner"\]\.includes\(role\)/, "Owner may create Admin or Owner accounts only");
+assert.ok(createUserFunction.includes('callerRole === "owner" && !["admin", "owner"].includes(role)'), "Owner may create Admin or Owner accounts only");
 assert.match(createUserFunction, /role === "owner"[\s\S]*?OWNER_MASTER_KEY[\s\S]*?constantTimeSecretMatch/, "Creating an Owner must require the server-side Owner Key");
 assert.match(createUserFunction, /if \(role === "admin"\)/, "Admin account creation must retain automatic Main Branch setup");
 assert.match(createUserFunction, /callerRole === "admin" && role !== "staff"/, "Admin must only create Staff accounts");
