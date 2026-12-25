@@ -1125,34 +1125,34 @@ assert.match(html, /data-page="settings"/, "Website Settings navigation must rem
 
 
 /* YUKK Logo Shape V1: Login and Website logo wrappers retain the approved rounded-square shape. */
-assert.match(styles, /\.yukk-logo-wrap\\s*\\{[^}]*border-radius:\\s*25%\\s*!important[^}]*overflow:\\s*hidden\\s*!important/s);
-assert.match(styles, /\.yukk-logo-wrap \.yukk-logo-svg\\s*\\{[^}]*border-radius:\\s*inherit\\s*!important/s);
+assert.match(styles, /\.yukk-logo-wrap\s*\{[^}]*border-radius:\s*25%\s*!important[^}]*overflow:\s*hidden\s*!important/s);
+assert.match(styles, /\.yukk-logo-wrap \.yukk-logo-svg\s*\{[^}]*border-radius:\s*inherit\s*!important/s);
 assert.equal((html.match(/class="yukk-logo-wrap(?: large)?"/g) || []).length, 2, "Both Login and Website logo wrappers must remain present");
 assert.equal((html.split('src="assets/yukk-pos-icon.svg"').length - 1), 2, "Both Website and Login must keep the original logo asset");
 
 
 /* Khmer shaping V51: keep local Khmer fonts, language controls, and Unicode normalization. */
-assert.match(styles, /@font-face\\s*\\{[^}]*font-family:\\s*["']Mondulkiri["'][^}]*Mondulkiri-R\\.ttf/s);
-assert.match(styles, /@font-face\\s*\\{[^}]*font-family:\\s*["']Mondulkiri["'][^}]*Mondulkiri-B\\.ttf/s);
-assert.match(styles, /html:lang\\(km\\)(?::not\\(\\[data-khmer-font="system"\\]\\))? body[\\s\\S]*?font-family:\\s*"Mondulkiri",\\s*-apple-system/, "Khmer graphemes must stay in one local Mondulkiri family when selected");
-assert.doesNotMatch(styles, /font-family:\\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
-assert.match(styles, /line-height:\\s*1\\.75/);
+assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-R\.ttf/s);
+assert.match(styles, /@font-face\s*\{[^}]*font-family:\s*["']Mondulkiri["'][^}]*Mondulkiri-B\.ttf/s);
+assert.match(styles, /html:lang\(km\)(?::not\(\[data-khmer-font="system"\]\))? body[\s\S]*?font-family:\s*"Mondulkiri",\s*-apple-system/, "Khmer graphemes must stay in one local Mondulkiri family when selected");
+assert.doesNotMatch(styles, /font-family:\s*["']AKbalthom KhmerNew["']/, "Legacy partial Khmer font must not override Mondulkiri");
+assert.match(styles, /line-height:\s*1\.75/);
 assert.match(app, /yukk_pos_khmer_font/);
 assert.match(app, /data-khmer-font-value="mondulkiri"/);
 assert.match(app, /data-khmer-font-value="system"/);
-assert.match(app, /setKhmerFontPreference\\(button\\.dataset\\.khmerFontValue\\)/);
-assert.match(styles, /html:lang\\(km\\)\\[data-khmer-font="system"\\] body/);
+assert.match(app, /setKhmerFontPreference\(button\.dataset\.khmerFontValue\)/);
+assert.match(styles, /html:lang\(km\)\[data-khmer-font="system"\] body/);
 assert.match(styles, /font-style-options/);
 assert.ok(fs.existsSync(new URL("fonts/Mondulkiri-R.ttf", root)), "Mondulkiri Regular font asset is missing");
 assert.ok(fs.existsSync(new URL("fonts/Mondulkiri-B.ttf", root)), "Mondulkiri Bold font asset is missing");
 assert.ok(app.includes("document.documentElement.lang = lang;"), "Language selection must update the document language for font scoping");
-assert.doesNotMatch(styles, /html:lang\\((?:en|zh)\\) body/, "English and Chinese must retain the existing native system font stack");
-assert.match(styles, /font-kerning:\\s*normal/);
-assert.match(app, /value\\.normalize\\("NFC"\\)/, "Rendered Khmer text must be normalized to NFC");
-assert.match(app, /new MutationObserver\\(records =>/);
-assert.match(app, /normalizeKhmerTextTree\\(document\\.body\\)/, "Existing and dynamically rendered Khmer text must be normalized");
-assert.match(app, /textarea,\\[contenteditable="true"\\]/, "Unicode normalization must not modify editable text fields");
-assert.match(app, /authDiagnostic\\("login-submit"\\)/, "Login attempts must emit safe diagnostics");
-assert.match(app, /authDiagnostic\\("login-failed", \\{ stage: loginStage, errorCode:/, "Login failures must record the failed stage without credentials");
-assert.match(app, /authDiagnostic\\("startup-initial-session", \\{ hasSession:/, "Startup must record whether an initial persisted session exists");
-assert.match(cloudClient, /hasDedicatedStorageKey: Boolean\\(authOptions\\.storageKey\\)/, "Auth diagnostics must expose whether session isolation is active without exposing the key");
+assert.doesNotMatch(styles, /html:lang\((?:en|zh)\) body/, "English and Chinese must retain the existing native system font stack");
+assert.match(styles, /font-kerning:\s*normal/);
+assert.match(app, /value\.normalize\("NFC"\)/, "Rendered Khmer text must be normalized to NFC");
+assert.match(app, /new MutationObserver\(records =>/);
+assert.match(app, /normalizeKhmerTextTree\(document\.body\)/, "Existing and dynamically rendered Khmer text must be normalized");
+assert.match(app, /textarea,\[contenteditable="true"\]/, "Unicode normalization must not modify editable text fields");
+assert.match(app, /authDiagnostic\("login-submit"\)/, "Login attempts must emit safe diagnostics");
+assert.match(app, /authDiagnostic\("login-failed", \{ stage: loginStage, errorCode:/, "Login failures must record the failed stage without credentials");
+assert.match(app, /authDiagnostic\("startup-initial-session", \{ hasSession:/, "Startup must record whether an initial persisted session exists");
+assert.match(cloudClient, /hasDedicatedStorageKey: Boolean\(authOptions\.storageKey\)/, "Auth diagnostics must expose whether session isolation is active without exposing the key");
