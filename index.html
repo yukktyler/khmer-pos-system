@@ -45,8 +45,8 @@
     <p data-i18n="login_sub">Sign in with your YUKK POS Cloud account</p>
 
     <label>
-      <span data-i18n="email_label">Owner Email / Staff Username</span>
-      <input id="email" type="text" autocomplete="username" required placeholder="owner@example.com or staff username">
+      <span data-i18n="email_label">Username / ឈ្មោះអ្នកប្រើប្រាស់</span>
+      <input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Enter your username">
     </label>
 
     <label>
@@ -58,12 +58,7 @@
       ចូលប្រើប្រព័ន្ធ / Sign In
     </button>
 
-    <div id="loginMessage" class="message"></div>
-    <small data-i18n="login_note">ប្រើគណនី Owner, Admin ឬ Staff ដែលបានបង្កើតក្នុងប្រព័ន្ធ។</small>
-  </form>
-</div>
-
-<!-- MAIN APP SHELL -->
+    <!-- MAIN APP SHELL -->
 <div class="app-shell hidden" id="appShell">
 
   <aside class="sidebar" id="sidebar">
@@ -414,6 +409,11 @@
       <label>
         <span data-i18n="password_label">ពាក្យសម្ងាត់ / Password</span>
         <input id="sPassword" type="password" minlength="8" required placeholder="Min 8 characters">
+      </label>
+
+      <label id="ownerKeyCreateField" class="hidden">
+        <span>Owner Key / សោ Owner</span>
+        <input id="sOwnerKey" type="password" autocomplete="off" placeholder="Enter Owner Key">
       </label>
 
       <label>

@@ -230,7 +230,7 @@
       username_label: "Username",
       password_label: "Password",
       sign_in_btn: "Sign In",
-      login_note: "Owner signs in with email. Admin and Staff sign in with username.",
+      login_note: "All accounts sign in with username and password.",
       current_branch: "Current Branch",
       nav_dashboard: "Dashboard",
       nav_pos: "POS / Checkout",
@@ -4566,9 +4566,9 @@
   function openStaffModal() {
     $("staffForm").reset();
     $("staffFormMsg").textContent = "";
-    // Only Owner can create Admin accounts; Admin can create Staff accounts
+    // Owner can create Owner/Admin; Admin can create Staff only.
     $("sRole").innerHTML = isOwner()
-      ? `<option value="admin">Admin (Separate Business & Main Branch)</option>`
+      ? `<option value="admin">Admin (Separate Business & Main Branch)</option><option value="owner">Owner (Full System Access)</option>`
       : `<option value="staff">Staff (POS & Sales)</option>`;
 
     const branchOptions = branches.filter(b => b.is_active !== false).map(b => `
@@ -4587,10 +4587,14 @@
       if (branchSummary) branchSummary.textContent = label || (lang === "km" ? "ជ្រើសរើសសាខា" : "Choose a branch");
     };
     const updateBranchAssignment = () => {
-      const adminAutoBranch = isOwner() && $("sRole").value === "admin";
-      branchAssignment.classList.toggle("hidden", adminAutoBranch);
+      const selectedRole = $("sRole").value;
+      const adminAutoBranch = isOwner() && selectedRole === "admin";
+      const ownerNoBranch = isOwner() && selectedRole === "owner";
+      branchAssignment.classList.toggle("hidden", adminAutoBranch || ownerNoBranch);
       branchPicker.innerHTML = adminAutoBranch
         ? '<p class="muted">A separate Main Branch will be created automatically for this Admin.</p>'
+        : ownerNoBranch
+          ? '<p class="muted">Owner accounts have full system access and do not need branch assignment.</p>'
         : (branchOptions || '<p class="muted">No active branches available.</p>');
       if (branchDropdown) branchDropdown.open = false;
       branchPicker.querySelectorAll('input[name="staffBranches"]').forEach(input => {
@@ -4601,8 +4605,15 @@
       });
       updateBranchSummary();
     };
-    $("sRole").onchange = updateBranchAssignment;
-    updateBranchAssignment();
+    $("sRole").onchange = () => {
+      updateBranchAssignment();
+      const ownerKeyField = $("ownerKeyCreateField");
+      const ownerKeyInput = $("sOwnerKey");
+      const needsOwnerKey = isOwner() && $("sRole").value === "owner";
+      ownerKeyField?.classList.toggle("hidden", !needsOwnerKey);
+      if (ownerKeyInput) ownerKeyInput.required = needsOwnerKey;
+    };
+    $("sRole").onchange();
     $("staffDialog").showModal();
   }
 
@@ -4627,7 +4638,8 @@
     const selectedBranchId = document.querySelector('input[name="staffBranches"]:checked')?.value;
     const selectedBranches = selectedBranchId ? [selectedBranchId] : [];
     const creatingAdmin = isOwner() && $("sRole").value === "admin";
-    if (!creatingAdmin && !selectedBranchId) {
+    const creatingOwner = isOwner() && $("sRole").value === "owner";
+    if (!creatingAdmin && !creatingOwner && !selectedBranchId) {
       msg.textContent = lang === "km" ? "សូមជ្រើសរើសសាខាមួយ!" : "Please select one branch.";
       return;
     }
@@ -4641,7 +4653,8 @@
         password: $("sPassword").value,
         full_name: $("sFullName").value.trim(),
         role: $("sRole").value,
-        branch_ids: creatingAdmin ? [] : selectedBranches
+        branch_ids: (creatingAdmin || creatingOwner) ? [] : selectedBranches,
+        ...(creatingOwner ? { owner_key: $("sOwnerKey").value } : {})
       };
 
       // Invoke deployed Supabase Edge Function (create-user)
@@ -4655,7 +4668,7 @@
       await logActivity("user_created", "user", { username: payload.username, role: payload.role, branch_ids: data?.user?.branch_ids || selectedBranches });
       await loadStaffData();
       render();
-      toast(lang === "km" ? "បង្កើតគណនីបុគ្គលិកជោគជ័យ!" : "User account created!");
+      toast(lang === "km" ? "បង្កើតគណនីជោគជ័យ!" : "User account created!");
     } catch (err) {
       console.error(err);
       msg.textContent = err.message || "Failed to create account";
@@ -5111,38 +5124,25 @@
     message.textContent = ({ km: "កំពុងចូលប្រើ...", en: "Signing in...", zh: "正在登录…" })[lang];
     try {
       let user = null;
-      if (identity.includes("@")) {
-        // Owner account: normal Supabase email/password authentication.
-        loginStage = "email-auth";
-        authDiagnostic("login-auth-start", { method: "email" });
-        const { data, error } = await cloud.auth.signInWithPassword({
-          email: identity,
-          password
-        });
-        if (error) throw error;
-        user = data.user;
-        authDiagnostic("login-auth-success", { method: "email", hasUser: Boolean(user) });
-      } else {
-        // Admin/Staff account: resolve username on the server, never in the browser.
-        loginStage = "username-auth";
-        authDiagnostic("login-auth-start", { method: "username" });
-        const fnName = cfg.usernameLoginEdgeFunction || "username-login";
-        const { data, error } = await cloud.functions.invoke(fnName, {
-          body: { username: identity.toLowerCase(), password }
-        });
-        if (error) throw new Error(data?.error || error.message || "Username login failed");
-        if (data?.error) throw new Error(data.error);
-        if (!data?.session?.access_token || !data?.session?.refresh_token) {
-          throw new Error("Login service did not return a valid session");
-        }
-        const { data: sessionData, error: sessionError } = await cloud.auth.setSession({
-          access_token: data.session.access_token,
-          refresh_token: data.session.refresh_token
-        });
-        if (sessionError) throw sessionError;
-        user = sessionData.user;
-        authDiagnostic("login-auth-success", { method: "username", hasUser: Boolean(user) });
+      // All account types (Owner, Admin and Staff) sign in with username only.
+      loginStage = "username-auth";
+      authDiagnostic("login-auth-start", { method: "username" });
+      const fnName = cfg.usernameLoginEdgeFunction || "username-login";
+      const { data, error } = await cloud.functions.invoke(fnName, {
+        body: { username: identity.toLowerCase(), password }
+      });
+      if (error) throw new Error(data?.error || error.message || "Username login failed");
+      if (data?.error) throw new Error(data.error);
+      if (!data?.session?.access_token || !data?.session?.refresh_token) {
+        throw new Error("Login service did not return a valid session");
       }
+      const { data: sessionData, error: sessionError } = await cloud.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      });
+      if (sessionError) throw sessionError;
+      user = sessionData.user;
+      authDiagnostic("login-auth-success", { method: "username", hasUser: Boolean(user) });
       if (!user) throw new Error("Could not load authenticated user");
       loginStage = "profile-load";
       message.textContent = ({ km: "បានផ្ទៀងផ្ទាត់គណនី កំពុងផ្ទុកព័ត៌មាន...", en: "Account verified. Loading your profile...", zh: "账号已验证，正在加载个人资料…" })[lang];
@@ -5510,4 +5510,3 @@
 
     boot().catch(fail);
 })();
-// Website deployment trigger: username-only Owner authentication update.
